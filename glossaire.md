@@ -32,10 +32,10 @@ La colonne « Repris dans » cite les modules de la spécification qui reprennen
 | [`angular`](#angular-101) | 1.0.1 | 8 | 2 | 30 |
 | [`capture-sprint-jira`](#capture-sprint-jira-122) | 1.2.2 | 9 | 2 | 39 |
 | [`explication-hote-ia`](#explication-hote-ia-110) | 1.1.0 | 10 | 2 | 37 |
-| [`generateur-skill-ticket`](#generateur-skill-ticket-150) | 1.5.0 | 10 | 1 | 35 |
+| [`generateur-skill-ticket`](#generateur-skill-ticket-160) | 1.6.0 | 10 | 1 | 35 |
 | [`java`](#java-111) | 1.1.1 | 7 | 1 | 29 |
 | [`observatoire`](#observatoire-170) | 1.7.0 | 13 | 0 | 24 |
-| [`orchestrateur-c7e`](#orchestrateur-c7e-387) | 3.8.7 | 11 | 2 | 36 |
+| [`orchestrateur-c7e`](#orchestrateur-c7e-390) | 3.9.0 | 12 | 1 | 40 |
 | [`scenario-playwright`](#scenario-playwright-168) | 1.6.8 | 17 | 5 | 76 |
 | [`skill4appli`](#skill4appli-111) | 1.1.1 | 9 | 3 | 34 |
 | [`socle-acceptable`](#socle-acceptable-120) | 1.2.0 | 8 | 0 | 14 |
@@ -1044,7 +1044,7 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D12.INV-4** | hors du dossier du skill, rien ne s'écrit sans la demande du développeur : le sous-agent et les commandes s'installent par une commande qu'il lance ou qu'il approuve, une commande de retrait les supprime, et, avec `gemini skills uninstall`, rien ne reste. | `agent`, `diffusion` |
 | **D12.INV-5** | le dépôt où le skill est maintenu se nomme comme son origine et le lieu de sa vérification, jamais comme une étape ; le contrat de version, les règles et la recette du skill sont écrits dans le skill. | `recette`, `diffusion` |
 
-## generateur-skill-ticket 1.5.0
+## generateur-skill-ticket 1.6.0
 
 Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tickets, produit pour chaque nœud un skill assemblé depuis le référentiel des méso-contrats, l'installe et le lance dans Gemini CLI ; chaque skill s'observe dans un champ partagé, et chaque niveau voit le ticket augmenté ; l'observateur d'ordre 3 peut juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt. Point d'entrée : [`specs/generateur-skill-ticket/SKILL.md`](specs/generateur-skill-ticket/SKILL.md).
 
@@ -1063,7 +1063,7 @@ Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tic
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D2.INV-1** | un skill de ticket s'assemble depuis les blocs ratifiés du référentiel et les sources du dépôt, copiés puis paramétrés ; le modèle n'écrit que la partie propre au ticket, dans les tickets de l'arbre ; l'assemblage est du code, sans token consommé, et un arbre non conforme ne donne aucun skill. | `arbre`, `assemblage` |
-| **D2.INV-2** | chaque skill reprend mot pour mot les invariants de l'orchestrateur et les sections de méthode qu'il déclare, et à l'identique chaque copie dont il hérite, à sa version épinglée ; un invariant omis ou affaibli arrête la génération de tout l'arbre. | `assemblage` |
+| **D2.INV-2** | chaque skill reprend mot pour mot les invariants de l'orchestrateur qui s'appliquent à la résolution d'un ticket, tous sauf ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, et les sections de méthode qu'il déclare, et à l'identique chaque copie dont il hérite, à sa version épinglée ; un invariant omis ou affaibli arrête la génération de tout l'arbre ; un skill produit avant 1.6.0 les reprend tous. | `assemblage` |
 | **D2.INV-3** | un skill se relit à l'identique depuis sa transmission, table d'intégrité comprise ; la même entrée redonne les mêmes fichiers, octet pour octet, sans rien tirer au hasard ni dater, quelles que soient les fins de ligne. | `assemblage` |
 | **D2.INV-4** | chaque skill cite le générateur et sa version, sa fabrique et l'orchestrateur dont il est issu ; le Monteur ne remplace qu'un dossier qui contient déjà un skill de ticket généré. | `assemblage` |
 
@@ -1302,9 +1302,9 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 | **D13.INV-2** | seule une fusion par merge commit, de sujet « Merge pull request #N from … », est une pull request ; son délai court de la date du plus ancien de ses commits à celle de sa fusion, et ses reprises sont ses commits au-delà du premier ; une pull request de branche `docs/ratification-<n>` est la consignation de la n° n, qui compte pour elle et jamais comme une de plus, et son délai court de la fusion de la n° n à la sienne ; une pull request fusionnée après la dernière consignée, sans consignation, est en attente. | `depot` |
 | **D13.INV-3** | un compte ne se devine pas : les points hors plan d'une pull request se lisent dans sa ligne « Décisions ratifiées » du CHANGELOG, la plus récente, quand elle dit leur nombre, sinon ils restent inconnus, hors des comptes ; les refus de la CI, que l'historique ne garde pas, se déclarent non mesurés ; le dépôt observé ne fait aucun candidat. | `depot` |
 
-## orchestrateur-c7e 3.8.7
+## orchestrateur-c7e 3.9.0
 
-Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur ; activé au démarrage de l'IA locale, sur choix du développeur. Point d'entrée : [`specs/orchestrateur-c7e/SKILL.md`](specs/orchestrateur-c7e/SKILL.md).
+Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur, une campagne de mesure de la valeur sur un plan préenregistré, avec un évaluateur indépendant et un verdict par le test du signe ; activé au démarrage de l'IA locale, sur choix du développeur. Point d'entrée : [`specs/orchestrateur-c7e/SKILL.md`](specs/orchestrateur-c7e/SKILL.md).
 
 ### D1 : Ontologie : cycle 7E, profondeurs du CRI, concepts paramétrables (active)
 
@@ -1350,14 +1350,14 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D6.INV-1** | une correction du logiciel tirée d'une observation (premier ordre) est un commit de rétroaction qui cite cette observation ; une adaptation de la méthode (second ordre) est une entrée `proposed` du registre des concepts, qui cite l'observation qui la fonde. | `meso-contrats`, `observation` |
-| **D6.INV-2** | l'IA ne promeut, ne modifie ni ne retire aucune entrée du registre des concepts, et ne modifie jamais le fichier d'invariants du projet ; seul le développeur le fait, par une revue documentée. | `meso-contrats`, `observation` |
+| **D6.INV-2** | l'IA ne promeut, ne modifie ni ne retire aucune entrée du registre des concepts, et ne modifie jamais le fichier d'invariants du projet ; seul le développeur le fait, par une revue documentée. | `meso-contrats`, `mesure`, `observation` |
 | **D6.INV-3** | tout écart à un invariant s'inscrit au registre des écarts, avec sa décision (respecter, ou dérogation validée par un nom) ; aucun écart n'est corrigé ni toléré en silence. | `meso-contrats`, `observation`, `acceptable`, `observatoire/systemes`, `socle-observation` |
 
 ### D7 : Valeur annoncée et indicateurs (active)
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D7.INV-1** | aucune valeur de la méthode n'est annoncée comme acquise sans campagne de mesure ; d'ici là, toute valeur annoncée est étiquetée « hypothèse ». | `mesure` |
+| **D7.INV-1** | aucune valeur de la méthode n'est annoncée comme acquise sans une campagne de mesure close (D9) qui l'observe, citée avec sa méthode, ses limites et ses données ; un indicateur non observé, contraire ou indécidable se dit tel, et toute autre valeur annoncée est étiquetée « hypothèse ». | `mesure`, `generateur-skill-ticket` |
 | **D7.INV-2** | chaque indicateur Q, R, T, C et A se calcule selon sa définition, entre 0 et 1, et les poids ω somment à 1. | `mesure` |
 
 ### D8 : Invariants du projet (active)
@@ -1367,9 +1367,14 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 | **D8.INV-1** | la copie du projet du fichier d'invariants est lue avant chaque ticket ; une valeur `ADAPTER` restée telle est signalée au développeur avant la fiche, jamais devinée. | `meso-contrats` |
 | **D8.INV-2** | le fichier d'invariants précise le socle et les référentiels sans les contredire ; une contradiction se signale et s'inscrit au registre des écarts, et le socle l'emporte jusqu'à la décision du développeur. | `meso-contrats`, `acceptable` |
 
-### D9 : Campagne de mesure de la valeur (reserved)
+### D9 : Campagne de mesure de la valeur (active)
 
-Dimension réservée : aucun invariant en vigueur dans cette version.
+| Invariant | Énoncé | Repris dans |
+|---|---|---|
+| **D9.INV-1** | une campagne suit un plan préenregistré, `docs/c7e/campagnes/<nom>/plan.json`, au format fermé `orchestrateur.campagne/1` : des paires de tickets comparables en complexité et en criticité, l'un traité avec la méthode, l'autre sans, chaque ticket une seule fois, ceux qui les traitent et la version de la méthode ; le développeur le ratifie, nom et date, avant toute évaluation, et sa ratification le scelle par l'empreinte de sa méthode, de ses traitants et de ses paires : un plan changé depuis est refusé, et une campagne qui a une évaluation ne se ratifie plus. | `mesure` |
+| **D9.INV-2** | chaque ticket du plan a au plus une évaluation, `evaluations/<CLÉ>.md`, au format fermé `orchestrateur.evaluation/1`, datée au plus tôt du jour de la ratification : sa paire, sa condition, son évaluateur, une personne nommée ou un modèle déclaré, et les comptes de Q et de R, mesurés sur ce qui a été livré, jamais lus dans la fiche ; l'évaluateur est indépendant : un modèle diffère de chaque modèle qui a traité un ticket, une personne n'en a traité aucun et n'a pas ratifié le plan. | `mesure` |
+| **D9.INV-3** | le verdict se rend par indicateur, Q et R, une fois toutes les paires du plan évaluées, et rien avant, ni signe ni verdict : pour chaque paire, le signe de la différence entre le ticket traité avec la méthode et celui traité sans, les égalités et les indicateurs non définis écartés ; l'effet est observé quand la méthode l'emporte dans au moins le nombre de paires qu'exige le test du signe exact, unilatéral, au seuil de 5 %, contraire quand c'est la base, non observé sinon, et indécidable sous dix paires évaluées ; T, C, A et l'indice V des fiches n'y entrent pas. | `mesure` |
+| **D9.INV-4** | l'outil de la campagne reste dans le clone du dépôt Agent2Prompt : il ne lit que la campagne, ne modifie ni fiche, ni ticket, ni évaluation, et n'écrit que la ratification du plan, à la commande `ratifier`, et `resultat.md`, une fois la campagne close, avec sa méthode, ses limites et ses données ; `verifier` refuse un résultat qui n'est pas celui que l'outil regénère ; il ne commite rien, et l'IA de l'orchestrateur en donne les commandes au développeur sans les lancer. | `mesure` |
 
 ### D10 : Référentiel des méso-contrats : catégories de tickets, options par couche, analyse des images de l'objectif (active)
 

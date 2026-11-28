@@ -18,8 +18,8 @@ import { lireToml } from '../outils/toml.mjs';
 import { RACINE_DEPOT, chargerReferentiel, lireTexte } from '../outils/referentiel.mjs';
 import { chargerArbre } from '../outils/arbre.mjs';
 import { FabriqueJavaAngularPostgreSQL, FabriqueSkillTicket, SECTIONS_METHODE, nomSkill, phraseActivation, preuvesParametrees, sectionsMethode, sha256 } from '../outils/fabrique.mjs';
-import { Monteur, generer, verifierHeritage, verifierTransmission } from '../outils/monteur.mjs';
-import { BOITE, blocDeCode, chargerSources, extraireSection, lignesInvariants, resoudre } from '../outils/sources.mjs';
+import { Monteur, exigeDans, generer, verifierHeritage, verifierTransmission } from '../outils/monteur.mjs';
+import { BOITE, HORS_RESOLUTION, blocDeCode, chargerSources, extraireSection, idInvariant, lignesInvariants, resoudre } from '../outils/sources.mjs';
 import { SECTIONS_LUES, citations, texteLu } from '../outils/mesurer-contexte.mjs';
 import { arbreAvecPlan, PLAN, SCENARIOS } from './plan-commits.mjs';
 
@@ -57,6 +57,15 @@ const majManifeste = (fichiers, modifier) => {
   modifier(json);
   m.contenu = `${JSON.stringify(json, null, 2)}\n`;
 };
+// Invariants de la campagne de mesure et de l'export de l'orchestrateur, qu'un skill ne recopie plus depuis 1.6.0.
+const EXCLUS = lignesInvariants(lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md'))).filter((l) => HORS_RESOLUTION.includes(idInvariant(l).split('.')[0]));
+/** Un skill que le manifeste dit produit avant 1.6.0 recopie tous les invariants de l'orchestrateur, comme alors. */
+function heritageAnterieur(fichiers) {
+  if (exigeDans({ depuis: '1.6.0' }, JSON.parse(fichier(fichiers, 'manifest.json').contenu).ticket.genere_par)) return;
+  const m = fichier(fichiers, 'modules/invariants/SKILL.md');
+  m.contenu = `${m.contenu.replace(/\n*$/, '\n')}${EXCLUS.join('\n')}\n`;
+  majManifeste(fichiers, (j) => { j.ticket.herites.find((h) => h.path === 'modules/invariants/SKILL.md').invariants += EXCLUS.length; });
+}
 
 // ---- P2 : un skill par nœud, transmissions fidèles et reproductibles ----
 
@@ -119,14 +128,42 @@ test('P3 : chaque transmission attendue passe le contrôle d\'intégrité et d\'
   for (const nom of NOMS) assert.deepStrictEqual(verifierTransmission(attendue(nom)).erreurs, [], nom);
 });
 
+// Titre cité par le bilan, figé au lot 7 : depuis 1.6.0, « tous » s'entend des invariants de la résolution d'un ticket,
+// ceux de la campagne de mesure et de l'export de l'orchestrateur restant dans l'orchestrateur (test 1.6.0 ci-dessous).
 test('P3 : tous les invariants de l\'orchestrateur, mot pour mot, dans chaque skill', () => {
-  const definis = [...lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md')).matchAll(/^- \*\*D\d+\.INV-\d+\*\* : /gm)].length;
-  assert.ok(definis >= 33, `${definis} invariants dans le point d'entrée de l'orchestrateur`);
-  assert.equal(S.orchestrateur.invariants.length, definis, 'chacun, à la version épinglée');
+  const definis = [...lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md')).matchAll(/^- \*\*(D\d+)\.INV-\d+\*\* : /gm)].map((m) => m[1]);
+  const recopies = definis.filter((d) => !HORS_RESOLUTION.includes(d)).length;
+  assert.ok(recopies >= 33, `${recopies} invariants de la résolution d'un ticket dans le point d'entrée de l'orchestrateur`);
+  assert.equal(S.orchestrateur.invariants.length, recopies, 'chacun, à la version épinglée');
   for (const nom of NOMS) {
     const invariants = fichiersDe(attendue(nom)).get('modules/invariants/SKILL.md').split('\n');
     for (const l of S.orchestrateur.invariants) assert.ok(invariants.includes(l), `${nom} : ${l.slice(0, 20)}`);
   }
+});
+
+test('1.6.0 : un skill de ticket ne recopie pas les invariants de la campagne de mesure ni de l\'export de l\'orchestrateur ; un skill produit avant 1.6.0, qui les recopie tous, reste vérifiable', () => {
+  const orchestrateur = lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md'));
+  const exclus = lignesInvariants(orchestrateur).filter((l) => HORS_RESOLUTION.includes(idInvariant(l).split('.')[0]));
+  assert.deepStrictEqual([...new Set(exclus.map((l) => idInvariant(l).split('.')[0]))], ['D9', 'D12'], 'la campagne et l\'export ont leurs invariants');
+  for (const nom of NOMS) {
+    const module = fichiersDe(attendue(nom)).get('modules/invariants/SKILL.md');
+    for (const l of exclus) assert.ok(!module.split('\n').includes(l), `${nom} recopie ${idInvariant(l)}`);
+    assert.match(module, /ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur\./, nom);
+  }
+  // Le même skill, tel qu'une version antérieure l'aurait produit : tous les invariants recopiés et comptés.
+  const avant = (version) => (fs) => {
+    const m = fs.find((f) => f.rel === 'modules/invariants/SKILL.md');
+    m.contenu = `${m.contenu.replace(/\n*$/, '\n')}${exclus.join('\n')}\n`;
+    majManifeste(fs, (j) => {
+      j.ticket.genere_par = { ...j.ticket.genere_par, version };
+      j.ticket.herites.find((h) => h.path === 'modules/invariants/SKILL.md').invariants = S.orchestrateur.invariants.length + exclus.length;
+    });
+  };
+  assert.deepStrictEqual(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), avant('1.5.0'))).erreurs, [], 'produit en 1.5.0 : vérifiable');
+  attendreEcart(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), avant('1.6.0'))).erreurs, new RegExp(`modules/invariants/SKILL\\.md : ${S.orchestrateur.invariants.length + exclus.length} invariants déclarés, ${S.orchestrateur.invariants.length} dans`));
+  // Produit en 1.5.0 sans les invariants de la campagne et de l'export : un héritage incomplet.
+  const incomplet = (fs) => majManifeste(fs, (j) => { j.ticket.genere_par = { ...j.ticket.genere_par, version: '1.5.0' }; });
+  attendreEcart(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), incomplet)).erreurs, /invariant omis ou altéré : D9\.INV-1/);
 });
 
 test('P3 : sections de la méthode, socle, référentiels de la pile et invariants du projet', () => {
@@ -553,6 +590,7 @@ test('lot 5 : un skill racine produit au lot 4 reste vérifiable sans le script 
       j.ticket.genere_par = { prototype: 'skill-ticket', lot, fabrique: j.ticket.genere_par.fabrique, orchestrateur: j.ticket.genere_par.orchestrateur };
       j.ticket.herites = j.ticket.herites.filter((h) => h.path !== 'outils/champ.mjs');
     });
+    heritageAnterieur(fs);
   };
   assert.deepStrictEqual(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), sansChamp(4))).erreurs, []);
   attendreEcart(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), sansChamp(5))).erreurs, /héritage absent du manifeste : outils\/champ\.mjs/);
@@ -649,6 +687,7 @@ test('lot 6 : un skill racine produit au lot 5 reste vérifiable sans le script 
       j.ticket.genere_par = { prototype: 'skill-ticket', lot, fabrique: j.ticket.genere_par.fabrique, orchestrateur: j.ticket.genere_par.orchestrateur };
       j.ticket.herites = j.ticket.herites.filter((h) => h.path !== 'outils/vue.mjs');
     });
+    heritageAnterieur(fs);
   };
   assert.deepStrictEqual(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), sansVue(5))).erreurs, []);
   attendreEcart(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), sansVue(6))).erreurs, /héritage absent du manifeste : outils\/vue\.mjs/);
@@ -729,6 +768,7 @@ test('1.0.1 : un skill racine produit en 1.0.0 reste vérifiable sans le script 
       j.ticket.genere_par = genere(j.ticket.genere_par);
       j.ticket.herites = j.ticket.herites.filter((h) => h.path !== 'outils/invariants.mjs');
     });
+    heritageAnterieur(fs);
   };
   const version = (v) => (g) => ({ ...g, version: v });
   assert.deepStrictEqual(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), sansInvariants(version('1.0.0')))).erreurs, []);
@@ -800,6 +840,7 @@ test('1.1.0 : un skill racine produit en 1.0.1 reste vérifiable sans le script 
       j.ticket.genere_par = { ...j.ticket.genere_par, version };
       j.ticket.herites = j.ticket.herites.filter((h) => h.path !== 'outils/apprentissage.mjs');
     });
+    heritageAnterieur(fs);
   };
   assert.ok(fichiersDe(attendue('ticket-abcde-3620')).has('outils/apprentissage.mjs'));
   assert.deepStrictEqual(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), sans('1.0.1'))).erreurs, []);

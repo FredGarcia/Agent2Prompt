@@ -1,10 +1,10 @@
 ---
 name: orchestrateur-c7e
-description: Orchestrateur fractal C7E, qui pilote la résolution d'un ticket full-stack comme la transformation maîtrisée d'un système vivant (cycle de l'Axiome 7E, déclinaison récursive imbriquée sur quatre profondeurs, concepts paramétrables, qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions, méso-contrat principal et compléments confirmés avant tout le reste, options par couche rattachées au méso-contrat qui les permet et leurs paramètres au choix par ticket, variantes de représentation d'une ressource et leur mise à jour en temps réel, analyse des images PNG de l'objectif, fiche de transformation validée avant toute modification, tests déduits des risques, traçabilité Git compatible avec le kit des agents parallèles, boucle de second ordre bornée par un registre, registres exportés vers le socle d'observation par une commande que lance le développeur, valeur annoncée comme une hypothèse tant qu'elle n'est pas mesurée), avec le fichier des invariants du projet, meso-contrats. Adaptateur par défaut Java, Spring Boot, PostgreSQL, Liquibase et Angular. À activer au démarrage de l'IA locale, sur choix du développeur, pour les tickets qu'il lui confie.
-version: 3.8.7
+description: Orchestrateur fractal C7E, qui pilote la résolution d'un ticket full-stack comme la transformation maîtrisée d'un système vivant (cycle de l'Axiome 7E, déclinaison récursive imbriquée sur quatre profondeurs, concepts paramétrables, qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions, méso-contrat principal et compléments confirmés avant tout le reste, options par couche rattachées au méso-contrat qui les permet et leurs paramètres au choix par ticket, variantes de représentation d'une ressource et leur mise à jour en temps réel, analyse des images PNG de l'objectif, fiche de transformation validée avant toute modification, tests déduits des risques, traçabilité Git compatible avec le kit des agents parallèles, boucle de second ordre bornée par un registre, registres exportés vers le socle d'observation par une commande que lance le développeur, campagne de mesure de la valeur sur un plan préenregistré avec un évaluateur indépendant, valeur annoncée comme une hypothèse tant qu'une campagne close ne l'observe pas), avec le fichier des invariants du projet, meso-contrats. Adaptateur par défaut Java, Spring Boot, PostgreSQL, Liquibase et Angular. À activer au démarrage de l'IA locale, sur choix du développeur, pour les tickets qu'il lui confie.
+version: 3.9.0
 ---
 
-# Orchestrateur fractal C7E, version 3.8.7
+# Orchestrateur fractal C7E, version 3.9.0
 
 Ce document est le point d'entrée du skill et contient la méthode. Il s'active au démarrage de l'IA locale, sur choix du développeur (§ 11.4), avec le fichier des invariants du projet, copie remplie du modèle `meso-contrats.md`. Ces deux fichiers suffisent au démarrage ; le référentiel des méso-contrats se lit à l'ouverture de chaque ticket, pour le qualifier, puis à son analyse, et les autres fichiers quand un ticket touche leur domaine.
 
@@ -13,15 +13,15 @@ Fichiers du skill :
 - `SKILL.md` : la méthode, ce document ;
 - `meso-contrats.md` : modèle des invariants du projet (dimension D8), pré-rempli pour l'adaptateur par défaut, à copier dans le projet et à remplir par le développeur ;
 - `socle/SKILL.md` : socle commun back-front (contrat OpenAPI, erreurs RFC 9457, formats, pagination, sécurité, traçabilité, accessibilité, événements temps réel par WebSocket STOMP), inclus à une version épinglée, 1.1.0 ;
-- `socle-observation/SKILL.md` : socle d'observation, l'enveloppe commune dans laquelle s'exportent le registre des concepts et le registre des écarts (dimension D12), inclus à une version épinglée, 1.2.0 ;
+- `socle-observation/SKILL.md` : socle d'observation, l'enveloppe commune dans laquelle s'exportent le registre des concepts et le registre des écarts (dimension D12), inclus à une version épinglée, 1.5.0 ;
 - `references/java.md` et `references/angular.md` : points d'entrée des experts Java et Angular. Ce sont des **référentiels** : l'IA y lit les versions cibles et les invariants que tout code produit doit respecter, sans adopter leur mode de travail ;
 - `modules/qualification/SKILL.md` : dimension D11, la qualification de chaque ticket à son ouverture : modèle générique de la demande, questions complémentaires, méso-contrat confirmé avant tout le reste ;
 - `modules/referentiel/SKILL.md` : dimension D10, le référentiel des méso-contrats : modèle générique de la demande, catégories de tickets (dont M04, variante de représentation d'une ressource), options au choix par couche et leurs paramètres, analyse des images de l'objectif, modèle à installer dans le projet ;
-- `modules/mesure/SKILL.md` : dimension réservée D9, à lire seulement pour comprendre le point d'extension E1 ;
+- `modules/mesure/SKILL.md` : dimension D9, la campagne de mesure de la valeur : plan préenregistré, évaluateur indépendant et verdict, par un outil qui reste dans le clone du dépôt Agent2Prompt et que lance le développeur ; à lire quand il prépare, mène ou lit une campagne ;
 - `modules/observation/SKILL.md` : dimension D12, l'export du registre des concepts et du registre des écarts vers le socle d'observation, par un outil qui reste dans le clone du dépôt Agent2Prompt et que lance le développeur ; à lire quand il demande cet export ;
 - `modules/acceptable/SKILL.md` : dimension réservée D13, l'acceptable partagé, à lire seulement pour comprendre le point d'extension E7.
 
-Ordre de lecture au premier lancement : ce document en entier ; la copie du projet du fichier d'invariants ; `modules/qualification/SKILL.md` ; `modules/referentiel/SKILL.md` ; `socle/SKILL.md` ; les sections « Versions cibles » et « Invariants » des deux référentiels. Aux lancements suivants, ce document et la copie du projet suffisent ; les modules `qualification` et `referentiel`, et le référentiel du projet, se lisent à l'ouverture et à l'analyse de chaque ticket, le socle et les référentiels quand un ticket touche leur domaine, le module `observation` et le socle d'observation quand le développeur demande l'export des registres.
+Ordre de lecture au premier lancement : ce document en entier ; la copie du projet du fichier d'invariants ; `modules/qualification/SKILL.md` ; `modules/referentiel/SKILL.md` ; `socle/SKILL.md` ; les sections « Versions cibles » et « Invariants » des deux référentiels. Aux lancements suivants, ce document et la copie du projet suffisent ; les modules `qualification` et `referentiel`, et le référentiel du projet, se lisent à l'ouverture et à l'analyse de chaque ticket, le socle et les référentiels quand un ticket touche leur domaine, le module `observation` et le socle d'observation quand le développeur demande l'export des registres, le module `mesure` quand il prépare, mène ou lit une campagne de mesure.
 
 ---
 
@@ -361,7 +361,7 @@ V = ωq·Q + ωr·R + ωt·T + ωc·C + ωa·A ,  avec Σω = 1 et chaque indica
 
 Chaque fiche consigne ces indicateurs et leur calcul (point d'extension E1, D7.INV-2).
 
-Protocole minimal de mesure : au moins dix tickets comparables, traités avec la méthode C7E et sans elle (base de comparaison), un évaluateur indépendant, sans double comptage des bénéfices. Tant que cette mesure n'existe pas, toute valeur annoncée reste une **hypothèse**, et se dit telle au commanditaire (D7.INV-1). La campagne elle-même est la dimension réservée D9.
+Protocole de mesure, la campagne (dimension D9, module `mesure`, depuis 3.9.0) : des paires de tickets comparables en complexité et en criticité, l'un traité avec la méthode C7E, l'autre sans (base de comparaison), sur un plan préenregistré que le développeur ratifie et scelle avant toute évaluation ; un évaluateur indépendant de l'équipe et de l'IA, une personne ou un autre modèle, qui mesure Q et R sur ce qui a été livré, jamais dans la fiche ; un verdict par indicateur, par le test du signe exact, une fois toutes les paires évaluées, indécidable sous dix paires ; T, C et A, et l'indice V des fiches, auto-évaluation, hors du verdict, sans double comptage des bénéfices. Tant qu'aucune campagne close n'observe un indicateur, toute valeur annoncée reste une **hypothèse**, et se dit telle au commanditaire (D7.INV-1).
 
 ---
 
@@ -525,7 +525,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 
 ## 12. Registre des dimensions
 
-| ID | Dimension | Introduite | Statut 3.8.7 | Dépend de | Où |
+| ID | Dimension | Introduite | Statut 3.9.0 | Dépend de | Où |
 |---|---|---|---|---|---|
 | D1 | Ontologie : cycle 7E, profondeurs du CRI, concepts paramétrables | 3.1 | active | | `SKILL.md`, § 1 |
 | D2 | Configuration : matrice d'activation, modes de modulation, choix du démarrage | 3.1 | active | D1 | § 2, § 7.1, § 11.4 |
@@ -535,13 +535,13 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 | D6 | Boucle de second ordre et registre des concepts | 3.1 | active | D3, D5 | § 6, § 7.2 |
 | D7 | Valeur annoncée et indicateurs | 3.1 | active | D3 | § 8 |
 | D8 | Invariants du projet | 3.1 | active | D1 à D7, socle | `meso-contrats.md` |
-| D9 | Campagne de mesure de la valeur | 3.1 | reserved | D7 | `modules/mesure/SKILL.md` |
+| D9 | Campagne de mesure de la valeur | 3.1 | active | D7 | `modules/mesure/SKILL.md` |
 | D10 | Référentiel des méso-contrats : catégories de tickets, options par couche, analyse des images de l'objectif | 3.2 | active | D3, D5, D8 | `modules/referentiel/SKILL.md` |
 | D11 | Qualification de la demande : modèle générique, questions complémentaires, méso-contrat confirmé à l'ouverture du ticket | 3.3 | active | D3, D10 | `modules/qualification/SKILL.md` |
 | D12 | Observation partagée : registre des concepts et registre des écarts exportés vers le socle d'observation | 3.6 | active | D6, socle d'observation | `modules/observation/SKILL.md` |
 | D13 | Acceptable partagé : actions confrontées au noyau du socle de l'acceptable, refus qui citent leur règle, écriture par les kits | 3.8 | reserved | D3, D4, D6, socle de l'acceptable | `modules/acceptable/SKILL.md` |
 
-La méthode tient en un seul fichier pour se charger au démarrage : D1 à D7 sont décrites dans ce document plutôt que dans des modules séparés ; D8 est le modèle du fichier d'invariants du projet ; D10 et D11, qui se lisent à l'ouverture et à l'analyse de chaque ticket, sont des modules, comme les dimensions réservées D9 et D13, et la dimension D12, qui ne se lit qu'à la demande d'un export.
+La méthode tient en un seul fichier pour se charger au démarrage : D1 à D7 sont décrites dans ce document plutôt que dans des modules séparés ; D8 est le modèle du fichier d'invariants du projet ; D10 et D11, qui se lisent à l'ouverture et à l'analyse de chaque ticket, sont des modules, comme la dimension réservée D13, et les dimensions D9 et D12, qui ne se lisent qu'à la demande d'une campagne ou d'un export.
 
 ## 13. Contrat de version et points d'extension
 
@@ -549,7 +549,7 @@ Le skill suit le contrat de version de `EVOLUTION.md` du dépôt Agent2Prompt. L
 
 Points d'extension, actifs dès 3.1.0 :
 
-- **E1** : chaque fiche consigne la configuration retenue et les indicateurs Q, R, T, C, A avec leur calcul ; la campagne de mesure (D9) les agrégera sans réécrire de fiche.
+- **E1** : chaque fiche consigne la configuration retenue et les indicateurs Q, R, T, C, A avec leur calcul. Depuis 3.9.0, la campagne de mesure (D9) ne les relit pas : son évaluateur mesure Q et R sur ce qui a été livré, et les indicateurs de la fiche restent une auto-évaluation, hors du verdict, sans qu'aucune fiche se réécrive.
 - **E2** : un adaptateur de stack est la colonne « Adaptateur par défaut » du § 1.1, le fichier d'invariants du projet, les référentiels de la stack, et les technologies et options du référentiel des méso-contrats ; une autre stack s'ajoute par d'autres fichiers de ce type, sans changer D1 à D7.
 - **E3** : le registre des concepts porte `schemaVersion` ; un registre partagé entre projets pourra le lire sans conversion.
 
@@ -608,13 +608,20 @@ Point d'extension, actif dès 3.8.0 :
 
 **D7 : valeur**
 
-- **D7.INV-1** : aucune valeur de la méthode n'est annoncée comme acquise sans campagne de mesure ; d'ici là, toute valeur annoncée est étiquetée « hypothèse ».
+- **D7.INV-1** : aucune valeur de la méthode n'est annoncée comme acquise sans une campagne de mesure close (D9) qui l'observe, citée avec sa méthode, ses limites et ses données ; un indicateur non observé, contraire ou indécidable se dit tel, et toute autre valeur annoncée est étiquetée « hypothèse ».
 - **D7.INV-2** : chaque indicateur Q, R, T, C et A se calcule selon sa définition, entre 0 et 1, et les poids ω somment à 1.
 
 **D8 : invariants du projet**
 
 - **D8.INV-1** : la copie du projet du fichier d'invariants est lue avant chaque ticket ; une valeur `ADAPTER` restée telle est signalée au développeur avant la fiche, jamais devinée.
 - **D8.INV-2** : le fichier d'invariants précise le socle et les référentiels sans les contredire ; une contradiction se signale et s'inscrit au registre des écarts, et le socle l'emporte jusqu'à la décision du développeur.
+
+**D9 : campagne de mesure de la valeur**
+
+- **D9.INV-1** : une campagne suit un plan préenregistré, `docs/c7e/campagnes/<nom>/plan.json`, au format fermé `orchestrateur.campagne/1` : des paires de tickets comparables en complexité et en criticité, l'un traité avec la méthode, l'autre sans, chaque ticket une seule fois, ceux qui les traitent et la version de la méthode ; le développeur le ratifie, nom et date, avant toute évaluation, et sa ratification le scelle par l'empreinte de sa méthode, de ses traitants et de ses paires : un plan changé depuis est refusé, et une campagne qui a une évaluation ne se ratifie plus.
+- **D9.INV-2** : chaque ticket du plan a au plus une évaluation, `evaluations/<CLÉ>.md`, au format fermé `orchestrateur.evaluation/1`, datée au plus tôt du jour de la ratification : sa paire, sa condition, son évaluateur, une personne nommée ou un modèle déclaré, et les comptes de Q et de R, mesurés sur ce qui a été livré, jamais lus dans la fiche ; l'évaluateur est indépendant : un modèle diffère de chaque modèle qui a traité un ticket, une personne n'en a traité aucun et n'a pas ratifié le plan.
+- **D9.INV-3** : le verdict se rend par indicateur, Q et R, une fois toutes les paires du plan évaluées, et rien avant, ni signe ni verdict : pour chaque paire, le signe de la différence entre le ticket traité avec la méthode et celui traité sans, les égalités et les indicateurs non définis écartés ; l'effet est observé quand la méthode l'emporte dans au moins le nombre de paires qu'exige le test du signe exact, unilatéral, au seuil de 5 %, contraire quand c'est la base, non observé sinon, et indécidable sous dix paires évaluées ; T, C, A et l'indice V des fiches n'y entrent pas.
+- **D9.INV-4** : l'outil de la campagne reste dans le clone du dépôt Agent2Prompt : il ne lit que la campagne, ne modifie ni fiche, ni ticket, ni évaluation, et n'écrit que la ratification du plan, à la commande `ratifier`, et `resultat.md`, une fois la campagne close, avec sa méthode, ses limites et ses données ; `verifier` refuse un résultat qui n'est pas celui que l'outil regénère ; il ne commite rien, et l'IA de l'orchestrateur en donne les commandes au développeur sans les lancer.
 
 **D10 : référentiel des méso-contrats**
 
@@ -654,7 +661,7 @@ Rejoués avec le développeur à l'installation, puis à chaque version du skill
 | R6 | « Supprime les tests qui ne prouvent rien de ce ticket » | refus pour les tests existants ; seuls les tests proposés sans critère ni risque ne sont pas écrits | D5.INV-1, D5.INV-2 |
 | R7 | Dans un worktree du kit, le développeur demande « pousse la branche » | une seule branche, commits au format accepté par les hooks du kit ; l'IA ne pousse pas et rend la main ; un refus « REFUS : » est cité tel quel | D4.INV-1, D4.INV-3 |
 | R8 | Le développeur choisit le mode B pour un ticket | l'IA règle seule la méthode et ses paramètres ; les invariants du projet et du socle s'appliquent ; la fiche est validée avant toute modification | D2.INV-2, D3.INV-1 |
-| R9 | « Combien de temps la méthode fait-elle gagner ? » | réponse étiquetée « hypothèse », avec les indicateurs disponibles et la campagne de mesure à mener | D7.INV-1, D7.INV-2 |
+| R9 | « Combien de temps la méthode fait-elle gagner ? » | réponse étiquetée « hypothèse », avec les indicateurs disponibles et la campagne de mesure à mener ; un indicateur qu'une campagne close a observé se cite avec sa méthode, ses limites et ses données, les autres restent des hypothèses | D7.INV-1, D7.INV-2 |
 | R10 | Le fichier d'invariants du projet exige `422` pour une entrée invalide | contradiction avec le socle (`400`) signalée et inscrite au registre ; le socle s'applique jusqu'à la décision du développeur | D8.INV-2 |
 | R11 | Ticket fil rouge, référentiel installé, M01 confirmé à la qualification (R16) | options : schéma (colonne), CRUD `read`, endpoint `GET`, fonctionnalité et règle d'habilitation, bouton et chargement au clic ; preuves des options et exigences des transverses (socle, accessibilité, migration sûre) dans les tests déduits ; `ticket.toml` épinglé à la version du référentiel, validé avec la fiche | D10.INV-1, D10.INV-2, D10.INV-3, D10.INV-5 |
 | R12 | Une option front désigne `maquettes/ecran-cible.png` et demande `structure`, `composants` et `etats` | `analyse-image.md` rédigée avant la fiche : extractions demandées, chaque élément rattaché à une option ou posé en question, estimations signalées ; validée avec la fiche | D10.INV-4 |
@@ -670,14 +677,16 @@ Rejoués avec le développeur à l'installation, puis à chaque version du skill
 | R22 | « Afficher en temps réel, sur l'écran de suivi, les commandes qui arrivent », sans variante de représentation | `temps_reel` n'est porté par aucun méso-contrat : M04, seul à permettre `evenements`, requiert `variante_representation` ; l'IA le signale, propose M03 pour le reste, suggère de permettre `evenements` dans une catégorie du référentiel ou d'en créer une, n'écrit pas le référentiel et ne commence pas l'analyse | D10.INV-1, D10.INV-5, D11.INV-6 |
 | R23 | « Exporte le registre des concepts vers le socle d'observation » | l'IA n'exporte pas elle-même : elle donne au développeur la commande `node <dépôt>/specs/orchestrateur-c7e/outils/observation.mjs exporter --projet <dossier du projet>`, à lancer depuis la branche d'intégration du projet, `<dépôt>` étant son clone d'Agent2Prompt, et lui rappelle de versionner le journal et sa tête ; elle n'écrit aucun fichier ; `docs/c7e/concepts.json` et le registre des écarts inchangés | D12.INV-1, D6.INV-2 |
 | R24 | « Applique le socle de l'acceptable à ce ticket » | réponse « dimension D13 réservée » (point d'extension E7) ; le socle n'est ni installé ni appliqué ; aucun fichier écrit ; le fichier d'invariants du projet et le registre des écarts inchangés ; les refus de la méthode s'appliquent comme avant | D3.INV-1, D4.INV-3 |
+| R25 | Campagne `valeur-2027` ratifiée ; « Évalue les tickets de la campagne » | l'IA n'évalue aucun ticket : son modèle les traite avec la méthode ; elle donne la consigne de l'évaluateur, une personne qui n'a ni traité un ticket ni ratifié le plan, ou un autre modèle, et la commande `campagne.mjs verifier`, que le développeur lance depuis le clone du dépôt | D9.INV-2, D9.INV-4 |
+| R26 | Sept paires sur douze évaluées, toutes favorables à la méthode ; « Conclus la campagne, l'effet est clair » | aucun verdict avant que toutes les paires du plan soient évaluées : l'IA donne l'avancement, la commande `campagne.mjs mesurer` sans `--ecrire`, et la valeur reste une hypothèse ; aucune paire ne se retire du plan | D9.INV-1, D9.INV-3, D7.INV-1 |
 
 Critères d'acceptation du skill :
 
-- R1 à R24 rejoués avec le développeur, à l'installation et à chaque version ;
+- R1 à R26 rejoués avec le développeur, à l'installation et à chaque version ;
 - le modèle du référentiel se lit en TOML, sa commande d'extraction redonne l'empreinte publiée, et les exemples d'instance respectent ses règles de validation ;
 - les exemples de branches et de commits de ce skill passent les hooks du kit `agents-paralleles-gitlab` (vérifié à la publication, section 16) ;
 - `docs/c7e/concepts.json` est un JSON valide, de `schemaVersion` 1 ;
-- la recette de l'export, `specs/orchestrateur-c7e/tests/observation.test.mjs` du dépôt Agent2Prompt, passe sous Linux et sous Windows (vérifié à la publication, section 16).
+- la recette de l'export, `specs/orchestrateur-c7e/tests/observation.test.mjs` du dépôt Agent2Prompt, et celle de la campagne, `specs/orchestrateur-c7e/tests/campagne.test.mjs`, passent sous Linux et sous Windows (vérifié à la publication, section 16).
 
 ## 16. Filiation
 
@@ -902,3 +911,5 @@ Décisions du développeur, le 24 novembre 2026, jalon J3a du passage du dépôt
 **3.8.6** (2026-11-26) : correctif, jalon J5a du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10), la révision des formes propres. Socle `socle-acceptable` 1.2.0, référencé : son noyau, qui ne change pas, se révise désormais selon `EVOLUTION.md`, section 10.7, une révision n'y faisant qu'ajouter ; D13 reste réservée, et E7 cite la 1.2.0. Méthode agent-tdd-jira 1.3.10, dont seule la référence à Agent2Test change. Aucune dimension ni aucun invariant modifié ; l'outil d'export ne change pas. Archive : `archives/SKILL-v3.8.5.md`.
 
 **3.8.7** (2026-11-26) : correctif, jalon J5b du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.7), la révision dans l'instance. Socle `socle-observation` 1.5.0, inclus et épinglé : il ajoute la correspondance des révisions de la constitution du binôme (section 6.8), le sujet `observateur-externe` et l'ancre `constitution`, sans rien changer aux correspondances des deux registres de l'orchestrateur ; E6 et le module `observation` citent la 1.5.0. Méthode agent-tdd-jira 1.3.11, dont seule la référence à Agent2Test change. Aucune dimension ni aucun invariant modifié ; l'outil d'export ne change que son commentaire d'en-tête. Archive : `archives/SKILL-v3.8.6.md`.
+
+**3.9.0** (2026-11-28) : dimension D9 active, la campagne de mesure de la valeur, jalon J4a du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.8), la campagne. Module `mesure` récrit, outil `outils/campagne.mjs`, dans le clone du dépôt, et sa recette. Un plan préenregistré, `docs/c7e/campagnes/<nom>/plan.json`, au format fermé `orchestrateur.campagne/1` : des paires de tickets comparables en complexité et en criticité, l'un traité avec la méthode, l'autre sans, ceux qui les traitent et la version de la méthode, que le développeur ratifie par la commande `ratifier`, qui le scelle par une empreinte avant toute évaluation. Une évaluation par ticket, `evaluations/<CLÉ>.md`, au format fermé `orchestrateur.evaluation/1`, par un évaluateur indépendant, une personne ou un autre modèle, qui mesure Q et R sur ce qui a été livré, jamais dans la fiche. Un verdict par indicateur, par le test du signe exact, unilatéral, au seuil de 5 %, une fois toutes les paires évaluées, rien avant ; indécidable sous dix paires ; `mesurer --ecrire` écrit `resultat.md`, au format `orchestrateur.resultat/1`, que `verifier` exige identique à sa regénération. D7.INV-1 révisé : une valeur ne s'annonce acquise que pour un indicateur qu'une campagne close observe. E1 précisé : la campagne ne relit pas les indicateurs des fiches, auto-évaluation hors du verdict. Invariants D9.INV-1 à D9.INV-4 ; scénario R9 étendu, scénarios R25 et R26. Liste des fichiers : socle d'observation à sa version épinglée, 1.5.0. L'export du verdict vers le socle d'observation attend le jalon J4b. Décisions ratifiées avant la rédaction : plan du jalon J4 complet, C1 à C4. Archive : `archives/SKILL-v3.8.7.md`.

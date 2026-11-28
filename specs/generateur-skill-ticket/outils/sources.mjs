@@ -58,6 +58,14 @@ export function resoudre({ from, version }) {
 /** Lignes d'invariants d'un point d'entrée (`- **Dn.INV-m** : …`), mot pour mot, dans leur ordre. */
 export const lignesInvariants = (texte) => [...texte.matchAll(LIGNE_INVARIANT)].map((m) => m[0]);
 export const idInvariant = (ligne) => /\*\*(D\d+\.INV-\d+)\*\*/.exec(ligne)?.[1];
+/**
+ * Dimensions de l'orchestrateur hors de la résolution d'un ticket : sa campagne de mesure (D9) et l'export de ses
+ * registres (D12). Depuis 1.6.0, un skill de ticket n'en recopie pas les invariants : ils restent dans l'orchestrateur.
+ */
+export const HORS_RESOLUTION = ['D9', 'D12'];
+export const HORS_RESOLUTION_DEPUIS = '1.6.0';
+/** Les invariants de l'orchestrateur qu'un skill de ticket recopie : tous, sauf ceux des dimensions hors de la résolution d'un ticket. */
+export const invariantsHerites = (texte) => lignesInvariants(texte).filter((l) => !HORS_RESOLUTION.includes(idInvariant(l).split('.')[0]));
 
 /**
  * Section numérotée d'un document Markdown (`## 2. …`, `### 5.1 …`), titre compris, jusqu'au titre
@@ -233,7 +241,7 @@ export function chargerSources({ invariantsProjet } = {}) {
   const generateur = JSON.parse(lireTexte(join(RACINE_DEPOT, GENERATEUR, 'manifest.json')));
   return {
     generateur: { nom: generateur.name, version: generateur.version },
-    orchestrateur: { from, version: manifeste.version, texte, invariants: lignesInvariants(texte), slots: tableSlots(texte) },
+    orchestrateur: { from, version: manifeste.version, texte, invariants: invariantsHerites(texte), slots: tableSlots(texte) },
     optionsSlots: tableOptionsSlots(lireTexte(MODULE_REFERENTIEL)),
     socle: partage('socle/SKILL.md'),
     experts: { java: partage('references/java.md'), angular: partage('references/angular.md') },

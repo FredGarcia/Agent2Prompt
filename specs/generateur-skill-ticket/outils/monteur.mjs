@@ -15,7 +15,7 @@ import { lireToml } from './toml.mjs';
 import { chargerReferentiel } from './referentiel.mjs';
 import { chargerArbre, verifierArbre } from './arbre.mjs';
 import { FABRIQUES, VERSION_SKILL, controlerModeles, couchesDuTicket, nomSkill, sha256 } from './fabrique.mjs';
-import { BOITE, blocDeCode, chargerProjet, chargerSources, extraireSection, idInvariant, lignesInvariants, resoudre } from './sources.mjs';
+import { BOITE, HORS_RESOLUTION_DEPUIS, blocDeCode, chargerProjet, chargerSources, extraireSection, idInvariant, invariantsHerites, lignesInvariants, resoudre } from './sources.mjs';
 
 export const DOSSIER_TRANSMISSIONS = 'transmissions';
 const DEFINITION = /\*\*((?:D|SC)\d+\.INV-\d+)\*\*/g;
@@ -119,7 +119,8 @@ export function verifierHeritage(fichiers, { projet } = {}) {
     }
     const origine = `${h.from}${h.version ? ` ${h.version}` : ''}`;
     if (h.invariants !== undefined) {
-      const lignes = lignesInvariants(source);
+      // Depuis 1.6.0, sans les invariants des dimensions de l'orchestrateur hors de la résolution d'un ticket ; avant, tous.
+      const lignes = exigeDans({ depuis: HORS_RESOLUTION_DEPUIS }, t.genere_par) ? invariantsHerites(source) : lignesInvariants(source);
       const presentes = new Set(contenu.split('\n'));
       for (const l of lignes) if (!presentes.has(l)) erreurs.push(`invariant omis ou altéré : ${idInvariant(l)} (${origine})`);
       if (h.invariants !== lignes.length) erreurs.push(`${h.path} : ${h.invariants} invariants déclarés, ${lignes.length} dans ${origine}`);

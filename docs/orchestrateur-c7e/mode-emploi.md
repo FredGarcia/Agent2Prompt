@@ -1,6 +1,6 @@
 # Mode d'emploi : lancer l'orchestrateur C7E dans Gemini CLI
 
-Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.8.7 dans un projet et la fait appeler au démarrage de l'IA locale, Gemini CLI. Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
+Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.9.0 dans un projet et la fait appeler au démarrage de l'IA locale, Gemini CLI. Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
 
 | Chargement | Le choix se fait | Au démarrage, le contexte contient |
 |---|---|---|
@@ -17,7 +17,7 @@ Une fois l'orchestrateur choisi, chaque ticket est d'abord **qualifié**, à son
 
 - Gemini CLI, lancé à la racine du projet.
 - Pour le chargement au choix, la prise en charge des skills : la commande `/skills list` doit répondre.
-- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs`. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.8.7.md`](../../transmissions/orchestrateur-c7e-3.8.7.md).
+- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs`. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.9.0.md`](../../transmissions/orchestrateur-c7e-3.9.0.md).
 - Node 20 ou plus récent, pour l'installateur et pour extraire le référentiel, et `sha256sum`, fourni par Git Bash sous Windows, pour vérifier les fichiers.
 
 Deux dépôts interviennent :
@@ -112,7 +112,7 @@ Tous ces fichiers sont versionnés avec le projet, images comprises : une comman
    ```
 
 2. Si ce fichier ne s'appelle pas `GEMINI.md`, le déclarer dans `.gemini/settings.json` (voir § 6).
-3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.8.7 ».
+3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.9.0 ».
 
 Les lignes `@` ne sont développées que dans un fichier de contexte. Si le fichier est envoyé comme message, l'IA ne voit que le texte des lignes, sans le contenu des fichiers. Le référentiel n'est pas importé : l'IA le lit à l'analyse de chaque ticket.
 
@@ -240,6 +240,29 @@ node <dépôt>/specs/orchestrateur-c7e/outils/observation.mjs etat
 ```
 
 `exporter` lit l'historique Git de `docs/c7e/concepts.json` et les lignes décidées de `docs/c7e/registre-ecarts.md`, sans rien modifier, et ajoute au journal `docs/c7e/observations-orchestrateur-c7e.jsonl` et à sa tête ce qui est nouveau ; versionnez-les avec le projet. Une entrée proposée par un commit `[É7-C7E]` sort au niveau N2 ; une ligne sans décision attend. Le sel de l'instance est celui du répertoire Git commun du projet, partagé avec l'export du générateur de skills de ticket : jamais versionné, affiché ni exporté. `verifier` contrôle le journal ; `etat` le résume.
+
+### Mener une campagne de mesure de la valeur
+
+La valeur de la méthode reste une hypothèse tant qu'une campagne ne l'a pas mesurée (module `mesure` du skill). Une campagne compare des paires de tickets comparables en complexité et en criticité, l'un traité avec la méthode, l'autre sans, dans `docs/c7e/campagnes/<nom>/` du projet :
+
+1. Écrire le plan, `plan.json` : les paires, ceux qui traitent les tickets, personnes ou modèles, et la version de la méthode.
+2. Le ratifier avant toute évaluation ; la commande le scelle par une empreinte, et le plan ne change plus :
+
+   ```bash
+   node <dépôt>/specs/orchestrateur-c7e/outils/campagne.mjs ratifier --campagne <nom> --par "<votre nom>" --projet .
+   ```
+
+3. Traiter les tickets ; puis faire évaluer chacun par un évaluateur indépendant : une personne qui n'a traité aucun ticket ni ratifié le plan, ou un autre modèle que ceux qui les ont traités. Il écrit `evaluations/<CLÉ>.md`, au format `orchestrateur.evaluation/1`, et mesure Q et R sur ce qui a été livré, sans lire la fiche.
+4. Contrôler, puis mesurer :
+
+   ```bash
+   node <dépôt>/specs/orchestrateur-c7e/outils/campagne.mjs verifier --projet .
+   node <dépôt>/specs/orchestrateur-c7e/outils/campagne.mjs mesurer --campagne <nom> --projet .
+   ```
+
+   Tant qu'une paire attend son évaluation, `mesurer` ne donne que l'avancement. Ensuite, il rend un verdict pour Q et pour R, par le test du signe : effet observé, non observé ou contraire, et indécidable sous dix paires évaluées. `--ecrire` écrit `resultat.md`, avec sa méthode, ses limites et ses données ; versionnez la campagne entière avec le projet.
+
+L'IA prépare le plan avec vous et vous donne ces commandes ; elle n'évalue aucun ticket de la campagne et n'annonce comme acquise que la valeur qu'une campagne close a observée.
 
 ## 9. Limites connues
 

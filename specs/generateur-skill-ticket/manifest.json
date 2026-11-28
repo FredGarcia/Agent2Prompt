@@ -1,6 +1,6 @@
 {
   "name": "generateur-skill-ticket",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "specSchema": 1,
   "language": "fr",
   "description": "Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tickets, produit pour chaque nœud un skill assemblé depuis le référentiel des méso-contrats, l'installe et le lance dans Gemini CLI ; chaque skill s'observe dans un champ partagé, et chaque niveau voit le ticket augmenté ; l'observateur d'ordre 3 peut juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt.",
@@ -9,7 +9,7 @@
     { "path": "socle-observation/SKILL.md", "from": "specs/socle-observation/SKILL.md", "version": "1.5.0" }
   ],
   "references": [
-    { "name": "orchestrateur-c7e", "version": "3.8.7" },
+    { "name": "orchestrateur-c7e", "version": "3.9.0" },
     { "name": "socle-back-front", "version": "1.1.0" },
     { "name": "socle-observation", "version": "1.5.0" },
     { "name": "socle-acceptable", "version": "1.2.0" },
@@ -49,6 +49,7 @@
     { "version": "1.4.4", "file": "archives/SKILL-v1.4.4.md" },
     { "version": "1.4.5", "file": "archives/SKILL-v1.4.5.md" },
     { "version": "1.4.6", "file": "archives/SKILL-v1.4.6.md" },
-    { "version": "1.4.7", "file": "archives/SKILL-v1.4.7.md" }
+    { "version": "1.4.7", "file": "archives/SKILL-v1.4.7.md" },
+    { "version": "1.5.0", "file": "archives/SKILL-v1.5.0.md" }
   ]
 }

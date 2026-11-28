@@ -8,11 +8,11 @@ Mesure statique et déterministe (generateur-skill-ticket, critère P7), produit
 
 | Borne | Taille |
 |---|---|
-| à l'activation | 107 744 car., 26 936 tokens |
-| au plus | 264 033 car., 66 009 tokens |
+| à l'activation | 113 724 car., 28 431 tokens |
+| au plus | 270 013 car., 67 504 tokens |
 
-- `orchestrateur-c7e : nom et description` : 1 227 car., chargés au démarrage de Gemini CLI
-- `orchestrateur-c7e/SKILL.md` : 106 517 car., corps du skill, à son activation
+- `orchestrateur-c7e : nom et description` : 1 330 car., chargés au démarrage de Gemini CLI
+- `orchestrateur-c7e/SKILL.md` : 112 394 car., corps du skill, à son activation
 - `projet/docs/c7e/meso-contrats.md` : 15 638 car., copie du projet du fichier d'invariants, lue au démarrage
 - `orchestrateur-c7e/modules/qualification/SKILL.md` : 19 330 car., lu à l'ouverture et à l'analyse de chaque ticket
 - `orchestrateur-c7e/modules/referentiel/SKILL.md` : 45 516 car., lu à l'ouverture et à l'analyse de chaque ticket
@@ -26,7 +26,7 @@ Mesure statique et déterministe (generateur-skill-ticket, critère P7), produit
 
 | Feuille | Session, activation | Session, au plus | Plus grand contexte | Somme des contextes |
 |---|---|---|---|---|
-| ABCDE-3512 | 6 433 tokens, 24 % | 29 497 tokens, 45 % | 29 497 tokens, 45 % | 144 850 tokens, 219 % |
+| ABCDE-3512 | 6 433 tokens, 23 % | 29 311 tokens, 43 % | 29 311 tokens, 43 % | 143 763 tokens, 213 % |
 
 Les pourcentages rapportent chaque taille à celle du point d'entrée de l'orchestrateur, à la même borne pour l'activation, au plus pour le reste. La somme réunit les contextes qui travaillent pour la feuille : sa session, ses agents de couche, ses sous-agents de rôle.
 
@@ -34,21 +34,21 @@ Les pourcentages rapportent chaque taille à celle du point d'entrée de l'orche
 
 | Mesure | Au plus |
 |---|---|
-| plus grand contexte de l'arbre, session du skill ticket-abcde-3512 | 29 497 tokens, 45 % |
-| somme des 10 contextes du nœud et des observateurs | 161 828 tokens, 245 % |
+| plus grand contexte de l'arbre, session du skill ticket-abcde-3512 | 29 311 tokens, 43 % |
+| somme des 10 contextes du nœud et des observateurs | 160 969 tokens, 238 % |
 
 Aucun contexte de l'arbre ne charge plus que le pourcentage du plus grand ; la somme dit ce que l'arbre lit en tout, quand chaque contexte relit ce qu'il lui faut, au plus.
 
 ## Relectures
 
-Sur la somme des contextes de l'arbre, 71 832 tokens (44 %) viennent de fichiers lus dans plusieurs contextes ; lus une seule fois chacun, les fichiers de l'arbre feraient 89 996 tokens, 136 % du point d'entrée de l'orchestrateur.
+Sur la somme des contextes de l'arbre, 71 160 tokens (44 %) viennent de fichiers lus dans plusieurs contextes ; lus une seule fois chacun, les fichiers de l'arbre feraient 89 810 tokens, 133 % du point d'entrée de l'orchestrateur.
 
 | Fichier | Contextes qui le lisent | Relu, au plus |
 |---|---|---|
 | `projet/docs/c7e/meso-contrats.md` | 4 | 11 729 tokens |
-| `ticket-abcde-3512/modules/invariants/SKILL.md` | 4 | 9 774 tokens |
 | `ticket-abcde-3512/socle/SKILL.md` | 3 | 9 295 tokens |
-| `ticket-abcde-3512/modules/methode/SKILL.md` | 3 | 6 930 tokens |
+| `ticket-abcde-3512/modules/invariants/SKILL.md` | 4 | 8 874 tokens |
+| `ticket-abcde-3512/modules/methode/SKILL.md` | 3 | 7 158 tokens |
 | `ticket-abcde-3512/references/java.md` | 3 | 6 866 tokens |
 | `ticket-abcde-3512/ticket.toml` | 6 | 5 898 tokens |
 | `ticket-abcde-3512/modules/champ/SKILL.md` | 3 | 4 801 tokens |
@@ -66,8 +66,8 @@ Invoqués par le skill d'un nœud quand le champ attend une observation d'ordre 
 
 | Contexte | À l'activation | Au plus |
 |---|---|---|
-| observateur ticket-abcde-3512-observateur-2 | 2 993 car., 749 tokens | 34 056 car., 8 514 tokens |
-| observateur ticket-abcde-3512-observateur-3 | 2 794 car., 699 tokens | 33 857 car., 8 465 tokens |
+| observateur ticket-abcde-3512-observateur-2 | 2 993 car., 749 tokens | 34 512 car., 8 628 tokens |
+| observateur ticket-abcde-3512-observateur-3 | 2 794 car., 699 tokens | 34 313 car., 8 579 tokens |
 
 ## Détail par nœud
 
@@ -75,10 +75,10 @@ Invoqués par le skill d'un nœud quand le champ attend une observation d'ordre 
 
 | Contexte | À l'activation | Au plus |
 |---|---|---|
-| session du skill ticket-abcde-3512 | 25 731 car., 6 433 tokens | 117 988 car., 29 497 tokens |
-| agent ticket-abcde-3512-persistance | 4 694 car., 1 174 tokens | 86 734 car., 21 684 tokens |
-| agent ticket-abcde-3512-back | 4 835 car., 1 209 tokens | 87 202 car., 21 801 tokens |
-| agent ticket-abcde-3512-front | 5 201 car., 1 301 tokens | 88 888 car., 22 222 tokens |
+| session du skill ticket-abcde-3512 | 25 731 car., 6 433 tokens | 117 243 car., 29 311 tokens |
+| agent ticket-abcde-3512-persistance | 4 694 car., 1 174 tokens | 85 533 car., 21 384 tokens |
+| agent ticket-abcde-3512-back | 4 835 car., 1 209 tokens | 86 001 car., 21 501 tokens |
+| agent ticket-abcde-3512-front | 5 201 car., 1 301 tokens | 87 687 car., 21 922 tokens |
 | sous-agent ticket-abcde-3512-redacteur | 2 832 car., 708 tokens | 96 612 car., 24 153 tokens |
 | sous-agent ticket-abcde-3512-analyste | 1 890 car., 473 tokens | 23 193 car., 5 799 tokens |
 | sous-agent ticket-abcde-3512-relecteur | 1 714 car., 429 tokens | 38 424 car., 9 606 tokens |
@@ -92,10 +92,10 @@ Lu par session du skill ticket-abcde-3512 :
 - `ticket-abcde-3512/modules/vue/SKILL.md` : 5 270 car., modules `vue` et `champ` du skill racine
 - `ticket-abcde-3512/modules/champ/SKILL.md` : 9 601 car., modules `vue` et `champ` du skill racine
 - `ticket-abcde-3512/modules/documents/SKILL.md` : 7 169 car., module `documents`
-- `ticket-abcde-3512/modules/methode/SKILL.md` : 13 859 car., module `methode`
+- `ticket-abcde-3512/modules/methode/SKILL.md` : 14 315 car., module `methode`
 - `ticket-abcde-3512/modules/recette/SKILL.md` : 4 368 car., module `recette`
 - `ticket-abcde-3512/modules/kits/SKILL.md` : 7 830 car., module `kits`
-- `ticket-abcde-3512/modules/invariants/SKILL.md` : 13 032 car., module `invariants`
+- `ticket-abcde-3512/modules/invariants/SKILL.md` : 11 831 car., module `invariants`
 - `projet/docs/c7e/meso-contrats.md` : 15 638 car., `docs/c7e/meso-contrats.md`
 - `ticket-abcde-3512/ticket.toml` : 4 718 car., `ticket.toml`
 - `ticket-abcde-3512/references/agent-tdd-jira/tracabilite.md` : 6 697 car., `references/agent-tdd-jira/tracabilite.md`
@@ -110,7 +110,7 @@ Lu par agent ticket-abcde-3512-persistance :
 - `ticket-abcde-3512/modules/option-persistance-schema/SKILL.md` : 1 013 car., `.gemini/skills/ticket-abcde-3512/modules/option-persistance-schema/SKILL.md`
 - `ticket-abcde-3512/modules/option-persistance-crud/SKILL.md` : 1 251 car., `.gemini/skills/ticket-abcde-3512/modules/option-persistance-crud/SKILL.md`
 - `ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md` : 7 359 car., `.gemini/skills/ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md`
-- `ticket-abcde-3512/modules/invariants/SKILL.md` : 13 032 car., `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md`
+- `ticket-abcde-3512/modules/invariants/SKILL.md` : 11 831 car., `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md`
 - `ticket-abcde-3512/socle/SKILL.md` : 18 589 car., `.gemini/skills/ticket-abcde-3512/socle/SKILL.md`
 - `ticket-abcde-3512/references/java.md` : 13 731 car., `.gemini/skills/ticket-abcde-3512/references/java.md`
 - `projet/docs/c7e/meso-contrats.md` : 15 638 car., copie du projet du fichier d'invariants
@@ -125,7 +125,7 @@ Lu par agent ticket-abcde-3512-back :
 - `ticket-abcde-3512/modules/option-backend-fonctionnalites/SKILL.md` : 746 car., `.gemini/skills/ticket-abcde-3512/modules/option-backend-fonctionnalites/SKILL.md`
 - `ticket-abcde-3512/modules/option-backend-endpoints/SKILL.md` : 965 car., `.gemini/skills/ticket-abcde-3512/modules/option-backend-endpoints/SKILL.md`
 - `ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md` : 7 359 car., `.gemini/skills/ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md`
-- `ticket-abcde-3512/modules/invariants/SKILL.md` : 13 032 car., `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md`
+- `ticket-abcde-3512/modules/invariants/SKILL.md` : 11 831 car., `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md`
 - `ticket-abcde-3512/socle/SKILL.md` : 18 589 car., `.gemini/skills/ticket-abcde-3512/socle/SKILL.md`
 - `ticket-abcde-3512/references/java.md` : 13 731 car., `.gemini/skills/ticket-abcde-3512/references/java.md`
 - `projet/docs/c7e/meso-contrats.md` : 15 638 car., copie du projet du fichier d'invariants
@@ -139,7 +139,7 @@ Lu par agent ticket-abcde-3512-front :
 - `ticket-abcde-3512/modules/option-frontend-elements_graphiques/SKILL.md` : 1 842 car., `.gemini/skills/ticket-abcde-3512/modules/option-frontend-elements_graphiques/SKILL.md`
 - `ticket-abcde-3512/modules/option-frontend-fonctionnalites/SKILL.md` : 1 885 car., `.gemini/skills/ticket-abcde-3512/modules/option-frontend-fonctionnalites/SKILL.md`
 - `ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md` : 7 359 car., `.gemini/skills/ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md`
-- `ticket-abcde-3512/modules/invariants/SKILL.md` : 13 032 car., `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md`
+- `ticket-abcde-3512/modules/invariants/SKILL.md` : 11 831 car., `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md`
 - `ticket-abcde-3512/socle/SKILL.md` : 18 589 car., `.gemini/skills/ticket-abcde-3512/socle/SKILL.md`
 - `ticket-abcde-3512/references/angular.md` : 13 915 car., `.gemini/skills/ticket-abcde-3512/references/angular.md`
 - `projet/docs/c7e/meso-contrats.md` : 15 638 car., copie du projet du fichier d'invariants
@@ -183,7 +183,7 @@ Lu par observateur ticket-abcde-3512-observateur-2 :
 - `ticket-abcde-3512/agents/ticket-abcde-3512-observateur-2.md` : 2 993 car., corps de l'agent, à son invocation
 - `ticket-abcde-3512/modules/champ/SKILL.md` : 9 601 car., `.gemini/skills/ticket-abcde-3512/modules/champ/SKILL.md`
 - `ticket-abcde-3512/modules/vue/SKILL.md` : 5 270 car., `.gemini/skills/ticket-abcde-3512/modules/vue/SKILL.md`
-- `ticket-abcde-3512/modules/methode/SKILL.md` : 13 859 car., `.gemini/skills/ticket-abcde-3512/modules/methode/SKILL.md`
+- `ticket-abcde-3512/modules/methode/SKILL.md` : 14 315 car., `.gemini/skills/ticket-abcde-3512/modules/methode/SKILL.md`
 - `vue du nœud ABCDE-3512` : 2 333 car., vue.mjs generer docs/demandes/ABCDE-3512 --noeud ABCDE-3512
 
 Lu par observateur ticket-abcde-3512-observateur-3 :
@@ -191,5 +191,5 @@ Lu par observateur ticket-abcde-3512-observateur-3 :
 - `ticket-abcde-3512/agents/ticket-abcde-3512-observateur-3.md` : 2 794 car., corps de l'agent, à son invocation
 - `ticket-abcde-3512/modules/champ/SKILL.md` : 9 601 car., `.gemini/skills/ticket-abcde-3512/modules/champ/SKILL.md`
 - `ticket-abcde-3512/modules/vue/SKILL.md` : 5 270 car., `.gemini/skills/ticket-abcde-3512/modules/vue/SKILL.md`
-- `ticket-abcde-3512/modules/methode/SKILL.md` : 13 859 car., `.gemini/skills/ticket-abcde-3512/modules/methode/SKILL.md`
+- `ticket-abcde-3512/modules/methode/SKILL.md` : 14 315 car., `.gemini/skills/ticket-abcde-3512/modules/methode/SKILL.md`
 - `vue du nœud ABCDE-3512` : 2 333 car., vue.mjs generer docs/demandes/ABCDE-3512 --noeud ABCDE-3512
