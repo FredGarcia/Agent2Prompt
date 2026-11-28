@@ -72,10 +72,30 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
         "sha256": "f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54"
       },
       {
+        "path": "socle/couche-persistance.md",
+        "from": "specs/socle-back-front/SKILL.md",
+        "version": "1.1.0",
+        "sections": [
+          "1",
+          "5"
+        ],
+        "sha256": "88b4225f0bff3b69a82c62be1a4a6439ecc5e2cb86f5735a635ac5e89a9897c8"
+      },
+      {
         "path": "references/java.md",
         "from": "specs/java/SKILL.md",
         "version": "1.1.1",
         "sha256": "4bb52253c4504f4a804460442b1711a9caab8e364528171f2afb9ba7d5acfccf"
+      },
+      {
+        "path": "references/java/cibles-invariants.md",
+        "from": "specs/java/SKILL.md",
+        "version": "1.1.1",
+        "sections": [
+          "3",
+          "10"
+        ],
+        "sha256": "d37b8ae70d17c2970dc724ca34df96693f762550b5a8ed1d0920f54442abe5a8"
       },
       {
         "path": "projet/meso-contrats.md",
@@ -85,7 +105,7 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "fabrique": "java-angular-postgresql",
       "orchestrateur": "3.9.0"
     }
@@ -127,8 +147,18 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       "status": "active"
     },
     {
+      "id": "socle-couche-persistance",
+      "path": "socle/couche-persistance.md",
+      "status": "active"
+    },
+    {
       "id": "references-java",
       "path": "references/java.md",
+      "status": "active"
+    },
+    {
+      "id": "references-java-cibles-invariants",
+      "path": "references/java/cibles-invariants.md",
       "status": "active"
     },
     {
@@ -159,7 +189,7 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3620-1.1
 
-> Produit par generateur-skill-ticket 1.6.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.9.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.7.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.9.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
@@ -190,8 +220,8 @@ Composition confirmée : M02 (module `meso-contrats`). Méso-contrats transverse
 ## 4. Au démarrage
 
 1. Vérifie que ce skill est intact : s'il a été installé par l'installateur du dépôt Agent2Prompt, `sha256sum -c integrite.sha256` depuis son dossier.
-2. Compare la copie du projet du fichier d'invariants (`docs/c7e/meso-contrats.md` par défaut) à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs comparer ticket-abcde-3620-1-1`. Puis lis la copie du projet : elle fait foi. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place la copie qu'il désigne, et signale l'absence. Une valeur `ADAPTER` restée telle se signale, jamais devinée (D8.INV-1).
-3. Lis ta vue augmentée, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-1.1` : les ancres de ce ticket, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules `vue` et `champ-depot` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620`.
+2. Compare le fichier d'invariants du projet à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs comparer ticket-abcde-3620-1-1`. La copie du projet fait foi : lis-en ce que tu appliques, les contrats de ta couche, les invariants transverses, les exclusions et le modèle du registre des écarts, `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs sections --couche persistance --registre`. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place ce que tu appliques de la copie qu'il désigne, par la même commande suivie de `--projet` et de cette copie, et signale l'absence. Une valeur `ADAPTER` restée telle se signale, jamais devinée (D8.INV-1).
+3. Lis ta vue augmentée, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-1.1` : les ancres de ce ticket, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules `vue-noeud` et `champ-depot` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620`.
 4. Vérifie dans cette vue que l'arbre a été ratifié : « arbre ABCDE-3620 : ratifié ». Sinon, arrête-toi et renvoie le développeur au skill racine, `/ticket:abcde-3620`.
 5. Ce ticket ne dépend d'aucun autre.
 
@@ -202,7 +232,7 @@ Composition confirmée : M02 (module `meso-contrats`). Méso-contrats transverse
 3. Cartographie l'impact : dépendances explicites et détectées, autres consommateurs. Si la demande sort des empreintes de la composition, arrête-toi et remonte-la au ticket parent, ou au développeur pour la racine, sans changer de composition (D11.INV-4).
 4. Pour chaque option, relève ce que son module demande à l'analyse.
 5. Choisis la configuration : mode, concepts et poids, profondeur, niveau de preuve, justifiés par la criticité selon la grille du fichier d'invariants du projet (module `methode`, § 2 et § 7.1 ; D2.INV-1).
-6. Déduis les tests des critères et des risques : les scénarios de `docs/demandes/ABCDE-3620/ABCDE-3620.feature` que ce ticket réalise (module `recette`, scénarios à réaliser), les preuves des options et les exigences des méso-contrats transverses (D10.INV-3). Un critère sans scénario de sa couche remonte au skill racine, qui seul modifie les documents de la clé.
+6. Déduis les tests des critères et des risques : les scénarios que ce ticket réalise, que donne `node .gemini/skills/ticket-abcde-3620/outils/verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA03,@ABCDE-3620-CA04 --couches @back` (module `recette`, scénarios à réaliser), les preuves des options et les exigences des méso-contrats transverses (D10.INV-3). Un critère sans scénario de sa couche remonte au skill racine, qui seul modifie les documents de la clé.
 7. Écris `docs/demandes/ABCDE-3620/ABCDE-3620-1.1/analyse.md` : cartographie d'impact, configuration retenue et sa justification, stratégie (slots engagés, gate contrats, points de retour arrière), scénarios et tests déduits.
 
 ## 6. Ratification
@@ -237,7 +267,7 @@ Le champ de l'arbre, `docs/demandes/ABCDE-3620/champ.jsonl`, reçoit en ajout se
 
 Après chaque correction du développeur, et à chaque lancement, ta vue augmentée, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-1.1`, montre les critères menacés, les désaccords et les observations attendues, sur tes ancres et avec ce que les autres niveaux y ont déposé : invoque l'observateur d'ordre 2 ou d'ordre 3 de l'arbre quand il en attend une, puis présente sa proposition au développeur, qui la retient ou la refuse. Les retours orientent le travail ; ils ne lèvent aucun invariant ni aucune preuve.
 
-Le ticket n'est jamais réécrit : ce sont les calques posés sur ses ancres qui changent. Le développeur lit la vue entière de l'arbre dans `docs/demandes/ABCDE-3620/vue.html`, que `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620` régénère d'après le champ et les documents de la clé (module `vue` du skill racine).
+Le ticket n'est jamais réécrit : ce sont les calques posés sur ses ancres qui changent. Le développeur lit la vue entière de l'arbre dans `docs/demandes/ABCDE-3620/vue.html`, que `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620` régénère d'après le champ et les documents de la clé (module `vue-noeud` du skill racine).
 
 ## 10. Invariants hérités
 
@@ -256,7 +286,9 @@ Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le
 | `modules/methode/SKILL.md` | sections de la méthode de l'orchestrateur, mot pour mot |
 | `modules/invariants/SKILL.md` | invariants hérités, correspondances, invariants de l'orchestrateur mot pour mot |
 | `socle/SKILL.md` | socle back-front 1.1.0, hérité en entier |
-| `references/java.md` | référentiel de la pile : versions cibles et invariants |
+| `socle/couche-persistance.md` | socle back-front 1.1.0, extrait (§ 1, § 5) : ce qu'en applique l'agent de la couche persistance |
+| `references/java.md` | référentiel de la pile, en entier ; ses versions cibles et ses invariants se lisent dans son extrait |
+| `references/java/cibles-invariants.md` | référentiel java 1.1.1, extrait (§ 3, § 10) : versions cibles et invariants, pour l'agent de la couche et son relecteur |
 | `projet/meso-contrats.md` | invariants du projet, dans l'état où ce skill a été produit |
 | `agents/ticket-abcde-3620-1-1-persistance.md` | agent d'une couche, dans son propre contexte ; copié dans `.gemini/agents/` à l'installation |
 | `commandes/ticket/abcde-3620-1-1.toml` | commande `/ticket:abcde-3620-1-1` qui lance ce skill ; copiée dans `.gemini/commands/ticket/` à l'installation |
@@ -902,6 +934,70 @@ Chaque message est un événement **CloudEvents 1.0**, au format JSON structuré
 **1.1.0** (2026-11-01) : dimension SC7 active, les événements temps réel vers le front, à la demande du développeur pour la catégorie M04 de `orchestrateur-c7e` (une liste servie par son URI existante, tenue à jour en temps réel). WebSocket et STOMP 1.2, contrat AsyncAPI 3.0 dont les schémas renvoient au contrat OpenAPI, enveloppe CloudEvents 1.0 avec `sequence` et `traceparent`, publication après commit, reprise par instantané REST et `ETag`, sécurité de la connexion et de chaque abonnement, erreurs en Problem Details, annonce `aria-live`. SSE, messages entre services et commandes du client restent réservés. Invariants SC7.INV-1 à SC7.INV-6 ; aucun invariant de SC1 à SC6 modifié. `orchestrateur-c7e` ajouté à la liste des skills qui incluent le socle. Archive : `archives/SKILL-v1.0.1.md`.
 <<<FIN socle/SKILL.md>>>
 
+<<<FICHIER socle/couche-persistance.md>>>
+# Extrait de socle-back-front 1.1.0, point d'entrée : § 1 et § 5
+
+> Sections recopiées mot pour mot de `specs/socle-back-front/SKILL.md`, version 1.1.0, pour l'agent de la couche persistance d'une feuille d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+
+## 1. Vue d'ensemble
+
+```mermaid
+flowchart LR
+  subgraph CONTRAT["Contrat versionné dans le dépôt"]
+    OAS["openapi.yaml<br/>OpenAPI 3.1<br/>source de vérité"]
+    AAS["asyncapi.yaml<br/>AsyncAPI 3.0<br/>canaux temps réel"]
+  end
+  subgraph BACK["Back : Java, Spring Boot, PostgreSQL"]
+    CTRL["Contrôleurs REST"]
+    PD["Erreurs<br/>application/problem+json"]
+    DB[(PostgreSQL)]
+  end
+  subgraph FRONT["Front : Angular"]
+    CLI["Client HTTP généré<br/>depuis le contrat"]
+    ERR["Gestion d'erreurs<br/>par code stable"]
+    UI["Interface accessible<br/>RGAA 4.1, WCAG 2.2 AA"]
+  end
+  OAS -->|"implémenté et vérifié par"| CTRL
+  OAS -->|"généré vers"| CLI
+  CLI <-->|"HTTPS, JSON, Bearer"| CTRL
+  AAS -->|"implémenté par"| WS["Courtier STOMP<br/>après commit"]
+  WS -->|"WSS, STOMP 1.2,<br/>CloudEvents"| CLI
+  CTRL --> DB
+  CTRL --> PD
+  PD -->|"code, traceId, errors[]"| ERR
+  ERR --> UI
+```
+
+## 5. SC3 : formats de données et pagination
+
+| Donnée | Format JSON | Côté Java | Côté TypeScript |
+|---|---|---|---|
+| Instant | chaîne ISO 8601 avec fuseau, `2026-10-16T10:15:30Z` | `Instant` ou `OffsetDateTime` | `string`, converti en `Date` au plus près de l'affichage |
+| Date calendaire | `2026-10-16` | `LocalDate` | `string` |
+| Montant | chaîne décimale `"1234.50"` ou entier en unités mineures, au choix du contrat, jamais flottant | `BigDecimal` ou `long` | `string` ou `number` entier |
+| Identifiant | chaîne opaque (UUID recommandé) | `UUID` | `string` |
+| Énumération | chaîne en MAJUSCULES | `enum` | union de littéraux générée |
+| Absence de valeur | champ absent ou `null`, défini par le contrat pour chaque champ | `Optional` en retour de méthode seulement | `T \| null` ou `T \| undefined`, selon le contrat |
+
+Pagination :
+
+- requête : `?page=0&size=20&sort=createdAt,desc` (pages numérotées à partir de 0, `size` borné côté back, 100 au maximum par défaut) ;
+- réponse :
+
+```json
+{
+  "content": [ { "id": "..." } ],
+  "page": { "size": 20, "number": 0, "totalElements": 134, "totalPages": 7 }
+}
+```
+
+Invariants :
+
+- **SC3.INV-1** : aucune date-heure ne circule sans fuseau. Contrôle : schéma du contrat (`format: date-time`) et tests de sérialisation.
+- **SC3.INV-2** : aucun montant n'est représenté en virgule flottante, ni en JSON, ni en Java, ni en base. Contrôle : revue du contrat et recherche de `double`, `float` sur les champs monétaires.
+- **SC3.INV-3** : toute liste potentiellement non bornée est paginée, avec une taille maximale imposée par le back. Contrôle : revue des endpoints de collection.
+<<<FIN socle/couche-persistance.md>>>
+
 <<<FICHIER references/java.md>>>
 ---
 name: java
@@ -1110,6 +1206,82 @@ Chaque invariant a un contrôle : test, règle ArchUnit, propriété vérifiée 
 
 **1.1.1** (2026-10-21) : correctif. Le skill s'appelle désormais `java` (auparavant `expert-java`) : le préfixe `expert-` est retiré de tous les skills du dépôt. Les autres skills citent ses invariants sous la forme `java:Dn.INV-k` ; il se matérialise dans `.skills/java/`. Socle back-front épinglé en 1.0.1. Aucune dimension ni aucun invariant modifié. Motif : une nouvelle notion d'expertise sera définie ensuite.
 <<<FIN references/java.md>>>
+
+<<<FICHIER references/java/cibles-invariants.md>>>
+# Extrait de java 1.1.1, point d'entrée : § 3 et § 10
+
+> Sections recopiées mot pour mot de `specs/java/SKILL.md`, version 1.1.1, pour l'agent d'une couche d'une feuille d'un arbre de skills de ticket et son relecteur. Un renvoi à une section absente de cet extrait est informatif.
+
+## 3. Versions cibles
+
+| Composant | Version cible | Remarque |
+|---|---|---|
+| Java | 21 (LTS) | records, sealed, pattern matching pour `switch`, threads virtuels |
+| Spring Boot | 3.5.x, dernier correctif disponible | le support open source de la branche 3.5 a pris fin le 30 juin 2026 ; un support commercial existe. La migration vers 4.x est la dimension réservée D8 |
+| Spring Framework | 6.2.x | géré par Spring Boot |
+| Spring Security | 6.5.x | géré par Spring Boot |
+| Hibernate ORM | 6.6.x | géré par Spring Boot |
+| Migrations | Flyway ou Liquibase, versions gérées par Spring Boot 3.5 | l'outil du projet est conservé ; avec Flyway, module `flyway-database-postgresql` requis |
+| PostgreSQL | version du projet, 14 ou plus récente | à confirmer avec le développeur |
+| Tests | JUnit 5, AssertJ, Mockito, Testcontainers, ArchUnit | versions gérées par Spring Boot, sauf ArchUnit |
+| Build | Maven ou Gradle, avec le wrapper du projet | exemples donnés en Maven |
+
+Règle : avant de produire, l'expert vérifie les versions réelles du projet (`pom.xml` ou `build.gradle`, `java -version`). Si elles diffèrent de ce tableau, il le signale et demande comment procéder. Il n'adapte jamais silencieusement le code à une autre version.
+
+## 10. Invariants
+
+Chaque invariant a un contrôle : test, règle ArchUnit, propriété vérifiée au démarrage, ou point de grille de revue quand aucun contrôle automatique n'est possible.
+
+**D1 : architecture**
+
+- **D1.INV-1** : aucune classe des couches `domain` et `application` ne dépend de la couche `api` ni de `org.springframework.web`.
+- **D1.INV-2** : aucune entité JPA n'est exposée par un contrôleur, ni en paramètre ni en retour.
+- **D1.INV-3** : l'injection se fait par constructeur ; aucun champ n'est annoté `@Autowired`.
+- **D1.INV-4** : les fonctionnalités n'ont pas de dépendances cycliques entre elles.
+
+**D2 : langage**
+
+- **D2.INV-1** : les DTO d'API sont des `record` immuables.
+- **D2.INV-2** : `Optional` n'est jamais un type de champ ni de paramètre ; il sert uniquement de type de retour.
+- **D2.INV-3** : quand les threads virtuels sont activés, aucun bloc `synchronized` n'englobe une entrée-sortie bloquante.
+- **D2.INV-4** : aucune exception n'est avalée : un `catch` traite, relance ou traduit, jamais ne se contente d'ignorer.
+
+**D3 : API REST**
+
+- **D3.INV-1** : l'API implémentée correspond exactement au contrat OpenAPI (application de SC1.INV-1).
+- **D3.INV-2** : toute entrée est validée par Bean Validation avant d'atteindre la couche `application`.
+- **D3.INV-3** : un seul `@RestControllerAdvice` produit les Problem Details, avec `code` et `traceId` (application de SC2.INV-1).
+- **D3.INV-4** : toute collection est paginée, avec une taille maximale imposée (application de SC3.INV-3).
+
+**D4 : persistance**
+
+- **D4.INV-1** : le schéma n'évolue que par migrations versionnées (Flyway ou Liquibase) ; `spring.jpa.hibernate.ddl-auto=validate` ; une migration appliquée n'est jamais modifiée.
+- **D4.INV-2** : `spring.jpa.open-in-view=false`.
+- **D4.INV-3** : les frontières transactionnelles sont déclarées dans la couche `application`, et les lectures sont en `readOnly = true`.
+- **D4.INV-4** : aucune requête SQL ou JPQL n'est construite par concaténation avec une donnée d'entrée.
+- **D4.INV-5** : les tests de persistance s'exécutent sur PostgreSQL (Testcontainers), jamais sur une base en mémoire.
+- **D4.INV-6** : toute entité modifiable de façon concurrente porte un attribut `@Version`.
+
+**D5 : sécurité**
+
+- **D5.INV-1** : la chaîne de sécurité refuse par défaut (`anyRequest().authenticated()` ou plus strict) ; chaque exception publique est explicite.
+- **D5.INV-2** : les réponses 401 et 403 émises par la chaîne de sécurité sont des Problem Details conformes au socle.
+- **D5.INV-3** : seuls `health` et `info` d'Actuator sont exposés sans authentification.
+- **D5.INV-4** : aucun jeton, mot de passe ni donnée personnelle non nécessaire n'est journalisé (application de SC4.INV-1 et SC5).
+
+**D6 : tests**
+
+- **D6.INV-1** : chaque invariant actif du skill a au moins un contrôle automatisé, ou une entrée de grille de revue justifiée.
+- **D6.INV-2** : les tests unitaires du domaine et de la couche application ne démarrent pas de contexte Spring.
+- **D6.INV-3** : aucun test n'utilise `@MockBean` ni `@SpyBean` (point E3).
+- **D6.INV-4** : aucun test ne dépend de l'ordre d'exécution, de l'heure réelle ni du réseau public.
+
+**D7 : revue**
+
+- **D7.INV-1** : chaque constat cite un emplacement (`fichier:ligne`), l'invariant concerné ou la mention « hors invariant » avec sa justification, une gravité et une correction proposée.
+- **D7.INV-2** : en mode relire, l'expert ne modifie aucun fichier sans demande explicite.
+- **D7.INV-3** : les constats sont classés par gravité décroissante, et un constat sans preuve est présenté comme une question, pas comme un défaut.
+<<<FIN references/java/cibles-invariants.md>>>
 
 <<<FICHIER projet/meso-contrats.md>>>
 ---
@@ -1372,7 +1544,7 @@ Composition confirmée : M02, dont les contrats sont dans `.gemini/skills/ticket
 
 ## Scénarios, en cycle TDD
 
-Tu réalises un à un les scénarios de `docs/demandes/ABCDE-3620/ABCDE-3620.feature` qui portent l'un des critères d'acceptation de ce ticket (`@ABCDE-3620-CA03`, `@ABCDE-3620-CA04`) et l'étiquette `@back`, hors `@en-attente` et `@propose`, en cycle rouge, vert, remanié, selon `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md` :
+Tu réalises un à un tes scénarios, ceux du fichier Gherkin de la clé qui portent l'un des critères d'acceptation de ce ticket (`@ABCDE-3620-CA03`, `@ABCDE-3620-CA04`) et l'étiquette `@back`, hors `@en-attente` et `@propose`, que donne `node .gemini/skills/ticket-abcde-3620/outils/verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA03,@ABCDE-3620-CA04 --couches @back`, en cycle rouge, vert, remanié, selon `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md` :
 
 - le test s'écrit d'abord, étiqueté avec son scénario (`@Tag("ABCDE-3620-Snn")`), et échoue pour la raison attendue avant tout code de production (agent-tdd-jira:D5.INV-1) ;
 - le code minimal le fait passer, la suite du module reste verte, puis le remaniement applique les invariants du référentiel, sans changer le comportement (agent-tdd-jira:D5.INV-2, agent-tdd-jira:D5.INV-3) ;
@@ -1381,7 +1553,7 @@ Tu réalises un à un les scénarios de `docs/demandes/ABCDE-3620/ABCDE-3620.fea
 ## Règles
 
 - Aucune modification avant la ratification du skill par le développeur, déposée dans le champ de l'arbre : `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs etat docs/demandes/ABCDE-3620` montre « ABCDE-3620-1.1 : ratifié » (D3.INV-1, la fiche étant ce skill).
-- Les invariants hérités s'appliquent : `.gemini/skills/ticket-abcde-3620-1-1/modules/invariants/SKILL.md`, `.gemini/skills/ticket-abcde-3620-1-1/socle/SKILL.md`, la copie du projet du fichier d'invariants et `.gemini/skills/ticket-abcde-3620-1-1/references/java.md`.
+- Les invariants hérités s'appliquent : `.gemini/skills/ticket-abcde-3620-1-1/modules/invariants/SKILL.md` ; le socle de ta couche, `.gemini/skills/ticket-abcde-3620-1-1/socle/couche-persistance.md` ; les invariants du projet de ta couche, que donne `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs sections --couche persistance` ; les versions cibles et les invariants de ton référentiel, `.gemini/skills/ticket-abcde-3620-1-1/references/java/cibles-invariants.md`.
 - Un slot par commit ; chaque commit commence par `ABCDE-3620 : `, ou `ABCDE-3620 Snn : ` pour un scénario, suivi de l'étiquette de son slot (D4.INV-2) ; son corps porte la ligne `Tâche : ABCDE-3620-1.1` ; tu ne pousses, ne fusionnes, ne rebases ni ne poses de tag (D4.INV-3).
 - Tu ne sors pas de ta couche : un besoin hors de ton périmètre remonte au skill du ticket.
 
@@ -1406,8 +1578,8 @@ Précision du développeur, s'il y en a une : {{args}}
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    bb3f148a2834ba07bd72491f84b867a0debae4c050fb3b839e435982ee05d733  manifest.json
-    d16ae07424d774db02e21bc20d51cc9881fc19f38896655ebea75b7c3c31f848  SKILL.md
+    903c8b87cc6944b207f698ce541a4c636d41422ff607f83e3c3d7f6d7e018fc4  manifest.json
+    c0410ca61bf244006f820c68f7839121bb25e0d491a55c7509b4297555e81f0f  SKILL.md
     3dd01b85794d05f8856234f53a76e7b679e4717c900d7994d4ec5a966db7751f  ticket.toml
     427b91753721d9837d87a6ac8929c11124df6101bf959918468043b9dd6f88de  modules/meso-contrats/SKILL.md
     86a98a76275998dda7eb1918ba14623af7f6ee89f13b9a960b937180b3766307  modules/option-persistance-crud/SKILL.md
@@ -1415,7 +1587,9 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     554c8f4edd6c19582a90b53be9685b2ec3bd6786997218196f4ef48fe6b9e667  modules/methode/SKILL.md
     3eb6841de0ed84832d13c0960c3aa3efead6d4c5b2e6ca42151bfaccf40237e7  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
+    88b4225f0bff3b69a82c62be1a4a6439ecc5e2cb86f5735a635ac5e89a9897c8  socle/couche-persistance.md
     4bb52253c4504f4a804460442b1711a9caab8e364528171f2afb9ba7d5acfccf  references/java.md
+    d37b8ae70d17c2970dc724ca34df96693f762550b5a8ed1d0920f54442abe5a8  references/java/cibles-invariants.md
     971128d2351d7dce8941a57e3b3875b59cb229c9469eef7c20d74d7561b6ac31  projet/meso-contrats.md
-    8b0e847f88657618e223514294ed79330a7a15223c90d9b0cceb764b83f036fe  agents/ticket-abcde-3620-1-1-persistance.md
+    fcbc39639d92013af164ff008d2890c9dd5815d0a5a9afb23d5deccfab6bc3f4  agents/ticket-abcde-3620-1-1-persistance.md
     63771089b249fa23c49e660dae061c01c724a87254872af62d7e0bac1f059a83  commandes/ticket/abcde-3620-1-1.toml

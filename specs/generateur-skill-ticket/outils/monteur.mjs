@@ -15,7 +15,7 @@ import { lireToml } from './toml.mjs';
 import { chargerReferentiel } from './referentiel.mjs';
 import { chargerArbre, verifierArbre } from './arbre.mjs';
 import { FABRIQUES, VERSION_SKILL, controlerModeles, couchesDuTicket, nomSkill, sha256 } from './fabrique.mjs';
-import { BOITE, HORS_RESOLUTION_DEPUIS, blocDeCode, chargerProjet, chargerSources, extraireSection, idInvariant, invariantsHerites, lignesInvariants, resoudre } from './sources.mjs';
+import { BOITE, EXTRAITS_DEPUIS, HORS_RESOLUTION_DEPUIS, blocDeCode, chargerProjet, chargerSources, extraireSection, extraitReferentiel, extraitSocle, idInvariant, invariantsHerites, lignesInvariants, resoudre } from './sources.mjs';
 
 export const DOSSIER_TRANSMISSIONS = 'transmissions';
 const DEFINITION = /\*\*((?:D|SC)\d+\.INV-\d+)\*\*/g;
@@ -96,7 +96,12 @@ export function verifierHeritage(fichiers, { projet } = {}) {
   const Fabrique = FABRIQUES[t.genere_par?.fabrique];
   if (!Fabrique) erreurs.push(`fabrique inconnue : ${t.genere_par?.fabrique ?? '(absente)'}`);
   else if ((t.enfants ?? []).length === 0 && ticket) {
-    for (const nom of Fabrique.referencesRequises(couchesDuTicket(ticket))) requis.push(`references/${nom}.md`);
+    const couches = couchesDuTicket(ticket);
+    for (const nom of Fabrique.referencesRequises(couches)) requis.push(`references/${nom}.md`);
+    // Depuis 1.7.0, ses extraits aussi : le socle de chaque couche, les versions cibles et les invariants de chaque référentiel.
+    if (exigeDans({ depuis: EXTRAITS_DEPUIS }, t.genere_par)) {
+      requis.push(...couches.map(extraitSocle), ...Fabrique.referencesRequises(couches).map(extraitReferentiel));
+    }
   }
   // Un skill produit par le générateur exige la boîte à outils de sa version ; un skill produit par le
   // prototype, celle de son lot.

@@ -122,6 +122,33 @@ test('bout en bout : les contrôles des consignes passent sur la résolution, av
   }
 });
 
+test('1.7.0 : chaque feuille et chaque agent de couche lisent leurs scénarios par la commande de leur consigne, sur la résolution, et rien d\'autre', () => {
+  const { projet } = ESPACE;
+  const fichier = readFileSync(join(projet, 'docs', 'demandes', 'ABCDE-3620', 'ABCDE-3620.feature'), 'utf8').replace(/\r\n/g, '\n');
+  const scenarios = fichier.split(/\n\n+/).filter((p) => /^\s*Scénario\s*:/m.test(p)).map((p) => ({ id: /@(ABCDE-3620-S\d+)/.exec(p)[1], etiquettes: p.match(/@\S+/g) }));
+  let commandes = 0;
+  const commandeDe = (contenu) => contenu.match(/node \.gemini\/skills\/ticket-abcde-3620\/outils\/verifier-documents\.mjs scenarios [^`]+/g) ?? [];
+  for (const nom of ['ticket-abcde-3620-1-1', 'ticket-abcde-3620-1-2', 'ticket-abcde-3620-2']) {
+    const texte = consignes(projet, nom);
+    // La session et chaque agent de couche ont la leur.
+    const contextes = [readFileSync(join(projet, '.gemini', 'skills', nom, 'SKILL.md'), 'utf8'), ...readdirSync(join(projet, '.gemini', 'agents')).filter((f) => f.startsWith(`${nom}-`)).map((f) => readFileSync(join(projet, '.gemini', 'agents', f), 'utf8'))];
+    assert.ok(contextes.length >= 2, nom);
+    for (const c of contextes) assert.equal(commandeDe(c).length, 1, `${nom} : une commande de scénarios par contexte`);
+    for (const commande of [...new Set(contextes.flatMap(commandeDe))]) {
+      const r = commandeDesConsignes(projet, texte, commande);
+      assert.equal(r.status, 0, `${commande}\n${r.stderr}`);
+      const cas = /--cas (\S+)/.exec(commande)[1].split(',');
+      const couches = /--couches (\S+)/.exec(commande)[1].split(',');
+      const attendus = scenarios.filter((s) => s.etiquettes.some((e) => cas.includes(e)) && s.etiquettes.some((e) => couches.includes(e))).map((s) => s.id);
+      assert.ok(attendus.length > 0, commande);
+      assert.deepStrictEqual([...r.stdout.matchAll(/@(ABCDE-3620-S\d+)/g)].map((m) => m[1]), attendus, commande);
+      assert.match(r.stdout, /^# language: fr\n@role-GESTIONNAIRE\nFonctionnalité: /);
+      commandes++;
+    }
+  }
+  assert.ok(commandes >= 3, `${commandes} commandes de scénarios`);
+});
+
 test('bout en bout : liste montre chaque nœud clos, le champ et la vue à jour', () => {
   const l = lister(ESPACE.projet);
   assert.deepStrictEqual(l.etats, Object.fromEntries(['ABCDE-3620', 'ABCDE-3620-1', 'ABCDE-3620-1.1', 'ABCDE-3620-1.2', 'ABCDE-3620-2'].map((n) => [n, 'clos'])));
@@ -209,11 +236,36 @@ test('1.0.1 : dans le workspace d\'ABCDE-3512, la comparaison des invariants de 
   writeFileSync(join(ws, 'docs', 'c7e', 'meso-contrats.md'), modele);
   const identique = comparer();
   assert.equal(identique.status, 0, identique.stderr);
-  assert.match(identique.stdout, /^invariants du projet identiques à ceux sur lesquels ticket-abcde-3512 a été produit \(sha256 [0-9a-f]{12}\) : lis docs\/c7e\/meso-contrats\.md, qui fait foi\nvaleurs ADAPTER restées dans docs\/c7e\/meso-contrats\.md, à signaler, jamais devinées : /);
+  assert.match(identique.stdout, /^invariants du projet identiques à ceux sur lesquels ticket-abcde-3512 a été produit \(sha256 [0-9a-f]{12}\) : docs\/c7e\/meso-contrats\.md fait foi ; lis-en ce que tu appliques, par la commande sections\nvaleurs ADAPTER restées dans docs\/c7e\/meso-contrats\.md, à signaler, jamais devinées : /);
   // Puis il y ajoute un invariant transverse propre au projet.
   writeFileSync(join(ws, 'docs', 'c7e', 'meso-contrats.md'), modele.replace(/\n## 6\. /, '\n- Toute table porte une clé technique.\n\n## 6. '));
   const differente = comparer();
   assert.equal(differente.status, 1);
   assert.match(differente.stderr, /^invariants du projet différents de ceux sur lesquels ticket-abcde-3512 a été produit : docs\/c7e\/meso-contrats\.md fait foi ; 1 section diffère, à dire au développeur avant tout le reste\n {2}§ 5\. Invariants transverses[^\n]* : modifiée\n {4}\+ - Toute table porte une clé technique\.\n/);
+  assert.equal(suivisModifies(ws), '');
+});
+
+test('1.7.0 : dans le workspace d\'ABCDE-3512, chaque contexte lit de la copie du projet ce qu\'il applique, par la commande de sa consigne', () => {
+  const ws = temporaire('ws-3512-sections-');
+  git(ws, 'init', '-q');
+  assert.equal(installateur(['installer', VERSIONNEES('ABCDE-3512'), '--workspace', ws]).status, 0);
+  mkdirSync(join(ws, 'docs', 'c7e'), { recursive: true });
+  // La copie du projet, avec un invariant propre au projet dans les contrats front : seul l'agent front et la session le lisent.
+  const modele = readFileSync(join(ws, '.gemini', 'skills', 'ticket-abcde-3512', 'projet', 'meso-contrats.md'), 'utf8');
+  writeFileSync(join(ws, 'docs', 'c7e', 'meso-contrats.md'), modele.replace(/\n## 5\. /, '\n- Tout composant porte un test d\'accessibilité.\n\n## 5. '));
+  const texte = consignes(ws, 'ticket-abcde-3512');
+  const numeros = (sortie) => [...sortie.matchAll(/^## (\d+)\./gm)].map((m) => m[1]);
+  for (const [commande, attendu, front] of [
+    ['node .gemini/skills/ticket-abcde-3512/outils/invariants.mjs sections --couche persistance --couche backend --couche frontend --registre', ['1', '2', '3', '4', '5', '6', '7'], true],
+    ['node .gemini/skills/ticket-abcde-3512/outils/invariants.mjs sections --couche persistance', ['1', '5', '6'], false],
+    ['node .gemini/skills/ticket-abcde-3512/outils/invariants.mjs sections --couche backend', ['2', '3', '5', '6'], false],
+    ['node .gemini/skills/ticket-abcde-3512/outils/invariants.mjs sections --couche frontend', ['2', '4', '5', '6'], true],
+  ]) {
+    const r = commandeDesConsignes(ws, texte, `\`${commande}\``.slice(1, -1));
+    assert.equal(r.status, 0, `${commande}\n${r.stderr}`);
+    assert.equal(r.stderr, '', commande);
+    assert.deepStrictEqual(numeros(r.stdout), attendu, commande);
+    assert.equal(r.stdout.includes('Tout composant porte un test d\'accessibilité.'), front, commande);
+  }
   assert.equal(suivisModifies(ws), '');
 });

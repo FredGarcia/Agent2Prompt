@@ -17,6 +17,10 @@ import { fileURLToPath } from 'node:url';
 import { RACINE_DEPOT, lireTexte } from '../outils/referentiel.mjs';
 import { construireVue, vueDuNoeud } from '../outils/vue.mjs';
 import { CARACTERES_PAR_TOKEN, FORMAT_MESURE, SECTIONS_LUES, calibrer, chargerSkills, citations, mesurer, principal, rapport, texteLu, tokens, tokensGemini } from '../outils/mesurer-contexte.mjs';
+import { SECTIONS_PAR_COUCHE, SECTIONS_TRANSVERSES, SECTION_REGISTRE, extraireSections } from '../outils/invariants.mjs';
+import { extraireScenarios } from '../outils/verifier-documents.mjs';
+import { couchesDuTicket } from '../outils/fabrique.mjs';
+import { lireToml } from '../outils/toml.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const OUTIL = join(ICI, '..', 'outils', 'mesurer-contexte.mjs');
@@ -94,15 +98,19 @@ for (const a of ARBRES) {
     const racine = [...skills.values()].find((s) => s.reference === s.racine);
     const rattachement = JSON.parse(racine.fichiers.get('outils/rattachement.json'));
     const { vue } = construireVue(join(a.projet ?? join(mkdtempSync(join(tmpdir(), 'contexte-')), 'absent'), 'docs', 'demandes', a.cle), { rattachement });
-    const taille = (id, activation) => {
+    const taille = ({ id, raison }, activation) => {
       if (id.startsWith('noms et descriptions ')) return descriptions;
       if (id.startsWith('vue du nœud ')) return vueDuNoeud(vue, id.slice('vue du nœud '.length)).length;
       if (id.startsWith('projet/')) {
-        const rel = id.slice('projet/'.length);
+        // Depuis 1.7.0, ce qu'une commande de lecture donne d'un fichier du projet : « fichier, ce qu'elle en donne ».
+        const [rel, ...partie] = id.slice('projet/'.length).split(', ');
         const chemin = join(a.projet ?? join(tmpdir(), 'absent-skill-ticket'), ...rel.split('/'));
         // Sans copie dans le projet, le fichier d'invariants se lit dans l'état où le skill a été produit.
-        if (rel === 'docs/c7e/meso-contrats.md' && !existsSync(chemin)) return racine.fichiers.get('projet/meso-contrats.md').length;
-        return lireTexte(chemin).length;
+        const texte = rel === 'docs/c7e/meso-contrats.md' && !existsSync(chemin) ? racine.fichiers.get('projet/meso-contrats.md') : lireTexte(chemin);
+        if (partie.length === 0) return texte.length;
+        const valeurs = (nom) => (new RegExp(`--${nom} (\\S+)`).exec(raison)?.[1] ?? '').split(',').filter(Boolean);
+        if (rel.endsWith('.feature')) return extraireScenarios(texte, { cas: valeurs('cas'), couches: valeurs('couches') }).length;
+        return extraireSections(texte, { couches: [...raison.matchAll(/--couche ([a-z]+)/g)].map((x) => x[1]), registre: raison.includes('--registre') }).texte.length;
       }
       const [nom, ...reste] = id.split('/');
       const texte = skills.get(nom)?.fichiers.get(reste.join('/'));
@@ -117,7 +125,7 @@ for (const a of ARBRES) {
       assert.deepStrictEqual(c.au_plus.fichiers.slice(0, n), c.activation.fichiers, `${c.nom} : le contexte au plus commence par celui de l'activation`);
       assert.equal(new Set(c.au_plus.fichiers.map((e) => e.id)).size, c.au_plus.fichiers.length, `${c.nom} : un fichier compté deux fois`);
       c.au_plus.fichiers.forEach((e, i) => {
-        assert.equal(e.taille, taille(e.id, i < n), `${c.nom} : taille de ${e.id}`);
+        assert.equal(e.taille, taille(e, i < n), `${c.nom} : taille de ${e.id}`);
         if (i >= n) assert.ok(lu.includes(e.raison), `${c.nom} : ${e.id} compté sans être cité par sa consigne (« ${e.raison} »)`);
         assert.doesNotMatch(e.id, /(^|\/)(champ\.(jsonl|tete)|vue\.(html|md)|analyse\.md|remise\.md)$|\.mjs$/, `${c.nom} : ${e.id} ne se lit pas pour résoudre`);
         entrees++;
@@ -242,6 +250,75 @@ test('1.0.1 : relectures visées par le bilan disparues ; la somme lue par chaqu
   }
 });
 
+// ---- P14 : chaque contexte charge ce qu'il applique ou ce qu'il juge, et rien d'autre ----
+
+const ETIQUETTE = { persistance: '@back', backend: '@back', frontend: '@front' };
+const PILE = { persistance: 'java', backend: 'java', frontend: 'angular' };
+const COUCHE_AGENT = { persistance: 'persistance', back: 'backend', front: 'frontend' };
+const sectionsDe = (couches, registre) => [...new Set([...couches.flatMap((c) => SECTIONS_PAR_COUCHE[c]), ...SECTIONS_TRANSVERSES, ...(registre ? [SECTION_REGISTRE] : [])])].sort((x, y) => x - y);
+
+for (const a of ARBRES) {
+  test(`P14 : ${a.cle}, aucun contexte ne charge une section qu'il n'applique ni ne juge`, () => {
+    const m = MESURES.get(a.cle);
+    const skills = chargerSkills([a.transmissions]);
+    const cle = a.cle;
+    const racine = `ticket-${cle.toLowerCase()}`;
+    const couchesDe = (nom) => couchesDuTicket(lireToml(skills.get(nom).fichiers.get('ticket.toml'), 'ticket.toml').ticket);
+    // Copies entières dont un extrait dit ce qui s'applique : socle, référentiels, points d'entrée et modules
+    // d'agent-tdd-jira qu'applique le rédacteur, copie du skill du fichier d'invariants ; et, dans le projet, le
+    // fichier d'invariants ou le fichier Gherkin entiers.
+    const entiere = /^[^/]+\/(socle\/SKILL\.md|references\/[a-z-]+\.md|references\/agent-tdd-jira\/(ingestion-jira|us-criteres|analyse-demande)\.md|projet\/meso-contrats\.md)$|^projet\/docs\/(c7e\/meso-contrats\.md|demandes\/[^/]+\/[^/]+\.feature)$/;
+    let verifies = 0;
+    for (const n of m.noeuds) {
+      const nom = n.skill;
+      const couches = estFeuille(n) ? couchesDe(nom) : [];
+      for (const c of n.contextes) {
+        const ids = c.au_plus.fichiers.map((e) => e.id);
+        for (const id of ids) assert.doesNotMatch(id, entiere, `${c.nom} : ${id}, chargé en entier`);
+        const sections = ids.filter((id) => id.startsWith('projet/docs/c7e/meso-contrats.md, '));
+        const scenarios = ids.filter((id) => /^projet\/docs\/demandes\/[^,]+\.feature, /.test(id));
+        const extraits = ids.filter((id) => /\/(socle\/couche-[a-z]+|references\/[a-z]+\/cibles-invariants)\.md$/.test(id));
+        const vue = ids.filter((id) => id === `${racine}/modules/vue/SKILL.md`);
+        const voulues = (cs, registre) => [`projet/docs/c7e/meso-contrats.md, § ${sectionsDe(cs, registre).join(', § ')}`];
+        if (c.nature === 'session') {
+          // Une session : les contrats de ses couches, les transverses, les exclusions et le modèle du registre ; ses scénarios.
+          assert.deepStrictEqual(sections, voulues(couches, true), c.nom);
+          if (a.projet && couches.length > 0) assert.deepStrictEqual(scenarios.map((id) => id.split(', ')[1].split(' de ')[0]), [`scénarios ${[...new Set(couches.map((x) => ETIQUETTE[x]))].join(' ')}`], c.nom);
+          if (couches.length === 0) assert.deepStrictEqual(scenarios, [], c.nom);
+          assert.deepStrictEqual(extraits, [], `${c.nom} : la session ne code pas`);
+          // La vue entière se lit à la racine ; ailleurs, la vue d'un nœud.
+          assert.deepStrictEqual(vue, nom === racine ? [`${racine}/modules/vue/SKILL.md`] : [], c.nom);
+          if (nom !== racine) assert.ok(ids.includes(`${racine}/modules/vue-noeud/SKILL.md`), c.nom);
+        } else if (c.nature === 'agent') {
+          // Un agent de couche : sa couche du socle, son référentiel, sa couche des invariants du projet, ses scénarios.
+          const couche = COUCHE_AGENT[/-(persistance|back|front)$/.exec(c.nom)[1]];
+          assert.deepStrictEqual(extraits, [`${nom}/socle/couche-${couche}.md`, `${nom}/references/${PILE[couche]}/cibles-invariants.md`], c.nom);
+          assert.deepStrictEqual(sections, voulues([couche], false), c.nom);
+          if (a.projet) assert.deepStrictEqual(scenarios.map((id) => id.split(', ')[1].split(' de ')[0]), [`scénarios ${ETIQUETTE[couche]}`], c.nom);
+          assert.deepStrictEqual(vue, [], c.nom);
+        } else {
+          // Un sous-agent de rôle : les extraits de ce qu'il applique ; pour le relecteur, la revue des piles de la feuille.
+          assert.deepStrictEqual([sections, scenarios, vue], [[], [], []], c.nom);
+          const revues = ids.filter((id) => /\/references\/[a-z]+\/revue\.md$/.test(id)).map((id) => /references\/([a-z]+)\//.exec(id)[1]);
+          const piles = [...new Set(couches.map((x) => PILE[x]))];
+          if (c.nom.endsWith('-relecteur')) {
+            assert.deepStrictEqual(revues, piles, c.nom);
+            assert.deepStrictEqual(extraits, piles.map((p) => `${nom}/references/${p}/cibles-invariants.md`), c.nom);
+          } else assert.deepStrictEqual([revues, extraits], [[], []], c.nom);
+        }
+        verifies++;
+      }
+    }
+    // Les observateurs jugent la manière dont l'arbre travaille : la vue entière et le champ entier leur reviennent.
+    for (const o of m.observateurs) {
+      const ids = o.au_plus.fichiers.map((e) => e.id);
+      assert.ok(ids.includes(`${racine}/modules/vue/SKILL.md`) && ids.includes(`${racine}/modules/champ/SKILL.md`), o.nom);
+      for (const id of ids) assert.doesNotMatch(id, entiere, `${o.nom} : ${id}, chargé en entier`);
+    }
+    assert.equal(verifies, m.arbre.contextes - m.observateurs.length);
+  });
+}
+
 // ---- Citations et sections lues ----
 
 test('citations : modules, chemins, fichier d\'invariants cité sans son chemin, vue d\'un nœud ; ni script, ni dossier, ni chemin absolu', () => {
@@ -250,6 +327,8 @@ test('citations : modules, chemins, fichier d\'invariants cité sans son chemin,
     '`documents` ; puis `docs/c7e/meso-contrats.md`, `ticket.toml`, `.gemini/skills/<skill du sous-ticket>/ticket.toml`,',
     'mais ni `/etc/passwd.md`, ni `docs/demandes/<CLÉ>/`, ni `outils/champ.mjs`, ni `@role-back` ; la copie du projet du fichier d\'invariants ;',
     'enfin `node .gemini/skills/t/outils/vue.mjs generer docs/demandes/K --noeud K-1.2`.',
+    'Depuis 1.7.0 : `node .gemini/skills/t/outils/invariants.mjs sections --couche persistance --couche backend --registre`, `node .gemini/skills/t/outils/invariants.mjs sections`,',
+    '`node .gemini/skills/t/outils/verifier-documents.mjs scenarios docs/demandes/K/K.feature --cas @K-CA01,@K-CA02 --couches @back`, et `.gemini/skills/t/references/<référentiel de la couche>/revue.md`.',
   ].join('\n');
   const sansTexte = (c) => Object.fromEntries(Object.entries(c).filter(([cle]) => cle !== 'citation'));
   assert.deepStrictEqual(citations(texte).map(sansTexte), [
@@ -263,6 +342,10 @@ test('citations : modules, chemins, fichier d\'invariants cité sans son chemin,
     { type: 'chemin', chemin: '.gemini/skills/<skill du sous-ticket>/ticket.toml' },
     { type: 'chemin', chemin: 'docs/c7e/meso-contrats.md' },
     { type: 'vue', noeud: 'K-1.2' },
+    { type: 'sections', couches: ['persistance', 'backend'], registre: true },
+    { type: 'sections', couches: [], registre: false },
+    { type: 'scenarios', feature: 'docs/demandes/K/K.feature', cas: ['@K-CA01', '@K-CA02'], couches: ['@back'] },
+    { type: 'chemin', chemin: '.gemini/skills/t/references/<référentiel de la couche>/revue.md' },
   ]);
   assert.equal(citations(texte)[1].citation, 'modules `vue` et `champ` du skill racine');
   assert.equal(citations(texte)[3].citation, 'modules `kits`, `documents`', 'une citation coupée à la ligne se lit sur une ligne');

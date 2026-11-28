@@ -24,7 +24,7 @@ import { COUCHES, decrireComposition } from './referentiel.mjs';
 import { decrireArbre, ordreDeResolution } from './arbre.mjs';
 import { REGISTRE as REGISTRE_APPRENTISSAGE } from './apprentissage.mjs';
 import { commitsDe, scenariosDe } from './commits.mjs';
-import { extraireSection } from './sources.mjs';
+import { SECTIONS_REFERENTIEL, SECTIONS_SOCLE, extraireSection, extrait, extraitReferentiel, extraitSocle } from './sources.mjs';
 
 export const VERSION_SKILL = '1.0.0';
 
@@ -71,28 +71,34 @@ export const ROLES = {
 
 /** Ce que sert chaque fichier de la boîte à outils, pour le tableau des fichiers du skill racine. */
 const USAGES_BOITE = {
-  'references/agent-tdd-jira.md': 'méthode, points de validation et invariants, pour le rédacteur et les agents de couche',
-  'references/agent-tdd-jira/ingestion-jira.md': 'demande.json au schéma version 1, pour le rédacteur',
-  'references/agent-tdd-jira/us-criteres.md': 'US et critères d\'acceptation numérotés, us.md, pour le rédacteur',
-  'references/agent-tdd-jira/analyse-demande.md': 'exigences, questions et scénarios Gherkin, pour le rédacteur',
+  'references/agent-tdd-jira.md': 'point d\'entrée en entier, pour qui en a besoin ; le rédacteur en lit l\'extrait',
+  'references/agent-tdd-jira/parcours-regles-invariants.md': 'parcours et points de validation, règles globales et invariants, pour le rédacteur',
+  'references/agent-tdd-jira/ingestion-jira.md': 'module en entier, pour qui en a besoin ; le rédacteur en lit les étapes',
+  'references/agent-tdd-jira/ingestion-jira-etapes.md': 'demande.json au schéma version 1, pour le rédacteur',
+  'references/agent-tdd-jira/us-criteres.md': 'module en entier, avec le script de contrôle, pour qui en a besoin ; le rédacteur en lit les étapes',
+  'references/agent-tdd-jira/us-criteres-etapes.md': 'US et critères d\'acceptation numérotés, us.md, pour le rédacteur',
+  'references/agent-tdd-jira/analyse-demande.md': 'module en entier, pour qui en a besoin ; le rédacteur en lit les étapes',
+  'references/agent-tdd-jira/analyse-demande-etapes.md': 'exigences, questions et scénarios Gherkin, pour le rédacteur',
   'references/agent-tdd-jira/cycle-tdd.md': 'cycle rouge, vert, remanié, pour les agents de couche des feuilles',
   'references/agent-tdd-jira/tracabilite.md': 'matrice de traçabilité, pour le kit test',
   'references/agent-tdd-jira/binome-agent2test.md': 'étiquettes du binôme et remise du plan, pour le rédacteur et la remise à Agent2Test',
   'references/agent2test/plan.md': 'jouabilité des scénarios selon Agent2Test, pour la remise',
   'references/agent2test/remise.md': 'format agent2test.remise/1, pour la remise',
-  'references/analyse-projet.md': 'règles globales et invariants, pour l\'analyste',
+  'references/analyse-projet.md': 'point d\'entrée en entier, pour qui en a besoin ; l\'analyste en lit l\'extrait',
+  'references/analyse-projet/regles-invariants.md': 'règles globales et invariants, pour l\'analyste',
   'references/analyse-projet/cartographie.md': 'cartographie du projet, pour l\'analyste',
-  'references/java/revue.md': 'mode revue du référentiel Java, pour le relecteur',
-  'references/angular/revue.md': 'mode revue du référentiel Angular, pour le relecteur',
-  'references/sonarqube.md': 'règles globales, jeton et invariants, pour l\'agent qualité',
+  'references/java/revue.md': 'mode revue du référentiel Java, pour le relecteur d\'une couche persistance ou back',
+  'references/angular/revue.md': 'mode revue du référentiel Angular, pour le relecteur d\'une couche front',
+  'references/sonarqube.md': 'point d\'entrée en entier, pour qui en a besoin ; l\'agent qualité en lit l\'extrait',
+  'references/sonarqube/instance-regles-invariants.md': 'instance ciblée, règles globales, jeton compris, et invariants, pour l\'agent qualité',
   'references/sonarqube/examen-local.md': 'examen local de la qualité, pour l\'agent qualité',
   'outils/extraire-jira.mjs': 'script d\'extraction d\'une capture MHTML de Jira, pour le rédacteur',
   'outils/controler-criteres.mjs': 'script de contrôle des US, des critères et des scénarios',
-  'outils/verifier-documents.mjs': 'script de contrôle des documents de la clé contre le rattachement de l\'arbre',
+  'outils/verifier-documents.mjs': 'script de contrôle des documents de la clé contre le rattachement de l\'arbre, et des scénarios d\'un nœud, par la commande scenarios',
   'outils/verifier-kits.mjs': 'script de contrôle des kits dev, test et démo et de la remise à Agent2Test',
   'outils/champ.mjs': 'script du champ d\'observation : dépôt, vérification et état',
   'outils/vue.mjs': 'script de la vue augmentée : calques et états de chaque ancre, d\'après le champ',
-  'outils/invariants.mjs': 'script qui compare le fichier d\'invariants du projet à l\'état de production d\'un skill, par empreinte, sans lire sa copie',
+  'outils/invariants.mjs': 'script qui compare le fichier d\'invariants du projet à l\'état de production d\'un skill, par empreinte, sans lire sa copie, et qui en donne ce qu\'un contexte applique, par la commande sections',
   'outils/apprentissage.mjs': 'apprentissage permanent du générateur (D8) : relevé du ticket, versé à sa clôture au registre du projet, récurrences proposées au développeur',
   [FICHIER_RATTACHEMENT]: 'rattachement des critères de l\'arbre aux critères de la clé, pour les scripts de contrôle, le champ et la vue',
 };
@@ -600,6 +606,33 @@ export class FabriqueSkillTicket {
     return n.estRacine ? 'champ' : 'champ-depot';
   }
 
+  /** Module de la vue que lit le skill d'un nœud : le module entier à la racine, la vue d'un nœud ailleurs (1.7.0). */
+  moduleVue(n) {
+    return n.estRacine ? 'vue' : 'vue-noeud';
+  }
+
+  /**
+   * Ce qu'un contexte applique des invariants du projet (1.7.0) : les sections de ses couches et les transverses ;
+   * le modèle du registre des écarts en plus pour une session, qui inscrit les écarts. `couches` : celles de
+   * l'agent, ou celles du nœud ; un agent de couche passe `registre` à faux.
+   */
+  commandeSections(n, couches = n.estFeuille ? this.couches(n) : [], registre = true) {
+    return `node ${this.outil(n, 'outils/invariants.mjs')} sections${couches.map((c) => ` --couche ${c}`).join('')}${registre ? ' --registre' : ''}`;
+  }
+
+  /** Ce que la session d'un nœud applique des invariants du projet (1.7.0), pour sa consigne. */
+  ceQuiSApplique(n) {
+    const couches = n.estFeuille ? this.couches(n) : [];
+    return `${couches.length > 0 ? `les contrats de ${couches.length > 1 ? 'tes couches' : 'ta couche'}, ` : ''}les invariants transverses, les exclusions et le modèle du registre des écarts`;
+  }
+
+  /** Les scénarios d'une feuille, ou d'un de ses agents (1.7.0) : ses critères d'acceptation et les étiquettes de ses couches. */
+  commandeScenarios(n, etiquettes = [...new Set(this.couches(n).map((c) => ETIQUETTES_COUCHES[c]))]) {
+    const cle = this.cle(n);
+    const cas = [...new Set(n.criteres.flatMap((c) => this.caDe(n, c)))].sort();
+    return `node ${this.outil(n, 'outils/verifier-documents.mjs')} scenarios docs/demandes/${cle}/${cle}.feature${cas.length > 0 ? ` --cas ${cas.map((x) => `@${x}`).join(',')}` : ''} --couches ${etiquettes.join(',')}`;
+  }
+
   /** Commande du champ d'observation de l'arbre, depuis la racine du projet. */
   commandeChamp(n, commande) {
     return `node ${this.outil(n, 'outils/champ.mjs')} ${commande} docs/demandes/${this.cle(n)}`;
@@ -642,14 +675,14 @@ export class FabriqueSkillTicket {
         frontmatter({ name: 'documents', description: `Documents de la clé Jira ${cle} selon agent-tdd-jira ${versionTdd}, demande.json, us.md et ${cle}.feature, rédigés par le sous-agent rédacteur avant la ratification de l'arbre, avec le rattachement des critères des sous-tickets et les contrôles par script.` }),
         `# Documents de la clé ${cle}`,
         '',
-        `Avant la ratification de l'arbre, les documents de la clé Jira se rédigent dans \`${dossier}\`, avec la méthode d'agent-tdd-jira ${versionTdd}, incluse dans ce skill (\`references/agent-tdd-jira.md\` et \`references/agent-tdd-jira/\`). Ils sont le plan commun de l'arbre : chaque sous-ticket prouve ses critères par leurs scénarios, et Agent2Test les reçoit tels quels à la remise. Ils se ratifient avec l'arbre, ce qui tient lieu de la validation V2 d'agent-tdd-jira.`,
+        `Avant la ratification de l'arbre, les documents de la clé Jira se rédigent dans \`${dossier}\`, avec la méthode d'agent-tdd-jira ${versionTdd}, incluse dans ce skill (\`references/agent-tdd-jira/\` ; son parcours, ses règles globales et ses invariants dans \`references/agent-tdd-jira/parcours-regles-invariants.md\`). Ils sont le plan commun de l'arbre : chaque sous-ticket prouve ses critères par leurs scénarios, et Agent2Test les reçoit tels quels à la remise. Ils se ratifient avec l'arbre, ce qui tient lieu de la validation V2 d'agent-tdd-jira.`,
         '',
         '## 1. Les trois documents',
         '',
         tableau(['Document', 'Méthode', 'Contenu'], [
-          ['`demande.json`', '`references/agent-tdd-jira/ingestion-jira.md`, § 2 à § 6', `schéma version 1 (§ 4). Si le développeur fournit la capture MHTML du ticket (dossier IA de capture-sprint-jira, ou page enregistrée selon le § 2), le rédacteur l'extrait avec \`outils/extraire-jira.mjs\`, sans la retoucher (agent-tdd-jira:D1.INV-1) ; sinon il part du ticket racine : \`source.fichier\` vaut \`ticket.toml\`, et la limite « capture MHTML absente » s'inscrit dans \`limites\`. Les commentaires gardent leur ordre ; chaque image de l'objectif d'un sous-ticket figure parmi les pièces.`],
-          ['`us.md`', '`references/agent-tdd-jira/us-criteres.md`, § 1 à § 4', `au moins une US \`${cle}-USnn\` ; chaque critère de la racine repris mot pour mot sous son identifiant (section 2), origine « repris », statut « à valider » jusqu'à la ratification ; les exigences \`EX-nn\`, rattachées à un critère ou à une question (agent-tdd-jira:D10.INV-4).`],
-          [`\`${cle}.feature\``, '`references/agent-tdd-jira/analyse-demande.md`, § 5 et § 6 ; `references/agent-tdd-jira/binome-agent2test.md`, § 3', `Gherkin en français ; chaque scénario étiqueté \`@${cle}-Snn\`, avec le ou les critères qu'il illustre (\`@${cle}-CAnn\`), ses couches (\`@back\`, \`@front\`) et les étiquettes du binôme avec Agent2Test (\`@role-<nom>\`, \`@batch-<nom>\`, \`@redemarrage\`, \`@ecriture-base\`).`],
+          ['`demande.json`', '`references/agent-tdd-jira/ingestion-jira-etapes.md`, § 2 à § 6', `schéma version 1 (§ 4). Si le développeur fournit la capture MHTML du ticket (dossier IA de capture-sprint-jira, ou page enregistrée selon le § 2), le rédacteur l'extrait avec \`outils/extraire-jira.mjs\`, sans la retoucher (agent-tdd-jira:D1.INV-1) ; sinon il part du ticket racine : \`source.fichier\` vaut \`ticket.toml\`, et la limite « capture MHTML absente » s'inscrit dans \`limites\`. Les commentaires gardent leur ordre ; chaque image de l'objectif d'un sous-ticket figure parmi les pièces.`],
+          ['`us.md`', '`references/agent-tdd-jira/us-criteres-etapes.md`, § 1 à § 4', `au moins une US \`${cle}-USnn\` ; chaque critère de la racine repris mot pour mot sous son identifiant (section 2), origine « repris », statut « à valider » jusqu'à la ratification ; les exigences \`EX-nn\`, rattachées à un critère ou à une question (agent-tdd-jira:D10.INV-4).`],
+          [`\`${cle}.feature\``, '`references/agent-tdd-jira/analyse-demande-etapes.md`, § 5 et § 6 ; `references/agent-tdd-jira/binome-agent2test.md`, § 3', `Gherkin en français ; chaque scénario étiqueté \`@${cle}-Snn\`, avec le ou les critères qu'il illustre (\`@${cle}-CAnn\`), ses couches (\`@back\`, \`@front\`) et les étiquettes du binôme avec Agent2Test (\`@role-<nom>\`, \`@batch-<nom>\`, \`@redemarrage\`, \`@ecriture-base\`).`],
         ]),
         '',
         'Images de l\'objectif des feuilles : ' + (images.length > 0 ? `${liste(images)}.` : 'aucune.'),
@@ -977,7 +1010,7 @@ export class FabriqueSkillTicket {
       '',
       '## 4. Attentes du champ',
       '',
-      'Ta vue augmentée (module `vue`) montre ce qui est attendu sur tes ancres ; le skill du nœud y donne suite, au niveau le plus bas qui le peut :',
+      'Ta vue augmentée (module `vue-noeud`) montre ce qui est attendu sur tes ancres ; le skill du nœud y donne suite, au niveau le plus bas qui le peut :',
       '',
       `- une observation d'ordre 2 attendue sur un motif : invoque \`${this.nomRole(n, 'observateur-2')}\` par l'outil \`invoke_agent\` ;`,
       `- une observation d'ordre 3 attendue sur une proposition : invoque \`${this.nomRole(n, 'observateur-3')}\` ;`,
@@ -996,7 +1029,7 @@ export class FabriqueSkillTicket {
     const d = `docs/demandes/${cle}`;
     const feuille = n.feuilles()[0];
     const exemple = feuille.estRacine ? n.reference : feuille.reference;
-    return [fichier('modules/vue/SKILL.md', [
+    const vue = fichier('modules/vue/SKILL.md', [
       frontmatter({ name: 'vue', description: `Vue augmentée de l'arbre ${cle}, dont les ancres du ticket, jamais réécrit, portent les calques de ce que le champ d'observation en dit (ordre 1, 2, 3 et humain) et un état qui résume leur pile ; vue entière pour le développeur, vue d'un nœud pour sa session.` }),
       `# Vue augmentée de l'arbre ${cle}`,
       '',
@@ -1063,7 +1096,27 @@ export class FabriqueSkillTicket {
       '- Écrire ou corriger la vue à la main : elle se régénère, et `verifier` signale une vue modifiée ou périmée.',
       '- Commiter la vue : comme le champ et les kits, elle reste hors des commits de l\'arbre.',
       '- Réécrire le ticket pour qu\'il dise ce que la vue montre : les documents de la clé ne changent que par le skill racine, avec le développeur.',
-    ])];
+    ]);
+    return [vue, this.vueNoeud(n, vue.contenu)];
+  }
+
+  /**
+   * Vue d'un nœud (skill racine, 1.7.0), pour la session de chaque nœud autre que la racine, qui lit sa vue
+   * sans l'écrire : les états et les marques, et les commandes, mot pour mot du module `vue`. La vue entière,
+   * ses ancres, ses piles et ses calques restent au skill racine et aux observateurs, qui en jugent.
+   */
+  vueNoeud(n, vue) {
+    const cle = this.cle(n);
+    return fichier('modules/vue-noeud/SKILL.md', [
+      frontmatter({ name: 'vue-noeud', description: `Vue d'un nœud de l'arbre ${cle} pour sa session, états et marques de ses ancres et commandes de la vue, recopiés du module vue du skill racine.` }),
+      `# Vue d'un nœud de l'arbre ${cle}`,
+      '',
+      'Ta vue augmentée montre tes ancres, critères, scénarios et nœud, avec ce que chaque niveau y a déposé et un état qui résume leur pile. Les sections ci-dessous sont celles du module `vue` qui s\'appliquent à la session d\'un nœud : elle lit sa vue, par `--noeud`, sans rien écrire. La vue entière, ses ancres, ses piles et ses calques sont l\'affaire du skill racine et des observateurs.',
+      '',
+      extraireSection(vue, '4'),
+      '',
+      extraireSection(vue, '5'),
+    ]);
   }
 
   /** Sections de la méthode de l'orchestrateur, mot pour mot. */
@@ -1129,8 +1182,24 @@ export class FabriqueSkillTicket {
    */
   copies(n) {
     const S = this.S;
-    return [S.socle, ...(n.estFeuille ? this.experts(this.couches(n)) : []), S.projet, ...(n.estRacine ? S.boite.fichiers : [])]
+    return [S.socle, ...this.extraitsDuSocle(n), ...(n.estFeuille ? this.experts(this.couches(n)).flatMap((e) => [e, this.extraitDuReferentiel(e)]) : []), S.projet, ...(n.estRacine ? S.boite.fichiers : [])]
       .map((s) => ({ source: s, fichier: fichier(s.path, s.contenu) }));
+  }
+
+  /** Extraits du socle d'une feuille, un par couche (1.7.0) : ce qu'en applique l'agent de la couche. */
+  extraitsDuSocle(n) {
+    return n.estFeuille
+      ? this.couches(n).map((c) => extrait(this.S.socle, { path: this.extraitSocle(c), sections: SECTIONS_SOCLE[c], pour: `l'agent de la couche ${c} d'une feuille d'un arbre de skills de ticket` }))
+      : [];
+  }
+
+  extraitSocle(couche) {
+    return extraitSocle(couche);
+  }
+
+  /** Extrait d'un référentiel de la pile (1.7.0) : ses « Versions cibles » et ses « Invariants », ce dont la feuille hérite. */
+  extraitDuReferentiel(e) {
+    return extrait(e, { path: extraitReferentiel(/^references\/([^/]+)\.md$/.exec(e.path)[1]), sections: SECTIONS_REFERENTIEL, pour: 'l\'agent d\'une couche d\'une feuille d\'un arbre de skills de ticket et son relecteur' });
   }
 
   /** Provenance de chaque héritage, pour le contrôle de l'héritage. */
@@ -1175,7 +1244,7 @@ export class FabriqueSkillTicket {
     return this.couches(n).map((couche) => {
       const a = this.agentDeCouche(couche);
       const groupes = this.optionsGroupees(n).filter((g) => g.couche === couche);
-      const references = this.experts([couche]).map((e) => `\`${ici}${e.path}\``);
+      const references = this.experts([couche]).map((e) => `\`${ici}${this.extraitDuReferentiel(e).path}\``);
       const etiquette = ETIQUETTES_COUCHES[couche];
       const images = this.imagesObjectif(n);
       return fichier(`agents/${nom}-${a.suffixe}.md`, [
@@ -1205,7 +1274,7 @@ export class FabriqueSkillTicket {
         '',
         '## Scénarios, en cycle TDD',
         '',
-        `Tu réalises un à un les scénarios de \`docs/demandes/${cle}/${cle}.feature\` qui portent l'un des critères d'acceptation de ce ticket (${cas.map((x) => `\`@${x}\``).join(', ')}) et l'étiquette \`${etiquette}\`, hors \`@en-attente\` et \`@propose\`, en cycle rouge, vert, remanié, selon \`${boite}\` :`,
+        `Tu réalises un à un tes scénarios, ceux du fichier Gherkin de la clé qui portent l'un des critères d'acceptation de ce ticket (${cas.map((x) => `\`@${x}\``).join(', ')}) et l'étiquette \`${etiquette}\`, hors \`@en-attente\` et \`@propose\`, que donne \`${this.commandeScenarios(n, [etiquette])}\`, en cycle rouge, vert, remanié, selon \`${boite}\` :`,
         '',
         `- le test s'écrit d'abord, étiqueté avec son scénario (${couche === 'frontend' ? `\`describe('${cle}-Snn : …')\`` : `\`@Tag("${cle}-Snn")\``}), et échoue pour la raison attendue avant tout code de production (agent-tdd-jira:D5.INV-1) ;`,
         '- le code minimal le fait passer, la suite du module reste verte, puis le remaniement applique les invariants du référentiel, sans changer le comportement (agent-tdd-jira:D5.INV-2, agent-tdd-jira:D5.INV-3) ;',
@@ -1218,7 +1287,7 @@ export class FabriqueSkillTicket {
         '## Règles',
         '',
         `- Aucune modification avant la ratification du skill par le développeur, déposée dans le champ de l'arbre : \`${this.commandeChamp(n, 'etat')}\` montre « ${n.reference} : ratifié » (D3.INV-1, la fiche étant ce skill).`,
-        `- Les invariants hérités s'appliquent : \`${ici}modules/invariants/SKILL.md\`, \`${ici}socle/SKILL.md\`, la copie du projet du fichier d'invariants${references.length > 0 ? ` et ${liste(references)}` : ''}.`,
+        `- Les invariants hérités s'appliquent : \`${ici}modules/invariants/SKILL.md\` ; le socle de ta couche, \`${ici}${this.extraitSocle(couche)}\` ; les invariants du projet de ta couche, que donne \`${this.commandeSections(n, [couche], false)}\`${references.length > 0 ? ` ; les versions cibles et les invariants de ton référentiel, ${liste(references)}` : ''}.`,
         `- Un slot par commit ; chaque commit commence par \`${cle} : \`, ou \`${cle} Snn : \` pour un scénario, suivi de l'étiquette de son slot (D4.INV-2)${this.lignesCommit(n) ? ` ; ${this.lignesCommit(n)}` : ''} ; tu ne pousses, ne fusionnes, ne rebases ni ne poses de tag (D4.INV-3).`,
         '- Tu ne sors pas de ta couche : un besoin hors de ton périmètre remonte au skill du ticket.',
         '',
@@ -1257,10 +1326,10 @@ export class FabriqueSkillTicket {
         '',
         '## Références',
         '',
-        `- ${ref('references/agent-tdd-jira.md')} : méthode, points de validation et invariants d'agent-tdd-jira ;`,
-        `- ${ref('references/agent-tdd-jira/ingestion-jira.md')} (§ 2 à § 6) et ${ref('outils/extraire-jira.mjs')}, pour \`demande.json\` ;`,
-        `- ${ref('references/agent-tdd-jira/us-criteres.md')} (§ 1 à § 6), pour \`us.md\` ;`,
-        `- ${ref('references/agent-tdd-jira/analyse-demande.md')} (§ 2 à § 6) et ${ref('references/agent-tdd-jira/binome-agent2test.md')} (§ 3), pour les exigences, les questions et le fichier Gherkin ;`,
+        `- ${ref('references/agent-tdd-jira/parcours-regles-invariants.md')} : parcours et points de validation, règles globales et invariants d'agent-tdd-jira ;`,
+        `- ${ref('references/agent-tdd-jira/ingestion-jira-etapes.md')} et ${ref('outils/extraire-jira.mjs')}, pour \`demande.json\` ;`,
+        `- ${ref('references/agent-tdd-jira/us-criteres-etapes.md')}, pour \`us.md\` ;`,
+        `- ${ref('references/agent-tdd-jira/analyse-demande-etapes.md')} et ${ref('references/agent-tdd-jira/binome-agent2test.md')} (§ 3), pour les exigences, les questions et le fichier Gherkin ;`,
         `- les tickets de l'arbre : ${ref('ticket.toml')} et celui de chaque sous-ticket, dans son skill installé (\`.gemini/skills/<skill du sous-ticket>/ticket.toml\`).`,
         '',
         '## Règles',
@@ -1285,7 +1354,7 @@ export class FabriqueSkillTicket {
         '',
         '## Références',
         '',
-        `- ${ref('references/analyse-projet.md')} : règles globales et invariants d'analyse-projet ;`,
+        `- ${ref('references/analyse-projet/regles-invariants.md')} : règles globales et invariants d'analyse-projet ;`,
         `- ${ref('references/analyse-projet/cartographie.md')} : sections de la cartographie, versions, back, front, données, matrice de frontière ;`,
         '- le skill de la feuille : son `ticket.toml`, ses modules d\'options et sa recette, dans `.gemini/skills/<skill de la feuille>/`.',
         '',
@@ -1309,8 +1378,8 @@ export class FabriqueSkillTicket {
         '',
         '## Références',
         '',
-        `- ${ref('references/java/revue.md')} et ${ref('references/angular/revue.md')} : déroulé, gravités, grille et format du rapport ;`,
-        '- le référentiel de la couche dans le skill de la feuille, `references/java.md` ou `references/angular.md`, pour ses versions cibles et ses invariants ;',
+        `- le mode revue du référentiel de la couche, ${ref('references/<référentiel de la couche>/revue.md')}, \`java\` pour la persistance et le back, \`angular\` pour le front : déroulé, gravités, grille et format du rapport ;`,
+        '- l\'extrait du référentiel de la couche dans le skill de la feuille, `references/java/cibles-invariants.md` ou `references/angular/cibles-invariants.md` : ses versions cibles et ses invariants ;',
         '- les modules d\'options et la recette de la feuille.',
         '',
         '## Règles',
@@ -1330,7 +1399,7 @@ export class FabriqueSkillTicket {
         '',
         '## Références',
         '',
-        `- ${ref('references/sonarqube.md')} : règles globales, jeton et invariants de sonarqube ;`,
+        `- ${ref('references/sonarqube/instance-regles-invariants.md')} : instance ciblée, règles globales, jeton compris, et invariants de sonarqube ;`,
         `- ${ref('references/sonarqube/examen-local.md')} : trois moteurs, cadrage, périmètre, restitution.`,
         '',
         '## Règles de jeton et de validation, inchangées',
@@ -1503,7 +1572,7 @@ export class FabriqueSkillTicket {
       '',
       `Après chaque correction du développeur, et à chaque lancement, ta vue augmentée, \`${this.commandeVue(n, 'generer', n.reference)}\`, montre les critères menacés, les désaccords et les observations attendues, sur tes ancres et avec ce que les autres niveaux y ont déposé : invoque l'observateur d'ordre 2 ou d'ordre 3 de l'arbre quand il en attend une, puis présente sa proposition au développeur, qui la retient ou la refuse. Les retours orientent le travail ; ils ne lèvent aucun invariant ni aucune preuve.`,
       '',
-      `Le ticket n'est jamais réécrit : ce sont les calques posés sur ses ancres qui changent. Le développeur lit la vue entière de l'arbre dans \`docs/demandes/${this.cle(n)}/vue.html\`, que \`${this.commandeVue(n, 'generer')}\` régénère d'après le champ et les documents de la clé (module \`vue\` du skill racine).`,
+      `Le ticket n'est jamais réécrit : ce sont les calques posés sur ses ancres qui changent. Le développeur lit la vue entière de l'arbre dans \`docs/demandes/${this.cle(n)}/vue.html\`, que \`${this.commandeVue(n, 'generer')}\` régénère d'après le champ et les documents de la clé (module \`${this.moduleVue(n)}\` du skill racine).`,
       '',
       '## 10. Invariants hérités',
       '',
@@ -1546,8 +1615,8 @@ export class FabriqueSkillTicket {
     const racine = this.racine(n);
     const etapes = [
       'Vérifie que ce skill est intact : s\'il a été installé par l\'installateur du dépôt Agent2Prompt, `sha256sum -c integrite.sha256` depuis son dossier.',
-      `Compare la copie du projet du fichier d'invariants (\`docs/c7e/meso-contrats.md\` par défaut) à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : \`${this.commandeInvariants(n)}\`. Puis lis la copie du projet : elle fait foi. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place la copie qu'il désigne, et signale l'absence. Une valeur \`ADAPTER\` restée telle se signale, jamais devinée (D8.INV-1).`,
-      `Lis ta vue augmentée, \`${this.commandeVue(n, 'generer', n.reference)}\` : ${n.estRacine ? 'la vue entière de l\'arbre' : `les ancres de ce ${n.estFeuille ? 'ticket' : 'nœud et de ses sous-tickets'}`}, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules \`vue\` et \`${this.moduleChamp(n)}\` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit \`${this.commandeChamp(n, 'verifier')}\`.`,
+      `Compare le fichier d'invariants du projet à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : \`${this.commandeInvariants(n)}\`. La copie du projet fait foi : lis-en ce que tu appliques, ${this.ceQuiSApplique(n)}, \`${this.commandeSections(n)}\`. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place ce que tu appliques de la copie qu'il désigne, par la même commande suivie de \`--projet\` et de cette copie, et signale l'absence. Une valeur \`ADAPTER\` restée telle se signale, jamais devinée (D8.INV-1).`,
+      `Lis ta vue augmentée, \`${this.commandeVue(n, 'generer', n.reference)}\` : ${n.estRacine ? 'la vue entière de l\'arbre' : `les ancres de ce ${n.estFeuille ? 'ticket' : 'nœud et de ses sous-tickets'}`}, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules \`${this.moduleVue(n)}\` et \`${this.moduleChamp(n)}\` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit \`${this.commandeChamp(n, 'verifier')}\`.`,
       ...(n.estRacine ? [] : [`Vérifie dans cette vue que l'arbre a été ratifié : « ${objetRatification(racine)} : ratifié ». Sinon, arrête-toi et renvoie le développeur au skill racine, \`${commandeSkill(racine.reference)}\`.`]),
       n.dependances.length > 0
         ? `Vérifie que ${liste(n.dependances)} ${n.dependances.length > 1 ? 'sont clos' : 'est clos'} : remise écrite et critères prouvés. Sinon, arrête-toi et dis au développeur ce qui manque.`
@@ -1567,7 +1636,7 @@ export class FabriqueSkillTicket {
       'Cartographie l\'impact : dépendances explicites et détectées, autres consommateurs. Si la demande sort des empreintes de la composition, arrête-toi et remonte-la au ticket parent, ou au développeur pour la racine, sans changer de composition (D11.INV-4).',
       `Pour chaque option, relève ce que son module demande à l'analyse${image ? ', et analyse l\'image de l\'objectif dans `analyse-image.md` (D10.INV-4)' : ''}.`,
       'Choisis la configuration : mode, concepts et poids, profondeur, niveau de preuve, justifiés par la criticité selon la grille du fichier d\'invariants du projet (module `methode`, § 2 et § 7.1 ; D2.INV-1).',
-      `Déduis les tests des critères et des risques : les scénarios de \`docs/demandes/${cle}/${cle}.feature\` que ce ticket réalise (module \`recette\`, scénarios à réaliser), les preuves des options et les exigences des méso-contrats transverses (D10.INV-3). Un critère sans scénario de sa couche remonte au skill racine, qui seul modifie les documents de la clé.`,
+      `Déduis les tests des critères et des risques : les scénarios que ce ticket réalise, que donne \`${this.commandeScenarios(n)}\` (module \`recette\`, scénarios à réaliser), les preuves des options et les exigences des méso-contrats transverses (D10.INV-3). Un critère sans scénario de sa couche remonte au skill racine, qui seul modifie les documents de la clé.`,
       `Écris \`${this.dossier(n)}analyse.md\` : cartographie d'impact, configuration retenue et sa justification, stratégie (slots engagés, gate contrats, points de retour arrière), scénarios et tests déduits.`,
     ];
     return etapes.map((e, k) => `${k + 1}. ${e}`);
@@ -1707,13 +1776,17 @@ export class FabriqueSkillTicket {
     if (rel === 'SKILL.md') return 'consigne, à lire en premier';
     if (rel === 'ticket.toml') return 'le ticket : demande, composition, critères, options';
     if (rel === 'socle/SKILL.md') return `socle back-front ${this.S.socle.version}, hérité en entier`;
+    const coucheSocle = /^socle\/couche-([a-z]+)\.md$/.exec(rel)?.[1];
+    if (coucheSocle) return `socle back-front ${this.S.socle.version}, extrait (§ ${SECTIONS_SOCLE[coucheSocle].join(', § ')}) : ce qu'en applique l'agent de la couche ${coucheSocle}`;
+    const pile = /^references\/([a-z]+)\/cibles-invariants\.md$/.exec(rel)?.[1];
+    if (pile) return `référentiel ${pile} ${this.S.experts[pile].version}, extrait (§ ${SECTIONS_REFERENTIEL.join(', § ')}) : versions cibles et invariants, pour l'agent de la couche et son relecteur`;
     if (rel === 'projet/meso-contrats.md') return 'invariants du projet, dans l\'état où ce skill a été produit';
     const boite = this.S.boite.fichiers.find((f) => f.path === rel);
     if (boite || rel === FICHIER_RATTACHEMENT) {
       const origine = boite ? `${/^specs\/([^/]+)\//.exec(boite.from)?.[1] ?? 'générateur'}${boite.version ? ` ${boite.version}` : ''}${boite.sections ? `, extrait (§ ${boite.sections.join(', § ')})` : ''}${boite.bloc ? `, bloc de code du § ${boite.bloc.section}` : ''} : ` : '';
       return `${origine}${USAGES_BOITE[rel] ?? ''}`;
     }
-    if (rel.startsWith('references/')) return 'référentiel de la pile : versions cibles et invariants';
+    if (rel.startsWith('references/')) return 'référentiel de la pile, en entier ; ses versions cibles et ses invariants se lisent dans son extrait';
     const observateur = /-observateur-([23])\.md$/.exec(rel)?.[1];
     if (observateur && rel.startsWith('agents/')) return `observateur d'ordre ${observateur} de l'arbre, dans son propre contexte, en lecture seule hors du champ ; copié dans \`.gemini/agents/\` à l'installation`;
     const roleAgent = Object.keys(ROLES).find((r) => rel.endsWith(`-${r}.md`) && rel.startsWith('agents/'));
@@ -1730,6 +1803,7 @@ export class FabriqueSkillTicket {
     if (m === 'champ') return 'champ d\'observation de l\'arbre : enregistrements, commandes, ordres, déclencheurs, propagation, désaccords';
     if (m === 'champ-depot') return 'dépôts dans le champ, pour les nœuds et les agents de couche, et suite donnée aux attentes du champ';
     if (m === 'vue') return 'vue augmentée de l\'arbre : ancres, piles, calques, états, commandes, lecteurs';
+    if (m === 'vue-noeud') return 'vue d\'un nœud, pour la session des autres nœuds : états, marques et commandes, recopiés du module `vue`';
     if (m === 'methode') return 'sections de la méthode de l\'orchestrateur, mot pour mot';
     if (m === 'invariants') return 'invariants hérités, correspondances, invariants de l\'orchestrateur mot pour mot';
     return m ? `module \`${m}\`` : '';

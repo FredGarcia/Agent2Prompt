@@ -74,10 +74,36 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
         "sha256": "f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54"
       },
       {
+        "path": "socle/couche-frontend.md",
+        "from": "specs/socle-back-front/SKILL.md",
+        "version": "1.1.0",
+        "sections": [
+          "1",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "sha256": "7aa8a223ef00afbf49f176d73bdc974bc6fc46a9121f8b228c57f3a7d1b9a964"
+      },
+      {
         "path": "references/angular.md",
         "from": "specs/angular/SKILL.md",
         "version": "1.0.1",
         "sha256": "28e0a697773aaf205f024e3fa0a0d99c43bbaf86fb7a56c954c9964e67d22d16"
+      },
+      {
+        "path": "references/angular/cibles-invariants.md",
+        "from": "specs/angular/SKILL.md",
+        "version": "1.0.1",
+        "sections": [
+          "3",
+          "10"
+        ],
+        "sha256": "23eec517b2239b7067e68dc244e9ac77e00177c7f96177ccfb74b447783867ac"
       },
       {
         "path": "projet/meso-contrats.md",
@@ -87,7 +113,7 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "fabrique": "java-angular-postgresql",
       "orchestrateur": "3.9.0"
     }
@@ -134,8 +160,18 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       "status": "active"
     },
     {
+      "id": "socle-couche-frontend",
+      "path": "socle/couche-frontend.md",
+      "status": "active"
+    },
+    {
       "id": "references-angular",
       "path": "references/angular.md",
+      "status": "active"
+    },
+    {
+      "id": "references-angular-cibles-invariants",
+      "path": "references/angular/cibles-invariants.md",
       "status": "active"
     },
     {
@@ -166,7 +202,7 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3620-2
 
-> Produit par generateur-skill-ticket 1.6.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.9.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.7.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.9.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
@@ -199,8 +235,8 @@ Composition confirmée : M03 (module `meso-contrats`). Méso-contrats transverse
 ## 4. Au démarrage
 
 1. Vérifie que ce skill est intact : s'il a été installé par l'installateur du dépôt Agent2Prompt, `sha256sum -c integrite.sha256` depuis son dossier.
-2. Compare la copie du projet du fichier d'invariants (`docs/c7e/meso-contrats.md` par défaut) à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs comparer ticket-abcde-3620-2`. Puis lis la copie du projet : elle fait foi. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place la copie qu'il désigne, et signale l'absence. Une valeur `ADAPTER` restée telle se signale, jamais devinée (D8.INV-1).
-3. Lis ta vue augmentée, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-2` : les ancres de ce ticket, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules `vue` et `champ-depot` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620`.
+2. Compare le fichier d'invariants du projet à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs comparer ticket-abcde-3620-2`. La copie du projet fait foi : lis-en ce que tu appliques, les contrats de ta couche, les invariants transverses, les exclusions et le modèle du registre des écarts, `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs sections --couche frontend --registre`. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place ce que tu appliques de la copie qu'il désigne, par la même commande suivie de `--projet` et de cette copie, et signale l'absence. Une valeur `ADAPTER` restée telle se signale, jamais devinée (D8.INV-1).
+3. Lis ta vue augmentée, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-2` : les ancres de ce ticket, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules `vue-noeud` et `champ-depot` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620`.
 4. Vérifie dans cette vue que l'arbre a été ratifié : « arbre ABCDE-3620 : ratifié ». Sinon, arrête-toi et renvoie le développeur au skill racine, `/ticket:abcde-3620`.
 5. Vérifie que ABCDE-3620-1.2 est clos : remise écrite et critères prouvés. Sinon, arrête-toi et dis au développeur ce qui manque.
 
@@ -211,7 +247,7 @@ Composition confirmée : M03 (module `meso-contrats`). Méso-contrats transverse
 3. Cartographie l'impact : dépendances explicites et détectées, autres consommateurs. Si la demande sort des empreintes de la composition, arrête-toi et remonte-la au ticket parent, ou au développeur pour la racine, sans changer de composition (D11.INV-4).
 4. Pour chaque option, relève ce que son module demande à l'analyse.
 5. Choisis la configuration : mode, concepts et poids, profondeur, niveau de preuve, justifiés par la criticité selon la grille du fichier d'invariants du projet (module `methode`, § 2 et § 7.1 ; D2.INV-1).
-6. Déduis les tests des critères et des risques : les scénarios de `docs/demandes/ABCDE-3620/ABCDE-3620.feature` que ce ticket réalise (module `recette`, scénarios à réaliser), les preuves des options et les exigences des méso-contrats transverses (D10.INV-3). Un critère sans scénario de sa couche remonte au skill racine, qui seul modifie les documents de la clé.
+6. Déduis les tests des critères et des risques : les scénarios que ce ticket réalise, que donne `node .gemini/skills/ticket-abcde-3620/outils/verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA05 --couches @front` (module `recette`, scénarios à réaliser), les preuves des options et les exigences des méso-contrats transverses (D10.INV-3). Un critère sans scénario de sa couche remonte au skill racine, qui seul modifie les documents de la clé.
 7. Écris `docs/demandes/ABCDE-3620/ABCDE-3620-2/analyse.md` : cartographie d'impact, configuration retenue et sa justification, stratégie (slots engagés, gate contrats, points de retour arrière), scénarios et tests déduits.
 
 ## 6. Ratification
@@ -245,7 +281,7 @@ Le champ de l'arbre, `docs/demandes/ABCDE-3620/champ.jsonl`, reçoit en ajout se
 
 Après chaque correction du développeur, et à chaque lancement, ta vue augmentée, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-2`, montre les critères menacés, les désaccords et les observations attendues, sur tes ancres et avec ce que les autres niveaux y ont déposé : invoque l'observateur d'ordre 2 ou d'ordre 3 de l'arbre quand il en attend une, puis présente sa proposition au développeur, qui la retient ou la refuse. Les retours orientent le travail ; ils ne lèvent aucun invariant ni aucune preuve.
 
-Le ticket n'est jamais réécrit : ce sont les calques posés sur ses ancres qui changent. Le développeur lit la vue entière de l'arbre dans `docs/demandes/ABCDE-3620/vue.html`, que `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620` régénère d'après le champ et les documents de la clé (module `vue` du skill racine).
+Le ticket n'est jamais réécrit : ce sont les calques posés sur ses ancres qui changent. Le développeur lit la vue entière de l'arbre dans `docs/demandes/ABCDE-3620/vue.html`, que `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620` régénère d'après le champ et les documents de la clé (module `vue-noeud` du skill racine).
 
 ## 10. Invariants hérités
 
@@ -265,7 +301,9 @@ Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le
 | `modules/methode/SKILL.md` | sections de la méthode de l'orchestrateur, mot pour mot |
 | `modules/invariants/SKILL.md` | invariants hérités, correspondances, invariants de l'orchestrateur mot pour mot |
 | `socle/SKILL.md` | socle back-front 1.1.0, hérité en entier |
-| `references/angular.md` | référentiel de la pile : versions cibles et invariants |
+| `socle/couche-frontend.md` | socle back-front 1.1.0, extrait (§ 1, § 3, § 4, § 5, § 6, § 7, § 8, § 9) : ce qu'en applique l'agent de la couche frontend |
+| `references/angular.md` | référentiel de la pile, en entier ; ses versions cibles et ses invariants se lisent dans son extrait |
+| `references/angular/cibles-invariants.md` | référentiel angular 1.0.1, extrait (§ 3, § 10) : versions cibles et invariants, pour l'agent de la couche et son relecteur |
 | `projet/meso-contrats.md` | invariants du projet, dans l'état où ce skill a été produit |
 | `agents/ticket-abcde-3620-2-front.md` | agent d'une couche, dans son propre contexte ; copié dans `.gemini/agents/` à l'installation |
 | `commandes/ticket/abcde-3620-2.toml` | commande `/ticket:abcde-3620-2` qui lance ce skill ; copiée dans `.gemini/commands/ticket/` à l'installation |
@@ -934,6 +972,251 @@ Chaque message est un événement **CloudEvents 1.0**, au format JSON structuré
 **1.1.0** (2026-11-01) : dimension SC7 active, les événements temps réel vers le front, à la demande du développeur pour la catégorie M04 de `orchestrateur-c7e` (une liste servie par son URI existante, tenue à jour en temps réel). WebSocket et STOMP 1.2, contrat AsyncAPI 3.0 dont les schémas renvoient au contrat OpenAPI, enveloppe CloudEvents 1.0 avec `sequence` et `traceparent`, publication après commit, reprise par instantané REST et `ETag`, sécurité de la connexion et de chaque abonnement, erreurs en Problem Details, annonce `aria-live`. SSE, messages entre services et commandes du client restent réservés. Invariants SC7.INV-1 à SC7.INV-6 ; aucun invariant de SC1 à SC6 modifié. `orchestrateur-c7e` ajouté à la liste des skills qui incluent le socle. Archive : `archives/SKILL-v1.0.1.md`.
 <<<FIN socle/SKILL.md>>>
 
+<<<FICHIER socle/couche-frontend.md>>>
+# Extrait de socle-back-front 1.1.0, point d'entrée : § 1, § 3, § 4, § 5, § 6, § 7, § 8 et § 9
+
+> Sections recopiées mot pour mot de `specs/socle-back-front/SKILL.md`, version 1.1.0, pour l'agent de la couche frontend d'une feuille d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+
+## 1. Vue d'ensemble
+
+```mermaid
+flowchart LR
+  subgraph CONTRAT["Contrat versionné dans le dépôt"]
+    OAS["openapi.yaml<br/>OpenAPI 3.1<br/>source de vérité"]
+    AAS["asyncapi.yaml<br/>AsyncAPI 3.0<br/>canaux temps réel"]
+  end
+  subgraph BACK["Back : Java, Spring Boot, PostgreSQL"]
+    CTRL["Contrôleurs REST"]
+    PD["Erreurs<br/>application/problem+json"]
+    DB[(PostgreSQL)]
+  end
+  subgraph FRONT["Front : Angular"]
+    CLI["Client HTTP généré<br/>depuis le contrat"]
+    ERR["Gestion d'erreurs<br/>par code stable"]
+    UI["Interface accessible<br/>RGAA 4.1, WCAG 2.2 AA"]
+  end
+  OAS -->|"implémenté et vérifié par"| CTRL
+  OAS -->|"généré vers"| CLI
+  CLI <-->|"HTTPS, JSON, Bearer"| CTRL
+  AAS -->|"implémenté par"| WS["Courtier STOMP<br/>après commit"]
+  WS -->|"WSS, STOMP 1.2,<br/>CloudEvents"| CLI
+  CTRL --> DB
+  CTRL --> PD
+  PD -->|"code, traceId, errors[]"| ERR
+  ERR --> UI
+```
+
+## 3. SC1 : contrat d'API
+
+### 3.1 Règles
+
+- Le contrat est un fichier **OpenAPI 3.1** versionné dans le dépôt (par défaut `api/openapi.yaml`). Il est la source de vérité de la frontière.
+- Le back l'implémente. Un test du back compare le contrat exposé par l'application (par exemple via springdoc) au fichier du dépôt, et échoue en cas d'écart.
+- Le front ne code jamais un appel HTTP à la main pour un endpoint du contrat. Il utilise le client généré depuis le contrat, et la génération fait partie du build.
+- Préfixe de version dans l'URL : `/api/v1/...`. Ressources au pluriel, en kebab-case : `/api/v1/purchase-orders/{id}`.
+- Propriétés JSON en camelCase. Valeurs d'énumération en MAJUSCULES_SOULIGNÉES (`IN_PROGRESS`).
+- Chaque opération a un `operationId` unique et stable : il devient le nom de méthode du client généré.
+
+### 3.2 Compatibilité
+
+| Changement | Autorisé dans `v1` publiée ? |
+|---|---|
+| Ajouter un endpoint | oui |
+| Ajouter un champ optionnel en réponse | oui |
+| Ajouter un paramètre optionnel en entrée | oui |
+| Ajouter une valeur d'énumération en réponse | non, sauf si le contrat déclare l'énumération extensible et que le front gère une valeur inconnue |
+| Renommer ou supprimer un champ, un endpoint, une valeur | non : nouvelle version `v2` |
+| Rendre obligatoire un champ d'entrée | non : nouvelle version `v2` |
+| Changer le type ou le format d'un champ | non : nouvelle version `v2` |
+
+Un endpoint retiré passe d'abord par l'état déprécié (`deprecated: true` dans le contrat, en-tête `Deprecation` en réponse) pendant au moins une version de livraison.
+
+### 3.3 Invariants
+
+- **SC1.INV-1** : tout endpoint exposé par le back figure dans le contrat, et tout endpoint du contrat est implémenté. Contrôle : test de conformité du contrat côté back.
+- **SC1.INV-2** : aucun changement cassant n'est introduit dans une version d'API publiée. Contrôle : comparaison du contrat avec sa version précédente (outil de diff OpenAPI en CI, ou revue).
+- **SC1.INV-3** : le front n'appelle les endpoints du contrat qu'au travers du client généré. Contrôle : recherche d'URL `/api/` codées en dur dans le front, hors client généré.
+
+## 4. SC2 : erreurs
+
+### 4.1 Format
+
+Toute réponse d'erreur 4xx ou 5xx a le type `application/problem+json` (RFC 9457), avec les membres standard et trois extensions :
+
+```json
+{
+  "type": "https://errors.example.org/validation",
+  "title": "Requête invalide",
+  "status": 400,
+  "detail": "La commande contient 2 erreurs.",
+  "instance": "/api/v1/purchase-orders",
+  "code": "VALIDATION_FAILED",
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "errors": [
+    { "field": "lines[0].quantity", "code": "MIN", "message": "doit être supérieur ou égal à 1" },
+    { "field": "deliveryDate", "code": "FUTURE", "message": "doit être une date future" }
+  ]
+}
+```
+
+| Membre | Rôle | Stabilité |
+|---|---|---|
+| `type` | URI qui identifie la catégorie d'erreur | stable |
+| `title`, `detail` | texte lisible, destiné à un humain | **non stable** : ne jamais s'en servir dans la logique |
+| `status` | code HTTP | stable |
+| `code` | code machine de l'erreur, en MAJUSCULES | stable, fait partie du contrat |
+| `traceId` | identifiant de trace (SC5) | présent sur toute erreur |
+| `errors[]` | erreurs de validation champ par champ | présent pour les erreurs de validation |
+
+### 4.2 Codes HTTP
+
+| Situation | Statut | `code` (exemples) |
+|---|---|---|
+| Corps ou paramètres invalides | 400 | `VALIDATION_FAILED`, `MALFORMED_REQUEST` |
+| Non authentifié | 401 | `UNAUTHENTICATED` |
+| Authentifié mais non autorisé | 403 | `FORBIDDEN` |
+| Ressource absente | 404 | `NOT_FOUND` |
+| Conflit de version (verrou optimiste) | 409 | `CONCURRENT_MODIFICATION` |
+| Règle métier violée | 422 | code métier propre, par exemple `ORDER_ALREADY_SHIPPED` |
+| Erreur inattendue | 500 | `INTERNAL_ERROR`, sans détail technique |
+
+### 4.3 Invariants
+
+- **SC2.INV-1** : toute réponse 4xx ou 5xx du back est en `application/problem+json`, avec `code` et `traceId`. Contrôle : tests d'API sur un cas de chaque statut.
+- **SC2.INV-2** : le front ne fonde aucune décision sur `title` ou `detail`. Il décide sur `status` et `code`. Contrôle : revue et tests du gestionnaire d'erreurs.
+- **SC2.INV-3** : une erreur 500 ne révèle ni trace de pile, ni requête SQL, ni nom de classe. Contrôle : test d'API provoquant une exception non gérée.
+
+## 5. SC3 : formats de données et pagination
+
+| Donnée | Format JSON | Côté Java | Côté TypeScript |
+|---|---|---|---|
+| Instant | chaîne ISO 8601 avec fuseau, `2026-10-16T10:15:30Z` | `Instant` ou `OffsetDateTime` | `string`, converti en `Date` au plus près de l'affichage |
+| Date calendaire | `2026-10-16` | `LocalDate` | `string` |
+| Montant | chaîne décimale `"1234.50"` ou entier en unités mineures, au choix du contrat, jamais flottant | `BigDecimal` ou `long` | `string` ou `number` entier |
+| Identifiant | chaîne opaque (UUID recommandé) | `UUID` | `string` |
+| Énumération | chaîne en MAJUSCULES | `enum` | union de littéraux générée |
+| Absence de valeur | champ absent ou `null`, défini par le contrat pour chaque champ | `Optional` en retour de méthode seulement | `T \| null` ou `T \| undefined`, selon le contrat |
+
+Pagination :
+
+- requête : `?page=0&size=20&sort=createdAt,desc` (pages numérotées à partir de 0, `size` borné côté back, 100 au maximum par défaut) ;
+- réponse :
+
+```json
+{
+  "content": [ { "id": "..." } ],
+  "page": { "size": 20, "number": 0, "totalElements": 134, "totalPages": 7 }
+}
+```
+
+Invariants :
+
+- **SC3.INV-1** : aucune date-heure ne circule sans fuseau. Contrôle : schéma du contrat (`format: date-time`) et tests de sérialisation.
+- **SC3.INV-2** : aucun montant n'est représenté en virgule flottante, ni en JSON, ni en Java, ni en base. Contrôle : revue du contrat et recherche de `double`, `float` sur les champs monétaires.
+- **SC3.INV-3** : toute liste potentiellement non bornée est paginée, avec une taille maximale imposée par le back. Contrôle : revue des endpoints de collection.
+
+## 6. SC4 : sécurité de la frontière
+
+- Authentification par jeton porteur (`Authorization: Bearer ...`) émis par un fournisseur d'identité OAuth 2.1 / OpenID Connect ; le back est un serveur de ressources qui valide le jeton. Si le projet utilise des cookies de session, la protection CSRF est obligatoire des deux côtés.
+- Le front ne contient aucun secret : ni clé d'API privée, ni secret client. Toute configuration du front est publique par nature.
+- Aucun jeton ni donnée personnelle dans une URL (paramètre de requête ou chemin), car les URL finissent dans les journaux.
+- CORS : liste explicite d'origines par environnement. Jamais `*` quand les identifiants sont autorisés.
+- 401 signifie « pas ou plus authentifié » : le front relance l'authentification. 403 signifie « authentifié mais refusé » : le front informe, sans relancer.
+- L'autorisation est toujours vérifiée par le back. Masquer un bouton dans le front n'est pas une mesure de sécurité.
+
+Invariants :
+
+- **SC4.INV-1** : aucun secret ni jeton dans le code du front, dans une URL ou dans un journal. Contrôle : recherche de motifs de secrets et revue de la configuration de journalisation.
+- **SC4.INV-2** : chaque endpoint non public est protégé par une règle d'autorisation côté back. Contrôle : test d'accès anonyme refusé sur chaque endpoint protégé.
+- **SC4.INV-3** : CORS n'autorise jamais `*` avec identifiants. Contrôle : revue de la configuration CORS par environnement.
+
+## 7. SC5 : traçabilité
+
+- Le back propage le contexte W3C Trace Context (`traceparent`) et attache l'identifiant de trace à chaque ligne de journal.
+- Chaque Problem Details porte `traceId` (SC2). Le front l'affiche dans le message d'erreur, sous une forme copiable, pour que l'utilisateur puisse le transmettre au support.
+- Les journaux ne contiennent ni jeton, ni mot de passe, ni donnée personnelle non nécessaire.
+
+Invariant :
+
+- **SC5.INV-1** : toute erreur 5xx est journalisée côté back avec son `traceId`, et le même `traceId` est renvoyé au front. Contrôle : test d'API et vérification du journal capturé.
+
+## 8. SC6 : accessibilité et messages
+
+- Le front respecte le RGAA 4.1 et le WCAG 2.2 niveau AA.
+- Les messages affichés à l'utilisateur sont localisés côté front à partir de `code` et, pour la validation, de `errors[].code`. Le `detail` du back sert de repli seulement.
+- Une erreur de validation est associée au champ concerné (programmatiquement, pas seulement visuellement) et annoncée aux technologies d'assistance.
+- Le back accepte l'en-tête `Accept-Language` et rédige `title` et `detail` en français par défaut.
+
+Invariants :
+
+- **SC6.INV-1** : chaque erreur de validation renvoyée par le back est rattachée au champ correspondant dans le formulaire du front. Contrôle : test de composant avec une réponse 400 simulée.
+- **SC6.INV-2** : aucune information n'est transmise par la couleur seule. Contrôle : revue RGAA (critère 3.1) et tests automatisés d'accessibilité.
+
+## 9. SC7 : événements temps réel
+
+Active depuis 1.1.0, pour un seul usage : tenir le front à jour des changements d'une ressource, par WebSocket et STOMP 1.2. Le serveur publie, le client s'abonne. Les autres canaux asynchrones (SSE, messages entre services, commandes envoyées par le client sur le canal) restent réservés : un skill qui en introduit un le signale comme écart au socle.
+
+### 9.1 Contrat
+
+- Les canaux sont décrits dans un fichier **AsyncAPI 3.0** versionné dans le dépôt (par défaut `api/asyncapi.yaml`), à côté du contrat OpenAPI. Les schémas des données y sont des références aux schémas du contrat OpenAPI : le front réutilise les types générés.
+- Point de connexion : `/api/ws`. Destinations : `/topic/v1/<ressources>/{id}/<sous-ressource>`, en kebab-case, versionnées comme l'API REST et soumises aux mêmes règles de compatibilité (§ 3.2).
+- Chaque canal a son **instantané** : l'opération REST qui renvoie l'état courant de la ressource. Sa réponse porte l'en-tête `ETag`, égal à la dernière séquence publiée sur le canal (`"42"`).
+
+### 9.2 Enveloppe d'événement
+
+Chaque message est un événement **CloudEvents 1.0**, au format JSON structuré :
+
+```json
+{
+  "specversion": "1.0",
+  "id": "5f1c0e7a-2b8d-4f0e-9a51-1d2c3b4a5e6f",
+  "source": "/api/v1/commandes/7d0e…/lignes",
+  "type": "ligne-commande.creee.v1",
+  "subject": "7d0e…",
+  "time": "2026-11-01T21:30:12Z",
+  "sequence": "43",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "datacontenttype": "application/json",
+  "data": { }
+}
+```
+
+- `type` : `<ressource>.<évènement>.v<n>`, en minuscules, l'évènement au participe passé (`creee`, `modifiee`, `supprimee`).
+- `time` : instant ISO 8601 avec fuseau (SC3).
+- `sequence` : extension CloudEvents, entier croissant par canal, sérialisé en chaîne.
+- `traceparent` : extension CloudEvents de traçage distribué, contexte W3C de la transaction qui a produit l'événement (SC5).
+- `data` : schéma déclaré au contrat AsyncAPI ; pour une suppression, l'identifiant seul.
+
+### 9.3 Publication
+
+- Un événement n'est publié qu'après la validation de la transaction qui l'a produit (côté Spring : écouteur `@TransactionalEventListener` en phase `AFTER_COMMIT`). Une transaction annulée ne publie rien.
+- Courtier : le courtier simple en mémoire pour une seule instance du back ; au-delà, un relais vers un courtier STOMP externe (RabbitMQ par exemple). Le fichier d'invariants du projet dit lequel.
+
+### 9.4 Côté client : abonnement et reprise
+
+- Le client se connecte, **s'abonne d'abord**, puis lit l'instantané ; il ignore tout événement de séquence inférieure ou égale à l'`ETag` de l'instantané, et applique les autres dans l'ordre des séquences.
+- Un trou dans les séquences (événement manquant) ou une reconnexion déclenche une nouvelle lecture de l'instantané.
+- Battements STOMP à 10 secondes dans les deux sens ; reconnexion avec attente exponentielle de 1 à 30 secondes, avec un aléa.
+- Sur une collection paginée (SC3), le client applique l'événement aux pages chargées si l'élément y tombe selon le tri ; sinon il signale qu'il y a du nouveau, sans recharger de lui-même.
+
+### 9.5 Sécurité, erreurs et accessibilité
+
+- Connexion en `wss://` seulement, depuis une origine de la liste explicite (SC4) ; jamais `*`.
+- Le jeton porteur passe dans l'en-tête `Authorization` de la trame STOMP `CONNECT`, jamais dans l'URL de connexion (SC4.INV-1). À son expiration, le serveur ferme la session ; le client se reconnecte avec un jeton renouvelé.
+- Chaque `SUBSCRIBE` vérifie le droit de lecture de la ressource, avec la même règle que son opération REST de lecture.
+- Un refus ou une erreur se rend par une trame STOMP `ERROR`, dont le corps est un Problem Details (`application/problem+json`, SC2) avec `status`, `code` et `traceId`.
+- Une mise à jour reçue en temps réel est annoncée aux technologies d'assistance par une région `aria-live="polite"`, sans déplacer le focus ; plusieurs mises à jour rapprochées s'annoncent en un seul message (SC6).
+
+### 9.6 Invariants
+
+- **SC7.INV-1** : tout canal temps réel figure au contrat AsyncAPI du dépôt, avec son instantané REST ; aucun autre canal asynchrone n'est introduit sans être signalé comme écart au socle. Contrôle : test qui compare les destinations publiées par l'application au contrat.
+- **SC7.INV-2** : chaque événement suit l'enveloppe CloudEvents du socle : `time` avec fuseau, `sequence` croissante par canal, `traceparent`, `data` conforme au schéma du contrat. Contrôle : test de sérialisation et validation contre le contrat.
+- **SC7.INV-3** : un événement n'est publié qu'après la validation de la transaction qui l'a produit. Contrôle : test d'intégration où la transaction est annulée et aucun message n'est reçu.
+- **SC7.INV-4** : le client reste juste après une déconnexion, un doublon ou un trou : abonnement avant l'instantané, événements de séquence inférieure ou égale à l'`ETag` ignorés, instantané relu à chaque trou ou reconnexion. Contrôle : test du service client avec déconnexion, doublon et trou simulés.
+- **SC7.INV-5** : aucun jeton dans l'URL de connexion ; chaque abonnement vérifie le droit de lecture de la ressource ; origines explicites. Contrôle : test d'abonnement refusé (`ERROR` avec un Problem Details 403) et test de connexion depuis une origine non autorisée.
+- **SC7.INV-6** : toute mise à jour reçue en temps réel est annoncée par une région `aria-live="polite"`, sans déplacer le focus. Contrôle : test de composant et revue RGAA (critère 7.5).
+<<<FIN socle/couche-frontend.md>>>
+
 <<<FICHIER references/angular.md>>>
 ---
 name: angular
@@ -1153,6 +1436,93 @@ En mode relire : périmètre explicite, constats conformes à D8.INV-1, bloquant
 
 **1.0.1** (2026-10-21) : correctif. Le skill s'appelle désormais `angular` (auparavant `expert-angular`) : le préfixe `expert-` est retiré de tous les skills du dépôt. Les autres skills citent ses invariants sous la forme `angular:Dn.INV-k` ; il se matérialise dans `.skills/angular/`. Socle back-front épinglé en 1.0.1. Aucune dimension ni aucun invariant modifié. Motif : une nouvelle notion d'expertise sera définie ensuite.
 <<<FIN references/angular.md>>>
+
+<<<FICHIER references/angular/cibles-invariants.md>>>
+# Extrait de angular 1.0.1, point d'entrée : § 3 et § 10
+
+> Sections recopiées mot pour mot de `specs/angular/SKILL.md`, version 1.0.1, pour l'agent d'une couche d'une feuille d'un arbre de skills de ticket et son relecteur. Un renvoi à une section absente de cet extrait est informatif.
+
+## 3. Versions cibles
+
+| Composant | Version cible | Remarque |
+|---|---|---|
+| Angular | 20.x, dernier correctif disponible | branche en support long terme ; sa fin de support est prévue vers la fin novembre 2026, à vérifier sur la page officielle des versions. La montée vers 22 est la dimension réservée D9 |
+| TypeScript | version exigée par Angular 20 (5.8) | `strict` activé |
+| Node.js | version prise en charge par Angular 20 (20.19 ou plus, 22.12 ou plus, ou 24) | à vérifier avec `ng version` |
+| RxJS | 7.x | |
+| Build | constructeur `application` (esbuild) | `@angular/build` |
+| Lint | `angular-eslint` avec configuration plate | règles d'accessibilité des templates activées |
+| Tests unitaires | Jasmine et Karma, ou Jest si le projet l'utilise déjà | Vitest relève de D9 |
+| Tests de bout en bout | Playwright et `@axe-core/playwright` | à valider s'ils ne sont pas déjà dans le projet |
+
+Règle : avant de produire, l'expert vérifie les versions réelles (`ng version`, `package.json`). Si elles diffèrent de ce tableau, il le signale et demande comment procéder.
+
+API d'Angular 20 à utiliser selon leur statut :
+
+| API | Statut en 20 | Usage dans ce skill |
+|---|---|---|
+| `signal`, `computed`, `effect`, `linkedSignal`, `toSignal` | stables | oui |
+| `input()`, `output()`, `model()`, `viewChild()` | stables | oui, pour tout nouveau composant |
+| `@if`, `@for`, `@switch`, `@let` | stables | oui ; `*ngIf`, `*ngFor`, `*ngSwitch` sont dépréciés en 20 |
+| `resource`, `rxResource`, `httpResource` | expérimentales | non en 1.x (D9) |
+| Détection de changement sans zone | non retenue comme mode par défaut du skill en 1.x | code compatible exigé (point E2), activation en D9 |
+
+## 10. Invariants
+
+**D1 : architecture**
+
+- **D1.INV-1** : tout nouveau composant, directive ou pipe est autonome (standalone) ; aucun nouveau `NgModule`.
+- **D1.INV-2** : les dépendances respectent les couches : une fonctionnalité n'importe pas une autre fonctionnalité ; `ui` n'injecte aucun service de données ; `data-access` ne contient aucun composant.
+- **D1.INV-3** : TypeScript en mode `strict` et templates en `strictTemplates`.
+
+**D2 : composants**
+
+- **D2.INV-1** : chaque composant est en `ChangeDetectionStrategy.OnPush`.
+- **D2.INV-2** : les templates utilisent le flux de contrôle intégré (`@if`, `@for`, `@switch`) ; chaque `@for` a un `track` sur un identifiant stable.
+- **D2.INV-3** : un nouveau composant déclare ses entrées et sorties avec `input()`, `output()` ou `model()`.
+- **D2.INV-4** : aucun abonnement manuel dans un composant sans `takeUntilDestroyed` ; la forme préférée est `toSignal` ou le pipe `async`.
+- **D2.INV-5** : `effect()` ne sert jamais à écrire dans un autre signal pour en dériver la valeur ; on utilise `computed` ou `linkedSignal`.
+
+**D3 : données HTTP**
+
+- **D3.INV-1** : les endpoints du contrat ne sont appelés qu'au travers du client généré (application de SC1.INV-3).
+- **D3.INV-2** : les erreurs HTTP sont converties en un seul point en `ApiProblem` ; les décisions se fondent sur `status` et `code`, jamais sur `title` ou `detail` (application de SC2.INV-2).
+- **D3.INV-3** : aucun composant de la couche `ui` ne déclenche de requête HTTP.
+- **D3.INV-4** : aucun calcul monétaire en virgule flottante côté front (application de SC3.INV-2).
+
+**D4 : formulaires**
+
+- **D4.INV-1** : tout nouveau formulaire est réactif et typé ; aucun `UntypedFormGroup` ni `any` dans son modèle.
+- **D4.INV-2** : chaque erreur de validation renvoyée par le back est rattachée au contrôle correspondant (application de SC6.INV-1) ; une erreur sans contrôle correspondant est affichée dans le résumé d'erreurs.
+- **D4.INV-3** : chaque champ a un libellé associé, et son message d'erreur lui est lié par `aria-describedby`.
+
+**D5 : routage et sécurité**
+
+- **D5.INV-1** : chaque fonctionnalité est chargée à la demande (`loadComponent` ou `loadChildren`).
+- **D5.INV-2** : aucun `bypassSecurityTrust*` ni `innerHTML` alimenté par une donnée non maîtrisée, sauf justification écrite et revue.
+- **D5.INV-3** : le jeton d'accès n'est jamais dans une URL, dans `localStorage` ni dans un journal, et l'intercepteur ne l'envoie qu'à l'origine de l'API.
+- **D5.INV-4** : les gardes de route améliorent l'expérience mais ne sont jamais la seule protection d'une donnée ; le back décide (application de SC4).
+
+**D6 : accessibilité**
+
+- **D6.INV-1** : aucune erreur des règles d'accessibilité des templates d'`angular-eslint`.
+- **D6.INV-2** : aucune violation axe des niveaux WCAG A et AA sur les parcours couverts par les tests de bout en bout.
+- **D6.INV-3** : à chaque navigation, le titre du document change et le focus est placé sur le titre principal de la page.
+- **D6.INV-4** : tout message qui apparaît sans action de l'utilisateur sur l'élément concerné (chargement terminé, erreur, confirmation) est annoncé aux technologies d'assistance.
+
+**D7 : tests**
+
+- **D7.INV-1** : chaque invariant actif a au moins un contrôle automatisé, ou une entrée de grille de revue justifiée.
+- **D7.INV-2** : les tests unitaires n'émettent aucune requête réseau réelle ; les appels HTTP sont vérifiés avec `HttpTestingController`.
+- **D7.INV-3** : les tests ciblent les éléments par rôle, libellé ou harnais, jamais par une classe CSS de présentation.
+- **D7.INV-4** : aucun test ne dépend de l'heure réelle ni d'un délai réel.
+
+**D8 : revue**
+
+- **D8.INV-1** : chaque constat cite un emplacement (`fichier:ligne`), l'invariant concerné ou la mention « hors invariant » avec sa justification, une gravité et une correction proposée.
+- **D8.INV-2** : en mode relire, l'expert ne modifie aucun fichier sans demande explicite.
+- **D8.INV-3** : les constats sont classés par gravité décroissante, et un constat sans preuve est présenté comme une question.
+<<<FIN references/angular/cibles-invariants.md>>>
 
 <<<FICHIER projet/meso-contrats.md>>>
 ---
@@ -1416,7 +1786,7 @@ Composition confirmée : M03, dont les contrats sont dans `.gemini/skills/ticket
 
 ## Scénarios, en cycle TDD
 
-Tu réalises un à un les scénarios de `docs/demandes/ABCDE-3620/ABCDE-3620.feature` qui portent l'un des critères d'acceptation de ce ticket (`@ABCDE-3620-CA05`) et l'étiquette `@front`, hors `@en-attente` et `@propose`, en cycle rouge, vert, remanié, selon `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md` :
+Tu réalises un à un tes scénarios, ceux du fichier Gherkin de la clé qui portent l'un des critères d'acceptation de ce ticket (`@ABCDE-3620-CA05`) et l'étiquette `@front`, hors `@en-attente` et `@propose`, que donne `node .gemini/skills/ticket-abcde-3620/outils/verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA05 --couches @front`, en cycle rouge, vert, remanié, selon `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md` :
 
 - le test s'écrit d'abord, étiqueté avec son scénario (`describe('ABCDE-3620-Snn : …')`), et échoue pour la raison attendue avant tout code de production (agent-tdd-jira:D5.INV-1) ;
 - le code minimal le fait passer, la suite du module reste verte, puis le remaniement applique les invariants du référentiel, sans changer le comportement (agent-tdd-jira:D5.INV-2, agent-tdd-jira:D5.INV-3) ;
@@ -1426,7 +1796,7 @@ Tu réalises un à un les scénarios de `docs/demandes/ABCDE-3620/ABCDE-3620.fea
 ## Règles
 
 - Aucune modification avant la ratification du skill par le développeur, déposée dans le champ de l'arbre : `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs etat docs/demandes/ABCDE-3620` montre « ABCDE-3620-2 : ratifié » (D3.INV-1, la fiche étant ce skill).
-- Les invariants hérités s'appliquent : `.gemini/skills/ticket-abcde-3620-2/modules/invariants/SKILL.md`, `.gemini/skills/ticket-abcde-3620-2/socle/SKILL.md`, la copie du projet du fichier d'invariants et `.gemini/skills/ticket-abcde-3620-2/references/angular.md`.
+- Les invariants hérités s'appliquent : `.gemini/skills/ticket-abcde-3620-2/modules/invariants/SKILL.md` ; le socle de ta couche, `.gemini/skills/ticket-abcde-3620-2/socle/couche-frontend.md` ; les invariants du projet de ta couche, que donne `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs sections --couche frontend` ; les versions cibles et les invariants de ton référentiel, `.gemini/skills/ticket-abcde-3620-2/references/angular/cibles-invariants.md`.
 - Un slot par commit ; chaque commit commence par `ABCDE-3620 : `, ou `ABCDE-3620 Snn : ` pour un scénario, suivi de l'étiquette de son slot (D4.INV-2) ; son corps porte la ligne `Tâche : ABCDE-3620-2` ; tu ne pousses, ne fusionnes, ne rebases ni ne poses de tag (D4.INV-3).
 - Tu ne sors pas de ta couche : un besoin hors de ton périmètre remonte au skill du ticket.
 
@@ -1451,8 +1821,8 @@ Précision du développeur, s'il y en a une : {{args}}
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    06dbeb09e1b64dc36c286aa2faaffc32d845601c15a5ab66f1347053c541a686  manifest.json
-    a85d1623394387bc5e8bff5214b3113c3197f7b36e648b768efb753326bca826  SKILL.md
+    c65e3e0eda01032d0ca2353076b6dc0980389f0ad86b4a577566c740140122c8  manifest.json
+    056adb24f72d462d0ce7d5530d267d467dc72703aa64506dde15b46b2a8035df  SKILL.md
     c032f265e415be12c6038faca3763cdabedef71ec0d816ffbcc02016bc3febd7  ticket.toml
     f5c24f80545ceb692af5806b0768afafd537a8cdf121077e40d9a27dea6ebde3  modules/meso-contrats/SKILL.md
     d48f4102539dcffecea8a8a04a61c6e54a271c372bc5dd6014f27902a7bf26f5  modules/option-frontend-elements_graphiques/SKILL.md
@@ -1461,7 +1831,9 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     72d62b438cf3174999b3af7c0ab24267a67dcb43921476ba9fb39059442a6441  modules/methode/SKILL.md
     c59a8822d9b752f24173ff6ef804290260d8dcfc574e91cc22c5582f1a5a813b  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
+    7aa8a223ef00afbf49f176d73bdc974bc6fc46a9121f8b228c57f3a7d1b9a964  socle/couche-frontend.md
     28e0a697773aaf205f024e3fa0a0d99c43bbaf86fb7a56c954c9964e67d22d16  references/angular.md
+    23eec517b2239b7067e68dc244e9ac77e00177c7f96177ccfb74b447783867ac  references/angular/cibles-invariants.md
     971128d2351d7dce8941a57e3b3875b59cb229c9469eef7c20d74d7561b6ac31  projet/meso-contrats.md
-    63c15b3ab6378096d8e82bf38bd26be7497ab0ef61196cb4b52a9b2fb2dec98e  agents/ticket-abcde-3620-2-front.md
+    eaf1f8c5871dc1b0fe6140597072dbfc8ded01697c1c2af26710a78a7a9a8afb  agents/ticket-abcde-3620-2-front.md
     4d1962bcae2eadc71b483c15bcd9949b4c1f4d9d0a2372bd56b846d8b4b3cc42  commandes/ticket/abcde-3620-2.toml

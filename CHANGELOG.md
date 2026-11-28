@@ -96,6 +96,12 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-11-28 : generateur-skill-ticket 1.7.0
+
+- **generateur-skill-ticket 1.7.0** : jalon L1, les lectures utiles, sur le principe posé par le développeur : chaque contexte charge ce qu'il applique ou ce qu'il juge, et rien d'autre ; invariant D7.INV-3, critère P14. Extraits générés, mot pour mot, sous le contrôle de l'héritage : dans une feuille, le socle de chaque couche, les versions cibles et les invariants de chaque référentiel ; dans la boîte à outils de la racine, les points d'entrée d'agent-tdd-jira, d'analyse-projet et de sonarqube et les étapes de trois modules d'agent-tdd-jira, ce qu'appliquent le rédacteur, l'analyste et la qualité ; le module `vue-noeud`, pour la session des autres nœuds. Commandes de lecture des documents vivants du projet, qui font foi : `invariants.mjs sections`, les sections des couches d'un contexte, les transverses et, pour une session, le modèle du registre des écarts ; `verifier-documents.mjs scenarios`, les scénarios d'un nœud. Consignes à jour, le relecteur limité à la revue du référentiel de la couche relue ; contrôle de l'héritage (H1, H3) et mesure du contexte à jour, sa section « Relectures » devenue « Lectures répétées ». Effet : 214 054 tokens pour ABCDE-3620, 31 % sous le lot 7 au lieu de 10,7 % ; 126 610 pour ABCDE-3512, 30 % au lieu de 10,5 %. Arbres d'exemple régénérés, rapports de contexte à jour.
+- README, mode d'emploi du générateur, qui recommande deux niveaux de sous-tickets au plus, glossaire et transmission à jour.
+- Décisions ratifiées avant la rédaction (plan du jalon L1) : tous les contextes et tous les fichiers, l'héritage des invariants de l'orchestrateur gardé tel quel (L1) ; des extraits générés pour les copies du skill, une commande d'extraction pour les documents vivants du projet (L2) ; le plancher de 1.0.1 gardé, et le critère P14 (L3) ; la profondeur en recommandation au mode d'emploi, deux niveaux au plus (L4).
+
 ### 2026-11-28 : orchestrateur-c7e 3.9.0, generateur-skill-ticket 1.6.0
 
 - **Dépôt, `EVOLUTION.md`** : jalon J4a du passage au troisième ordre, la campagne de mesure, première moitié de J4 complet. Section 10.8 : la ligne du couplage 2 gagne la campagne et trois de ses invariants en preuves, et reste partielle, le verdict d'une campagne ne sortant pas encore de son instance ; sections 10.5 et 10.9 à jour.

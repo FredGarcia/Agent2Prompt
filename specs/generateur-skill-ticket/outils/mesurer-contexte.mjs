@@ -11,8 +11,9 @@
 //   - au plus : en plus, ce que sa consigne lui fait lire pour résoudre le ticket : les modules et les
 //     fichiers qu'elle cite (sections 2 à 10 d'une consigne de skill, sans la place dans l'arbre ni la
 //     table des fichiers ; tout le corps d'un agent), la copie du projet du fichier d'invariants, les
-//     documents de la clé, la vue du nœud ; jamais ce qu'il écrit (copie de travail, analyse, remise), ni
-//     le champ, qu'il lit par la vue.
+//     documents de la clé, la vue du nœud ; depuis 1.7.0, la sortie des commandes qui en extraient ce qu'un
+//     contexte applique, sections des invariants du projet et scénarios d'un nœud ; jamais ce qu'il écrit
+//     (copie de travail, analyse, remise), ni le champ, qu'il lit par la vue.
 // Le point d'entrée de l'orchestrateur se mesure de la même façon, selon son propre ordre de lecture : à
 // l'activation, son nom, sa description et son SKILL.md ; au plus, la copie du projet du fichier
 // d'invariants, les modules qualification et referentiel, le référentiel du projet, le ticket, les
@@ -33,6 +34,8 @@ import { fileURLToPath } from 'node:url';
 import { relire } from '../../../tools/bundle.mjs';
 import { MODULE_REFERENTIEL, RACINE_DEPOT, lireTexte } from './referentiel.mjs';
 import { construireVue, vueDuNoeud } from './vue.mjs';
+import { extraireSections, sectionsVoulues } from './invariants.mjs';
+import { extraireScenarios } from './verifier-documents.mjs';
 
 export const FORMAT_MESURE = 'skill-ticket.contexte/1';
 export const CARACTERES_PAR_TOKEN = 4;
@@ -88,9 +91,11 @@ export function texteLu(texte, sections = null) {
 /**
  * Citations d'un texte : modules (« module `x` », « modules `x` et `y` », « du skill racine » pour ceux
  * de la racine), chemins de fichiers entre accents graves, copie du projet du fichier d'invariants, vues
- * de nœud lues par `vue.mjs generer --noeud`.
- * Un script cité se lance : sa sortie entre dans le contexte, pas son code ; seule la vue d'un nœud, la
- * sortie qui se lit en entier, se compte.
+ * de nœud lues par `vue.mjs generer --noeud` ; depuis 1.7.0, sections des invariants du projet lues par
+ * `invariants.mjs sections`, scénarios d'un nœud lus par `verifier-documents.mjs scenarios`, et mode revue
+ * du référentiel de la couche de la feuille qui invoque le relecteur.
+ * Un script cité se lance : sa sortie entre dans le contexte, pas son code ; seules les sorties qui se
+ * lisent en entier, vue d'un nœud, sections et scénarios, se comptent.
  */
 export function citations(texte) {
   const res = [];
@@ -106,6 +111,14 @@ export function citations(texte) {
   // Le fichier d'invariants du projet se cite aussi sans son chemin, qui est par défaut `docs/c7e/meso-contrats.md`.
   for (const m of texte.matchAll(/copie du projet du fichier d'invariants/g)) res.push({ type: 'chemin', chemin: 'docs/c7e/meso-contrats.md', citation: m[0] });
   for (const m of texte.matchAll(/vue\.mjs generer docs\/demandes\/[^\s`]+ --noeud ([^\s`]+)/g)) res.push({ type: 'vue', noeud: m[1], citation: m[0] });
+  for (const m of texte.matchAll(/invariants\.mjs sections((?: --couche [a-z]+)*)( --registre)?/g)) {
+    res.push({ type: 'sections', couches: [...m[1].matchAll(/--couche ([a-z]+)/g)].map((x) => x[1]), registre: Boolean(m[2]), citation: m[0] });
+  }
+  for (const m of texte.matchAll(/verifier-documents\.mjs scenarios ([^\s`]+\.feature)((?: --(?:cas|couches) [^\s`]+)*)/g)) {
+    const valeurs = (nom) => (new RegExp(`--${nom} ([^\\s\`]+)`).exec(m[2])?.[1] ?? '').split(',').filter(Boolean);
+    res.push({ type: 'scenarios', feature: m[1], cas: valeurs('cas'), couches: valeurs('couches'), citation: m[0] });
+  }
+  for (const m of texte.matchAll(/`(\.gemini\/skills\/[^`\s/]+\/[^`\s]*<référentiel de la couche>[^`\s]*)`/g)) res.push({ type: 'chemin', chemin: m[1], citation: `\`${m[1]}\`` });
   return res;
 }
 
@@ -136,10 +149,28 @@ function lecteur({ skills, racine, cle, projet, rattachement }) {
       return s ? une(`${s.nom}/modules/${c.nom}/SKILL.md`, s.fichiers.get(`modules/${c.nom}/SKILL.md`)) : [];
     }
     if (c.type === 'vue') return une(`vue du nœud ${c.noeud}`, vueDe(c.noeud));
+    if (c.type === 'sections') {
+      // Ce que la commande donne de la copie du projet ; à défaut, de celle du skill.
+      const texte = projetLu('docs/c7e/meso-contrats.md') ?? bases[0].fichiers.get('projet/meso-contrats.md');
+      const { texte: lu, manquantes } = extraireSections(texte, c);
+      return une(`projet/docs/c7e/meso-contrats.md, ${manquantes.length > 0 ? 'en entier' : `§ ${sectionsVoulues(c).join(', § ')}`}`, lu);
+    }
+    if (c.type === 'scenarios') {
+      const texte = projetLu(c.feature);
+      const court = (x) => x.replace(/^@.*-(CA\d+)$/, '$1');
+      return texte === null ? [] : une(`projet/${c.feature}, scénarios ${c.couches.join(' ')} de ${c.cas.map(court).join(' ')}`, extraireScenarios(texte, c));
+    }
     const t = c.chemin;
     if (t.startsWith('.gemini/skills/')) {
       const [, , nom, ...reste] = t.split('/');
       const rel = reste.join('/');
+      if (rel.includes('<référentiel de la couche>')) {
+        // Le mode revue des référentiels de la feuille qui invoque, ceux dont elle porte la copie ; à défaut, tous.
+        const s = skills.get(nom);
+        const motif = new RegExp(`^${rel.split('<référentiel de la couche>').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([^/]+)')}$`);
+        const piles = [...bases[0].fichiers.keys()].map((k) => /^references\/([^/]+)\.md$/.exec(k)?.[1]).filter(Boolean);
+        return [...(s?.fichiers.keys() ?? [])].filter((k) => motif.test(k) && (piles.length === 0 || piles.includes(motif.exec(k)[1]))).flatMap((k) => une(`${nom}/${k}`, s.fichiers.get(k)));
+      }
       if (nom === '<skill du sous-ticket>') {
         const porteur = bases[bases.length - 1];
         return [...skills.values()].filter((x) => x.reference.startsWith(`${porteur.reference}-`)).flatMap((x) => une(`${x.nom}/${rel}`, x.fichiers.get(rel)));
@@ -255,8 +286,8 @@ export function mesurer(chemins, { projet = null } = {}) {
   const tous = [...noeuds.flatMap((n) => n.contextes), ...observateurs];
   const plusGrand = plusGrandDe(tous);
   const total = sommeDe(tous);
-  // Relectures : un fichier lu dans plusieurs contextes y est compté chaque fois ; lu une fois, il compterait
-  // sa plus grande taille lue (le fichier entier couvre son corps).
+  // Lectures répétées : un fichier lu dans plusieurs contextes y est compté chaque fois ; lu une fois, il
+  // compterait sa plus grande taille lue (le fichier entier couvre son corps).
   const lectures = new Map();
   for (const c of tous) {
     for (const e of c.au_plus.fichiers) {
@@ -327,11 +358,11 @@ export function rapport(m, { projet = null } = {}) {
     '',
     'Aucun contexte de l\'arbre ne charge plus que le pourcentage du plus grand ; la somme dit ce que l\'arbre lit en tout, quand chaque contexte relit ce qu\'il lui faut, au plus.',
     '',
-    '## Relectures',
+    '## Lectures répétées',
     '',
-    `Sur la somme des contextes de l'arbre, ${nombre(a.lectures.relectures.tokens)} tokens (${pourcent(a.lectures.relectures.part)}) viennent de fichiers lus dans plusieurs contextes ; lus une seule fois chacun, les fichiers de l'arbre feraient ${nombre(a.lectures.uniques.tokens)} tokens, ${pourcent(ratio(a.lectures.uniques.caracteres, o.au_plus.caracteres))} du point d'entrée de l'orchestrateur.`,
+    `Sur la somme des contextes de l'arbre, ${nombre(a.lectures.relectures.tokens)} tokens (${pourcent(a.lectures.relectures.part)}) viennent de fichiers lus dans plusieurs contextes, chacun séparé des autres ; lus une seule fois chacun, les fichiers de l'arbre feraient ${nombre(a.lectures.uniques.tokens)} tokens, ${pourcent(ratio(a.lectures.uniques.caracteres, o.au_plus.caracteres))} du point d'entrée de l'orchestrateur. Une lecture répétée n'est pas une relecture du travail : c'est le même fichier chargé dans un autre contexte.`,
     '',
-    '| Fichier | Contextes qui le lisent | Relu, au plus |',
+    '| Fichier | Contextes qui le lisent | Lu de nouveau, au plus |',
     '|---|---|---|',
     ...a.lectures.fichiers_relus.map((f) => `| \`${f.id}\` | ${f.contextes} | ${nombre(f.tokens)} tokens |`),
     '',

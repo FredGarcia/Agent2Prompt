@@ -28,9 +28,9 @@ Mesure statique et déterministe (generateur-skill-ticket, critère P7), produit
 
 | Feuille | Session, activation | Session, au plus | Plus grand contexte | Somme des contextes |
 |---|---|---|---|---|
-| ABCDE-3620-1.1 | 4 070 tokens, 14 % | 18 946 tokens, 28 % | 21 111 tokens, 31 % | 61 496 tokens, 90 % |
-| ABCDE-3620-1.2 | 4 315 tokens, 15 % | 20 352 tokens, 30 % | 23 483 tokens, 34 % | 65 751 tokens, 96 % |
-| ABCDE-3620-2 | 4 216 tokens, 15 % | 19 392 tokens, 28 % | 21 649 tokens, 32 % | 62 699 tokens, 91 % |
+| ABCDE-3620-1.1 | 4 259 tokens, 15 % | 16 091 tokens, 24 % | 16 091 tokens, 24 % | 42 197 tokens, 62 % |
+| ABCDE-3620-1.2 | 4 516 tokens, 16 % | 18 300 tokens, 27 % | 19 002 tokens, 28 % | 51 258 tokens, 75 % |
+| ABCDE-3620-2 | 4 407 tokens, 16 % | 17 281 tokens, 25 % | 17 290 tokens, 25 % | 48 203 tokens, 70 % |
 
 Les pourcentages rapportent chaque taille à celle du point d'entrée de l'orchestrateur, à la même borne pour l'activation, au plus pour le reste. La somme réunit les contextes qui travaillent pour la feuille : sa session, ses agents de couche, ses sous-agents de rôle.
 
@@ -38,48 +38,50 @@ Les pourcentages rapportent chaque taille à celle du point d'entrée de l'orche
 
 | Mesure | Au plus |
 |---|---|
-| plus grand contexte de l'arbre, session du skill ticket-abcde-3620 | 27 789 tokens, 41 % |
-| somme des 20 contextes des 5 nœuds et des observateurs | 277 845 tokens, 405 % |
+| plus grand contexte de l'arbre, session du skill ticket-abcde-3620 | 25 598 tokens, 37 % |
+| somme des 20 contextes des 5 nœuds et des observateurs | 214 054 tokens, 312 % |
 
 Aucun contexte de l'arbre ne charge plus que le pourcentage du plus grand ; la somme dit ce que l'arbre lit en tout, quand chaque contexte relit ce qu'il lui faut, au plus.
 
-## Relectures
+## Lectures répétées
 
-Sur la somme des contextes de l'arbre, 131 915 tokens (48 %) viennent de fichiers lus dans plusieurs contextes ; lus une seule fois chacun, les fichiers de l'arbre feraient 145 930 tokens, 213 % du point d'entrée de l'orchestrateur.
+Sur la somme des contextes de l'arbre, 80 478 tokens (38 %) viennent de fichiers lus dans plusieurs contextes, chacun séparé des autres ; lus une seule fois chacun, les fichiers de l'arbre feraient 133 577 tokens, 195 % du point d'entrée de l'orchestrateur. Une lecture répétée n'est pas une relecture du travail : c'est le même fichier chargé dans un autre contexte.
 
-| Fichier | Contextes qui le lisent | Relu, au plus |
+| Fichier | Contextes qui le lisent | Lu de nouveau, au plus |
 |---|---|---|
-| `projet/docs/c7e/meso-contrats.md` | 8 | 27 367 tokens |
-| `ticket-abcde-3620/references/sonarqube.md` | 3 | 10 896 tokens |
 | `ticket-abcde-3620/references/sonarqube/examen-local.md` | 3 | 8 378 tokens |
-| `ticket-abcde-3620/modules/vue/SKILL.md` | 7 | 7 911 tokens |
-| `ticket-abcde-3620/modules/champ-depot/SKILL.md` | 7 | 7 577 tokens |
-| `ticket-abcde-3620/references/analyse-projet.md` | 3 | 5 014 tokens |
+| `ticket-abcde-3620/modules/champ-depot/SKILL.md` | 7 | 7 586 tokens |
 | `ticket-abcde-3620/modules/champ/SKILL.md` | 3 | 4 963 tokens |
 | `vue du nœud ABCDE-3620` | 3 | 4 930 tokens |
-| `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature` | 6 | 4 353 tokens |
+| `ticket-abcde-3620/references/sonarqube/instance-regles-invariants.md` | 3 | 4 639 tokens |
 | `ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md` | 3 | 3 680 tokens |
-| `ticket-abcde-3620-2/references/angular.md` | 2 | 3 479 tokens |
 | `noms et descriptions des 5 skills et des agents installés` | 5 | 3 459 tokens |
 | `ticket-abcde-3620/modules/methode/SKILL.md` | 3 | 3 442 tokens |
-| `ticket-abcde-3620-1-1/references/java.md` | 2 | 3 433 tokens |
-| `ticket-abcde-3620-1-2/references/java.md` | 2 | 3 433 tokens |
 | `ticket-abcde-3620/references/analyse-projet/cartographie.md` | 3 | 3 279 tokens |
 | `ticket-abcde-3620-1-2/ticket.toml` | 4 | 3 241 tokens |
 | `ticket-abcde-3620-1-1/modules/invariants/SKILL.md` | 2 | 2 862 tokens |
 | `ticket-abcde-3620-1-2/modules/invariants/SKILL.md` | 2 | 2 862 tokens |
 | `ticket-abcde-3620-2/modules/invariants/SKILL.md` | 2 | 2 860 tokens |
-| `ticket-abcde-3620/references/java/revue.md` | 3 | 2 517 tokens |
+| `ticket-abcde-3620/modules/vue/SKILL.md` | 3 | 2 637 tokens |
 | `ticket-abcde-3620-2/ticket.toml` | 4 | 2 333 tokens |
-| `ticket-abcde-3620/references/angular/revue.md` | 3 | 2 016 tokens |
-| `ticket-abcde-3620/modules/documents/SKILL.md` | 2 | 1 980 tokens |
+| `ticket-abcde-3620/modules/documents/SKILL.md` | 2 | 2 006 tokens |
+| `ticket-abcde-3620/modules/vue-noeud/SKILL.md` | 4 | 1 925 tokens |
 | `ticket-abcde-3620-1-1/ticket.toml` | 4 | 1 815 tokens |
-| `ticket-abcde-3620/agents/ticket-abcde-3620-analyste.md` | 3 | 945 tokens |
-| `ticket-abcde-3620/agents/ticket-abcde-3620-qualite.md` | 3 | 905 tokens |
-| `ticket-abcde-3620/agents/ticket-abcde-3620-relecteur.md` | 3 | 857 tokens |
+| `ticket-abcde-3620/references/analyse-projet/regles-invariants.md` | 3 | 1 578 tokens |
+| `ticket-abcde-3620-2/references/angular/cibles-invariants.md` | 2 | 1 514 tokens |
+| `ticket-abcde-3620-1-1/references/java/cibles-invariants.md` | 2 | 1 286 tokens |
+| `ticket-abcde-3620-1-2/references/java/cibles-invariants.md` | 2 | 1 286 tokens |
+| `projet/docs/c7e/meso-contrats.md, § 5, § 6, § 7` | 2 | 1 268 tokens |
+| `ticket-abcde-3620/references/java/revue.md` | 2 | 1 259 tokens |
+| `ticket-abcde-3620/agents/ticket-abcde-3620-analyste.md` | 3 | 954 tokens |
+| `ticket-abcde-3620/agents/ticket-abcde-3620-qualite.md` | 3 | 931 tokens |
+| `ticket-abcde-3620/agents/ticket-abcde-3620-relecteur.md` | 3 | 910 tokens |
+| `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature, scénarios @back de CA01 CA02 CA03 CA05` | 2 | 664 tokens |
+| `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature, scénarios @front de CA05` | 2 | 507 tokens |
 | `ticket-abcde-3620-1-2/modules/meso-contrats/SKILL.md` | 2 | 448 tokens |
 | `ticket-abcde-3620-2/modules/meso-contrats/SKILL.md` | 2 | 363 tokens |
 | `ticket-abcde-3620-1-1/modules/meso-contrats/SKILL.md` | 2 | 327 tokens |
+| `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature, scénarios @back de CA03 CA04` | 2 | 298 tokens |
 
 ## Racine et nœuds intermédiaires
 
@@ -87,8 +89,8 @@ Ils coordonnent leurs sous-tickets, ratifient et, pour la racine, font rédiger 
 
 | Nœud | Session, au plus | Somme des contextes |
 |---|---|---|
-| ABCDE-3620, racine | 27 789 tokens, 41 % | 54 904 tokens, 80 % |
-| ABCDE-3620-1, composé | 15 580 tokens, 23 % | 15 580 tokens, 23 % |
+| ABCDE-3620, racine | 25 598 tokens, 37 % | 42 662 tokens, 62 % |
+| ABCDE-3620-1, composé | 12 318 tokens, 18 % | 12 318 tokens, 18 % |
 
 ## Observateurs de l'arbre, sur attente
 
@@ -105,35 +107,35 @@ Invoqués par le skill d'un nœud quand le champ attend une observation d'ordre 
 
 | Contexte | À l'activation | Au plus |
 |---|---|---|
-| session du skill ticket-abcde-3620 | 21 541 car., 5 386 tokens | 111 154 car., 27 789 tokens |
-| sous-agent ticket-abcde-3620-redacteur | 2 832 car., 708 tokens | 108 461 car., 27 116 tokens |
+| session du skill ticket-abcde-3620 | 23 242 car., 5 811 tokens | 102 392 car., 25 598 tokens |
+| sous-agent ticket-abcde-3620-redacteur | 2 864 car., 716 tokens | 68 256 car., 17 064 tokens |
 
 Lu par session du skill ticket-abcde-3620 :
 
 - `noms et descriptions des 5 skills et des agents installés` : 3 459 car., chargés au démarrage de Gemini CLI
-- `ticket-abcde-3620/SKILL.md` : 18 082 car., corps du skill, à son activation
+- `ticket-abcde-3620/SKILL.md` : 19 783 car., corps du skill, à son activation
 - `ticket-abcde-3620/modules/meso-contrats/SKILL.md` : 2 047 car., module `meso-contrats`
 - `ticket-abcde-3620/modules/vue/SKILL.md` : 5 274 car., modules `vue` et `champ` du skill racine
 - `ticket-abcde-3620/modules/champ/SKILL.md` : 9 925 car., modules `vue` et `champ` du skill racine
-- `ticket-abcde-3620/modules/documents/SKILL.md` : 7 919 car., module `documents`
+- `ticket-abcde-3620/modules/documents/SKILL.md` : 8 023 car., module `documents`
 - `ticket-abcde-3620/modules/sous-tickets/SKILL.md` : 2 116 car., module `sous-tickets`
 - `ticket-abcde-3620/modules/recette/SKILL.md` : 1 584 car., modules `sous-tickets` et `recette`
 - `ticket-abcde-3620/modules/kits/SKILL.md` : 7 699 car., module `kits`
 - `ticket-abcde-3620/modules/invariants/SKILL.md` : 11 537 car., module `invariants`
 - `ticket-abcde-3620/modules/methode/SKILL.md` : 6 883 car., module `methode`
-- `projet/docs/c7e/meso-contrats.md` : 15 638 car., `docs/c7e/meso-contrats.md`
 - `projet/docs/demandes/ABCDE-3620/us.md` : 2 435 car., `docs/demandes/ABCDE-3620/us.md`
 - `ticket-abcde-3620/references/agent-tdd-jira/tracabilite.md` : 6 697 car., `references/agent-tdd-jira/tracabilite.md`
 - `vue du nœud ABCDE-3620` : 9 859 car., vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620
+- `projet/docs/c7e/meso-contrats.md, § 5, § 6, § 7` : 5 071 car., invariants.mjs sections --registre
 
 Lu par sous-agent ticket-abcde-3620-redacteur :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-redacteur.md` : 2 832 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/modules/documents/SKILL.md` : 7 919 car., module `documents`
-- `ticket-abcde-3620/references/agent-tdd-jira.md` : 30 366 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira.md`
-- `ticket-abcde-3620/references/agent-tdd-jira/ingestion-jira.md` : 15 829 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/ingestion-jira.md`
-- `ticket-abcde-3620/references/agent-tdd-jira/us-criteres.md` : 22 037 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/us-criteres.md`
-- `ticket-abcde-3620/references/agent-tdd-jira/analyse-demande.md` : 9 698 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/analyse-demande.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-redacteur.md` : 2 864 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/modules/documents/SKILL.md` : 8 023 car., module `documents`
+- `ticket-abcde-3620/references/agent-tdd-jira/parcours-regles-invariants.md` : 11 244 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/parcours-regles-invariants.md`
+- `ticket-abcde-3620/references/agent-tdd-jira/ingestion-jira-etapes.md` : 14 032 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/ingestion-jira-etapes.md`
+- `ticket-abcde-3620/references/agent-tdd-jira/us-criteres-etapes.md` : 5 649 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/us-criteres-etapes.md`
+- `ticket-abcde-3620/references/agent-tdd-jira/analyse-demande-etapes.md` : 6 664 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/analyse-demande-etapes.md`
 - `ticket-abcde-3620/references/agent-tdd-jira/binome-agent2test.md` : 3 963 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/binome-agent2test.md`
 - `ticket-abcde-3620/ticket.toml` : 3 170 car., `.gemini/skills/ticket-abcde-3620/ticket.toml`
 - `ticket-abcde-3620-1/ticket.toml` : 2 797 car., `.gemini/skills/<skill du sous-ticket>/ticket.toml`
@@ -145,200 +147,197 @@ Lu par sous-agent ticket-abcde-3620-redacteur :
 
 | Contexte | À l'activation | Au plus |
 |---|---|---|
-| session du skill ticket-abcde-3620-1 | 11 965 car., 2 992 tokens | 62 317 car., 15 580 tokens |
+| session du skill ticket-abcde-3620-1 | 12 187 car., 3 047 tokens | 49 270 car., 12 318 tokens |
 
 Lu par session du skill ticket-abcde-3620-1 :
 
 - `noms et descriptions des 5 skills et des agents installés` : 3 459 car., chargés au démarrage de Gemini CLI
-- `ticket-abcde-3620-1/SKILL.md` : 8 506 car., corps du skill, à son activation
+- `ticket-abcde-3620-1/SKILL.md` : 8 728 car., corps du skill, à son activation
 - `ticket-abcde-3620-1/modules/meso-contrats/SKILL.md` : 1 967 car., module `meso-contrats`
-- `ticket-abcde-3620/modules/vue/SKILL.md` : 5 274 car., modules `vue` et `champ-depot` du skill racine
-- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 051 car., modules `vue` et `champ-depot` du skill racine
+- `ticket-abcde-3620/modules/vue-noeud/SKILL.md` : 2 566 car., modules `vue-noeud` et `champ-depot` du skill racine
+- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 057 car., modules `vue-noeud` et `champ-depot` du skill racine
 - `ticket-abcde-3620-1/modules/sous-tickets/SKILL.md` : 1 920 car., module `sous-tickets`
 - `ticket-abcde-3620-1/modules/recette/SKILL.md` : 1 718 car., module `recette`
 - `ticket-abcde-3620-1/modules/invariants/SKILL.md` : 11 288 car., module `invariants`
 - `ticket-abcde-3620-1/modules/methode/SKILL.md` : 913 car., module `methode`
-- `projet/docs/c7e/meso-contrats.md` : 15 638 car., `docs/c7e/meso-contrats.md`
 - `vue du nœud ABCDE-3620-1` : 6 583 car., vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-1
+- `projet/docs/c7e/meso-contrats.md, § 5, § 6, § 7` : 5 071 car., invariants.mjs sections --registre
 
 ### ABCDE-3620-1.1, feuille
 
 | Contexte | À l'activation | Au plus |
 |---|---|---|
-| session du skill ticket-abcde-3620-1-1 | 16 280 car., 4 070 tokens | 75 782 car., 18 946 tokens |
-| agent ticket-abcde-3620-1-1-persistance | 4 056 car., 1 014 tokens | 84 442 car., 21 111 tokens |
-| sous-agent ticket-abcde-3620-analyste | 1 890 car., 473 tokens | 20 894 car., 5 224 tokens |
-| sous-agent ticket-abcde-3620-relecteur | 1 714 car., 429 tokens | 24 509 car., 6 128 tokens |
-| sous-agent ticket-abcde-3620-qualite | 1 809 car., 453 tokens | 40 356 car., 10 089 tokens |
+| session du skill ticket-abcde-3620-1-1 | 17 035 car., 4 259 tokens | 64 362 car., 16 091 tokens |
+| agent ticket-abcde-3620-1-1-persistance | 4 444 car., 1 111 tokens | 50 497 car., 12 625 tokens |
+| sous-agent ticket-abcde-3620-analyste | 1 908 car., 477 tokens | 14 040 car., 3 510 tokens |
+| sous-agent ticket-abcde-3620-relecteur | 1 819 car., 455 tokens | 11 993 car., 2 999 tokens |
+| sous-agent ticket-abcde-3620-qualite | 1 862 car., 466 tokens | 27 894 car., 6 974 tokens |
 
 Lu par session du skill ticket-abcde-3620-1-1 :
 
 - `noms et descriptions des 5 skills et des agents installés` : 3 459 car., chargés au démarrage de Gemini CLI
-- `ticket-abcde-3620-1-1/SKILL.md` : 12 821 car., corps du skill, à son activation
+- `ticket-abcde-3620-1-1/SKILL.md` : 13 576 car., corps du skill, à son activation
 - `ticket-abcde-3620-1-1/modules/meso-contrats/SKILL.md` : 1 306 car., module `meso-contrats`
-- `ticket-abcde-3620/modules/vue/SKILL.md` : 5 274 car., modules `vue` et `champ-depot` du skill racine
-- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 051 car., modules `vue` et `champ-depot` du skill racine
+- `ticket-abcde-3620/modules/vue-noeud/SKILL.md` : 2 566 car., modules `vue-noeud` et `champ-depot` du skill racine
+- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 057 car., modules `vue-noeud` et `champ-depot` du skill racine
 - `ticket-abcde-3620-1-1/modules/methode/SKILL.md` : 9 950 car., module `methode`
 - `ticket-abcde-3620-1-1/modules/recette/SKILL.md` : 2 539 car., module `recette`
 - `ticket-abcde-3620-1-1/modules/invariants/SKILL.md` : 11 448 car., module `invariants`
-- `projet/docs/c7e/meso-contrats.md` : 15 638 car., `docs/c7e/meso-contrats.md`
 - `ticket-abcde-3620-1-1/ticket.toml` : 2 419 car., `ticket.toml`
-- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature` : 3 482 car., `docs/demandes/ABCDE-3620/ABCDE-3620.feature`
 - `vue du nœud ABCDE-3620-1.1` : 2 395 car., vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-1.1
+- `projet/docs/c7e/meso-contrats.md, § 1, § 5, § 6, § 7` : 8 455 car., invariants.mjs sections --couche persistance --registre
+- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature, scénarios @back de CA03 CA04` : 1 192 car., verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA03,@ABCDE-3620-CA04 --couches @back
 
 Lu par agent ticket-abcde-3620-1-1-persistance :
 
-- `ticket-abcde-3620-1-1/agents/ticket-abcde-3620-1-1-persistance.md` : 4 056 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 051 car., module `champ-depot` du skill racine
+- `ticket-abcde-3620-1-1/agents/ticket-abcde-3620-1-1-persistance.md` : 4 444 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 057 car., module `champ-depot` du skill racine
 - `ticket-abcde-3620-1-1/ticket.toml` : 2 419 car., `.gemini/skills/ticket-abcde-3620-1-1/ticket.toml`
 - `ticket-abcde-3620-1-1/modules/meso-contrats/SKILL.md` : 1 306 car., `.gemini/skills/ticket-abcde-3620-1-1/modules/meso-contrats/SKILL.md`
 - `ticket-abcde-3620-1-1/modules/option-persistance-crud/SKILL.md` : 1 363 car., `.gemini/skills/ticket-abcde-3620-1-1/modules/option-persistance-crud/SKILL.md`
-- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature` : 3 482 car., `docs/demandes/ABCDE-3620/ABCDE-3620.feature`
 - `ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md` : 7 359 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md`
 - `ticket-abcde-3620-1-1/modules/invariants/SKILL.md` : 11 448 car., `.gemini/skills/ticket-abcde-3620-1-1/modules/invariants/SKILL.md`
-- `ticket-abcde-3620-1-1/socle/SKILL.md` : 18 589 car., `.gemini/skills/ticket-abcde-3620-1-1/socle/SKILL.md`
-- `ticket-abcde-3620-1-1/references/java.md` : 13 731 car., `.gemini/skills/ticket-abcde-3620-1-1/references/java.md`
-- `projet/docs/c7e/meso-contrats.md` : 15 638 car., copie du projet du fichier d'invariants
+- `ticket-abcde-3620-1-1/socle/couche-persistance.md` : 2 836 car., `.gemini/skills/ticket-abcde-3620-1-1/socle/couche-persistance.md`
+- `ticket-abcde-3620-1-1/references/java/cibles-invariants.md` : 5 141 car., `.gemini/skills/ticket-abcde-3620-1-1/references/java/cibles-invariants.md`
+- `projet/docs/c7e/meso-contrats.md, § 1, § 5, § 6` : 7 932 car., invariants.mjs sections --couche persistance
+- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature, scénarios @back de CA03 CA04` : 1 192 car., verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA03,@ABCDE-3620-CA04 --couches @back
 
 Lu par sous-agent ticket-abcde-3620-analyste :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-analyste.md` : 1 890 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/references/analyse-projet.md` : 10 027 car., `.gemini/skills/ticket-abcde-3620/references/analyse-projet.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-analyste.md` : 1 908 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/references/analyse-projet/regles-invariants.md` : 3 155 car., `.gemini/skills/ticket-abcde-3620/references/analyse-projet/regles-invariants.md`
 - `ticket-abcde-3620/references/analyse-projet/cartographie.md` : 6 558 car., `.gemini/skills/ticket-abcde-3620/references/analyse-projet/cartographie.md`
 - `ticket-abcde-3620-1-1/ticket.toml` : 2 419 car., `ticket.toml`
 
 Lu par sous-agent ticket-abcde-3620-relecteur :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-relecteur.md` : 1 714 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/references/java/revue.md` : 5 033 car., `.gemini/skills/ticket-abcde-3620/references/java/revue.md`
-- `ticket-abcde-3620/references/angular/revue.md` : 4 031 car., `.gemini/skills/ticket-abcde-3620/references/angular/revue.md`
-- `ticket-abcde-3620-1-1/references/java.md` : 13 731 car., `references/java.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-relecteur.md` : 1 819 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620-1-1/references/java/cibles-invariants.md` : 5 141 car., `references/java/cibles-invariants.md`
+- `ticket-abcde-3620/references/java/revue.md` : 5 033 car., `.gemini/skills/ticket-abcde-3620/references/<référentiel de la couche>/revue.md`
 
 Lu par sous-agent ticket-abcde-3620-qualite :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-qualite.md` : 1 809 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/references/sonarqube.md` : 21 792 car., `.gemini/skills/ticket-abcde-3620/references/sonarqube.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-qualite.md` : 1 862 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/references/sonarqube/instance-regles-invariants.md` : 9 277 car., `.gemini/skills/ticket-abcde-3620/references/sonarqube/instance-regles-invariants.md`
 - `ticket-abcde-3620/references/sonarqube/examen-local.md` : 16 755 car., `.gemini/skills/ticket-abcde-3620/references/sonarqube/examen-local.md`
 
 ### ABCDE-3620-1.2, feuille
 
 | Contexte | À l'activation | Au plus |
 |---|---|---|
-| session du skill ticket-abcde-3620-1-2 | 17 257 car., 4 315 tokens | 81 408 car., 20 352 tokens |
-| agent ticket-abcde-3620-1-2-back | 4 748 car., 1 187 tokens | 93 932 car., 23 483 tokens |
-| sous-agent ticket-abcde-3620-analyste | 1 890 car., 473 tokens | 22 796 car., 5 699 tokens |
-| sous-agent ticket-abcde-3620-relecteur | 1 714 car., 429 tokens | 24 509 car., 6 128 tokens |
-| sous-agent ticket-abcde-3620-qualite | 1 809 car., 453 tokens | 40 356 car., 10 089 tokens |
+| session du skill ticket-abcde-3620-1-2 | 18 064 car., 4 516 tokens | 73 197 car., 18 300 tokens |
+| agent ticket-abcde-3620-1-2-back | 5 162 car., 1 291 tokens | 76 006 car., 19 002 tokens |
+| sous-agent ticket-abcde-3620-analyste | 1 908 car., 477 tokens | 15 942 car., 3 986 tokens |
+| sous-agent ticket-abcde-3620-relecteur | 1 819 car., 455 tokens | 11 993 car., 2 999 tokens |
+| sous-agent ticket-abcde-3620-qualite | 1 862 car., 466 tokens | 27 894 car., 6 974 tokens |
 
 Lu par session du skill ticket-abcde-3620-1-2 :
 
 - `noms et descriptions des 5 skills et des agents installés` : 3 459 car., chargés au démarrage de Gemini CLI
-- `ticket-abcde-3620-1-2/SKILL.md` : 13 798 car., corps du skill, à son activation
+- `ticket-abcde-3620-1-2/SKILL.md` : 14 605 car., corps du skill, à son activation
 - `ticket-abcde-3620-1-2/modules/meso-contrats/SKILL.md` : 1 791 car., module `meso-contrats`
-- `ticket-abcde-3620/modules/vue/SKILL.md` : 5 274 car., modules `vue` et `champ-depot` du skill racine
-- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 051 car., modules `vue` et `champ-depot` du skill racine
+- `ticket-abcde-3620/modules/vue-noeud/SKILL.md` : 2 566 car., modules `vue-noeud` et `champ-depot` du skill racine
+- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 057 car., modules `vue-noeud` et `champ-depot` du skill racine
 - `ticket-abcde-3620-1-2/modules/methode/SKILL.md` : 9 950 car., module `methode`
 - `ticket-abcde-3620-1-2/modules/recette/SKILL.md` : 3 231 car., module `recette`
 - `ticket-abcde-3620-1-2/modules/invariants/SKILL.md` : 11 448 car., module `invariants`
-- `projet/docs/c7e/meso-contrats.md` : 15 638 car., `docs/c7e/meso-contrats.md`
 - `ticket-abcde-3620-1-2/ticket.toml` : 4 321 car., `ticket.toml`
-- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature` : 3 482 car., `docs/demandes/ABCDE-3620/ABCDE-3620.feature`
 - `vue du nœud ABCDE-3620-1.2` : 3 965 car., vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-1.2
+- `projet/docs/c7e/meso-contrats.md, § 2, § 3, § 5, § 6, § 7` : 10 151 car., invariants.mjs sections --couche backend --registre
+- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature, scénarios @back de CA01 CA02 CA03 CA05` : 2 653 car., verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA01,@ABCDE-3620-CA02,@ABCDE-3620-CA03,@ABCDE-3620-CA05 --couches @back
 
 Lu par agent ticket-abcde-3620-1-2-back :
 
-- `ticket-abcde-3620-1-2/agents/ticket-abcde-3620-1-2-back.md` : 4 748 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 051 car., module `champ-depot` du skill racine
+- `ticket-abcde-3620-1-2/agents/ticket-abcde-3620-1-2-back.md` : 5 162 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 057 car., module `champ-depot` du skill racine
 - `ticket-abcde-3620-1-2/ticket.toml` : 4 321 car., `.gemini/skills/ticket-abcde-3620-1-2/ticket.toml`
 - `ticket-abcde-3620-1-2/modules/meso-contrats/SKILL.md` : 1 791 car., `.gemini/skills/ticket-abcde-3620-1-2/modules/meso-contrats/SKILL.md`
 - `ticket-abcde-3620-1-2/modules/option-backend-endpoints/SKILL.md` : 1 327 car., `.gemini/skills/ticket-abcde-3620-1-2/modules/option-backend-endpoints/SKILL.md`
 - `ticket-abcde-3620-1-2/modules/option-backend-representations/SKILL.md` : 3 851 car., `.gemini/skills/ticket-abcde-3620-1-2/modules/option-backend-representations/SKILL.md`
 - `ticket-abcde-3620-1-2/modules/option-backend-evenements/SKILL.md` : 2 596 car., `.gemini/skills/ticket-abcde-3620-1-2/modules/option-backend-evenements/SKILL.md`
-- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature` : 3 482 car., `docs/demandes/ABCDE-3620/ABCDE-3620.feature`
 - `ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md` : 7 359 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md`
 - `ticket-abcde-3620-1-2/modules/invariants/SKILL.md` : 11 448 car., `.gemini/skills/ticket-abcde-3620-1-2/modules/invariants/SKILL.md`
-- `ticket-abcde-3620-1-2/socle/SKILL.md` : 18 589 car., `.gemini/skills/ticket-abcde-3620-1-2/socle/SKILL.md`
-- `ticket-abcde-3620-1-2/references/java.md` : 13 731 car., `.gemini/skills/ticket-abcde-3620-1-2/references/java.md`
-- `projet/docs/c7e/meso-contrats.md` : 15 638 car., copie du projet du fichier d'invariants
+- `ticket-abcde-3620-1-2/socle/couche-backend.md` : 15 672 car., `.gemini/skills/ticket-abcde-3620-1-2/socle/couche-backend.md`
+- `ticket-abcde-3620-1-2/references/java/cibles-invariants.md` : 5 141 car., `.gemini/skills/ticket-abcde-3620-1-2/references/java/cibles-invariants.md`
+- `projet/docs/c7e/meso-contrats.md, § 2, § 3, § 5, § 6` : 9 628 car., invariants.mjs sections --couche backend
+- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature, scénarios @back de CA01 CA02 CA03 CA05` : 2 653 car., verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA01,@ABCDE-3620-CA02,@ABCDE-3620-CA03,@ABCDE-3620-CA05 --couches @back
 
 Lu par sous-agent ticket-abcde-3620-analyste :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-analyste.md` : 1 890 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/references/analyse-projet.md` : 10 027 car., `.gemini/skills/ticket-abcde-3620/references/analyse-projet.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-analyste.md` : 1 908 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/references/analyse-projet/regles-invariants.md` : 3 155 car., `.gemini/skills/ticket-abcde-3620/references/analyse-projet/regles-invariants.md`
 - `ticket-abcde-3620/references/analyse-projet/cartographie.md` : 6 558 car., `.gemini/skills/ticket-abcde-3620/references/analyse-projet/cartographie.md`
 - `ticket-abcde-3620-1-2/ticket.toml` : 4 321 car., `ticket.toml`
 
 Lu par sous-agent ticket-abcde-3620-relecteur :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-relecteur.md` : 1 714 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/references/java/revue.md` : 5 033 car., `.gemini/skills/ticket-abcde-3620/references/java/revue.md`
-- `ticket-abcde-3620/references/angular/revue.md` : 4 031 car., `.gemini/skills/ticket-abcde-3620/references/angular/revue.md`
-- `ticket-abcde-3620-1-2/references/java.md` : 13 731 car., `references/java.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-relecteur.md` : 1 819 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620-1-2/references/java/cibles-invariants.md` : 5 141 car., `references/java/cibles-invariants.md`
+- `ticket-abcde-3620/references/java/revue.md` : 5 033 car., `.gemini/skills/ticket-abcde-3620/references/<référentiel de la couche>/revue.md`
 
 Lu par sous-agent ticket-abcde-3620-qualite :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-qualite.md` : 1 809 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/references/sonarqube.md` : 21 792 car., `.gemini/skills/ticket-abcde-3620/references/sonarqube.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-qualite.md` : 1 862 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/references/sonarqube/instance-regles-invariants.md` : 9 277 car., `.gemini/skills/ticket-abcde-3620/references/sonarqube/instance-regles-invariants.md`
 - `ticket-abcde-3620/references/sonarqube/examen-local.md` : 16 755 car., `.gemini/skills/ticket-abcde-3620/references/sonarqube/examen-local.md`
 
 ### ABCDE-3620-2, feuille
 
 | Contexte | À l'activation | Au plus |
 |---|---|---|
-| session du skill ticket-abcde-3620-2 | 16 862 car., 4 216 tokens | 77 565 car., 19 392 tokens |
-| agent ticket-abcde-3620-2-front | 4 668 car., 1 167 tokens | 86 595 car., 21 649 tokens |
-| sous-agent ticket-abcde-3620-analyste | 1 890 car., 473 tokens | 21 585 car., 5 397 tokens |
-| sous-agent ticket-abcde-3620-relecteur | 1 714 car., 429 tokens | 24 693 car., 6 174 tokens |
-| sous-agent ticket-abcde-3620-qualite | 1 809 car., 453 tokens | 40 356 car., 10 089 tokens |
+| session du skill ticket-abcde-3620-2 | 17 628 car., 4 407 tokens | 69 122 car., 17 281 tokens |
+| agent ticket-abcde-3620-2-front | 5 034 car., 1 259 tokens | 69 160 car., 17 290 tokens |
+| sous-agent ticket-abcde-3620-analyste | 1 908 car., 477 tokens | 14 731 car., 3 683 tokens |
+| sous-agent ticket-abcde-3620-relecteur | 1 819 car., 455 tokens | 11 904 car., 2 976 tokens |
+| sous-agent ticket-abcde-3620-qualite | 1 862 car., 466 tokens | 27 894 car., 6 974 tokens |
 
 Lu par session du skill ticket-abcde-3620-2 :
 
 - `noms et descriptions des 5 skills et des agents installés` : 3 459 car., chargés au démarrage de Gemini CLI
-- `ticket-abcde-3620-2/SKILL.md` : 13 403 car., corps du skill, à son activation
+- `ticket-abcde-3620-2/SKILL.md` : 14 169 car., corps du skill, à son activation
 - `ticket-abcde-3620-2/modules/meso-contrats/SKILL.md` : 1 450 car., module `meso-contrats`
-- `ticket-abcde-3620/modules/vue/SKILL.md` : 5 274 car., modules `vue` et `champ-depot` du skill racine
-- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 051 car., modules `vue` et `champ-depot` du skill racine
+- `ticket-abcde-3620/modules/vue-noeud/SKILL.md` : 2 566 car., modules `vue-noeud` et `champ-depot` du skill racine
+- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 057 car., modules `vue-noeud` et `champ-depot` du skill racine
 - `ticket-abcde-3620-2/modules/methode/SKILL.md` : 9 946 car., module `methode`
 - `ticket-abcde-3620-2/modules/recette/SKILL.md` : 2 657 car., module `recette`
 - `ticket-abcde-3620-2/modules/invariants/SKILL.md` : 11 438 car., module `invariants`
-- `projet/docs/c7e/meso-contrats.md` : 15 638 car., `docs/c7e/meso-contrats.md`
 - `ticket-abcde-3620-2/ticket.toml` : 3 110 car., `ticket.toml`
-- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature` : 3 482 car., `docs/demandes/ABCDE-3620/ABCDE-3620.feature`
 - `vue du nœud ABCDE-3620-2` : 2 657 car., vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-2
+- `projet/docs/c7e/meso-contrats.md, § 2, § 4, § 5, § 6, § 7` : 10 586 car., invariants.mjs sections --couche frontend --registre
+- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature, scénarios @front de CA05` : 2 027 car., verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA05 --couches @front
 
 Lu par agent ticket-abcde-3620-2-front :
 
-- `ticket-abcde-3620-2/agents/ticket-abcde-3620-2-front.md` : 4 668 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 051 car., module `champ-depot` du skill racine
+- `ticket-abcde-3620-2/agents/ticket-abcde-3620-2-front.md` : 5 034 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/modules/champ-depot/SKILL.md` : 5 057 car., module `champ-depot` du skill racine
 - `ticket-abcde-3620-2/ticket.toml` : 3 110 car., `.gemini/skills/ticket-abcde-3620-2/ticket.toml`
 - `ticket-abcde-3620-2/modules/meso-contrats/SKILL.md` : 1 450 car., `.gemini/skills/ticket-abcde-3620-2/modules/meso-contrats/SKILL.md`
 - `ticket-abcde-3620-2/modules/option-frontend-elements_graphiques/SKILL.md` : 903 car., `.gemini/skills/ticket-abcde-3620-2/modules/option-frontend-elements_graphiques/SKILL.md`
 - `ticket-abcde-3620-2/modules/option-frontend-fonctionnalites/SKILL.md` : 992 car., `.gemini/skills/ticket-abcde-3620-2/modules/option-frontend-fonctionnalites/SKILL.md`
-- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature` : 3 482 car., `docs/demandes/ABCDE-3620/ABCDE-3620.feature`
 - `ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md` : 7 359 car., `.gemini/skills/ticket-abcde-3620/references/agent-tdd-jira/cycle-tdd.md`
 - `ticket-abcde-3620-2/modules/invariants/SKILL.md` : 11 438 car., `.gemini/skills/ticket-abcde-3620-2/modules/invariants/SKILL.md`
-- `ticket-abcde-3620-2/socle/SKILL.md` : 18 589 car., `.gemini/skills/ticket-abcde-3620-2/socle/SKILL.md`
-- `ticket-abcde-3620-2/references/angular.md` : 13 915 car., `.gemini/skills/ticket-abcde-3620-2/references/angular.md`
-- `projet/docs/c7e/meso-contrats.md` : 15 638 car., copie du projet du fichier d'invariants
+- `ticket-abcde-3620-2/socle/couche-frontend.md` : 15 673 car., `.gemini/skills/ticket-abcde-3620-2/socle/couche-frontend.md`
+- `ticket-abcde-3620-2/references/angular/cibles-invariants.md` : 6 054 car., `.gemini/skills/ticket-abcde-3620-2/references/angular/cibles-invariants.md`
+- `projet/docs/c7e/meso-contrats.md, § 2, § 4, § 5, § 6` : 10 063 car., invariants.mjs sections --couche frontend
+- `projet/docs/demandes/ABCDE-3620/ABCDE-3620.feature, scénarios @front de CA05` : 2 027 car., verifier-documents.mjs scenarios docs/demandes/ABCDE-3620/ABCDE-3620.feature --cas @ABCDE-3620-CA05 --couches @front
 
 Lu par sous-agent ticket-abcde-3620-analyste :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-analyste.md` : 1 890 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/references/analyse-projet.md` : 10 027 car., `.gemini/skills/ticket-abcde-3620/references/analyse-projet.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-analyste.md` : 1 908 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/references/analyse-projet/regles-invariants.md` : 3 155 car., `.gemini/skills/ticket-abcde-3620/references/analyse-projet/regles-invariants.md`
 - `ticket-abcde-3620/references/analyse-projet/cartographie.md` : 6 558 car., `.gemini/skills/ticket-abcde-3620/references/analyse-projet/cartographie.md`
 - `ticket-abcde-3620-2/ticket.toml` : 3 110 car., `ticket.toml`
 
 Lu par sous-agent ticket-abcde-3620-relecteur :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-relecteur.md` : 1 714 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/references/java/revue.md` : 5 033 car., `.gemini/skills/ticket-abcde-3620/references/java/revue.md`
-- `ticket-abcde-3620/references/angular/revue.md` : 4 031 car., `.gemini/skills/ticket-abcde-3620/references/angular/revue.md`
-- `ticket-abcde-3620-2/references/angular.md` : 13 915 car., `references/angular.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-relecteur.md` : 1 819 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620-2/references/angular/cibles-invariants.md` : 6 054 car., `references/angular/cibles-invariants.md`
+- `ticket-abcde-3620/references/angular/revue.md` : 4 031 car., `.gemini/skills/ticket-abcde-3620/references/<référentiel de la couche>/revue.md`
 
 Lu par sous-agent ticket-abcde-3620-qualite :
 
-- `ticket-abcde-3620/agents/ticket-abcde-3620-qualite.md` : 1 809 car., corps de l'agent, à son invocation
-- `ticket-abcde-3620/references/sonarqube.md` : 21 792 car., `.gemini/skills/ticket-abcde-3620/references/sonarqube.md`
+- `ticket-abcde-3620/agents/ticket-abcde-3620-qualite.md` : 1 862 car., corps de l'agent, à son invocation
+- `ticket-abcde-3620/references/sonarqube/instance-regles-invariants.md` : 9 277 car., `.gemini/skills/ticket-abcde-3620/references/sonarqube/instance-regles-invariants.md`
 - `ticket-abcde-3620/references/sonarqube/examen-local.md` : 16 755 car., `.gemini/skills/ticket-abcde-3620/references/sonarqube/examen-local.md`
 
 ### Observateurs
