@@ -1,9 +1,9 @@
 {
   "name": "orchestrateur-c7e",
-  "version": "3.8.7",
+  "version": "3.9.0",
   "specSchema": 1,
   "language": "fr",
-  "description": "Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur ; activé au démarrage de l'IA locale, sur choix du développeur.",
+  "description": "Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur, une campagne de mesure de la valeur sur un plan préenregistré, avec un évaluateur indépendant et un verdict par le test du signe ; activé au démarrage de l'IA locale, sur choix du développeur.",
   "entry": "SKILL.md",
   "modes": ["externe", "autonome", "hybride"],
   "targets": {
@@ -29,7 +29,7 @@
   ],
   "modules": [
     { "id": "meso-contrats", "path": "meso-contrats.md", "dimensions": ["D8"], "status": "active" },
-    { "id": "mesure", "path": "modules/mesure/SKILL.md", "dimensions": ["D9"], "status": "reserved" },
+    { "id": "mesure", "path": "modules/mesure/SKILL.md", "dimensions": ["D9"], "status": "active" },
     { "id": "referentiel", "path": "modules/referentiel/SKILL.md", "dimensions": ["D10"], "status": "active" },
     { "id": "qualification", "path": "modules/qualification/SKILL.md", "dimensions": ["D11"], "status": "active" },
     { "id": "observation", "path": "modules/observation/SKILL.md", "dimensions": ["D12"], "status": "active" },
@@ -58,6 +58,7 @@
     { "version": "3.8.3", "file": "archives/SKILL-v3.8.3.md" },
     { "version": "3.8.4", "file": "archives/SKILL-v3.8.4.md" },
     { "version": "3.8.5", "file": "archives/SKILL-v3.8.5.md" },
-    { "version": "3.8.6", "file": "archives/SKILL-v3.8.6.md" }
+    { "version": "3.8.6", "file": "archives/SKILL-v3.8.6.md" },
+    { "version": "3.8.7", "file": "archives/SKILL-v3.8.7.md" }
   ]
 }

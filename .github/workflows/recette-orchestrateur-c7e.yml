@@ -1,11 +1,12 @@
 name: Recette de l'orchestrateur C7E
 
-# orchestrateur-c7e : l'export de ses registres vers le socle d'observation (D12). Ce workflow joue sa
-# recette sous Linux et sous Windows, sur des projets d'épreuve dont elle construit l'historique Git :
-# événements du registre des concepts lus au premier parent de la branche d'intégration, fusions comprises,
-# lignes décidées du registre des écarts, journal d'enveloppes en ajout seul et chaîné, minimisation, sel de
-# l'instance partagé avec l'export du générateur de skills de ticket ; puis la transmission, qui ne porte pas
-# l'outil. Il suit aussi ses sources : le socle d'observation, l'export du générateur et le champ de l'arbre
+# orchestrateur-c7e : l'export de ses registres vers le socle d'observation (D12) et la campagne de mesure de
+# la valeur (D9). Ce workflow joue sa recette sous Linux et sous Windows, sur des projets d'épreuve dont elle
+# construit l'historique Git : événements du registre des concepts lus au premier parent de la branche
+# d'intégration, fusions comprises, lignes décidées du registre des écarts, journal d'enveloppes en ajout seul
+# et chaîné, minimisation, sel de l'instance partagé avec l'export du générateur de skills de ticket ; et sur des
+# campagnes d'épreuve : plans scellés, évaluateurs indépendants, verdicts au test du signe, résultats regénérés ;
+# puis la transmission, qui ne porte pas les outils. Il suit aussi ses sources : le socle d'observation, l'export du générateur et le champ de l'arbre
 # d'exemple, les spécifications dont la recette cite les invariants, et l'outil de transmission. La structure
 # de la spécification est vérifiée, avec toutes les autres, par tools/verifier.mjs.
 
