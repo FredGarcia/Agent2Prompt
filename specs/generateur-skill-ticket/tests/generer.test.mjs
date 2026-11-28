@@ -19,7 +19,7 @@ import { RACINE_DEPOT, chargerReferentiel, lireTexte } from '../outils/referenti
 import { chargerArbre } from '../outils/arbre.mjs';
 import { FabriqueJavaAngularPostgreSQL, FabriqueSkillTicket, SECTIONS_METHODE, nomSkill, phraseActivation, preuvesParametrees, sectionsMethode, sha256 } from '../outils/fabrique.mjs';
 import { Monteur, exigeDans, generer, verifierHeritage, verifierTransmission } from '../outils/monteur.mjs';
-import { BOITE, HORS_RESOLUTION, blocDeCode, chargerSources, extraireSection, idInvariant, lignesInvariants, resoudre } from '../outils/sources.mjs';
+import { BOITE, EXTRAITS_DEPUIS, HORS_RESOLUTION, SECTIONS_REFERENTIEL, SECTIONS_SOCLE, blocDeCode, chargerSources, extraireSection, idInvariant, lignesInvariants, resoudre } from '../outils/sources.mjs';
 import { SECTIONS_LUES, citations, texteLu } from '../outils/mesurer-contexte.mjs';
 import { arbreAvecPlan, PLAN, SCENARIOS } from './plan-commits.mjs';
 
@@ -170,7 +170,13 @@ test('P3 : sections de la méthode, socle, référentiels de la pile et invarian
   const references = {
     'ticket-abcde-3620': [], 'ticket-abcde-3620-1': [], 'ticket-abcde-3620-1-1': ['java'], 'ticket-abcde-3620-1-2': ['java'], 'ticket-abcde-3620-2': ['angular'],
   };
+  const couches = { 'ticket-abcde-3620-1-1': ['persistance'], 'ticket-abcde-3620-1-2': ['backend'], 'ticket-abcde-3620-2': ['frontend'] };
   const boite = (nom) => (nom === 'ticket-abcde-3620' ? BOITE.map((b) => b.path) : []);
+  // Depuis 1.7.0, une feuille porte aussi ses extraits, après chaque copie entière : le socle de chaque couche,
+  // les versions cibles et les invariants de chaque référentiel, mot pour mot.
+  const socle = (nom) => (couches[nom] ?? []).map((c) => `socle/couche-${c}.md`);
+  const pile = (nom) => references[nom].flatMap((r) => [`references/${r}.md`, `references/${r}/cibles-invariants.md`]);
+  const titres = (texte) => texte.split('\n').filter((l) => /^## \d+\./.test(l));
   for (const nom of NOMS) {
     const f = fichiersDe(attendue(nom));
     const feuille = references[nom].length > 0;
@@ -179,12 +185,25 @@ test('P3 : sections de la méthode, socle, référentiels de la pile et invarian
     assert.deepStrictEqual(JSON.parse(f.get('manifest.json')).ticket.herites.find((h) => h.path === 'modules/methode/SKILL.md').sections, sections, nom);
     assert.equal(f.get('socle/SKILL.md'), S.socle.contenu.replace(/\n*$/, '\n'), `${nom} socle`);
     assert.equal(f.get('projet/meso-contrats.md'), S.projet.contenu.replace(/\n*$/, '\n'), `${nom} projet`);
-    assert.deepStrictEqual([...f.keys()].filter((r) => r.startsWith('references/')), [...references[nom].map((r) => `references/${r}.md`), ...boite(nom).filter((p) => p.startsWith('references/'))], nom);
-    for (const r of references[nom]) assert.equal(f.get(`references/${r}.md`), S.experts[r].contenu.replace(/\n*$/, '\n'));
+    assert.deepStrictEqual([...f.keys()].filter((r) => r.startsWith('references/')), [...pile(nom), ...boite(nom).filter((p) => p.startsWith('references/'))], nom);
+    assert.deepStrictEqual([...f.keys()].filter((r) => r.startsWith('socle/')), ['socle/SKILL.md', ...socle(nom)], nom);
+    for (const r of references[nom]) {
+      assert.equal(f.get(`references/${r}.md`), S.experts[r].contenu.replace(/\n*$/, '\n'));
+      const extrait = f.get(`references/${r}/cibles-invariants.md`);
+      assert.deepStrictEqual(titres(extrait), SECTIONS_REFERENTIEL.map((s) => titres(extraireSection(S.experts[r].contenu, s))[0]), `${nom} : ${r}`);
+      for (const s of SECTIONS_REFERENTIEL) assert.ok(extrait.includes(extraireSection(S.experts[r].contenu, s)), `${nom} : ${r} § ${s}`);
+    }
+    for (const c of couches[nom] ?? []) {
+      const extrait = f.get(`socle/couche-${c}.md`);
+      assert.deepStrictEqual(titres(extrait), SECTIONS_SOCLE[c].map((s) => titres(extraireSection(S.socle.contenu, s))[0]), `${nom} : socle ${c}`);
+      for (const s of SECTIONS_SOCLE[c]) assert.ok(extrait.includes(extraireSection(S.socle.contenu, s)), `${nom} : socle ${c} § ${s}`);
+    }
     const herites = JSON.parse(f.get('manifest.json')).ticket.herites;
     assert.deepStrictEqual(herites.map((h) => h.path), [
-      'modules/invariants/SKILL.md', 'modules/methode/SKILL.md', 'socle/SKILL.md', ...references[nom].map((r) => `references/${r}.md`), 'projet/meso-contrats.md', ...boite(nom),
+      'modules/invariants/SKILL.md', 'modules/methode/SKILL.md', 'socle/SKILL.md', ...socle(nom), ...pile(nom), 'projet/meso-contrats.md', ...boite(nom),
     ]);
+    for (const c of couches[nom] ?? []) assert.deepStrictEqual(herites.find((h) => h.path === `socle/couche-${c}.md`).sections, SECTIONS_SOCLE[c], nom);
+    for (const r of references[nom]) assert.deepStrictEqual(herites.find((h) => h.path === `references/${r}/cibles-invariants.md`).sections, SECTIONS_REFERENTIEL, nom);
   }
 });
 
@@ -476,18 +495,24 @@ test('lot 4 : sous-agents de rôle en lecture seule, sauf le rédacteur ; réfé
   const outils = (role) => /^tools:\n((?: {2}- \S+\n)+)/m.exec(agent(role))[1].trim().split('\n').map((l) => l.trim().replace(/^- /, ''));
   assert.ok(outils('redacteur').includes('write_file'));
   for (const role of ['analyste', 'relecteur', 'qualite']) assert.ok(!outils(role).includes('write_file') && !outils(role).includes('replace'), role);
+  // Depuis 1.7.0, chacun lit l'extrait de ce qu'il applique, jamais le point d'entrée ou le module entier.
   const references = {
-    redacteur: ['references/agent-tdd-jira/us-criteres.md', 'outils/extraire-jira.mjs', 'modules/documents/SKILL.md'],
-    analyste: ['references/analyse-projet/cartographie.md'],
-    relecteur: ['references/java/revue.md', 'references/angular/revue.md'],
-    qualite: ['references/sonarqube/examen-local.md'],
+    redacteur: ['references/agent-tdd-jira/parcours-regles-invariants.md', 'references/agent-tdd-jira/ingestion-jira-etapes.md', 'references/agent-tdd-jira/us-criteres-etapes.md', 'references/agent-tdd-jira/analyse-demande-etapes.md', 'outils/extraire-jira.mjs', 'modules/documents/SKILL.md'],
+    analyste: ['references/analyse-projet/regles-invariants.md', 'references/analyse-projet/cartographie.md'],
+    relecteur: [],
+    qualite: ['references/sonarqube/instance-regles-invariants.md', 'references/sonarqube/examen-local.md'],
   };
+  const entiers = ['references/agent-tdd-jira.md', 'references/agent-tdd-jira/ingestion-jira.md', 'references/agent-tdd-jira/us-criteres.md', 'references/agent-tdd-jira/analyse-demande.md', 'references/analyse-projet.md', 'references/sonarqube.md', 'references/java/revue.md', 'references/angular/revue.md'];
   for (const [role, liste] of Object.entries(references)) {
     for (const rel of liste) {
       assert.ok(agent(role).includes(`\`.gemini/skills/ticket-abcde-3620/${rel}\``), `${role} : ${rel}`);
       assert.ok(f.has(rel), rel);
     }
+    for (const rel of entiers) assert.ok(!agent(role).includes(`\`.gemini/skills/ticket-abcde-3620/${rel}\``), `${role} : ${rel} lu en entier`);
   }
+  // Le relecteur lit le mode revue du référentiel de la couche qu'il relit, et seulement lui.
+  assert.ok(agent('relecteur').includes('`.gemini/skills/ticket-abcde-3620/references/<référentiel de la couche>/revue.md`, `java` pour la persistance et le back, `angular` pour le front'));
+  for (const r of ['java', 'angular']) assert.ok(f.has(`references/${r}/revue.md`), r);
   assert.match(agent('qualite'), /Tu ne demandes jamais au développeur de coller un jeton/);
   assert.match(agent('qualite'), /variable d'environnement `SONAR_TOKEN`/);
   const feuille = fichiersDe(attendue('ticket-abcde-3620-1-1'));
@@ -705,11 +730,14 @@ test('1.0.1 : chaque nœud compare le fichier d\'invariants du projet par emprei
   for (const nom of NOMS) {
     const f = fichiersDe(attendue(nom));
     const consigne = f.get('SKILL.md');
-    assert.ok(extraireSection(consigne, '4').includes(`à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : \`node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs comparer ${nom}\`. Puis lis la copie du projet : elle fait foi.`), nom);
+    // Depuis 1.7.0, il n'en lit que ce qu'il applique, par la commande sections.
+    assert.ok(extraireSection(consigne, '4').includes(`à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : \`node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs comparer ${nom}\`. La copie du projet fait foi : lis-en ce que tu appliques, `), nom);
+    assert.match(extraireSection(consigne, '4'), /`node \.gemini\/skills\/ticket-abcde-3620\/outils\/invariants\.mjs sections(?: --couche [a-z]+)* --registre`/, nom);
+    assert.doesNotMatch(texteLu(consigne, SECTIONS_LUES), /docs\/c7e\/meso-contrats\.md|copie du projet du fichier d'invariants/, nom);
     // La copie du skill reste dans le skill, sous le contrôle de l'héritage ; aucune consigne ne la fait lire.
     assert.ok(JSON.parse(f.get('manifest.json')).ticket.herites.some((h) => h.path === 'projet/meso-contrats.md'), nom);
     assert.doesNotMatch(texteLu(consigne, SECTIONS_LUES), /projet\/meso-contrats\.md/, nom);
-    for (const [rel, texte] of f) if (rel.startsWith('agents/')) assert.doesNotMatch(texte, /projet\/meso-contrats\.md/, `${nom} : ${rel}`);
+    for (const [rel, texte] of f) if (rel.startsWith('agents/')) assert.doesNotMatch(texte, /projet\/meso-contrats\.md|copie du projet du fichier d'invariants/, `${nom} : ${rel}`);
   }
 });
 
@@ -743,7 +771,7 @@ test('1.0.1 : le module champ-depot pour les nœuds et les agents de couche, le 
   assert.deepStrictEqual([...new Set(modulesDuSkillRacine(texteLu(fichiersDe(ABCDE_3512()).get('SKILL.md'), SECTIONS_LUES)))].sort(), ['champ', 'vue']);
   for (const nom of NOMS.slice(1)) {
     const f = fichiersDe(attendue(nom));
-    assert.deepStrictEqual([...new Set(modulesDuSkillRacine(texteLu(f.get('SKILL.md'), SECTIONS_LUES)))].sort(), ['champ-depot', 'vue'], nom);
+    assert.deepStrictEqual([...new Set(modulesDuSkillRacine(texteLu(f.get('SKILL.md'), SECTIONS_LUES)))].sort(), ['champ-depot', 'vue-noeud'], nom);
     for (const [rel, agent] of [...f].filter(([r]) => r.startsWith('agents/'))) assert.deepStrictEqual(modulesDuSkillRacine(texteLu(agent)), ['champ-depot'], `${nom} : ${rel}`);
   }
   for (const [rel, agent] of [...fichiersDe(ABCDE_3512())].filter(([r]) => /^agents\/.+-(persistance|back|front)\.md$/.test(r))) assert.deepStrictEqual(modulesDuSkillRacine(texteLu(agent)), ['champ-depot'], rel);
@@ -775,6 +803,94 @@ test('1.0.1 : un skill racine produit en 1.0.0 reste vérifiable sans le script 
   // Produit par le prototype, au lot 7, il ne l'exigeait pas non plus.
   assert.deepStrictEqual(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), sansInvariants((g) => ({ prototype: 'skill-ticket', lot: 7, fabrique: g.fabrique, orchestrateur: g.orchestrateur })))).erreurs, []);
   for (const v of ['1.0.1', '1.1.0', '2.0.0']) attendreEcart(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), sansInvariants(version(v)))).erreurs, /héritage absent du manifeste : outils\/invariants\.mjs/);
+});
+
+// ---- 1.7.0 : les lectures utiles ----
+
+test('1.7.0 : une feuille et un skill racine produits en 1.6.0 restent vérifiables sans leurs extraits ; en 1.7.0, ils sont requis, mot pour mot', () => {
+  assert.equal(EXTRAITS_DEPUIS, '1.7.0');
+  const EXTRAITS = /^(socle\/couche-[a-z]+|references\/[a-z]+\/cibles-invariants|references\/agent-tdd-jira\/(parcours-regles-invariants|[a-z-]+-etapes)|references\/analyse-projet\/regles-invariants|references\/sonarqube\/instance-regles-invariants)\.md$/;
+  const sansExtraits = (v) => (fs) => {
+    for (let k = fs.length - 1; k >= 0; k--) if (EXTRAITS.test(fs[k].rel)) fs.splice(k, 1);
+    majManifeste(fs, (j) => {
+      j.ticket.genere_par = { ...j.ticket.genere_par, version: v };
+      j.ticket.herites = j.ticket.herites.filter((h) => !EXTRAITS.test(h.path));
+    });
+    heritageAnterieur(fs);
+  };
+  for (const nom of NOMS) {
+    const f = fichiersDe(attendue(nom));
+    assert.ok([...f.keys()].some((rel) => EXTRAITS.test(rel)) === (nom !== 'ticket-abcde-3620-1'), `${nom} : ses extraits`);
+    assert.deepStrictEqual(verifierTransmission(retoucher(attendue(nom), sansExtraits('1.6.0'))).erreurs, [], nom);
+  }
+  for (const [nom, absents] of [
+    ['ticket-abcde-3620', ['references/agent-tdd-jira/parcours-regles-invariants.md', 'references/agent-tdd-jira/us-criteres-etapes.md', 'references/analyse-projet/regles-invariants.md', 'references/sonarqube/instance-regles-invariants.md']],
+    ['ticket-abcde-3620-1-1', ['socle/couche-persistance.md', 'references/java/cibles-invariants.md']],
+    ['ticket-abcde-3620-2', ['socle/couche-frontend.md', 'references/angular/cibles-invariants.md']],
+  ]) {
+    const { erreurs } = verifierTransmission(retoucher(attendue(nom), sansExtraits('1.7.0')));
+    for (const rel of absents) attendreEcart(erreurs, new RegExp(`héritage absent du manifeste : ${rel.replace(/[./]/g, '\\$&')}$`));
+  }
+  // Un extrait altéré se rejette comme une section de la méthode altérée (H3).
+  const altere = (fs) => {
+    const f = fichier(fs, 'socle/couche-persistance.md');
+    f.contenu = f.contenu.replace('ni en JSON, ni en Java, ni en base', 'ni en JSON, ni en Java');
+  };
+  attendreEcart(verifierTransmission(retoucher(attendue('ticket-abcde-3620-1-1'), altere)).erreurs, /section § 5 de socle\/couche-persistance\.md omise ou altérée/);
+});
+
+test('1.7.0 : chaque extrait, d\'une feuille ou de la boîte à outils, porte les sections qu\'applique son lecteur, et rien d\'autre', () => {
+  const titres = (texte) => texte.split('\n').filter((l) => /^## \d+\./.test(l));
+  const attendus = {
+    'ticket-abcde-3620-1-1': {
+      'socle/couche-persistance.md': ['## 1. Vue d\'ensemble', '## 5. SC3 : formats de données et pagination'],
+      'references/java/cibles-invariants.md': ['## 3. Versions cibles', '## 10. Invariants'],
+    },
+    'ticket-abcde-3620-1-2': {
+      'socle/couche-backend.md': ['## 1. Vue d\'ensemble', '## 3. SC1 : contrat d\'API', '## 4. SC2 : erreurs', '## 5. SC3 : formats de données et pagination', '## 6. SC4 : sécurité de la frontière', '## 7. SC5 : traçabilité', '## 8. SC6 : accessibilité et messages', '## 9. SC7 : événements temps réel'],
+    },
+    'ticket-abcde-3620-2': {
+      'socle/couche-frontend.md': ['## 1. Vue d\'ensemble', '## 3. SC1 : contrat d\'API', '## 4. SC2 : erreurs', '## 5. SC3 : formats de données et pagination', '## 6. SC4 : sécurité de la frontière', '## 7. SC5 : traçabilité', '## 8. SC6 : accessibilité et messages', '## 9. SC7 : événements temps réel'],
+      'references/angular/cibles-invariants.md': ['## 3. Versions cibles', '## 10. Invariants'],
+    },
+    'ticket-abcde-3620': {
+      'references/agent-tdd-jira/parcours-regles-invariants.md': ['## 2. Parcours et points de validation', '## 7. Règles globales', '## 9. Invariants'],
+      'references/agent-tdd-jira/ingestion-jira-etapes.md': ['## 2. Enregistrer la page (consigne pour le développeur)', '## 3. Script d\'extraction', '## 4. Schéma de `demande.json` (version 1, point E1)', '## 5. Images et pièces jointes', '## 6. Résumé à confirmer (V1, D1.INV-2)'],
+      'references/agent-tdd-jira/us-criteres-etapes.md': ['## 1. Trouver les US et les CA dans la demande', '## 2. Identifiants (D10.INV-1)', '## 3. Fichier `docs/demandes/<CLÉ>/us.md`', '## 4. Contrôles avant V2 (D10.INV-2 à D10.INV-4)', '## 5. Déclinaison en scénarios (D10.INV-5)', '## 6. Prêt pour la réalisation (D10.INV-6)'],
+      'references/agent-tdd-jira/analyse-demande-etapes.md': ['## 2. Exigences (D2.INV-1)', '## 3. Lire les commentaires', '## 4. Questions', '## 5. Scénarios Gherkin (D2.INV-3)', '## 6. Scénarios proposés (D2.INV-4)'],
+      'references/analyse-projet/regles-invariants.md': ['## 7. Règles globales', '## 9. Invariants'],
+      'references/sonarqube/instance-regles-invariants.md': ['## 3. Instance ciblée', '## 8. Règles globales', '## 10. Invariants'],
+    },
+  };
+  for (const [nom, extraits] of Object.entries(attendus)) {
+    const f = fichiersDe(attendue(nom));
+    for (const [rel, liste] of Object.entries(extraits)) {
+      assert.deepStrictEqual(titres(f.get(rel)), liste, `${nom} : ${rel}`);
+      assert.match(f.get(rel), /^# Extrait de [a-z0-9-]+ \d+\.\d+\.\d+, (point d'entrée|module `[a-z-]+`) : § /, `${nom} : ${rel}`);
+    }
+  }
+  // Le script de contrôle des US reste hors des étapes du rédacteur, qui le lance sans le lire.
+  assert.ok(!fichiersDe(attendue('ticket-abcde-3620')).get('references/agent-tdd-jira/us-criteres-etapes.md').includes('## 7. Contrôler par script'));
+});
+
+test('1.7.0 : chaque agent de couche lit les sections et les scénarios de sa couche, sans le registre ; sa session, ceux de toutes ses couches, avec le registre', () => {
+  const f = fichiersDe(ABCDE_3512());
+  const outil = (nom) => `node .gemini/skills/ticket-abcde-3512/outils/${nom}`;
+  const cas = '--cas @ABCDE-3512-CA01,@ABCDE-3512-CA02,@ABCDE-3512-CA03,@ABCDE-3512-CA04,@ABCDE-3512-CA05,@ABCDE-3512-CA06';
+  const lectures = (texte) => [...texte.matchAll(/`(node [^`]*(?:invariants\.mjs sections|verifier-documents\.mjs scenarios)[^`]*)`/g)].map((m) => m[1]);
+  const attendues = {
+    'SKILL.md': [`${outil('invariants.mjs')} sections --couche persistance --couche backend --couche frontend --registre`, `${outil('verifier-documents.mjs')} scenarios docs/demandes/ABCDE-3512/ABCDE-3512.feature ${cas} --couches @back,@front`],
+    'agents/ticket-abcde-3512-persistance.md': [`${outil('verifier-documents.mjs')} scenarios docs/demandes/ABCDE-3512/ABCDE-3512.feature ${cas} --couches @back`, `${outil('invariants.mjs')} sections --couche persistance`],
+    'agents/ticket-abcde-3512-back.md': [`${outil('verifier-documents.mjs')} scenarios docs/demandes/ABCDE-3512/ABCDE-3512.feature ${cas} --couches @back`, `${outil('invariants.mjs')} sections --couche backend`],
+    'agents/ticket-abcde-3512-front.md': [`${outil('verifier-documents.mjs')} scenarios docs/demandes/ABCDE-3512/ABCDE-3512.feature ${cas} --couches @front`, `${outil('invariants.mjs')} sections --couche frontend`],
+  };
+  for (const [rel, liste] of Object.entries(attendues)) assert.deepStrictEqual([...new Set(lectures(rel === 'SKILL.md' ? texteLu(f.get(rel), SECTIONS_LUES) : f.get(rel)))], liste, rel);
+  // Chaque agent cite l'extrait du socle de sa couche et celui de son référentiel, jamais la copie entière.
+  for (const [agent, couche, pile] of [['persistance', 'persistance', 'java'], ['back', 'backend', 'java'], ['front', 'frontend', 'angular']]) {
+    const texte = f.get(`agents/ticket-abcde-3512-${agent}.md`);
+    assert.ok(texte.includes(`\`.gemini/skills/ticket-abcde-3512/socle/couche-${couche}.md\``) && texte.includes(`\`.gemini/skills/ticket-abcde-3512/references/${pile}/cibles-invariants.md\``), agent);
+    assert.doesNotMatch(texte, /`[^`]*(socle\/SKILL\.md|references\/(java|angular)\.md|\.feature)`/, agent);
+  }
 });
 
 // ---- 1.1.0 : arbre des commits et apprentissage permanent ----

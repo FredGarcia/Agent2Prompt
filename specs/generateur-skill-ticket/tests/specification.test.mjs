@@ -46,7 +46,7 @@ test('spécification : version du point d\'entrée, de son titre et du manifeste
   assert.match(ENTREE, new RegExp(`^# Générateur de skills de ticket C7E, version ${MANIFESTE.version.replace(/\./g, '\\.')}$`, 'm'));
   assert.deepStrictEqual(MANIFESTE.modules.map((m) => m.dimensions.join()), ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11']);
   assert.deepStrictEqual(MANIFESTE.modules.filter((m) => m.status !== 'active').map((m) => `${m.id}:${m.status}`), ['acceptable:reserved']);
-  assert.equal(DEFINITIONS.length, 35);
+  assert.equal(DEFINITIONS.length, 36);
 });
 
 test('1.3.0 : l\'export ne passe pas par les skills de ticket : ni l\'outil, ni le module, ni le socle n\'y entrent', () => {

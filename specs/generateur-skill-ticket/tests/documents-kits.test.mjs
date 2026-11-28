@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { relire } from '../../../tools/bundle.mjs';
 import { lireTexte } from '../outils/referentiel.mjs';
-import { controlerDocuments } from '../outils/verifier-documents.mjs';
+import { controlerDocuments, extraireScenarios, principal as verifierDocuments } from '../outils/verifier-documents.mjs';
 import { controlerKits, motifNonJouable } from '../outils/verifier-kits.mjs';
 import { HISTORIQUE, PROJET, construireDepot } from './depot-resolution.mjs';
 
@@ -268,4 +268,92 @@ test('P9 : ligne de commande, codes de sortie', () => {
   assert.match(ko.stderr, /^ÉCART {2}kit démo : commandes de lancement absentes$/m);
   assert.equal(outil('verifier-kits.mjs', dossier).status, 2);
   assert.equal(outil('verifier-kits.mjs').status, 2);
+});
+
+// ---- 1.7.0 : les scénarios d'un nœud, et rien d'autre ----
+
+const FEATURE = join(PROJET, ...DOSSIER, `${CLE}.feature`);
+/** Scénarios du fichier Gherkin, relus sans l'outil : identifiant, étiquettes, et leur texte du commentaire au dernier pas. */
+const scenariosDuFichier = (texte) => texte.replace(/\r\n/g, '\n').split(/\n\n+/).filter((p) => /^\s*Scénario\s*:/m.test(p)).map((p) => ({
+  id: /@(ABCDE-3620-S\d+)/.exec(p)[1],
+  etiquettes: p.split('\n').filter((l) => l.trim().startsWith('@')).flatMap((l) => l.trim().split(/\s+/)),
+  texte: p.replace(/\n+$/, ''),
+}));
+
+test('1.7.0 : les scénarios d\'une feuille et de son agent, mot pour mot, avec l\'en-tête et le contexte du fichier, et rien d\'autre', () => {
+  const texte = readFileSync(FEATURE, 'utf8');
+  const tous = scenariosDuFichier(texte);
+  const entete = texte.replace(/\r\n/g, '\n').split(/\n\n(?=\s*# CA :)/)[0];
+  assert.equal(extraireScenarios(texte), `${texte.replace(/\r\n/g, '\n').replace(/\n+$/, '')}\n`, 'sans filtre, le fichier entier');
+  for (const [cas, couches] of [[['CA03', 'CA04'], ['@back']], [['CA01', 'CA02', 'CA03', 'CA05'], ['@back']], [['CA05', 'CA06', 'CA07'], ['@front']], [['CA01', 'CA07'], ['@back', '@front']]]) {
+    const etiquettes = cas.map((c) => `@${CLE}-${c}`);
+    const sortie = extraireScenarios(texte, { cas: etiquettes, couches });
+    const attendus = tous.filter((s) => s.etiquettes.some((e) => etiquettes.includes(e)) && s.etiquettes.some((e) => couches.includes(e)));
+    assert.ok(attendus.length > 0, `${cas} ${couches}`);
+    assert.deepStrictEqual([...sortie.matchAll(/@(ABCDE-3620-S\d+)/g)].map((m) => m[1]), attendus.map((s) => s.id), `${cas} ${couches}`);
+    assert.ok(sortie.startsWith(`${entete}\n`), 'en-tête, fonctionnalité et contexte en tête');
+    for (const s of attendus) assert.ok(sortie.includes(s.texte), `${s.id} mot pour mot`);
+    assert.equal(sortie, [entete, ...attendus.map((s) => s.texte)].join('\n\n') + '\n', `${cas} ${couches} : rien d'autre`);
+  }
+});
+
+test('1.7.0 : règles, contexte d\'une règle, exemples, étiquettes héritées et scénarios sans ligne vide entre eux', () => {
+  const texte = [
+    '# language: fr',
+    '@lot-1',
+    'Fonctionnalité: Essai',
+    '',
+    '  Contexte:',
+    '    Étant donné un contexte commun',
+    '',
+    '  @back',
+    '  Règle: Règle back',
+    '',
+    '    Contexte:',
+    '      Étant donné un contexte de règle',
+    '',
+    '    @K-CA01',
+    '    Scénario: Premier',
+    '      Alors un',
+    '    @K-CA02',
+    '    Plan du scénario: Second',
+    '      Alors <n>',
+    '',
+    '      Exemples:',
+    '        | n |',
+    '        | 2 |',
+    '',
+    '  Règle: Règle front',
+    '',
+    '    @K-CA01 @front',
+    '    Scénario: Troisième',
+    '      Alors trois',
+    '',
+  ].join('\n');
+  const lignes = (s) => s.split('\n');
+  const premier = extraireScenarios(texte, { cas: ['@K-CA01'], couches: ['@back'] });
+  assert.ok(premier.includes('  Règle: Règle back\n\n    Contexte:\n      Étant donné un contexte de règle'), 'la règle d\'un scénario retenu, avec son contexte');
+  assert.ok(premier.includes('    Scénario: Premier\n      Alors un'), premier);
+  for (const absent of ['Second', 'Exemples:', 'Règle front', 'Troisième']) assert.ok(!premier.includes(absent), `${absent} :\n${premier}`);
+  const second = extraireScenarios(texte, { cas: ['@K-CA02'], couches: ['@back'] });
+  assert.ok(second.includes('Plan du scénario: Second') && second.includes('      Exemples:\n        | n |\n        | 2 |'), second);
+  assert.ok(!second.includes('Scénario: Premier'), second);
+  const troisieme = extraireScenarios(texte, { cas: ['@K-CA01'], couches: ['@front'] });
+  assert.deepStrictEqual(lignes(troisieme).filter((l) => /:\s*\S/.test(l) && !l.includes('Étant')).map((l) => l.trim()), ['# language: fr', 'Fonctionnalité: Essai', 'Règle: Règle front', 'Scénario: Troisième']);
+  // L'étiquette de la fonctionnalité vaut pour tous ses scénarios.
+  assert.equal(extraireScenarios(texte, { couches: ['@lot-1'] }), `${texte.replace(/\n+$/, '')}\n`);
+  assert.equal(extraireScenarios(texte.replace(/\n/g, '\r\n'), { cas: ['@K-CA01'], couches: ['@back'] }), premier, 'fins de ligne CRLF admises');
+});
+
+test('1.7.0 : scenarios en ligne de commande ; codes de sortie', () => {
+  const r = outil('verifier-documents.mjs', 'scenarios', FEATURE, '--cas', `@${CLE}-CA03,@${CLE}-CA04`, '--couches', '@back');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, extraireScenarios(readFileSync(FEATURE, 'utf8'), { cas: [`@${CLE}-CA03`, `@${CLE}-CA04`], couches: ['@back'] }));
+  const absent = outil('verifier-documents.mjs', 'scenarios', join(temporaire('gherkin-'), 'absent.feature'));
+  assert.equal(absent.status, 1);
+  assert.match(absent.stderr, /^fichier Gherkin absent : /);
+  const muet = () => {};
+  for (const args of [['scenarios'], ['scenarios', '--cas', 'x'], ['scenarios', FEATURE, '--cas'], ['scenarios', FEATURE, '--inconnue', 'x']]) {
+    assert.equal(verifierDocuments(args, muet, muet), 2, args.join(' '));
+  }
 });

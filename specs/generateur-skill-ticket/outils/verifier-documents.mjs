@@ -7,6 +7,10 @@
 //   <dossier>        docs/demandes/<CLÉ>, qui contient demande.json, us.md et <CLÉ>.feature ;
 //   --rattachement   le fichier du skill racine qui relie chaque critère de l'arbre à un critère <CLÉ>-CAnn ;
 //   --controleur     le script d'agent-tdd-jira ; par défaut, controler-criteres.mjs à côté de ce script.
+//         node verifier-documents.mjs scenarios <CLÉ>.feature [--cas <@étiquette,…>] [--couches <@étiquette,…>]
+//   écrit, depuis 1.7.0, les scénarios d'un nœud, et rien d'autre : l'en-tête du fichier Gherkin et son contexte,
+//   puis, mot pour mot, chaque scénario qui porte l'un des critères d'acceptation et l'une des étiquettes de couche
+//   donnés, avec ses commentaires et ses étiquettes.
 //
 // Contrôles : le script d'agent-tdd-jira ne signale aucun écart ; demande.json suit le schéma version 1 et
 // porte, parmi ses pièces, chaque image de l'objectif des feuilles ; chaque critère de la racine est repris
@@ -21,7 +25,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const lire = (chemin) => readFileSync(chemin, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+const normaliser = (texte) => texte.replace(/^﻿/, '').replace(/\r\n/g, '\n');
+const lire = (chemin) => normaliser(readFileSync(chemin, 'utf8'));
 
 /** Lignes du tableau des critères de us.md : identifiant, énoncé, origine, statut. */
 export function criteresDeUs(texte) {
@@ -61,6 +66,54 @@ export function scenariosDeFeature(texte) {
   }
   for (const s of scenarios) s.id = s.etiquettes.find((e) => /^@[A-Z][A-Z0-9_]+-\d+-S\d{2,}$/.test(e))?.slice(1);
   return scenarios;
+}
+
+/**
+ * Les scénarios d'un nœud (depuis 1.7.0), mot pour mot : l'en-tête du fichier Gherkin, sa fonctionnalité et son
+ * contexte ; puis chaque scénario qui porte l'une des étiquettes de `cas` et l'une de `couches`, étiquettes de la
+ * fonctionnalité et de sa règle comprises, avec ses commentaires, ses étiquettes et ses exemples ; une règle et
+ * son contexte, seulement si l'un de ses scénarios est retenu. Une liste vide ne filtre pas. Chaque bloc commence
+ * à son mot-clé, avec les étiquettes et les commentaires qui le précèdent sans ligne vide, et va jusqu'au suivant.
+ */
+export function extraireScenarios(texte, { cas = [], couches = [] } = {}) {
+  const lignes = normaliser(texte).replace(/\n+$/, '').split('\n');
+  const motCle = (l) => /^\s*(Fonctionnalité|Contexte|Règle|Scénario|Exemple|Plan du [sS]cénario|Exemples)\s*:/.exec(l)?.[1];
+  const departs = [];
+  lignes.forEach((l, k) => {
+    if (!motCle(l)) return;
+    let d = k;
+    while (d > 0 && /^\s*[@#]/.test(lignes[d - 1]) && !departs.includes(d - 1)) d--;
+    departs.push(d);
+  });
+  const blocs = departs.map((d, i) => {
+    const contenu = lignes.slice(d, departs[i + 1] ?? lignes.length);
+    return { mot: motCle(contenu.find(motCle)), contenu };
+  });
+  const etiquettes = (b) => (b ? b.contenu.filter((l) => /^\s*@/.test(l)).flatMap((l) => l.trim().split(/\s+/).filter((x) => x.startsWith('@'))) : []);
+  const retenu = (e) => (cas.length === 0 || e.some((x) => cas.includes(x))) && (couches.length === 0 || e.some((x) => couches.includes(x)));
+  const res = [lignes.slice(0, departs[0] ?? lignes.length)];
+  let fonctionnalite = null;
+  let regle = null;
+  let enAttente = [];
+  let dernier = false;
+  for (const b of blocs) {
+    if (b.mot === 'Fonctionnalité' || (b.mot === 'Contexte' && regle === null)) {
+      if (b.mot === 'Fonctionnalité') fonctionnalite = b;
+      res.push(b.contenu);
+    } else if (b.mot === 'Règle') {
+      regle = b;
+      enAttente = [b.contenu];
+      dernier = false;
+    } else if (b.mot === 'Contexte') {
+      enAttente.push(b.contenu);
+    } else if (b.mot === 'Exemples') {
+      if (dernier) res.push(b.contenu);
+    } else {
+      dernier = retenu([...etiquettes(fonctionnalite), ...etiquettes(regle), ...etiquettes(b)]);
+      if (dernier) res.push(...enAttente.splice(0), b.contenu);
+    }
+  }
+  return `${res.flat().join('\n').replace(/\n+$/, '')}\n`;
 }
 
 /** Contrôle de demande.json, schéma version 1 d'agent-tdd-jira. */
@@ -164,6 +217,23 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
     const i = argv.indexOf(nom);
     return i >= 0 ? argv[i + 1] : undefined;
   };
+  if (argv[0] === 'scenarios') {
+    const [, fichier, ...reste] = argv;
+    const valeurs = {};
+    for (let k = 0; k < reste.length; k += 2) {
+      if (!['--cas', '--couches'].includes(reste[k]) || reste[k + 1] === undefined) {
+        erreur('Usage : node verifier-documents.mjs scenarios <CLÉ>.feature [--cas <@étiquette,…>] [--couches <@étiquette,…>]');
+        return 2;
+      }
+      valeurs[reste[k].slice(2)] = reste[k + 1].split(',').filter(Boolean);
+    }
+    if (!fichier || fichier.startsWith('--') || !existsSync(fichier)) {
+      erreur(`fichier Gherkin absent : ${fichier ?? '(aucun)'}`);
+      return fichier && !fichier.startsWith('--') ? 1 : 2;
+    }
+    sortie(extraireScenarios(lire(fichier), valeurs).replace(/\n$/, ''));
+    return 0;
+  }
   const dossier = argv[0];
   const cheminRattachement = option('--rattachement');
   if (!dossier || dossier.startsWith('--') || !cheminRattachement) {

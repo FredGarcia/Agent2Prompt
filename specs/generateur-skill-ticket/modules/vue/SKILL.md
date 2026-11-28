@@ -18,7 +18,7 @@ Chaque niveau voit le ticket augmenté des observations des autres niveaux. Le t
 | `generer <dossier> --json` | le modèle de la vue, `skill-ticket.vue/1` : ancres, états, marques, calques, rangement, à traiter |
 | `verifier <dossier>` | les vues écrites sont-elles à jour, périmées (tirées d'un champ plus court), modifiées ou absentes ? |
 
-Depuis la racine du projet : `node .gemini/skills/ticket-<clé>/outils/vue.mjs <commande> docs/demandes/<clé> …`. Chaque nœud lit sa vue à son lancement, les observateurs la vue entière ; la racine la présente à la ratification de l'arbre et à la clôture, et la cite dans sa remise. La vue ne se commite pas.
+Depuis la racine du projet : `node .gemini/skills/ticket-<clé>/outils/vue.mjs <commande> docs/demandes/<clé> …`. Chaque nœud lit sa vue à son lancement, les observateurs la vue entière ; la racine la présente à la ratification de l'arbre et à la clôture, et la cite dans sa remise. La vue ne se commite pas. Depuis 1.7.0, la session d'un nœud autre que la racine, qui lit sa vue sans l'écrire, a son module, `vue-noeud`, sur le skill racine : les états et les marques, et les commandes du module `vue`, mot pour mot ; la racine et les observateurs, qui en jugent, lisent le module `vue` entier (D7.INV-3).
 
 ## 2. Ancres, piles et calques
 

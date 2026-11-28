@@ -156,22 +156,69 @@ export const GENERATEUR = 'specs/generateur-skill-ticket';
 export const DOSSIER_OUTILS = `${GENERATEUR}/outils`;
 
 /**
+ * Sections du socle back-front qu'applique l'agent de chaque couche d'une feuille (1.7.0) : la vue d'ensemble,
+ * puis les dimensions qui la touchent ; jamais le registre des dimensions, l'évolution ni le journal du socle.
+ */
+export const SECTIONS_SOCLE = {
+  persistance: ['1', '5'],
+  backend: ['1', '3', '4', '5', '6', '7', '8', '9'],
+  frontend: ['1', '3', '4', '5', '6', '7', '8', '9'],
+};
+/** Sections d'un référentiel de la pile dont hérite une feuille : « Versions cibles » et « Invariants » (1.7.0). */
+export const SECTIONS_REFERENTIEL = ['3', '10'];
+/** Version du générateur depuis laquelle une feuille porte ses extraits, et leurs chemins dans son skill. */
+export const EXTRAITS_DEPUIS = '1.7.0';
+export const extraitSocle = (couche) => `socle/couche-${couche}.md`;
+export const extraitReferentiel = (nom) => `references/${nom}/cibles-invariants.md`;
+
+/** « § 2 », « § 3 et § 4 », « § 1, § 3 et § 5 ». */
+const listeSections = (sections) => (sections.length < 3 ? `§ ${sections.join(' et § ')}` : `§ ${sections.slice(0, -1).join(', § ')} et § ${sections.at(-1)}`);
+
+/**
+ * Extrait d'un fichier hérité, ses sections mot pour mot sous un en-tête qui dit d'où elles viennent :
+ * { path, from, version, sections, contenu }. `source` : { from, version, contenu } ; `module` : le module
+ * du skill source, absent pour son point d'entrée ; `pour` : à qui l'extrait est destiné.
+ */
+export function extrait(source, { path, sections, module = null, pour = 'le skill racine d\'un arbre de skills de ticket' }) {
+  const skill = /^specs\/([^/]+)\//.exec(source.from)?.[1] ?? source.from;
+  const contenu = [
+    `# Extrait de ${skill} ${source.version}, ${module ? `module \`${module}\`` : 'point d\'entrée'} : ${listeSections(sections)}`,
+    '',
+    `> Sections recopiées mot pour mot de \`${source.from}\`, version ${source.version}, pour ${pour}. Un renvoi à une section absente de cet extrait est informatif.`,
+    '',
+    ...sections.flatMap((s) => [extraireSection(source.contenu, s), '']),
+  ].join('\n').replace(/\n+$/, '\n');
+  return { path, from: source.from, version: source.version, sections, contenu };
+}
+
+/** Étapes des modules d'agent-tdd-jira qu'applique le rédacteur (1.7.0), sans leur script ni leurs contrôles propres. */
+const ETAPES_REDACTEUR = { 'ingestion-jira': ['2', '3', '4', '5', '6'], 'us-criteres': ['1', '2', '3', '4', '5', '6'], 'analyse-demande': ['2', '3', '4', '5', '6'] };
+
+/**
  * Boîte à outils du skill racine (lots 4 et 5), dans l'ordre de la transmission : un module ou un point
  * d'entrée de skill copié en entier, un extrait (`sections`), un script tiré d'un bloc de code (`bloc`),
  * ou un script du générateur (`outil`) ; `depuis` : le lot du prototype qui l'a ajouté, 4 par défaut, ou la
- * version du générateur qui l'a ajouté, en chaîne.
+ * version du générateur qui l'a ajouté, en chaîne. Depuis 1.7.0, chaque point d'entrée copié en entier a
+ * son extrait, ce qu'en applique le sous-agent de rôle qui s'en sert, et trois modules d'agent-tdd-jira les
+ * leurs, les étapes qu'applique le rédacteur.
  */
 export const BOITE = [
   { path: 'references/agent-tdd-jira.md', skill: 'agent-tdd-jira' },
-  ...['ingestion-jira', 'us-criteres', 'analyse-demande', 'cycle-tdd', 'tracabilite'].map((module) => ({ path: `references/agent-tdd-jira/${module}.md`, skill: 'agent-tdd-jira', module })),
+  { path: 'references/agent-tdd-jira/parcours-regles-invariants.md', skill: 'agent-tdd-jira', sections: ['2', '7', '9'], depuis: '1.7.0' },
+  ...['ingestion-jira', 'us-criteres', 'analyse-demande', 'cycle-tdd', 'tracabilite'].flatMap((module) => [
+    { path: `references/agent-tdd-jira/${module}.md`, skill: 'agent-tdd-jira', module },
+    ...(ETAPES_REDACTEUR[module] ? [{ path: `references/agent-tdd-jira/${module}-etapes.md`, skill: 'agent-tdd-jira', module, sections: ETAPES_REDACTEUR[module], depuis: '1.7.0' }] : []),
+  ]),
   { path: 'references/agent-tdd-jira/binome-agent2test.md', skill: 'agent-tdd-jira', module: 'binome-agent2test', sections: ['3', '4'] },
   { path: 'references/agent2test/plan.md', skill: 'agent2test', module: 'plan', sections: ['2'] },
   { path: 'references/agent2test/remise.md', skill: 'agent2test', module: 'echange', sections: ['3'] },
   { path: 'references/analyse-projet.md', skill: 'analyse-projet' },
+  { path: 'references/analyse-projet/regles-invariants.md', skill: 'analyse-projet', sections: ['7', '9'], depuis: '1.7.0' },
   { path: 'references/analyse-projet/cartographie.md', skill: 'analyse-projet', module: 'cartographie' },
   { path: 'references/java/revue.md', skill: 'java', module: 'revue' },
   { path: 'references/angular/revue.md', skill: 'angular', module: 'revue' },
   { path: 'references/sonarqube.md', skill: 'sonarqube' },
+  { path: 'references/sonarqube/instance-regles-invariants.md', skill: 'sonarqube', sections: ['3', '8', '10'], depuis: '1.7.0' },
   { path: 'references/sonarqube/examen-local.md', skill: 'sonarqube', module: 'examen-local' },
   { path: 'outils/extraire-jira.mjs', skill: 'agent-tdd-jira', module: 'ingestion-jira', bloc: { section: '3', langage: 'js' } },
   { path: 'outils/controler-criteres.mjs', skill: 'agent-tdd-jira', module: 'us-criteres', bloc: { section: '7', langage: 'js' } },
@@ -212,14 +259,7 @@ export function chargerBoite(manifesteOrchestrateur) {
     const source = resoudre({ from, version });
     if (bloc) return { path, from, version, bloc, contenu: blocDeCode(source, bloc.section, bloc.langage) };
     if (!sections) return { path, from, version, contenu: source };
-    const contenu = [
-      `# Extrait de ${skill} ${version}, module \`${module}\` : § ${sections.join(' et § ')}`,
-      '',
-      `> Sections recopiées mot pour mot de \`${from}\`, version ${version}, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.`,
-      '',
-      ...sections.flatMap((s) => [extraireSection(source, s), '']),
-    ].join('\n').replace(/\n+$/, '\n');
-    return { path, from, version, sections, contenu };
+    return extrait({ from, version, contenu: source }, { path, sections, module });
   };
   return { versions, fichiers: BOITE.map(charger) };
 }
