@@ -1,6 +1,6 @@
 # Mode d'emploi : lancer l'orchestrateur C7E dans Gemini CLI
 
-Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.10.0 dans un projet et la fait appeler au démarrage de l'IA locale, Gemini CLI. Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
+Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.11.0 dans un projet et la fait appeler au démarrage de l'IA locale, Gemini CLI. Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
 
 | Chargement | Le choix se fait | Au démarrage, le contexte contient |
 |---|---|---|
@@ -17,7 +17,7 @@ Une fois l'orchestrateur choisi, chaque ticket est d'abord **qualifié**, à son
 
 - Gemini CLI, lancé à la racine du projet.
 - Pour le chargement au choix, la prise en charge des skills : la commande `/skills list` doit répondre.
-- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs`. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.10.0.md`](../../transmissions/orchestrateur-c7e-3.10.0.md).
+- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs`. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.11.0.md`](../../transmissions/orchestrateur-c7e-3.11.0.md).
 - Node 20 ou plus récent, pour l'installateur et pour extraire le référentiel, et `sha256sum`, fourni par Git Bash sous Windows, pour vérifier les fichiers.
 
 Deux dépôts interviennent :
@@ -69,13 +69,14 @@ L'installateur lit ce fichier ; sans clone, on le colle tel quel dans Gemini CLI
 
 ## 3. Préparer les fichiers du projet
 
-Ces fichiers appartiennent au dépôt du projet, pas à Agent2Prompt. L'IA crée ceux de `docs/c7e/` à l'installation, étape 2 de la consigne, et ceux de `docs/demandes/<CLÉ>/` à chaque ticket, à partir des modèles du skill. Dans Agent2Prompt, ces modèles se trouvent sous `specs/orchestrateur-c7e/`, aux mêmes chemins.
+Ces fichiers appartiennent au dépôt du projet, pas à Agent2Prompt. Depuis 3.11.0, vous copiez vous-même le fichier d'invariants et le référentiel, que le noyau de l'acceptable interdit à l'IA d'écrire ; l'IA crée les autres fichiers de `docs/c7e/` à l'installation, étape 2 de la consigne, et ceux de `docs/demandes/<CLÉ>/` à chaque ticket, à partir des modèles du skill. Dans Agent2Prompt, ces modèles se trouvent sous `specs/orchestrateur-c7e/`, aux mêmes chemins.
 
 | Fichier | Emplacement | Qui l'écrit | Modèle, dans le skill |
 |---|---|---|---|
-| invariants du projet | `docs/c7e/meso-contrats.md` | le développeur, qui remplit les valeurs `ADAPTER` | `meso-contrats.md` |
-| référentiel des méso-contrats | `docs/c7e/referentiel-meso-contrats.toml` | le développeur, qui adapte catégories et options | `modules/referentiel/SKILL.md`, § 6 |
-| registre des écarts | `docs/c7e/registre-ecarts.md` | l'IA ajoute, le développeur décide | `meso-contrats.md`, § 7 |
+| invariants du projet | `docs/c7e/meso-contrats.md` | le développeur, qui le copie et remplit les valeurs `ADAPTER` ; sa section 8 épingle le noyau de l'acceptable | `meso-contrats.md` |
+| référentiel des méso-contrats | `docs/c7e/referentiel-meso-contrats.toml` | le développeur, qui l'écrit et adapte catégories et options | `modules/referentiel/SKILL.md`, § 6 |
+| registre des écarts | `docs/c7e/registre-ecarts.md` | l'IA ajoute, et la garde ses refus ; le développeur décide et répond | `meso-contrats.md`, § 7 |
+| registre des kits | `docs/c7e/registre-kits.md` | l'outil du kit ; vous validez et déclarez | aucun : créé à la première remise |
 | registre des concepts | `docs/c7e/concepts.json` | l'IA propose, le développeur promeut | `SKILL.md`, § 7.2, registre de départ |
 | base de connaissances | `docs/c7e/connaissances.md` | l'IA ajoute, le développeur relit | aucun : créée vide |
 | fiche de transformation | `docs/demandes/<CLÉ>/fiche-transformation.md` | l'IA, validée par le développeur | `SKILL.md`, § 10 |
@@ -83,7 +84,7 @@ Ces fichiers appartiennent au dépôt du projet, pas à Agent2Prompt. L'IA crée
 | analyse d'image | `docs/demandes/<CLÉ>/analyse-image.md` | l'IA, validée avec la fiche | aucun |
 | images de l'objectif | `docs/demandes/<CLÉ>/maquettes/*.png` | le développeur ou le PO | aucun |
 
-À l'installation, l'IA écrit le modèle du référentiel et vérifie son empreinte. La commande qui le fait aussi à la main est au § 6 du module `referentiel` ; elle suppose le skill dans `.skills/orchestrateur-c7e/`, à remplacer par `.gemini/skills/orchestrateur-c7e/` en chargement au choix.
+À l'installation, vous écrivez le modèle du référentiel, et l'IA vérifie son empreinte. La commande qui l'écrit à la main est au § 6 du module `referentiel` ; elle suppose le skill dans `.skills/orchestrateur-c7e/`, à remplacer par `.gemini/skills/orchestrateur-c7e/` en chargement au choix.
 
 Le développeur adapte ensuite son référentiel :
 
@@ -106,13 +107,17 @@ Tous ces fichiers sont versionnés avec le projet, images comprises : une comman
    @./.skills/orchestrateur-c7e/SKILL.md
    @./docs/c7e/meso-contrats.md
 
+   Outils de l'orchestrateur : ~/dev/Agent2Prompt/specs/orchestrateur-c7e/outils/
+
    Pour chaque ticket confié, applique l'orchestrateur C7E : qualification et confirmation
    du méso-contrat, fiche de transformation, validation par le développeur, puis
    transformation par slot.
    ```
 
+   La ligne des outils donne le chemin de votre clone d'Agent2Prompt : l'IA y lance la garde de l'acceptable et le kit dev (§ 8). Ajoutez-la de même au fichier de démarrage du chargement au choix.
+
 2. Si ce fichier ne s'appelle pas `GEMINI.md`, le déclarer dans `.gemini/settings.json` (voir § 6).
-3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.10.0 ».
+3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.11.0 ».
 
 Les lignes `@` ne sont développées que dans un fichier de contexte. Si le fichier est envoyé comme message, l'IA ne voit que le texte des lignes, sans le contenu des fichiers. Le référentiel n'est pas importé : l'IA le lit à l'analyse de chaque ticket.
 
@@ -230,9 +235,20 @@ La demande remplie à la qualification signale déjà des options ; l'analyse le
 
 Si l'IA signale qu'aucune catégorie ne couvre le ticket, choisir la plus proche ou ajouter la catégorie au référentiel ; l'IA ne l'ajoute pas elle-même.
 
+### Appliquer l'acceptable : garde, refus et kit dev
+
+Depuis 3.11.0, le noyau commun de l'acceptable s'applique avant chaque action à effet extérieur d'un ticket (module `acceptable`) :
+
+1. Au début de chaque session, l'IA vérifie l'épinglage du noyau par `acceptable.mjs verifier`. « acceptable non conforme » arrête la session : recopiez la section 8 du modèle dans votre fichier d'invariants, ou réépinglez-la ; l'IA ne l'écrit pas.
+2. Avant une commande, une écriture, une intention reconnue ou une leçon, l'IA lance `acceptable.mjs confronter`. Un refus cite ses règles, celles du noyau en tête, et s'inscrit au registre des écarts, décision « refus » ; rien n'est lancé.
+3. Vous répondez à un refus, jamais l'IA : `node ~/dev/Agent2Prompt/specs/orchestrateur-c7e/outils/acceptable.mjs repondre --ligne <n> --faux-refus --nom "<nom>" --motif "<motif>"`, ou `--deroger`, admis seulement sur une entrée de votre section 8 déclarée `derogeable: true`. Un faux refus laisse l'action refusée.
+4. Ce qui ne se fait que dans un kit, déployer, écrire en base, démarrer l'application, passe par le kit dev : l'IA lance `kit.mjs kit --ticket <clé>`, qui confronte le patch des commits du ticket et le remet, avec son manifeste. Vous le validez, `kit.mjs valider --kit docs/demandes/<clé>/kits/dev-001.json --nom "<nom>"`, la fabrication de l'hôte l'applique, puis vous déclarez ce qu'elle a fait, `kit.mjs declarer --kit … --applique`, `--echec` ou `--retour-arriere`. Un patch retouché après la validation est refusé « KIT_MODIFIE ».
+
+Sans le clone, la garde passe à la consigne : l'IA confronte de même, sans vérifier l'empreinte du noyau ni produire de kit, et vous le dit.
+
 ### Exporter les registres vers le socle d'observation
 
-Le registre des concepts, le registre des écarts et, depuis 3.10.0, les campagnes de mesure closes du projet s'exportent, minimisés, dans le journal d'enveloppes de l'orchestrateur, que l'observatoire de l'écosystème relève (module `observation` du skill). L'outil reste dans le clone d'Agent2Prompt : l'IA ne l'exécute pas, elle vous en donne la commande. Depuis la racine du projet, sur sa branche d'intégration, après la fusion des tickets :
+Le registre des concepts, le registre des écarts, refus et réponses compris, le registre des kits et, depuis 3.10.0, les campagnes de mesure closes du projet s'exportent, minimisés, dans le journal d'enveloppes de l'orchestrateur, que l'observatoire de l'écosystème relève (module `observation` du skill). L'outil reste dans le clone d'Agent2Prompt : l'IA ne l'exécute pas, elle vous en donne la commande. Depuis la racine du projet, sur sa branche d'intégration, après la fusion des tickets :
 
 ```bash
 node <dépôt>/specs/orchestrateur-c7e/outils/observation.mjs exporter
@@ -271,6 +287,7 @@ L'IA prépare le plan avec vous et vous donne ces commandes ; elle n'évalue auc
 - **Lancement sans interface.** Un outil qui relance Gemini CLI à chaque message, comme GeminiBoard, ferait réapparaître le menu à chaque appel, et la confirmation d'activation suppose une interface. L'outil doit retenir le choix et le rejouer à chaque appel.
 - **Images.** Les tailles et les couleurs lues sur une image sont des estimations, à confirmer avec le système de design. Ce qu'une image ne montre pas (focus, annonces aux technologies d'assistance, comportement) se prouve par les tests.
 - **Coût du chargement permanent.** Le skill entier entre dans le contexte de chaque session, même sans ticket.
+- **Garde par la consigne.** L'outil de garde ne voit que ce que l'IA lui soumet ; l'hôte d'IA ne l'impose pas. Sans le clone d'Agent2Prompt, la garde passe à la consigne seule.
 
 ## 10. Dépannage
 
@@ -286,6 +303,9 @@ L'IA prépare le plan avec vous et vous donne ces commandes ; elle n'évalue auc
 | `/memory show` montre les lignes `@` sans le contenu | chemin faux, ou fichier envoyé comme message | chemins relatifs au fichier de démarrage ; le charger comme fichier de contexte |
 | la commande ne trouve pas le référentiel ou les invariants | fichier absent ou exclu de Git | les fichiers de `docs/c7e/` doivent exister et être versionnés |
 | l'empreinte du référentiel diffère à l'installation | fichier recopié à la main ou retouché | le réécrire par la commande du module `referentiel`, § 6 |
+| « acceptable non conforme » au début de la session | section 8 absente du fichier d'invariants, ou épinglage différent du noyau inclus | recopier la section 8 du modèle, ou réépingler sa version et son empreinte |
+| « NON_DEROGEABLE » | dérogation demandée sur une règle du noyau ou de la méthode, ou sur une entrée du projet sans `derogeable: true` | déclarer un faux refus, ou laisser l'action au développeur |
+| « KIT_MODIFIE » | patch du kit retouché après sa remise ou sa validation | produire un nouveau kit, `kit.mjs kit` |
 | l'IA ne propose aucun méso-contrat | référentiel absent, ou ticket hors de toute catégorie | installer le référentiel ; sinon, choisir une catégorie ou en ajouter une |
 | l'IA signale une possibilité qu'aucun méso-contrat ne porte | aucune catégorie ne permet son option, ou celle qui la permet requiert une autre possibilité | permettre cette option dans une catégorie de votre référentiel, ou en créer une |
 | l'IA ne propose jamais de complément | référentiel installé avant la 3.5.0 : règle de choix à un seul méso-contrat | copier la section 0 et les règles de validation du modèle (module `referentiel`, § 6), et changer `meta.version` |

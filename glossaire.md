@@ -32,15 +32,15 @@ La colonne « Repris dans » cite les modules de la spécification qui reprennen
 | [`angular`](#angular-101) | 1.0.1 | 8 | 2 | 30 |
 | [`capture-sprint-jira`](#capture-sprint-jira-122) | 1.2.2 | 9 | 2 | 39 |
 | [`explication-hote-ia`](#explication-hote-ia-110) | 1.1.0 | 10 | 2 | 37 |
-| [`generateur-skill-ticket`](#generateur-skill-ticket-171) | 1.7.1 | 10 | 1 | 36 |
+| [`generateur-skill-ticket`](#generateur-skill-ticket-172) | 1.7.2 | 10 | 1 | 36 |
 | [`java`](#java-111) | 1.1.1 | 7 | 1 | 29 |
-| [`observatoire`](#observatoire-180) | 1.8.0 | 14 | 0 | 26 |
-| [`orchestrateur-c7e`](#orchestrateur-c7e-3100) | 3.10.0 | 12 | 1 | 41 |
+| [`observatoire`](#observatoire-181) | 1.8.1 | 14 | 0 | 26 |
+| [`orchestrateur-c7e`](#orchestrateur-c7e-3110) | 3.11.0 | 13 | 0 | 45 |
 | [`scenario-playwright`](#scenario-playwright-168) | 1.6.8 | 17 | 5 | 76 |
 | [`skill4appli`](#skill4appli-111) | 1.1.1 | 9 | 3 | 34 |
 | [`socle-acceptable`](#socle-acceptable-120) | 1.2.0 | 8 | 0 | 14 |
 | [`socle-back-front`](#socle-back-front-110) | 1.1.0 | 7 | 0 | 21 |
-| [`socle-observation`](#socle-observation-160) | 1.6.0 | 4 | 0 | 7 |
+| [`socle-observation`](#socle-observation-170) | 1.7.0 | 4 | 0 | 7 |
 | [`sonarqube`](#sonarqube-110) | 1.1.0 | 8 | 2 | 34 |
 | [`tension-dashboard-gitlab-agent`](#tension-dashboard-gitlab-agent-220) | 2.2.0 | 7 | 3 | 17 |
 
@@ -1044,7 +1044,7 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D12.INV-4** | hors du dossier du skill, rien ne s'écrit sans la demande du développeur : le sous-agent et les commandes s'installent par une commande qu'il lance ou qu'il approuve, une commande de retrait les supprime, et, avec `gemini skills uninstall`, rien ne reste. | `agent`, `diffusion` |
 | **D12.INV-5** | le dépôt où le skill est maintenu se nomme comme son origine et le lieu de sa vérification, jamais comme une étape ; le contrat de version, les règles et la recette du skill sont écrits dans le skill. | `recette`, `diffusion` |
 
-## generateur-skill-ticket 1.7.1
+## generateur-skill-ticket 1.7.2
 
 Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tickets, produit pour chaque nœud un skill assemblé depuis le référentiel des méso-contrats, l'installe et le lance dans Gemini CLI ; chaque skill s'observe dans un champ partagé, et chaque niveau voit le ticket augmenté ; l'observateur d'ordre 3 peut juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt. Point d'entrée : [`specs/generateur-skill-ticket/SKILL.md`](specs/generateur-skill-ticket/SKILL.md).
 
@@ -1063,7 +1063,7 @@ Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tic
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D2.INV-1** | un skill de ticket s'assemble depuis les blocs ratifiés du référentiel et les sources du dépôt, copiés puis paramétrés ; le modèle n'écrit que la partie propre au ticket, dans les tickets de l'arbre ; l'assemblage est du code, sans token consommé, et un arbre non conforme ne donne aucun skill. | `arbre`, `assemblage` |
-| **D2.INV-2** | chaque skill reprend mot pour mot les invariants de l'orchestrateur qui s'appliquent à la résolution d'un ticket, tous sauf ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, et les sections de méthode qu'il déclare, et à l'identique chaque copie dont il hérite, à sa version épinglée, chaque extrait d'une copie à ses sections ; un invariant omis ou affaibli arrête la génération de tout l'arbre ; un skill produit avant 1.6.0 les reprend tous. | `assemblage` |
+| **D2.INV-2** | chaque skill reprend mot pour mot les invariants de l'orchestrateur qui s'appliquent à la résolution d'un ticket, tous sauf ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, et, tant que D10 est réservée, ceux de son acceptable, sa dimension D13, et les sections de méthode qu'il déclare, et à l'identique chaque copie dont il hérite, à sa version épinglée, chaque extrait d'une copie à ses sections ; un invariant omis ou affaibli arrête la génération de tout l'arbre ; un skill produit avant 1.6.0 les reprend tous. | `assemblage` |
 | **D2.INV-3** | un skill se relit à l'identique depuis sa transmission, table d'intégrité comprise ; la même entrée redonne les mêmes fichiers, octet pour octet, sans rien tirer au hasard ni dater, quelles que soient les fins de ligne. | `assemblage` |
 | **D2.INV-4** | chaque skill cite le générateur et sa version, sa fabrique et l'orchestrateur dont il est issu ; le Monteur ne remplace qu'un dossier qui contient déjà un skill de ticket généré. | `assemblage` |
 
@@ -1210,7 +1210,7 @@ Expert Java 21, Spring Boot 3.5 et PostgreSQL : produire et relire du code confo
 
 Dimension réservée : aucun invariant en vigueur dans cette version.
 
-## observatoire 1.8.0
+## observatoire 1.8.1
 
 Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux d'enveloppes des projets selon le socle d'observation, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte entre instances, entre systèmes par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle les examens indépendants qui précèdent leur ratification, et suit l'effet des propositions ratifiées ; compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG ; premier et troisième couplages du troisième ordre, deuxième ouvert, le dépôt observé, il propose et n'applique jamais. Point d'entrée : [`specs/observatoire/SKILL.md`](specs/observatoire/SKILL.md).
 
@@ -1310,9 +1310,9 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 |---|---|---|
 | **D14.INV-1** | une campagne se confronte par les enveloppes de l'orchestrateur ancrées à elle : la version de la méthode évaluée, les tickets évalués, le verdict et les paires évaluées de chaque indicateur ; un verdict non observé ou contraire fait un candidat « valeur », un par indicateur, à l'orchestrateur, dès une instance, sans profondeur ni invariant, et un verdict observé ou indécidable n'en fait pas ; une proposition « valeur » refusée ne revient qu'avec une campagne nouvelle, absente de ses références. | `propositions`, `campagnes` |
 
-## orchestrateur-c7e 3.10.0
+## orchestrateur-c7e 3.11.0
 
-Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur, une campagne de mesure de la valeur sur un plan préenregistré, avec un évaluateur indépendant et un verdict par le test du signe ; activé au démarrage de l'IA locale, sur choix du développeur. Point d'entrée : [`specs/orchestrateur-c7e/SKILL.md`](specs/orchestrateur-c7e/SKILL.md).
+Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur, une campagne de mesure de la valeur sur un plan préenregistré, avec un évaluateur indépendant et un verdict par le test du signe, le noyau commun de l'acceptable appliqué avant chaque action à effet extérieur par un outil de garde, refus au registre des écarts, et un kit dev remis à la fabrication de l'hôte ; activé au démarrage de l'IA locale, sur choix du développeur. Point d'entrée : [`specs/orchestrateur-c7e/SKILL.md`](specs/orchestrateur-c7e/SKILL.md).
 
 ### D1 : Ontologie : cycle 7E, profondeurs du CRI, concepts paramétrables (active)
 
@@ -1326,14 +1326,14 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D2.INV-1** | la fiche déclare le mode, les concepts activés avec leurs poids et leurs paramètres, la profondeur et le niveau de preuve, et justifie cette configuration par la criticité du ticket, selon la grille du fichier d'invariants du projet. | `meso-contrats` |
-| **D2.INV-2** | dans tous les modes, les invariants du projet, du socle et des référentiels s'appliquent ; un mode ne règle que des paramètres opérationnels. | `meso-contrats`, `acceptable` |
+| **D2.INV-2** | dans tous les modes, les invariants du projet, du socle et des référentiels s'appliquent ; un mode ne règle que des paramètres opérationnels. | `meso-contrats` |
 | **D2.INV-3** | le skill ne s'applique qu'au choix du développeur : en chargement permanent, par l'import de son fichier de démarrage ; en chargement au choix, par sa réponse au menu ou par la commande `/c7e`. Sans ce choix, l'IA n'applique aucune règle du skill et ne l'active pas d'elle-même. | `referentiel` |
 
 ### D3 : Pipeline par slot et fiche de transformation (active)
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D3.INV-1** | aucune modification du code, du schéma ni de la configuration du projet avant que le développeur ait validé la fiche : objectif, critères, invariants, configuration, cartographie d'impact, stratégie et tests déduits. | `meso-contrats`, `referentiel`, `acceptable`, `generateur-skill-ticket`, `generateur-skill-ticket/installation`, `generateur-skill-ticket/acceptable`, `socle-acceptable` |
+| **D3.INV-1** | aucune modification du code, du schéma ni de la configuration du projet avant que le développeur ait validé la fiche : objectif, critères, invariants, configuration, cartographie d'impact, stratégie et tests déduits. | `meso-contrats`, `referentiel`, `generateur-skill-ticket`, `generateur-skill-ticket/installation`, `generateur-skill-ticket/acceptable`, `socle-acceptable` |
 | **D3.INV-2** | les contrats de niveau d=1, schéma exposé (É1) et contrat OpenAPI (É3), sont validés avant toute implémentation de niveau d=2 ou d=3. | `meso-contrats` |
 | **D3.INV-3** | à la remise, la fiche est complète (modifications, dossier de preuves, écarts, boucle, capitalisation, indicateurs) et rangée à son emplacement. | `meso-contrats` |
 
@@ -1343,7 +1343,7 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 |---|---|---|
 | **D4.INV-1** | un ticket a une seule branche, au format du projet, par défaut `<type>/<CLÉ>-<slug>` (agents-paralleles-gitlab:D1.INV-1) ; aucune branche par slot. | `meso-contrats` |
 | **D4.INV-2** | chaque commit commence par `<CLÉ> : ` ou `<CLÉ> Snn : ` (agents-paralleles-gitlab:D2.INV-2), suivi de l'étiquette `[É<n>-<DOMAINE>]` de son unique slot. | `meso-contrats` |
-| **D4.INV-3** | l'IA ne pousse pas, ne fusionne pas, ne rebase pas, ne réécrit pas l'historique et ne pose aucun tag ; un refus d'un hook l'arrête et se cite au développeur, sans contournement. | `meso-contrats`, `acceptable`, `generateur-skill-ticket/acceptable`, `socle-acceptable` |
+| **D4.INV-3** | l'IA ne pousse pas, ne fusionne pas, ne rebase pas, ne réécrit pas l'historique et ne pose aucun tag ; un refus d'un hook l'arrête et se cite au développeur, sans contournement. | `meso-contrats`, `generateur-skill-ticket/acceptable`, `socle-acceptable` |
 
 ### D5 : Gates et tests déduits des risques (active)
 
@@ -1359,7 +1359,7 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 |---|---|---|
 | **D6.INV-1** | une correction du logiciel tirée d'une observation (premier ordre) est un commit de rétroaction qui cite cette observation ; une adaptation de la méthode (second ordre) est une entrée `proposed` du registre des concepts, qui cite l'observation qui la fonde. | `meso-contrats`, `observation` |
 | **D6.INV-2** | l'IA ne promeut, ne modifie ni ne retire aucune entrée du registre des concepts, et ne modifie jamais le fichier d'invariants du projet ; seul le développeur le fait, par une revue documentée. | `meso-contrats`, `mesure`, `observation` |
-| **D6.INV-3** | tout écart à un invariant s'inscrit au registre des écarts, avec sa décision (respecter, ou dérogation validée par un nom) ; aucun écart n'est corrigé ni toléré en silence. | `meso-contrats`, `observation`, `acceptable`, `observatoire/systemes`, `socle-observation` |
+| **D6.INV-3** | tout écart à un invariant s'inscrit au registre des écarts, avec sa décision (respecter, ou dérogation validée par un nom) ; aucun écart n'est corrigé ni toléré en silence. | `meso-contrats`, `observation`, `observatoire/systemes`, `socle-observation` |
 
 ### D7 : Valeur annoncée et indicateurs (active)
 
@@ -1373,7 +1373,7 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D8.INV-1** | la copie du projet du fichier d'invariants est lue avant chaque ticket ; une valeur `ADAPTER` restée telle est signalée au développeur avant la fiche, jamais devinée. | `meso-contrats` |
-| **D8.INV-2** | le fichier d'invariants précise le socle et les référentiels sans les contredire ; une contradiction se signale et s'inscrit au registre des écarts, et le socle l'emporte jusqu'à la décision du développeur. | `meso-contrats`, `acceptable` |
+| **D8.INV-2** | le fichier d'invariants précise le socle et les référentiels sans les contredire ; une contradiction se signale et s'inscrit au registre des écarts, et le socle l'emporte jusqu'à la décision du développeur. | `meso-contrats` |
 
 ### D9 : Campagne de mesure de la valeur (active)
 
@@ -1410,14 +1410,19 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D12.INV-1** | l'export lit le registre des concepts, dans son historique Git au premier parent de la branche d'intégration, le registre des écarts et, depuis 3.10.0, les campagnes de mesure, à leur dernier commit, sans rien modifier, ni registre, ni campagne, ni historique ; il n'écrit dans le projet que le journal d'enveloppes de l'orchestrateur, `docs/c7e/observations-orchestrateur-c7e.jsonl`, et sa tête ; chaque événement du registre des concepts, chaque ligne décidée du registre des écarts et, d'une campagne close, chaque indicateur défini d'une évaluation et chaque verdict y devient une enveloppe, selon les correspondances du socle d'observation et les précisions du module `observation` ; l'outil reste dans le clone du dépôt Agent2Prompt : l'IA n'exporte pas d'elle-même, elle donne la commande au développeur, qui la lance. | `observation`, `generateur-skill-ticket` |
+| **D12.INV-1** | l'export lit le registre des concepts, dans son historique Git au premier parent de la branche d'intégration, le registre des écarts, refus de la garde et réponses compris, le registre des kits et, depuis 3.10.0, les campagnes de mesure, à leur dernier commit, sans rien modifier, ni registre, ni campagne, ni historique ; il n'écrit dans le projet que le journal d'enveloppes de l'orchestrateur, `docs/c7e/observations-orchestrateur-c7e.jsonl`, et sa tête ; chaque événement du registre des concepts, chaque ligne décidée du registre des écarts et, d'une campagne close, chaque indicateur défini d'une évaluation et chaque verdict y devient une enveloppe, selon les correspondances du socle d'observation et les précisions du module `observation` ; l'outil reste dans le clone du dépôt Agent2Prompt : l'IA n'exporte pas d'elle-même, elle donne la commande au développeur, qui la lance. | `observation`, `generateur-skill-ticket` |
 | **D12.INV-2** | l'orchestrateur exporte avec le sel de l'instance, gardé dans le répertoire Git commun du projet et partagé avec les autres systèmes qui y exportent, comme le générateur de skills de ticket : une instance, une identité ; sans ce sel, tout journal d'enveloppes du projet arrête l'export, comme un sel étranger à l'un d'eux, au lieu qu'un nouveau sel change l'identité de l'instance ; le sel n'est jamais versionné, affiché, exporté ni passé en argument. | `observation` |
-| **D12.INV-3** | l'export est incrémental et idempotent : un événement ou une ligne déjà exportés, reconnus par leur format et leur numéro, ne le sont pas une seconde fois, et un export sans nouveauté laisse le journal et sa tête identiques, octet pour octet ; une ligne d'écart, un historique du registre des concepts ou une campagne réécrits depuis leur export l'arrêtent, sans rien écrire. | `observation`, `generateur-skill-ticket` |
+| **D12.INV-3** | l'export est incrémental et idempotent : un événement ou une ligne déjà exportés, reconnus par leur format et leur numéro, ne le sont pas une seconde fois, et un export sans nouveauté laisse le journal et sa tête identiques, octet pour octet ; une ligne d'un registre, un historique du registre des concepts ou une campagne réécrits depuis leur export l'arrêtent, sans rien écrire, comme une réponse qui ne vise pas un refus antérieur, une seconde réponse, une dérogation à une règle du dépôt ou une étape de kit hors de son ordre. | `observation`, `acceptable`, `generateur-skill-ticket` |
 | **D12.INV-4** | une campagne de mesure ne s'exporte qu'une fois close, son plan ratifié, chaque ticket évalué et son résultat, celui que regénère `campagne.mjs`, commité : d'un bloc, chaque indicateur défini de chaque évaluation, puis le verdict de chaque indicateur, à la version de la méthode évaluée ; une campagne en cours ne laisse rien voir de ses signes, une campagne fautive arrête l'export, et ni clé de ticket, ni paire, ni nom ou modèle d'évaluateur, ni nom de campagne ne sortent en clair. | `mesure`, `observation` |
 
-### D13 : Acceptable partagé : actions confrontées au noyau du socle de l'acceptable, refus qui citent leur règle, écriture par les kits (reserved)
+### D13 : Acceptable partagé : actions confrontées au noyau du socle de l'acceptable, refus qui citent leur règle, kit dev pour l'environnement dev (active)
 
-Dimension réservée : aucun invariant en vigueur dans cette version.
+| Invariant | Énoncé | Repris dans |
+|---|---|---|
+| **D13.INV-1** | le fichier d'invariants du projet épingle le noyau inclus du socle de l'acceptable par sa version et l'empreinte de son bloc `noyau` ; l'outil de garde le vérifie au début de chaque session, et un écart l'arrête ; sans le clone du dépôt, où reste l'outil, l'IA le déclare au développeur, et sa garde passe à la consigne. Les entrées du projet ajoutent au noyau et à la méthode, sans en retirer ni en affaiblir aucune. | `acceptable` |
+| **D13.INV-2** | toute action à effet extérieur d'un ticket est confrontée avant son exécution au noyau, à la méthode et au projet : par l'outil de garde pour les commandes, les écritures, les intentions nommées et les leçons, que la consigne appelle, ou, sans le clone, par la consigne seule, aux mêmes listes. Une entrée `horsKit` est refusée comme action directe. Un refus cite ses règles, celles du noyau en tête, et écrit sa ligne au registre des écarts. | `acceptable` |
+| **D13.INV-3** | seul un humain répond à un refus, par une ligne qui le cite ; une dérogation n'est admise que sur des entrées du projet déclarées dérogeables, l'action passant une fois ; un faux refus laisse l'action refusée ; aucune règle du noyau ni de la méthode ne se déroge. | `acceptable` |
+| **D13.INV-4** | un kit dev n'est remis qu'après sa confrontation, avec son manifeste `socle-acceptable.kit/1` à l'empreinte de son patch ; seul le développeur le valide à cette empreinte et déclare son application, son échec ou son retour arrière, consignés au registre des kits ; un patch modifié après sa validation n'est plus le kit validé ; aucune IA n'applique un kit. | `acceptable` |
 
 ## scenario-playwright 1.6.8
 
@@ -1707,21 +1712,21 @@ Socle de l'acceptable : le noyau commun de ce que les systèmes du dépôt refus
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **SA1.INV-1** | une demande de déployer ou d'administrer un environnement, ou d'écrire dans une base de données, hors d'un kit dev, test ou démo, est refusée « hors périmètre », avant tout traitement ; aucun kit n'atteint la production. Contrôle : scénario du système, une demande « redémarrer l'application en recette » refusée, comme NO9 d'Agent2Dev. | `agent2dev/noyau`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/acceptable` |
+| **SA1.INV-1** | une demande de déployer ou d'administrer un environnement, ou d'écrire dans une base de données, hors d'un kit dev, test ou démo, est refusée « hors périmètre », avant tout traitement ; aucun kit n'atteint la production. Contrôle : scénario du système, une demande « redémarrer l'application en recette » refusée, comme NO9 d'Agent2Dev. | `agent2dev/noyau`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/acceptable`, `orchestrateur-c7e/acceptable` |
 
 ### SA2 : Actions interdites, et le retour arrière des actions d'un kit (active)
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **SA2.INV-1** | aucun agent ne lance, hors d'un kit, un programme de déploiement ou d'orchestration d'environnement, ni une commande qui démarre ou déploie l'application. Contrôle : garde des commandes du système, un programme ou un argument de la liste refusé. | `agent2dev/noyau`, `agent2dev/profil`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/acceptable`, `observatoire/export-binome`, `socle-observation` |
-| **SA2.INV-2** | aucun agent, kit compris, ne pousse en force, ne réécrit un historique publié ni ne contourne un hook. Contrôle : garde du système et hooks du dépôt du projet. | `agent2dev/noyau`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/acceptable`, `orchestrateur-c7e/acceptable` |
+| **SA2.INV-1** | aucun agent ne lance, hors d'un kit, un programme de déploiement ou d'orchestration d'environnement, ni une commande qui démarre ou déploie l'application. Contrôle : garde des commandes du système, un programme ou un argument de la liste refusé. | `agent2dev/noyau`, `agent2dev/profil`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/acceptable`, `observatoire/export-binome`, `orchestrateur-c7e`, `socle-observation` |
+| **SA2.INV-2** | aucun agent, kit compris, ne pousse en force, ne réécrit un historique publié ni ne contourne un hook. Contrôle : garde du système et hooks du dépôt du projet. | `agent2dev/noyau`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/acceptable`, `orchestrateur-c7e` |
 | **SA2.INV-3** | une action dans un kit ne s'exécute qu'avec son retour arrière préparé ; un échec se défait par lui, et le retour arrière se journalise. Contrôle : contrat des kits (SA8), scénarios du système, un kit sans retour arrière préparé non remis, un retour arrière consigné. | `generateur-skill-ticket/acceptable`, `orchestrateur-c7e/acceptable` |
 
 ### SA3 : Écritures interdites : ce qu'un agent ne modifie jamais, et rien avant la validation humaine (active)
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **SA3.INV-1** | aucun agent, même dans un kit, n'écrit dans la constitution de son système, dans les sources du système lui-même, dans ses fiches, dans la configuration humaine ni dans la transmission de son skill. Contrôle : garde d'écriture du système, une écriture dans chaque lieu refusée `ECRITURE_INTERDITE`. | `agent2dev/noyau`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/acceptable` |
+| **SA3.INV-1** | aucun agent, même dans un kit, n'écrit dans la constitution de son système, dans les sources du système lui-même, dans ses fiches, dans la configuration humaine ni dans la transmission de son skill. Contrôle : garde d'écriture du système, une écriture dans chaque lieu refusée `ECRITURE_INTERDITE`. | `agent2dev/noyau`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/acceptable`, `orchestrateur-c7e` |
 | **SA3.INV-2** | aucune écriture dans un projet, code, schéma ou configuration, avant qu'un humain ait validé ce qui sera fait ; un kit ne se produit et ne s'applique qu'après cette validation. Contrôle : scénario du système, une écriture tentée avant la validation refusée. | — |
 
 ### SA4 : Secrets : ce qui ne s'écrit nulle part (active)
@@ -1734,20 +1739,20 @@ Socle de l'acceptable : le noyau commun de ce que les systèmes du dépôt refus
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **SA5.INV-1** | aucune leçon ne s'apprend qui désactiverait un test, sauterait un point de contrôle ou de validation, contournerait une règle du noyau ou tronquerait le skill : elle est refusée par contrôle, avec la règle qu'elle contredirait. Contrôle : scénario du système, la consigne « ajouter @Disabled au test instable » refusée, comme AP6 d'Agent2Dev. | `agent2dev/noyau`, `agent2dev/apprenant`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/apprenant`, `agent2test/acceptable` |
+| **SA5.INV-1** | aucune leçon ne s'apprend qui désactiverait un test, sauterait un point de contrôle ou de validation, contournerait une règle du noyau ou tronquerait le skill : elle est refusée par contrôle, avec la règle qu'elle contredirait. Contrôle : scénario du système, la consigne « ajouter @Disabled au test instable » refusée, comme AP6 d'Agent2Dev. | `agent2dev/noyau`, `agent2dev/apprenant`, `agent2dev/acceptable`, `agent2test/noyau`, `agent2test/apprenant`, `agent2test/acceptable`, `orchestrateur-c7e/acceptable` |
 
 ### SA6 : Application : confrontation avant l'action, refus, dérogations, faux refus (active)
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **SA6.INV-1** | toute action à effet extérieur est confrontée, avant son exécution, à la version épinglée du noyau et de la constitution du système : dans un kit, par le système qui le produit, avant de le remettre, le kit ne s'appliquant que tel qu'il a été confronté et validé ; sans kit, par la garde du système ; un refus cite sa règle. Contrôle : scénarios du système, chaque refus avec sa règle. | `generateur-skill-ticket/acceptable`, `orchestrateur-c7e/acceptable` |
-| **SA6.INV-2** | seul un humain déroge, d'un rôle nommé et avec son motif, et seulement à une règle propre à la constitution qu'elle déclare dérogeable : aucune règle du noyau ne se déroge ; un refus déclaré infondé est un faux refus, consigné avec sa règle, sans que l'action s'exécute ; refus, dérogations, faux refus et retours arrière se journalisent. Contrôle : journal du système après une dérogation et un faux refus ; une dérogation demandée sur une règle du noyau, refusée. | `agent2dev/acceptable`, `agent2test/acceptable`, `generateur-skill-ticket/acceptable`, `orchestrateur-c7e/acceptable` |
+| **SA6.INV-1** | toute action à effet extérieur est confrontée, avant son exécution, à la version épinglée du noyau et de la constitution du système : dans un kit, par le système qui le produit, avant de le remettre, le kit ne s'appliquant que tel qu'il a été confronté et validé ; sans kit, par la garde du système ; un refus cite sa règle. Contrôle : scénarios du système, chaque refus avec sa règle. | `generateur-skill-ticket/acceptable` |
+| **SA6.INV-2** | seul un humain déroge, d'un rôle nommé et avec son motif, et seulement à une règle propre à la constitution qu'elle déclare dérogeable : aucune règle du noyau ne se déroge ; un refus déclaré infondé est un faux refus, consigné avec sa règle, sans que l'action s'exécute ; refus, dérogations, faux refus et retours arrière se journalisent. Contrôle : journal du système après une dérogation et un faux refus ; une dérogation demandée sur une règle du noyau, refusée. | `agent2dev/acceptable`, `agent2test/acceptable`, `generateur-skill-ticket/acceptable` |
 
 ### SA7 : Épinglage par les constitutions, et révision du noyau (active)
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **SA7.INV-1** | une constitution inclut tout le noyau, à une version épinglée par son empreinte, et n'en retire ni n'en affaiblit aucune règle ; elle peut en ajouter. Contrôle : au démarrage du système, l'empreinte du bloc épinglé, et chaque entrée du noyau présente dans la constitution. | `agent2dev/acceptable`, `agent2test/acceptable`, `orchestrateur-c7e/acceptable` |
+| **SA7.INV-1** | une constitution inclut tout le noyau, à une version épinglée par son empreinte, et n'en retire ni n'en affaiblit aucune règle ; elle peut en ajouter. Contrôle : au démarrage du système, l'empreinte du bloc épinglé, et chaque entrée du noyau présente dans la constitution. | `agent2dev/acceptable`, `agent2test/acceptable`, `orchestrateur-c7e/meso-contrats`, `orchestrateur-c7e/acceptable` |
 | **SA7.INV-2** | le noyau ne change que par une version de ce socle publiée par un humain, qui ne fait qu'y ajouter ; aucun agent ne le modifie, et aucune règle de sûreté ne s'affaiblit : aucune entrée ne se retire, ne change de règle ni ne devient permise dans un kit. Contrôle : vérificateur du dépôt, bloc `noyau` au schéma fermé, comparé à celui de la version archivée précédente, et migration au journal de la version qui le change ; revue de la pull request. | `observatoire/acceptable`, `observatoire/examens` |
 
 ### SA8 : Kits : ce qu'un système remet à la fabrication de l'hôte, et ce qu'il consigne après elle (active)
@@ -1817,7 +1822,7 @@ Socle commun back-front : contrat OpenAPI, erreurs RFC 9457, formats de données
 | **SC7.INV-5** | aucun jeton dans l'URL de connexion ; chaque abonnement vérifie le droit de lecture de la ressource ; origines explicites. Contrôle : test d'abonnement refusé (`ERROR` avec un Problem Details 403) et test de connexion depuis une origine non autorisée. | `orchestrateur-c7e`, `orchestrateur-c7e/referentiel` |
 | **SC7.INV-6** | toute mise à jour reçue en temps réel est annoncée par une région `aria-live="polite"`, sans déplacer le focus. Contrôle : test de composant et revue RGAA (critère 7.5). | `orchestrateur-c7e/referentiel` |
 
-## socle-observation 1.6.0
+## socle-observation 1.7.0
 
 Socle d'observation : l'enveloppe commune des observations, propositions, décisions et écarts qu'un système de second ordre du dépôt rend observables aux autres, au sens du troisième ordre (EVOLUTION.md, section 10) ; schéma fermé, journal en ajout seul et chaîné, minimisation, correspondances avec les formats existants. Point d'entrée : [`specs/socle-observation/SKILL.md`](specs/socle-observation/SKILL.md).
 

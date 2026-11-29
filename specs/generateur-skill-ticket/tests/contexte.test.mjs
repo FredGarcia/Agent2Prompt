@@ -144,7 +144,7 @@ for (const a of ARBRES) {
 test('P7 : le point d\'entrée de l\'orchestrateur se mesure selon son propre ordre de lecture', () => {
   const skill = lireTexte(join(ORCHESTRATEUR, 'SKILL.md'));
   // Si l'orchestrateur change son ordre de lecture, la mesure est à revoir avant de regénérer les rapports.
-  assert.match(skill, /Ordre de lecture au premier lancement : ce document en entier ; la copie du projet du fichier d'invariants ; `modules\/qualification\/SKILL\.md` ; `modules\/referentiel\/SKILL\.md` ; `socle\/SKILL\.md` ;/);
+  assert.match(skill, /Ordre de lecture au premier lancement : ce document en entier ; la copie du projet du fichier d'invariants ; `modules\/acceptable\/SKILL\.md` ; `modules\/qualification\/SKILL\.md` ; `modules\/referentiel\/SKILL\.md` ; `socle\/SKILL\.md` ;/);
   assert.match(skill, /les modules `qualification` et `referentiel`, et le référentiel du projet, se lisent à l'ouverture et à l'analyse de chaque ticket, le socle et les référentiels quand un ticket touche leur domaine/);
   for (const a of ARBRES) {
     const o = MESURES.get(a.cle).orchestrateur;
@@ -153,6 +153,7 @@ test('P7 : le point d\'entrée de l\'orchestrateur se mesure selon son propre or
       ['orchestrateur-c7e : nom et description', annonce(skill).length],
       ['orchestrateur-c7e/SKILL.md', corps(skill).length],
       ['projet/docs/c7e/meso-contrats.md', lireTexte(join(ORCHESTRATEUR, 'meso-contrats.md')).length],
+      ['orchestrateur-c7e/modules/acceptable/SKILL.md', lireTexte(join(ORCHESTRATEUR, 'modules', 'acceptable', 'SKILL.md')).length],
       ...['qualification', 'referentiel'].map((x) => [`orchestrateur-c7e/modules/${x}/SKILL.md`, lireTexte(join(ORCHESTRATEUR, 'modules', x, 'SKILL.md')).length]),
       ['projet/docs/c7e/referentiel-meso-contrats.toml', null],
       [`projet/docs/demandes/${a.cle}/ticket.toml`, racine.fichiers.get('ticket.toml').length],

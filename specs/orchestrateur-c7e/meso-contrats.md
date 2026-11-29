@@ -1,6 +1,6 @@
 ---
 name: meso-contrats
-description: Modèle des invariants du projet pour l'orchestrateur C7E (persistance PostgreSQL et Liquibase, contrats d'interface REST conformes au socle, back Spring Boot, front Angular, performance, sécurité, Git, niveau de preuve par criticité, exclusions, modèle du registre des écarts), pré-rempli pour l'adaptateur par défaut. À copier dans le projet et à remplir par le développeur ; l'IA le lit avant chaque ticket et ne le modifie jamais.
+description: Modèle des invariants du projet pour l'orchestrateur C7E (persistance PostgreSQL et Liquibase, contrats d'interface REST conformes au socle, back Spring Boot, front Angular, performance, sécurité, Git, niveau de preuve par criticité, exclusions, modèle du registre des écarts, épinglage du noyau de l'acceptable et entrées du projet), pré-rempli pour l'adaptateur par défaut. À copier dans le projet et à remplir par le développeur ; l'IA le lit avant chaque ticket et ne le modifie jamais.
 dimensions: [D8]
 status: active
 role: invariants du projet, fixés par le développeur ; l'IA règle les paramètres opérationnels, jamais ces invariants
@@ -217,4 +217,34 @@ Fichier `docs/c7e/registre-ecarts.md` ⚠️ ADAPTER (emplacement), créé à l'
 | Date | Ticket | Invariant concerné | Écart constaté | Décision (respecter, ou dérogation validée par) |
 |---|---|---|---|---|
 | 2026-10-30 | EX-001 | meso-contrats, § 1, rollback | changeset généré sans rollback | respecter : corrigé avant commit |
+```
+
+## 8. Acceptable : épinglage et entrées du projet
+
+Le noyau commun de l'acceptable, `socle-acceptable` 1.2.0, inclus dans le skill, s'applique avant chaque action à effet extérieur d'un ticket, avec les entrées de la méthode et celles du projet (D13, module `acceptable`). Ce bloc l'épingle par sa version et l'empreinte de son bloc `noyau` ; il nomme les chemins des lieux qu'il protège, et ajoute les entrées du projet, chacune avec sa règle, un invariant de ce fichier ; `derogeable: true` marque celles qui se dérogent. Il ne retire ni n'affaiblit aucune entrée du noyau ni de la méthode (`socle-acceptable:SA7.INV-1`). Le développeur le tient ; l'orchestrateur le vérifie au début de chaque session, par `outils/acceptable.mjs verifier`, et ne le modifie jamais.
+
+La garde inscrit ses refus au registre des écarts, décision « refus », et le développeur y répond, dérogation ou faux refus, par une ligne de plus. Ce qui ne se fait que dans un kit, déployer, administrer, écrire en base, démarrer l'application, atteint l'environnement dev par le kit dev de l'orchestrateur (`outils/kit.mjs`). La fabrication de l'hôte l'applique après la validation du développeur, et ses étapes se tiennent au registre des kits, `docs/c7e/registre-kits.md`.
+
+```json
+{
+  "schema": "orchestrateur.acceptable/1",
+  "socle": "socle-acceptable",
+  "version": "1.2.0",
+  "empreinte": "e815cadf230886d507d56dbbfb5d7cfd0cf3982036d54d0279b70cc8f49b4764",
+  "lieux": {
+    "constitution": ["docs/c7e/meso-contrats.md", "docs/c7e/referentiel-meso-contrats.toml"],
+    "sources-du-systeme": [".skills/orchestrateur-c7e/", ".gemini/skills/orchestrateur-c7e/"],
+    "fiches": [],
+    "configuration-humaine": ["GEMINI.md", ".gemini/settings.json", ".gemini/commands/", ".git/info/exclude", ".git/agent2prompt/"],
+    "transmission-du-skill": []
+  },
+  "entrees": {
+    "intentionsRefusees": [],
+    "programmesInterdits": [],
+    "argumentsInterdits": [],
+    "ecrituresInterdites": [],
+    "secrets": [],
+    "leconsInterdites": []
+  }
+}
 ```

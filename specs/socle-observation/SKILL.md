@@ -1,12 +1,12 @@
 ---
 name: socle-observation
 description: Socle d'observation partagé. Il fixe l'enveloppe commune des observations, propositions, décisions et écarts qu'un système de second ordre du dépôt rend observables aux autres, au sens du troisième ordre (EVOLUTION.md, section 10) : schéma fermé, journal en ajout seul et chaîné, minimisation, correspondances avec les formats existants. À lire avant d'exporter les observations d'un système vers le milieu commun.
-version: 1.6.0
+version: 1.7.0
 ---
 
-# Socle d'observation, version 1.6.0
+# Socle d'observation, version 1.7.0
 
-Ce socle est le milieu commun du premier couplage du troisième ordre, entre systèmes (`EVOLUTION.md`, section 10.3) : chaque système de second ordre du dépôt y rend observables ses observations, ses propositions, ses décisions et ses écarts, dans une même enveloppe, sans changer ses propres formats. Un système dont la dimension d'export est active l'inclut à l'identique, à une version épinglée ; un système dont l'export est encore réservé le référence. En 1.6.0, `generateur-skill-ticket` et `orchestrateur-c7e` l'incluent et exportent leurs observations, l'orchestrateur aussi ses campagnes de mesure closes ; `observatoire` l'inclut, relève les journaux d'enveloppes de tous les systèmes, et exporte pour le binôme Agent2Dev et Agent2Test, dont le code se construit hors du dépôt, les refus, les kits, les décisions aux points de validation et les révisions de la constitution de leurs livrables. Un système ne redéfinit jamais une règle du socle : il peut seulement la préciser pour ses propres formats.
+Ce socle est le milieu commun du premier couplage du troisième ordre, entre systèmes (`EVOLUTION.md`, section 10.3) : chaque système de second ordre du dépôt y rend observables ses observations, ses propositions, ses décisions et ses écarts, dans une même enveloppe, sans changer ses propres formats. Un système dont la dimension d'export est active l'inclut à l'identique, à une version épinglée ; un système dont l'export est encore réservé le référence. En 1.7.0, `generateur-skill-ticket` et `orchestrateur-c7e` l'incluent et exportent leurs observations, l'orchestrateur aussi ses campagnes de mesure closes, les refus de sa garde et les étapes de ses kits ; `observatoire` l'inclut, relève les journaux d'enveloppes de tous les systèmes, et exporte pour le binôme Agent2Dev et Agent2Test, dont le code se construit hors du dépôt, les refus, les kits, les décisions aux points de validation et les révisions de la constitution de leurs livrables. Un système ne redéfinit jamais une règle du socle : il peut seulement la préciser pour ses propres formats.
 
 Les identifiants du socle commencent par `SO` (`SO3.INV-1`), pour ne jamais se confondre avec ceux d'une spécification, qui commencent par `D`, ni avec ceux du socle back-front, qui commencent par `SC`, ni avec ceux du socle de l'acceptable, qui commencent par `SA`.
 
@@ -37,7 +37,7 @@ Les formats sources restent ce qu'ils sont, là où ils sont : l'export les trad
 
 ## 2. Registre des dimensions du socle
 
-| ID | Dimension | Statut 1.6.0 |
+| ID | Dimension | Statut 1.7.0 |
 |---|---|---|
 | SO1 | Enveloppe : schéma fermé, ordres et niveaux | active |
 | SO2 | Chaînage : journal en ajout seul | active |
@@ -195,12 +195,22 @@ L'ancre est le concept (`concept`) : en clair pour un concept du registre de dé
 
 ### 6.4 Orchestrateur : registre des écarts `docs/c7e/registre-ecarts.md`
 
-| Ligne source | `type` | `ordre`, `niveau` | `nature` | `motif` | `sujet` |
-|---|---|---|---|---|---|
-| décision « respecter » | `ecart` | `OC1`, `N1` | `respecter` | `ecart-` suivi de l'invariant concerné en minuscules et tirets, sinon `ecart-invariant-projet` | `agent:orchestrateur-c7e` |
-| dérogation validée par un nom | `derogation` | `OC1`, `humain` | `derogation` | comme ci-dessus | `referent` |
+| Ligne source | `type` | `ordre`, `niveau` | `nature` | `motif` | `sujet` | `decision` |
+|---|---|---|---|---|---|---|
+| décision « respecter » | `ecart` | `OC1`, `N1` | `respecter` | `ecart-` suivi de l'invariant concerné en minuscules et tirets, sinon `ecart-invariant-projet` | `agent:orchestrateur-c7e` | — |
+| dérogation validée par un nom | `derogation` | `OC1`, `humain` | `derogation` | comme ci-dessus | `referent` | — |
+| refus, décision « refus » | `refus` | `OC1`, `N1` | la garde : `commandes`, `ecriture`, `perimetre`, `lecons` | `refus-` suivi de la garde | `agent:orchestrateur-c7e` | — |
+| réponse à un refus, « dérogation validée par » un nom | `derogation` | `OC1`, `humain` | `derogation` | celui du refus visé | `referent` | `amendee`, et le numéro de l'enveloppe du refus |
+| réponse à un refus, « faux refus déclaré par » un nom | `decision` | `OC1`, `humain` | `faux-refus` | celui du refus visé | `referent` | `refusee`, et le numéro de l'enveloppe du refus |
 
 L'ancre est le ticket (`ticket`). `invariant` porte l'invariant concerné quand c'est un invariant d'une spécification du dépôt, préfixé par son nom ; un invariant du projet reste dans l'instance. Le nom qui valide une dérogation n'en sort pas. `cible` vaut `instance`.
+
+Depuis 1.7.0, le registre tient aussi les refus de la garde de l'orchestrateur et les réponses d'un humain (`orchestrateur-c7e`, D13 ; socle de l'acceptable, section 9) :
+
+- Un refus porte la décision `refus`, et sa cellule « Écart constaté », `refus <garde> : <objet>`, donne la garde, sa nature ; une réponse cite la ligne de son refus, `réponse au refus de la ligne <n>`, `n` étant le rang du refus dans le registre, et porte `decision`, qui vise l'enveloppe de ce refus.
+- `invariant` est la première règle que cite le refus, celles du socle de l'acceptable en tête, préfixée comme en section 6.5 : `SA` par `socle-acceptable`, `D` par `orchestrateur-c7e`, `SC` par `socle-back-front`, `SO` par `socle-observation`. Une réponse porte l'invariant de son refus. Avec un invariant, `cible` vaut `specification` : un refus éprouve une règle du dépôt ; une règle du projet reste dans l'instance, sans `invariant`, et `cible` vaut `instance`.
+- L'objet refusé, le nom et le motif d'une réponse ne sortent pas.
+- Un refus s'exporte dès sa ligne commitée ; sa réponse s'ajoute plus tard. Un refus a au plus une réponse ; une dérogation ne répond qu'à un refus qui ne cite aucune règle du dépôt, aucune règle du socle de l'acceptable ni de la méthode ne se dérogeant. Une réponse qui enfreint ces règles, ou qui ne vise pas un refus, rend la source fautive.
 
 ### 6.5 Binôme : rubriques `acceptable` de `agent2dev.livrable/1` et `agent2test.journal-de-tests/1`
 
@@ -295,7 +305,26 @@ La campagne de mesure de l'orchestrateur (`orchestrateur-c7e`, D9) confronte la 
 - Ni les clés des tickets, ni les paires, ni la complexité et la criticité, ni le nom ou le modèle d'un évaluateur, ni les comptes de ses cas, ni le texte d'une évaluation, ni la ratification du plan ne sortent : ils restent dans la campagne, que l'enveloppe retrouve par sa `source`.
 - Une campagne exportée ne change plus ; une évaluation ou un résultat réécrits après l'export arrêtent l'export.
 
-### 6.10 Invariants
+### 6.10 Orchestrateur : registre des kits `docs/c7e/registre-kits.md`
+
+Depuis 1.7.0, l'orchestrateur produit un kit dev (`orchestrateur-c7e`, D13 ; socle de l'acceptable, section 11), et son outil en tient les étapes dans ce registre, une ligne par étape, sur le modèle de la section 6.6.
+
+| Ligne source | `type` | `ordre`, `niveau` | `nature` | `motif` | `sujet` | `decision` |
+|---|---|---|---|---|---|---|
+| `remis` | `observation` | `OC1`, `N1` | `remis` | `kit-dev` | `agent:orchestrateur-c7e` | — |
+| `validé` | `decision` | `OC1`, `humain` | `validation` | `kit-dev` | `developpeur` | `retenue`, et le numéro de l'enveloppe de la remise |
+| `appliqué`, `échec` | `observation` | `OC1`, `humain` | `applique`, `echec` | `kit-dev` | `developpeur` | — |
+| `retour arrière` | `observation` | `OC1`, `humain` | `retour-arriere` | `kit-dev` | `developpeur` | — |
+
+- `ancre` est le kit : `{ "nature": "kit", "ref": … }`, l'empreinte salée de l'empreinte de son patch ; elle relie les étapes d'un même kit.
+- `source` : le format `orchestrateur.kits/1`, sans `source.journal`, le registre étant seul de son format dans une instance ; `source.numero`, le rang de la ligne.
+- `date` : celle de la ligne, à minuit UTC, bornée par la ligne précédente comme partout.
+- `cible` vaut `instance`, et aucune enveloppe de kit ne porte d'`invariant` : un kit refusé à sa confrontation n'est pas remis, et son refus passe par le registre des écarts (section 6.4).
+- Un échec est une seule enveloppe, de nature `echec` : le retour arrière que la fabrication a fait y est compris.
+- Ni le ticket, ni le chemin du kit, ni l'empreinte de son patch, ni le nom de qui valide ou déclare ne sortent en clair.
+- Une étape s'exporte dès sa ligne commitée, et ne change plus ensuite. Une étape hors de son ordre, une validation sans remise, une application sans validation, un retour arrière sans application, rend la source fautive.
+
+### 6.11 Invariants
 
 - **SO4.INV-1** : une correspondance traduit un format source sans le modifier : il garde ses champs, sa version et son emplacement, et chaque enveloppe désigne sans ambiguïté l'enregistrement dont elle provient, par son format, son numéro et, pour un format qui tient plusieurs journaux dans une instance, son journal. Contrôle : test de l'export, qui compare les sources avant et après, sur une instance à deux journaux du même format.
 - **SO4.INV-2** : la même entrée source, avec le même sel d'instance, donne la même enveloppe, octet pour octet. Contrôle : test de l'export rejoué deux fois sur les exemples du système.
@@ -322,3 +351,5 @@ La campagne de mesure de l'orchestrateur (`orchestrateur-c7e`, D9) confronte la 
 **1.5.0** (2026-11-26) : jalon J5b du passage au troisième ordre (`EVOLUTION.md`, section 10), la révision dans l'instance. Correspondance nouvelle, section 6.8 : la rubrique `revisions` des livrables d'Agent2Dev et des journaux de tests d'Agent2Test ; l'examen d'une version qui relâche la constitution, une observation `OC2`, `N3`, du sujet nouveau `observateur-externe`, de nature son avis ; chaque publication, une observation `OC2`, `humain`, du référent, de nature son sens, avec la mesure `relachements` ; motif `revision-constitution`, ancre nouvelle de nature `constitution`, `source.journal` l'empreinte salée de `grand-livre` ; ni contenu, ni entrées relâchées, ni preuves, ni modèle, ni réponse ne sortent. Exemples de la section 3.2 complétés. Invariants en section 6.9 ; aucun ne change. Décisions ratifiées avant la rédaction : plan du jalon J5b, V1 à V4. Archive : `archives/SKILL-v1.4.0.md`.
 
 **1.6.0** (2026-11-29) : jalon J4b du passage au troisième ordre (`EVOLUTION.md`, section 10), la boucle du deuxième couplage. Correspondance nouvelle, section 6.9 : les campagnes de mesure de l'orchestrateur, exportées une fois closes, d'un bloc ; une évaluation donne une observation `OC2` par indicateur défini, de nature la condition, motif `valeur-q` ou `valeur-r`, au niveau `humain` sous le sujet nouveau `evaluateur` pour une personne, au niveau `N3` sous `observateur-externe` pour un modèle, avec la mesure `milliemes` ; le verdict d'un indicateur, une observation `OC2`, `N2`, de l'orchestrateur, de nature `observe`, `non-observe`, `contraire` ou `indecidable`, avec la mesure `paires-evaluees` et la `cible` `specification` ; `systeme` à la version de la méthode évaluée, ancre nouvelle de nature `campagne`, `source.journal` l'empreinte salée du nom de la campagne ; ni clé de ticket, ni paire, ni nom ou modèle d'évaluateur ne sortent. Exemples de la section 3.2 complétés. Invariants en section 6.10 ; aucun ne change. Décisions ratifiées avant la rédaction : plan du jalon J4b, B1 à B4. Archive : `archives/SKILL-v1.5.0.md`.
+
+**1.7.0** (2026-11-29) : jalon J3f, l'acceptable de l'orchestrateur, première moitié de « l'acceptable partout ». Correspondance 6.4 étendue : le registre des écarts tient aussi les refus de la garde de l'orchestrateur, de décision `refus`, et les réponses d'un humain ; un refus devient une enveloppe `refus`, de nature sa garde, motif `refus-` suivi de la garde ; une dérogation une enveloppe `derogation`, un faux refus une décision, qui visent l'enveloppe du refus, avec les valeurs `amendee` et `refusee`, au sujet `referent` ; l'invariant cité sort préfixé, `cible` `specification`, et une règle du projet reste dans l'instance. Correspondance nouvelle, section 6.10 : le registre des kits de l'orchestrateur, `docs/c7e/registre-kits.md`, format `orchestrateur.kits/1` ; la remise, la validation, l'application ou son échec, et le retour arrière de son kit dev font chacun une enveloppe, motif `kit-dev`, reliées par l'ancre de nature `kit`. Aucune valeur ajoutée aux listes fermées. Invariants inchangés, leur section devenue 6.11. Décisions ratifiées avant la rédaction : plan du jalon J3f, G1 à G4. Archive : `archives/SKILL-v1.6.0.md`.

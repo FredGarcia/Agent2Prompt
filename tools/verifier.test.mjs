@@ -258,7 +258,7 @@ test('viabilité des couplages : une ligne par couplage de la section 10.3, dans
   const resultat = alterer({
     'EVOLUTION.md': remplacer(
       ['| 2. Entre description et pratique |', '| 2. Entre description et pratique ; |'],
-      ['`observatoire:D12.INV-1` | prouvé |', '`observatoire:D12.INV-1` | non couvert |'],
+      ['`orchestrateur-c7e:D13.INV-4` | prouvé |', '`orchestrateur-c7e:D13.INV-4` | non couvert |'],
       ['| Phase | Au niveau du dépôt | Au troisième ordre |', '| Phase | Au niveau du dépôt | Au troisième niveau |'],
     ),
     'specs/observatoire/modules/depot/SKILL.md': remplacer(['« D13 : un nombre de points hors plan que sa ligne ne dit pas reste inconnu, hors des comptes ; les refus de la CI sont non mesurés »', '« D13 : un test qui n\'existe pas »']),

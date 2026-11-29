@@ -57,7 +57,8 @@ const majManifeste = (fichiers, modifier) => {
   modifier(json);
   m.contenu = `${JSON.stringify(json, null, 2)}\n`;
 };
-// Invariants de la campagne de mesure et de l'export de l'orchestrateur, qu'un skill ne recopie plus depuis 1.6.0.
+// Invariants de la campagne de mesure et de l'export de l'orchestrateur, qu'un skill ne recopie plus depuis 1.6.0, et
+// de son acceptable, depuis 1.7.2, tant que D10 est réservée.
 const EXCLUS = lignesInvariants(lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md'))).filter((l) => HORS_RESOLUTION.includes(idInvariant(l).split('.')[0]));
 /** Un skill que le manifeste dit produit avant 1.6.0 recopie tous les invariants de l'orchestrateur, comme alors. */
 function heritageAnterieur(fichiers) {
@@ -144,11 +145,11 @@ test('P3 : tous les invariants de l\'orchestrateur, mot pour mot, dans chaque sk
 test('1.6.0 : un skill de ticket ne recopie pas les invariants de la campagne de mesure ni de l\'export de l\'orchestrateur ; un skill produit avant 1.6.0, qui les recopie tous, reste vérifiable', () => {
   const orchestrateur = lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md'));
   const exclus = lignesInvariants(orchestrateur).filter((l) => HORS_RESOLUTION.includes(idInvariant(l).split('.')[0]));
-  assert.deepStrictEqual([...new Set(exclus.map((l) => idInvariant(l).split('.')[0]))], ['D9', 'D12'], 'la campagne et l\'export ont leurs invariants');
+  assert.deepStrictEqual([...new Set(exclus.map((l) => idInvariant(l).split('.')[0]))], ['D9', 'D12', 'D13'], 'la campagne, l\'export et l\'acceptable ont leurs invariants');
   for (const nom of NOMS) {
     const module = fichiersDe(attendue(nom)).get('modules/invariants/SKILL.md');
     for (const l of exclus) assert.ok(!module.split('\n').includes(l), `${nom} recopie ${idInvariant(l)}`);
-    assert.match(module, /ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur\./, nom);
+    assert.match(module, /ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ;/, nom);
   }
   // Le même skill, tel qu'une version antérieure l'aurait produit : tous les invariants recopiés et comptés.
   const avant = (version) => (fs) => {
@@ -164,6 +165,16 @@ test('1.6.0 : un skill de ticket ne recopie pas les invariants de la campagne de
   // Produit en 1.5.0 sans les invariants de la campagne et de l'export : un héritage incomplet.
   const incomplet = (fs) => majManifeste(fs, (j) => { j.ticket.genere_par = { ...j.ticket.genere_par, version: '1.5.0' }; });
   attendreEcart(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), incomplet)).erreurs, /invariant omis ou altéré : D9\.INV-1/);
+});
+
+test('1.7.2 : un skill de ticket ne recopie pas les invariants de l\'acceptable de l\'orchestrateur, sa dimension D13, tant que D10 est réservée ; son module des invariants le dit', () => {
+  const acceptable = lignesInvariants(lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md'))).filter((l) => idInvariant(l).startsWith('D13.'));
+  assert.equal(acceptable.length, 4, 'D13.INV-1 à D13.INV-4');
+  for (const nom of NOMS) {
+    const module = fichiersDe(attendue(nom)).get('modules/invariants/SKILL.md');
+    for (const l of acceptable) assert.ok(!module.split('\n').includes(l), `${nom} recopie ${idInvariant(l)}`);
+    assert.match(module, /ceux de son acceptable, sa dimension D13, attendent l'acceptable du générateur, sa dimension D10, réservée\./, nom);
+  }
 });
 
 test('P3 : sections de la méthode, socle, référentiels de la pile et invariants du projet', () => {

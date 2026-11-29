@@ -16,7 +16,7 @@
 //     (copie de travail, analyse, remise), ni le champ, qu'il lit par la vue.
 // Le point d'entrée de l'orchestrateur se mesure de la même façon, selon son propre ordre de lecture : à
 // l'activation, son nom, sa description et son SKILL.md ; au plus, la copie du projet du fichier
-// d'invariants, les modules qualification et referentiel, le référentiel du projet, le ticket, les
+// d'invariants, depuis 1.7.2 son module acceptable, les modules qualification et referentiel, le référentiel du projet, le ticket, les
 // documents de la clé, le socle et les référentiels des couches que le ticket touche.
 // Tailles en caractères ; tokens estimés à un pour quatre caractères, à recaler par une mesure réelle.
 //
@@ -221,6 +221,7 @@ export function mesurerOrchestrateur({ skills, racine, cle, projet }) {
   const reference = (rel) => feuilles.find((s) => s.fichiers.has(rel))?.fichiers.get(rel);
   const lus = [
     { id: 'projet/docs/c7e/meso-contrats.md', taille: (projetLu('docs/c7e/meso-contrats.md') ?? lireTexte(join(ORCHESTRATEUR, 'meso-contrats.md'))).length, raison: 'copie du projet du fichier d\'invariants, lue au démarrage' },
+    { id: 'orchestrateur-c7e/modules/acceptable/SKILL.md', taille: lireTexte(join(ORCHESTRATEUR, 'modules', 'acceptable', 'SKILL.md')).length, raison: 'lu au premier lancement, et avant une action qu\'un refus pourrait arrêter' },
     ...['qualification', 'referentiel'].map((m) => ({ id: `orchestrateur-c7e/modules/${m}/SKILL.md`, taille: lireTexte(join(ORCHESTRATEUR, 'modules', m, 'SKILL.md')).length, raison: 'lu à l\'ouverture et à l\'analyse de chaque ticket' })),
     { id: 'projet/docs/c7e/referentiel-meso-contrats.toml', taille: referentiel.length, raison: 'référentiel du projet, écrit à l\'identique du modèle à l\'installation' },
     { id: `projet/docs/demandes/${cle}/ticket.toml`, taille: racine.fichiers.get('ticket.toml').length, raison: 'le ticket, une instance du référentiel' },
