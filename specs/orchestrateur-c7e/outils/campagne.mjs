@@ -77,7 +77,7 @@ const jourValide = (j) => {
 const personne = (s) => s.normalize('NFC').trim().toLowerCase();
 const nomValide = (s) => typeof s === 'string' && s.trim() !== '' && s.length <= 100 && !/[\n|]/.test(s);
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-const milliemes = (f) => (f === null ? null : Math.round((1000 * f.p) / f.q));
+export const milliemes = (f) => (f === null ? null : Math.round((1000 * f.p) / f.q));
 const decimal = (m) => (m === null ? '—' : (m / 1000).toFixed(3).replace('.', ','));
 const aujourdhui = () => new Date().toISOString().slice(0, 10);
 
@@ -239,22 +239,36 @@ export function controlerEvaluation(texte, nom, plan) {
 
 const dossierDe = (projet, nom) => join(projet, ...CAMPAGNES.split('/'), nom);
 
+/**
+ * Lecteur des fichiers d'un projet, chemins relatifs à sa racine, en « / » : sur le disque par défaut. L'export de
+ * l'orchestrateur (D12, depuis 3.10.0) en passe un autre, qui lit les campagnes commitées.
+ */
+export function lecteurDisque(projet = '.') {
+  const chemin = (rel) => join(projet, ...rel.split('/'));
+  const entrees = (rel, dossiers) => (existsSync(chemin(rel)) && statSync(chemin(rel)).isDirectory()
+    ? readdirSync(chemin(rel)).filter((n) => statSync(join(chemin(rel), n)).isDirectory() === dossiers).sort(parCodePoint)
+    : []);
+  return {
+    existe: (rel) => existsSync(chemin(rel)),
+    lire: (rel) => lire(chemin(rel)),
+    dossiers: (rel) => entrees(rel, true),
+    fichiers: (rel) => entrees(rel, false),
+  };
+}
+
 /** Les campagnes du projet, par leur dossier. */
-export function campagnes(projet = '.') {
-  const racine = join(projet, ...CAMPAGNES.split('/'));
-  if (!existsSync(racine)) return [];
-  return readdirSync(racine).filter((n) => statSync(join(racine, n)).isDirectory()).sort(parCodePoint);
+export function campagnes(projet = '.', lecteur = lecteurDisque(projet)) {
+  return lecteur.dossiers(CAMPAGNES);
 }
 
 /** Lit une campagne : son plan, ses évaluations contrôlées et ses erreurs, chacune préfixée par son fichier. */
-export function lireCampagne(projet, nom) {
-  const dossier = dossierDe(projet, nom);
+export function lireCampagne(projet, nom, lecteur = lecteurDisque(projet)) {
   const ici = `${CAMPAGNES}/${nom}`;
   const erreurs = [];
-  if (!existsSync(dossier)) return { plan: null, evaluations: [], erreurs: [`${ici} : campagne absente`] };
+  if (!lecteur.existe(ici)) return { plan: null, evaluations: [], erreurs: [`${ici} : campagne absente`] };
   let plan = null;
   try {
-    plan = JSON.parse(lire(join(dossier, PLAN)));
+    plan = JSON.parse(lecteur.lire(`${ici}/${PLAN}`));
   } catch {
     return { plan: null, evaluations: [], erreurs: [`${ici}/${PLAN} : absent ou illisible`] };
   }
@@ -262,11 +276,10 @@ export function lireCampagne(projet, nom) {
   erreurs.push(...duPlan.map((e) => `${ici}/${PLAN} : ${e}`));
   if (duPlan.length > 0) return { plan: null, evaluations: [], erreurs };
   const evaluations = [];
-  const sous = join(dossier, EVALUATIONS);
-  const noms = existsSync(sous) ? readdirSync(sous).filter((n) => n.endsWith('.md')).sort(parCodePoint) : [];
+  const noms = lecteur.fichiers(`${ici}/${EVALUATIONS}`).filter((n) => n.endsWith('.md'));
   if (noms.length > 0 && !plan.ratification) erreurs.push(`${ici}/${EVALUATIONS}/ : des évaluations sans plan ratifié ; le plan se ratifie avant toute évaluation`);
   for (const n of noms) {
-    const r = controlerEvaluation(lire(join(sous, n)), n, plan);
+    const r = controlerEvaluation(lecteur.lire(`${ici}/${EVALUATIONS}/${n}`), n, plan);
     erreurs.push(...r.erreurs.map((e) => `${ici}/${EVALUATIONS}/${n} : ${e}`));
     if (r.erreurs.length === 0) evaluations.push({ fichier: n, entete: r.entete });
   }
@@ -335,8 +348,8 @@ export function verdict({ methode, base, egalites }) {
  * Mesure une campagne. Tant qu'une paire du plan attend une évaluation, rend l'avancement seul, sans signe ni
  * verdict ; une fois toutes les paires évaluées, le verdict de Q et de R, et les données.
  */
-export function mesurer({ projet = '.', campagne } = {}) {
-  const lu = lireCampagne(projet, campagne);
+export function mesurer({ projet = '.', campagne, lecteur = lecteurDisque(projet) } = {}) {
+  const lu = lireCampagne(projet, campagne, lecteur);
   if (lu.erreurs.length > 0) return { erreurs: lu.erreurs };
   const { plan, evaluations } = lu;
   if (!plan.ratification) return { erreurs: [`${CAMPAGNES}/${campagne}/${PLAN} : plan non ratifié ; commande ratifier`] };
@@ -416,18 +429,18 @@ export function texteDuResultat(r) {
 }
 
 /** Contrôle une campagne, ou toutes : plan, évaluations et, s'il existe, le résultat, qui doit être celui que l'outil regénère. */
-export function verifier({ projet = '.', campagne } = {}) {
-  const noms = campagne === undefined ? campagnes(projet) : [campagne];
+export function verifier({ projet = '.', campagne, lecteur = lecteurDisque(projet) } = {}) {
+  const noms = campagne === undefined ? campagnes(projet, lecteur) : [campagne];
   const erreurs = [];
   for (const nom of noms) {
-    const lu = lireCampagne(projet, nom);
+    const lu = lireCampagne(projet, nom, lecteur);
     erreurs.push(...lu.erreurs);
-    const chemin = join(dossierDe(projet, nom), RESULTAT);
-    if (lu.erreurs.length > 0 || !existsSync(chemin)) continue;
-    const r = mesurer({ projet, campagne: nom });
+    const resultat = `${CAMPAGNES}/${nom}/${RESULTAT}`;
+    if (lu.erreurs.length > 0 || !lecteur.existe(resultat)) continue;
+    const r = mesurer({ projet, campagne: nom, lecteur });
     if (r.erreurs.length > 0) erreurs.push(...r.erreurs);
-    else if (!r.close) erreurs.push(`${CAMPAGNES}/${nom}/${RESULTAT} : écrit avant que toutes les paires du plan soient évaluées`);
-    else if (lire(chemin) !== texteDuResultat(r)) erreurs.push(`${CAMPAGNES}/${nom}/${RESULTAT} : n'est pas celui que l'outil regénère ; mesurer --ecrire`);
+    else if (!r.close) erreurs.push(`${resultat} : écrit avant que toutes les paires du plan soient évaluées`);
+    else if (lecteur.lire(resultat) !== texteDuResultat(r)) erreurs.push(`${resultat} : n'est pas celui que l'outil regénère ; mesurer --ecrire`);
   }
   return { campagnes: noms, erreurs };
 }

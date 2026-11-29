@@ -33,7 +33,7 @@ Le délai se lit dans la mesure de la décision, jamais dans les dates des envel
 
 - Un signal se lit avec un autre, comme le dit le catalogue : les décisions amendées ou refusées au point V2 avec les présentations de V2 ; le délai de décision avec les présentations en attente et les demandes menées de front.
 - Un signal ne classe jamais des personnes : le sujet d'une décision est un rôle, `developpeur`, et les comptes vont par système et par point, jamais par personne.
-- Aucune proposition : un signal ne cite aucune règle, et la confrontation des signaux ne fait aucun candidat (plan du jalon J4 réduit). Une proposition par signal, avec ses seuils, et la campagne de mesure de l'orchestrateur, avec un évaluateur indépendant, attendent J4 complet (point d'extension E4).
+- Aucune proposition : un signal ne cite aucune règle, et la confrontation des signaux ne fait aucun candidat (plan du jalon J4 réduit). Depuis la version 1.8.0, la campagne de mesure de l'orchestrateur, avec un évaluateur indépendant, fait ses propositions « valeur » (module `campagnes`) ; une proposition par signal, avec ses seuils, reste réservée (point d'extension E4).
 
 ## 4. Recette
 

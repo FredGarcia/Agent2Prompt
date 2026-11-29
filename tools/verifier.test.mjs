@@ -238,7 +238,7 @@ test('catalogue des signaux : une ligne par clause de second ordre ; nature de l
 test('viabilité des couplages : statut de la liste, preuves préfixées et définies, ce qui manque pour une ligne partielle ; chaque phase de la lecture 7E lue au troisième ordre', () => {
   const resultat = alterer({
     'EVOLUTION.md': remplacer(
-      ['`orchestrateur-c7e:D9.INV-3` | partiel |', '`orchestrateur-c7e:D9.INV-3` | estimé |'],
+      ['`observatoire:D5.INV-2` | prouvé |', '`observatoire:D5.INV-2` | estimé |'],
       ['`observatoire:D5.INV-1` | prouvé |', '`observatoire:D5.INV-9` | prouvé |'],
       ['| `observatoire:D7.INV-1`, `observatoire:D8.INV-1`,', '| `D7.INV-1`, `observatoire:D8.INV-1`,'],
       ['| partiel | la lecture des comptes avant chaque plan, une pratique sans preuve ; les refus de la CI, non mesurés ; `EVOLUTION.md` hors des formes propres de la section 10.7 ; un seul sujet ratifie |', '| partiel | — |'],
