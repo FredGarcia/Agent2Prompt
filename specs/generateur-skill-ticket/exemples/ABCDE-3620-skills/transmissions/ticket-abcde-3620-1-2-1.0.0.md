@@ -50,13 +50,13 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "modules/invariants/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.9.0",
+        "version": "3.10.0",
         "invariants": 33
       },
       {
         "path": "modules/methode/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.9.0",
+        "version": "3.10.0",
         "sections": [
           "2",
           "5.1",
@@ -113,9 +113,9 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "fabrique": "java-angular-postgresql",
-      "orchestrateur": "3.9.0"
+      "orchestrateur": "3.10.0"
     }
   },
   "modules": [
@@ -207,7 +207,7 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3620-1.2
 
-> Produit par generateur-skill-ticket 1.7.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.9.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.7.1, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.10.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
@@ -676,12 +676,12 @@ Dans `docs/demandes/ABCDE-3620/ABCDE-3620-1.2/remise.md` : test, scénario, crit
 <<<FICHIER modules/methode/SKILL.md>>>
 ---
 name: methode
-description: Sections de la méthode de l'orchestrateur C7E 3.9.0 dont le skill de ticket ABCDE-3620-1.2 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5).
+description: Sections de la méthode de l'orchestrateur C7E 3.10.0 dont le skill de ticket ABCDE-3620-1.2 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5).
 ---
 
 # Méthode C7E pour ABCDE-3620-1.2
 
-Sections recopiées mot pour mot de l'orchestrateur C7E 3.9.0 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
+Sections recopiées mot pour mot de l'orchestrateur C7E 3.10.0 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
 
 ## 2. Matrice d'activation (mixage paramétrique par défaut)
 
@@ -778,7 +778,7 @@ V = ωq·Q + ωr·R + ωt·T + ωc·C + ωa·A ,  avec Σω = 1 et chaque indica
 
 Chaque fiche consigne ces indicateurs et leur calcul (point d'extension E1, D7.INV-2).
 
-Protocole de mesure, la campagne (dimension D9, module `mesure`, depuis 3.9.0) : des paires de tickets comparables en complexité et en criticité, l'un traité avec la méthode C7E, l'autre sans (base de comparaison), sur un plan préenregistré que le développeur ratifie et scelle avant toute évaluation ; un évaluateur indépendant de l'équipe et de l'IA, une personne ou un autre modèle, qui mesure Q et R sur ce qui a été livré, jamais dans la fiche ; un verdict par indicateur, par le test du signe exact, une fois toutes les paires évaluées, indécidable sous dix paires ; T, C et A, et l'indice V des fiches, auto-évaluation, hors du verdict, sans double comptage des bénéfices. Tant qu'aucune campagne close n'observe un indicateur, toute valeur annoncée reste une **hypothèse**, et se dit telle au commanditaire (D7.INV-1).
+Protocole de mesure, la campagne (dimension D9, module `mesure`, depuis 3.9.0) : des paires de tickets comparables en complexité et en criticité, l'un traité avec la méthode C7E, l'autre sans (base de comparaison), sur un plan préenregistré que le développeur ratifie et scelle avant toute évaluation ; un évaluateur indépendant de l'équipe et de l'IA, une personne ou un autre modèle, qui mesure Q et R sur ce qui a été livré, jamais dans la fiche ; un verdict par indicateur, par le test du signe exact, une fois toutes les paires évaluées, indécidable sous dix paires ; T, C et A, et l'indice V des fiches, auto-évaluation, hors du verdict, sans double comptage des bénéfices. Tant qu'aucune campagne close n'observe un indicateur, toute valeur annoncée reste une **hypothèse**, et se dit telle au commanditaire (D7.INV-1). Une campagne close, son résultat commité, s'exporte vers le socle d'observation, d'un bloc (D12, depuis 3.10.0) ; l'observatoire du dépôt en tire une proposition quand elle conclut sans effet observé.
 
 ### 11.5 Précédence des règles
 
@@ -794,7 +794,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 <<<FICHIER modules/invariants/SKILL.md>>>
 ---
 name: invariants
-description: Invariants dont hérite le skill de ticket ABCDE-3620-1.2, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.9.0 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
+description: Invariants dont hérite le skill de ticket ABCDE-3620-1.2, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.10.0 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
 ---
 
 # Invariants hérités par ABCDE-3620-1.2
@@ -804,7 +804,7 @@ Ce skill hérite, sans affaiblissement :
 - du socle back-front 1.1.0, inclus en entier dans `socle/SKILL.md` ;
 - des invariants du projet : sa copie du fichier d'invariants, comparée au démarrage à `projet/meso-contrats.md` ;
 - du référentiel `references/java.md` (java 1.1.1), pour ses sections « Versions cibles » et « Invariants », sans adopter son mode de travail ;
-- des invariants de l'orchestrateur C7E 3.9.0 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur.
+- des invariants de l'orchestrateur C7E 3.10.0 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur.
 
 Un invariant ne s'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s'inscrit au registre des écarts, avec sa décision (D6.INV-3).
 
@@ -824,7 +824,7 @@ Les invariants de l'orchestrateur parlent de sa fiche de transformation. Dans un
 | la qualification et la confirmation de la composition (D10.INV-1, D11) | faites avant la génération de ce skill ; si l'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4) |
 | un paragraphe de l'orchestrateur (§ n) | le texte recopié dans le module `methode` s'il y figure ; sinon un renvoi informatif |
 
-## Invariants de l'orchestrateur C7E 3.9.0
+## Invariants de l'orchestrateur C7E 3.10.0
 
 - **D1.INV-1** : chaque modification du ticket est rattachée à un slot (É1 à É7) et à une profondeur (d=0 à d=3), dans la fiche et dans le message de son commit.
 - **D1.INV-2** : les slots É1 à É7 portent les sept termes de l'Axiome 7E, dans leur ordre ; É0, l'Outillage, est une précondition hors axiome, qui ne livre rien.
@@ -1969,16 +1969,16 @@ Précision du développeur, s'il y en a une : {{args}}
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    0b4612958d61c4cc5d3e5efa2a0c497fd4b505fd91a58dec7bdb2c32a9c164bc  manifest.json
-    8573858e6f62d015d42be081b339a4d2d1b6080d055549e78df4f536ea329229  SKILL.md
+    a35574473a8cbff50204e3be53f13255515d15fe5a4c4216217d40c62301add9  manifest.json
+    106f491b949082eb8cf08d9cd229ac564d58b8e85e3ad188d528c3c71f515c42  SKILL.md
     e24620fbd65e7bc734919478c2c0b2102dfb7b72dc3627cb6526feb01db37928  ticket.toml
     23e7fe61f9baacfa3d7d42fe655ddd8f1f631b600b3a8a05a7316ed22055052b  modules/meso-contrats/SKILL.md
     b90ce5e911d8aeb8a06e3e135a7c2569691f790d4000ca08d3b3eb0e1849aa85  modules/option-backend-endpoints/SKILL.md
     0d947ea9de46ad526e6c4614b893dc235daa11052dbae048531f9afa18aa9168  modules/option-backend-representations/SKILL.md
     e4c1f30c7ea44c234a35cd11867513ba0926d07809f3c9fe81e214450e7ab7c2  modules/option-backend-evenements/SKILL.md
     abd533d2067fa4922d013df84edeb76541931c9492f7767c779597f72b4099d7  modules/recette/SKILL.md
-    c22b58c321436e2c6f60b5edefdcd61ffd91d21e55c9f6370e8ee08265d82b57  modules/methode/SKILL.md
-    4fef662fd6e78885c00f16d36b5582d5638ba73e7ab976ae01d635dd94bed4b6  modules/invariants/SKILL.md
+    9ffb685fad6b6d8306475336726626acd32363508532d3ba90a38c8ab842ec99  modules/methode/SKILL.md
+    17cd34218ec4f496a2d684d35e4f6436def354b0279fbcf514ba05726ad32293  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
     c11fffd5b78c04b26a172347ec68362698e8fc60f5c6ce6ad54ce09086c642bb  socle/couche-backend.md
     4bb52253c4504f4a804460442b1711a9caab8e364528171f2afb9ba7d5acfccf  references/java.md

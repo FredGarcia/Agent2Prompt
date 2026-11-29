@@ -1,4 +1,4 @@
-// Recette de l'observatoire (observatoire 1.7.0, D1 à D6, D8 à D13), sur des instances d'épreuve dont les journaux
+// Recette de l'observatoire (observatoire 1.8.0, D1 à D6, D8 à D14), sur des instances d'épreuve dont les journaux
 // sont produits par l'export du générateur de skills de ticket : A, le champ de l'arbre d'exemple ABCDE-3620
 // et un registre d'apprentissage dont une proposition, qui vise le générateur, est retenue ; B et C, des
 // champs écrits pour l'épreuve ; pour la confrontation entre systèmes, par l'export de l'orchestrateur C7E,
@@ -6,7 +6,8 @@
 // l'export du binôme, depuis des livrables d'Agent2Dev et des journaux de tests d'Agent2Test écrits pour
 // l'épreuve, avec leurs refus et, pour la confrontation des kits et des signaux, leurs kits et leurs points de
 // validation ; et, pour l'examen indépendant, des propositions et des examens écrits pour l'épreuve ; pour le
-// dépôt observé, un historique d'épreuve de pull requests et de consignations, avec son CHANGELOG. Le magasin
+// dépôt observé, un historique d'épreuve de pull requests et de consignations, avec son CHANGELOG ; pour les
+// campagnes, des campagnes de mesure closes exportées par l'orchestrateur, et des verdicts écrits pour l'épreuve. Le magasin
 // et le dépôt d'épreuve sont temporaires : la recette n'écrit ni dans le répertoire Git commun du clone, ni dans
 // ses propositions, ni dans ses examens.
 
@@ -21,6 +22,7 @@ import { clore, decider, noter, proposer as proposerAuRegistre } from '../../gen
 import { FORMAT, canonique as canoniqueChamp } from '../../generateur-skill-ticket/outils/champ.mjs';
 import { exporter } from '../../generateur-skill-ticket/outils/observation.mjs';
 import { exporter as exporterOrchestrateur } from '../../orchestrateur-c7e/outils/observation.mjs';
+import { FORMAT_CAMPAGNE, FORMAT_EVALUATION as FORMAT_EVAL, empreinteDuPlan, mesurer, texteDuResultat } from '../../orchestrateur-c7e/outils/campagne.mjs';
 import { exporter as exporterBinome } from '../outils/export-binome.mjs';
 import {
   EXAMENS, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, canonique, confronter, controlerEnveloppe, controlerExamen, controlerProposition, controlerRatifications, etat,
@@ -424,7 +426,7 @@ test('D6 : un candidat par invariant se propose à la spécification qui le déf
   const lieux = observatoire([a]);
   const sortie = lancer(lieux, 'confronter').sortie;
   assert.match(sortie, /^ {2}invariant {2}orchestrateur-c7e, ecart-orchestrateur-c7e-d6-inv-3 : orchestrateur-c7e:D6\.INV-3, 2 systèmes, 1 instance, 3 enveloppes$/m);
-  assert.match(sortie, /^moins de 2 instances : aucune récurrence ni règle trop large possible ; seuls remontent les retours, et les invariants relevés par deux systèmes$/m);
+  assert.match(sortie, /^moins de 2 instances : aucune récurrence ni règle trop large possible ; seuls remontent les retours, les invariants relevés par deux systèmes et les valeurs sans effet observé$/m);
   const r = proposer({ ...lieux, date: '2026-11-24' });
   const fichier = `${PROPOSITIONS}/2026-11-24-orchestrateur-c7e-ecart-orchestrateur-c7e-d6-inv-3.md`;
   assert.ok(r.ecrites.includes(fichier), r.ecrites.join(' ; '));
@@ -531,7 +533,7 @@ test('D8 : une règle déclarée infondée par des faux refus dans deux instance
     [texte.replace('sorte: faux-refus', 'sorte: invariant'), /motif « faux-refus-socle-acceptable-sa1-inv-1 » : ecart-socle-acceptable-sa1-inv-1/],
     [texte.replace('statut: ouverte', 'profondeur: micro\nstatut: ouverte'), /profondeur : aucune pour une proposition par invariant ou par faux refus/],
     [texte.replace('sorte: faux-refus', 'sorte: recurrence'), /invariant, systemes : seulement pour une proposition par invariant ou par faux refus/],
-    [texte.replace('sorte: faux-refus', 'sorte: refus'), /sorte « refus » : retour, recurrence, invariant ou faux-refus/],
+    [texte.replace('sorte: faux-refus', 'sorte: refus'), /sorte « refus » : retour, recurrence, invariant, faux-refus ou valeur/],
     [texte.replace('systeme: socle-acceptable', 'systeme: agent2dev'), /invariant : l'identifiant d'un invariant du dépôt, préfixé par la spécification visée/],
   ];
   for (const [mute, motif] of cas) assert.ok(controlerProposition(mute).erreurs.some((e) => motif.test(e)), `${motif} : ${controlerProposition(mute).erreurs.join(' ; ')}`);
@@ -1000,4 +1002,148 @@ test('Ligne de commande : codes de sortie ; le magasin d\'épreuve seul est écr
   assert.equal(lancer(contexte, 'relever').code, 1);
   const processus = spawnSync(process.execPath, [join(ICI, '..', 'outils', 'observatoire.mjs'), 'publier'], { encoding: 'utf8' });
   assert.deepStrictEqual([processus.status, processus.stdout], [2, ''], 'en processus : usage incorrect, rien d\'écrit');
+});
+
+// ---- D14 : confrontation des campagnes ----
+
+const EVALUATRICE = 'Évaluatrice d\'épreuve, chez le client Dupont';
+/**
+ * Une campagne close de dix paires dans le projet de l'instance `nom`, commitée puis exportée par l'orchestrateur :
+ * `issues[i]`, pour la paire i, qui l'emporte en Q, 'm' la méthode, 'b' la base, '=' égalité ; R toujours égal.
+ * Les paires impaires évaluées par une personne, les autres par un modèle.
+ */
+function campagneClose(p, nom, campagne, issues, { date = '2026-12-04', methode = '3.9.0' } = {}) {
+  if (!existsSync(join(p, '.git'))) orchestrateur(p, nom, []);
+  const dossier = join(p, 'docs', 'c7e', 'campagnes', campagne);
+  mkdirSync(join(dossier, 'evaluations'), { recursive: true });
+  const plan = {
+    format: FORMAT_CAMPAGNE, nom: campagne, methode, traitants: [{ nom: PAR }, { modele: 'modele-a' }],
+    paires: issues.map((_, i) => ({ id: `P${String(i + 1).padStart(2, '0')}`, avec: `QRS-${2 * i + 1}`, sans: `QRS-${2 * i + 2}`, complexite: 'moyenne', criticite: 'haute' })),
+  };
+  writeFileSync(join(dossier, 'plan.json'), `${JSON.stringify({ ...plan, ratification: { par: PAR, date: '2026-12-01', empreinte: empreinteDuPlan(plan) } }, null, 2)}\n`);
+  const comptes = { m: ['9/10', '5/10'], b: ['5/10', '9/10'], '=': ['7/10', '7/10'] };
+  issues.forEach((issue, i) => {
+    [['avec', 2 * i + 1], ['sans', 2 * i + 2]].forEach(([condition, k], c) => {
+      const personne = i % 2 === 0;
+      const entete = {
+        format: FORMAT_EVAL, campagne, paire: `P${String(i + 1).padStart(2, '0')}`, ticket: `QRS-${k}`, condition, date,
+        evaluateur: personne ? 'evaluateur' : 'observateur-externe', ...(personne ? { nom: EVALUATRICE } : { modele: 'modele-b' }),
+        conventions: comptes[issue][c], 'cas-limites': comptes[issue][c], dependances: '3/5',
+      };
+      writeFileSync(join(dossier, 'evaluations', `QRS-${k}.md`), `---\n${Object.entries(entete).map(([cle, v]) => `${cle}: ${v}`).join('\n')}\n---\n\n## Constats\n\n- Ticket QRS-${k}, chez le client Dupont.\n`);
+    });
+  });
+  writeFileSync(join(dossier, 'resultat.md'), texteDuResultat(mesurer({ projet: p, campagne })));
+  git(p, 'add', '--', `docs/c7e/campagnes/${campagne}`);
+  execFileSync('git', ['commit', '-q', '-F', '-'], { cwd: p, input: `Campagne ${campagne}`, env: { ...process.env, GIT_AUTHOR_DATE: `${date} 18:00:00 +0000`, GIT_COMMITTER_DATE: `${date} 18:00:00 +0000` }, stdio: ['pipe', 'pipe', 'ignore'] });
+  const r = exporterOrchestrateur({ projet: p, sel: SELS[nom] });
+  assert.deepStrictEqual(r.erreurs, [], `export de la campagne ${campagne}, instance ${nom}`);
+}
+
+/** Un verdict d'épreuve, tel que l'exporte l'orchestrateur (socle, section 6.9), pour un journal écrit à la main. */
+const verdictDe = (campagne, motif, nature, version, date, paires = 10) => ({
+  date, systeme: { nom: 'orchestrateur-c7e', version }, ordre: 'OC2', niveau: 'N2', type: 'observation', motif, sujet: 'agent:orchestrateur-c7e',
+  source: { format: 'orchestrateur.resultat/1', journal: sha256(campagne), numero: motif === 'valeur-q' ? 1 : 2 }, nature, cible: 'specification',
+  ancre: { nature: 'campagne', ref: sha256(campagne) }, mesure: { nom: 'paires-evaluees', valeur: paires },
+});
+
+test('D14 : une campagne close, exportée par l\'orchestrateur, se confronte : version évaluée, tickets évalués, verdicts ; un verdict sans effet observé fait un candidat valeur par indicateur', () => {
+  const d = projet('D');
+  // Q : la méthode devant dans trois paires, la base dans deux : non observé ; R : toutes égales, non observé.
+  campagneClose(d, 'D', 'mesure-a', ['m', 'm', 'm', 'b', 'b', '=', '=', '=', '=', '=']);
+  const lieux = observatoire([d]);
+  const r = confronter(lieux);
+  assert.deepStrictEqual(r.erreurs, []);
+  assert.deepStrictEqual(r.campagnes, [{
+    instance: PREFIXE.D, campagne: sha256(`${SELS.D}:mesure-a`).slice(0, 8), methode: '3.9.0', Q: { verdict: 'non-observe', paires: 10 }, R: { verdict: 'non-observe', paires: 10 }, evaluations: 20,
+  }]);
+  const valeurs = r.candidats.filter((c) => c.sorte === 'valeur');
+  assert.deepStrictEqual(valeurs.map((c) => [c.systeme, c.motif, c.versions, c.instances, c.enveloppes]), [
+    ['orchestrateur-c7e', 'valeur-q', ['3.9.0'], 1, 1],
+    ['orchestrateur-c7e', 'valeur-r', ['3.9.0'], 1, 1],
+  ], 'dès une instance, un candidat par indicateur');
+  assert.ok(valeurs.every((c) => c.profondeur === undefined && c.invariant === undefined));
+  const sortie = lancer(lieux, 'confronter').sortie;
+  assert.match(sortie, new RegExp(`^  ${PREFIXE.D}:[0-9a-f]{8}, méthode 3\\.9\\.0 : 20 tickets évalués ; Q effet non observé, 10 paires ; R effet non observé, 10 paires$`, 'm'));
+  assert.match(sortie, /^ {2}valeur {2}orchestrateur-c7e, valeur-q : 1 instance, 1 enveloppe$/m);
+  // Une campagne qui observe l'effet, ou indécidable, ne fait pas de candidat.
+  const e = projet('E');
+  campagneClose(e, 'E', 'mesure-b', Array(10).fill('m'));
+  campagneClose(e, 'E', 'mesure-c', Array(9).fill('b'), { date: '2026-12-05' });
+  const r2 = confronter(observatoire([e]));
+  assert.deepStrictEqual(r2.campagnes.map((c) => [c.Q.verdict, c.R.verdict]).sort(), [['indecidable', 'indecidable'], ['observe', 'non-observe']]);
+  assert.deepStrictEqual(r2.candidats.filter((c) => c.sorte === 'valeur').map((c) => c.motif), ['valeur-r'], 'seul R, non observé, fait un candidat');
+  // Un verdict contraire, la base devant dans les dix paires, en fait un aussi.
+  const c = projet('C');
+  campagneClose(c, 'C', 'mesure-x', Array(10).fill('b'));
+  const r3 = confronter(observatoire([c]));
+  assert.deepStrictEqual(r3.campagnes.map((x) => [x.Q.verdict, x.R.verdict]), [['contraire', 'non-observe']]);
+  assert.deepStrictEqual(r3.candidats.filter((x) => x.sorte === 'valeur').map((x) => [x.motif, x.verdicts.map((v) => v.verdict)]), [['valeur-q', ['contraire']], ['valeur-r', ['non-observe']]]);
+});
+
+test('D14 : une proposition valeur suit le format, à l\'orchestrateur ; refusée, elle ne revient qu\'avec une campagne nouvelle', () => {
+  const d = projet('D');
+  campagneClose(d, 'D', 'mesure-a', ['m', 'm', 'm', 'b', 'b', '=', '=', '=', '=', '=']);
+  const lieux = observatoire([d]);
+  const p1 = proposer({ ...lieux, date: '2026-12-10' });
+  assert.deepStrictEqual(p1.ecrites, [`${PROPOSITIONS}/2026-12-10-orchestrateur-c7e-valeur-q.md`, `${PROPOSITIONS}/2026-12-10-orchestrateur-c7e-valeur-r.md`]);
+  const texte = readFileSync(join(lieux.depot, p1.ecrites[0]), 'utf8');
+  const { entete, erreurs } = controlerProposition(texte);
+  assert.deepStrictEqual(erreurs, []);
+  assert.deepStrictEqual([entete.systeme, entete.sorte, entete.motif, entete.versions, entete.instances, entete.enveloppes, entete.statut], ['orchestrateur-c7e', 'valeur', 'valeur-q', ['3.9.0'], 1, 1, 'ouverte']);
+  assert.match(texte, /^# Proposition : valeur-q, orchestrateur-c7e$/m);
+  assert.match(texte, /une campagne de mesure close conclut sans effet observé de la méthode sur Q, la qualité, dans 1 instance, à la version 3\.9\.0/);
+  assert.match(texte, /La valeur annoncée de la méthode reste une hypothèse \(`orchestrateur-c7e:D7\.INV-1`\)/);
+  assert.match(texte, /Verdicts : `[0-9a-f]{8}:\d+`, effet non observé, 10 paires évaluées, méthode 3\.9\.0\./);
+  for (const motif of [/QRS-/, /mesure-a/, /Dupont/, /Évaluatrice/, /modele-[ab]/]) assert.doesNotMatch(texte, motif);
+  for (const [faux, attendu] of [
+    [texte.replace('systeme: orchestrateur-c7e', 'systeme: java'), /systeme « java » : orchestrateur-c7e, pour une proposition par valeur/],
+    [texte.replace('motif: valeur-q', 'motif: valeur-v'), /motif « valeur-v » : valeur-q ou valeur-r, l'indicateur sans effet observé/],
+    [texte.replace('motif: valeur-q', 'motif: valeur-q\nprofondeur: micro'), /profondeur : aucune pour une proposition par valeur/],
+  ]) assert.ok(controlerProposition(faux).erreurs.some((x) => attendu.test(x)), `${attendu}`);
+  // Refusée : elle ne revient pas sans campagne nouvelle, même relevée de nouveau.
+  ecrireStatut(lieux.depot, p1.ecrites[0], 'statut: refusee\npr: 90');
+  rmSync(join(lieux.depot, p1.ecrites[1]));
+  const p2 = proposer({ ...lieux, date: '2026-12-11' });
+  assert.deepStrictEqual(p2.ecrites, [`${PROPOSITIONS}/2026-12-11-orchestrateur-c7e-valeur-r.md`]);
+  assert.ok(p2.ignorees.some((i) => i.candidat === 'orchestrateur-c7e, valeur-q' && /^refusée, sans campagne nouvelle : /.test(i.raison)), JSON.stringify(p2.ignorees));
+  // Une campagne nouvelle, dans la même instance, la fait revenir : une instance suffit à proposer une valeur.
+  campagneClose(d, 'D', 'mesure-d', ['b', 'm', '=', '=', '=', '=', '=', '=', '=', '='], { date: '2026-12-12' });
+  assert.deepStrictEqual(relever(lieux).erreurs, []);
+  const p3 = proposer({ ...lieux, date: '2026-12-13' });
+  assert.deepStrictEqual(p3.ecrites, [`${PROPOSITIONS}/2026-12-13-orchestrateur-c7e-valeur-q.md`]);
+  assert.deepStrictEqual(controlerProposition(readFileSync(join(lieux.depot, p3.ecrites[0]), 'utf8')).entete.enveloppes, 2);
+});
+
+test('D5 : l\'effet d\'une proposition valeur ratifiée est le premier verdict décisif d\'une campagne close sur une version qui la porte ; indécidable avant', () => {
+  const v = VERSION_ORCHESTRATEUR;
+  const d = projet('D');
+  campagneClose(d, 'D', 'mesure-a', ['m', 'm', 'm', 'b', 'b', '=', '=', '=', '=', '=']);
+  // Dans l'instance E : une campagne décisive sur une version antérieure, une indécidable sur la version qui la porte.
+  const e = projet('E');
+  const avant = [verdictDe('x', 'valeur-q', 'observe', '3.9.0', '2026-12-05T00:00:00Z'), verdictDe('y', 'valeur-q', 'indecidable', v, '2026-12-06T00:00:00Z', 8)];
+  ecrireJournal(e, JOURNAL_ORCHESTRATEUR, 'E', avant);
+  const lieux = observatoire([d, e]);
+  const fichier = proposer({ ...lieux, date: '2026-12-10' }).ecrites.find((f) => f.endsWith('valeur-q.md'));
+  ecrireStatut(lieux.depot, fichier, `statut: ratifiee\nversion: ${v}\npr: 91`);
+  const suivi = () => suivre(lieux).suivis.find((s) => s.fichier === fichier);
+  assert.deepStrictEqual([suivi().effet, suivi().campagne], ['indecidable', null], 'ni une version antérieure, ni un verdict indécidable ne comptent');
+  assert.match(lancer(lieux, 'suivre').sortie, /: indécidable, aucune campagne close d'au moins dix paires sur une version qui la porte$/m);
+  // Puis une campagne décisive sur la version qui la porte : c'est le premier verdict décisif.
+  ecrireJournal(e, JOURNAL_ORCHESTRATEUR, 'E', [...avant, verdictDe('z', 'valeur-r', 'observe', v, '2026-12-07T00:00:00Z'), verdictDe('z', 'valeur-q', 'non-observe', v, '2026-12-07T00:00:00Z')]);
+  assert.deepStrictEqual(relever(lieux).erreurs, []);
+  assert.deepStrictEqual([suivi().effet, suivi().campagne], ['non-observe', { reference: `${PREFIXE.E}:4`, verdict: 'non-observe', paires: 10, methode: v }]);
+  assert.match(lancer(lieux, 'suivre').sortie, new RegExp(`^ratifiee en ${v.replace(/\./g, '\\.')} {2}${fichier.replace(/\./g, '\\.')} : effet non observé, premier verdict décisif ${PREFIXE.E}:4, effet non observé, 10 paires, méthode ${v.replace(/\./g, '\\.')}$`, 'm'));
+  // Un verdict décisif plus ancien, d'une autre instance, passe d'abord : c'est le premier.
+  const f = projet('C');
+  ecrireJournal(f, JOURNAL_ORCHESTRATEUR, 'C', [verdictDe('w', 'valeur-q', 'observe', v, '2026-12-06T12:00:00Z', 11)]);
+  assert.deepStrictEqual(inscrire(f, lieux).erreurs, []);
+  assert.deepStrictEqual(relever(lieux).erreurs, []);
+  assert.deepStrictEqual([suivi().effet, suivi().campagne.reference], ['observe', `${PREFIXE.C}:1`]);
+  // Un verdict contraire, plus ancien encore : l'effet n'est pas observé.
+  const a = projet('A');
+  ecrireJournal(a, JOURNAL_ORCHESTRATEUR, 'A', [verdictDe('u', 'valeur-q', 'contraire', v, '2026-12-06T06:00:00Z')]);
+  assert.deepStrictEqual(inscrire(a, lieux).erreurs, []);
+  assert.deepStrictEqual(relever(lieux).erreurs, []);
+  assert.deepStrictEqual([suivi().effet, suivi().campagne.verdict, suivi().campagne.reference], ['non-observe', 'contraire', `${PREFIXE.A}:1`]);
 });

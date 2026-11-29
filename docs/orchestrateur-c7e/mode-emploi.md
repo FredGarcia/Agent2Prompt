@@ -1,6 +1,6 @@
 # Mode d'emploi : lancer l'orchestrateur C7E dans Gemini CLI
 
-Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.9.0 dans un projet et la fait appeler au démarrage de l'IA locale, Gemini CLI. Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
+Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.10.0 dans un projet et la fait appeler au démarrage de l'IA locale, Gemini CLI. Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
 
 | Chargement | Le choix se fait | Au démarrage, le contexte contient |
 |---|---|---|
@@ -17,7 +17,7 @@ Une fois l'orchestrateur choisi, chaque ticket est d'abord **qualifié**, à son
 
 - Gemini CLI, lancé à la racine du projet.
 - Pour le chargement au choix, la prise en charge des skills : la commande `/skills list` doit répondre.
-- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs`. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.9.0.md`](../../transmissions/orchestrateur-c7e-3.9.0.md).
+- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs`. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.10.0.md`](../../transmissions/orchestrateur-c7e-3.10.0.md).
 - Node 20 ou plus récent, pour l'installateur et pour extraire le référentiel, et `sha256sum`, fourni par Git Bash sous Windows, pour vérifier les fichiers.
 
 Deux dépôts interviennent :
@@ -112,7 +112,7 @@ Tous ces fichiers sont versionnés avec le projet, images comprises : une comman
    ```
 
 2. Si ce fichier ne s'appelle pas `GEMINI.md`, le déclarer dans `.gemini/settings.json` (voir § 6).
-3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.9.0 ».
+3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.10.0 ».
 
 Les lignes `@` ne sont développées que dans un fichier de contexte. Si le fichier est envoyé comme message, l'IA ne voit que le texte des lignes, sans le contenu des fichiers. Le référentiel n'est pas importé : l'IA le lit à l'analyse de chaque ticket.
 
@@ -232,14 +232,14 @@ Si l'IA signale qu'aucune catégorie ne couvre le ticket, choisir la plus proche
 
 ### Exporter les registres vers le socle d'observation
 
-Le registre des concepts et le registre des écarts du projet s'exportent, minimisés, dans le journal d'enveloppes de l'orchestrateur, que l'observatoire de l'écosystème relève (module `observation` du skill). L'outil reste dans le clone d'Agent2Prompt : l'IA ne l'exécute pas, elle vous en donne la commande. Depuis la racine du projet, sur sa branche d'intégration, après la fusion des tickets :
+Le registre des concepts, le registre des écarts et, depuis 3.10.0, les campagnes de mesure closes du projet s'exportent, minimisés, dans le journal d'enveloppes de l'orchestrateur, que l'observatoire de l'écosystème relève (module `observation` du skill). L'outil reste dans le clone d'Agent2Prompt : l'IA ne l'exécute pas, elle vous en donne la commande. Depuis la racine du projet, sur sa branche d'intégration, après la fusion des tickets :
 
 ```bash
 node <dépôt>/specs/orchestrateur-c7e/outils/observation.mjs exporter
 node <dépôt>/specs/orchestrateur-c7e/outils/observation.mjs etat
 ```
 
-`exporter` lit l'historique Git de `docs/c7e/concepts.json` et les lignes décidées de `docs/c7e/registre-ecarts.md`, sans rien modifier, et ajoute au journal `docs/c7e/observations-orchestrateur-c7e.jsonl` et à sa tête ce qui est nouveau ; versionnez-les avec le projet. Une entrée proposée par un commit `[É7-C7E]` sort au niveau N2 ; une ligne sans décision attend. Le sel de l'instance est celui du répertoire Git commun du projet, partagé avec l'export du générateur de skills de ticket : jamais versionné, affiché ni exporté. `verifier` contrôle le journal ; `etat` le résume.
+`exporter` lit l'historique Git de `docs/c7e/concepts.json` et les lignes décidées de `docs/c7e/registre-ecarts.md`, sans rien modifier, et ajoute au journal `docs/c7e/observations-orchestrateur-c7e.jsonl` et à sa tête ce qui est nouveau ; versionnez-les avec le projet. Une entrée proposée par un commit `[É7-C7E]` sort au niveau N2 ; une ligne sans décision attend. Une campagne sort une fois close, son `resultat.md` écrit et commité, d'un bloc : ses évaluations, puis ses verdicts, à la version de la méthode évaluée ; une campagne en cours attend, et `etat` dit celles en cours et celles exportées. Le sel de l'instance est celui du répertoire Git commun du projet, partagé avec l'export du générateur de skills de ticket : jamais versionné, affiché ni exporté. `verifier` contrôle le journal ; `etat` le résume.
 
 ### Mener une campagne de mesure de la valeur
 
@@ -261,6 +261,7 @@ La valeur de la méthode reste une hypothèse tant qu'une campagne ne l'a pas me
    ```
 
    Tant qu'une paire attend son évaluation, `mesurer` ne donne que l'avancement. Ensuite, il rend un verdict pour Q et pour R, par le test du signe : effet observé, non observé ou contraire, et indécidable sous dix paires évaluées. `--ecrire` écrit `resultat.md`, avec sa méthode, ses limites et ses données ; versionnez la campagne entière avec le projet.
+5. Exporter : `observation.mjs exporter`, ci-dessus, sort la campagne close d'un bloc, sans nom de ticket, de personne ni de modèle ; elle ne change plus ensuite, et sa réécriture arrête l'export. L'observatoire du dépôt la confronte, et tire d'un verdict non observé ou contraire une proposition à l'orchestrateur, que la campagne suivante jugera.
 
 L'IA prépare le plan avec vous et vous donne ces commandes ; elle n'évalue aucun ticket de la campagne et n'annonce comme acquise que la valeur qu'une campagne close a observée.
 

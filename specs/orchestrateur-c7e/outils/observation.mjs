@@ -1,20 +1,23 @@
 #!/usr/bin/env node
-// Export des registres de l'orchestrateur C7E vers le socle d'observation (orchestrateur-c7e, D12, depuis 3.7.0 ;
-// socle-observation 1.5.0). Il se lance depuis le clone du dépôt Agent2Prompt ; l'IA de l'orchestrateur ne
-// l'exécute pas d'elle-même : elle en donne la commande au développeur.
+// Export des registres et des campagnes de l'orchestrateur C7E vers le socle d'observation (orchestrateur-c7e, D12,
+// depuis 3.7.0, les campagnes depuis 3.10.0 ; socle-observation 1.6.0). Il se lance depuis le clone du dépôt
+// Agent2Prompt ; l'IA de l'orchestrateur ne l'exécute pas d'elle-même : elle en donne la commande au développeur.
 //
 // L'export ne lit que ce qui est commité dans le projet, sans rien modifier : le registre des concepts,
-// docs/c7e/concepts.json, dans son historique Git, au premier parent de la branche courante, et le registre des
-// écarts, docs/c7e/registre-ecarts.md, à son dernier commit. Chaque événement du premier, entrée proposée,
-// promotion ou retrait, et chaque ligne décidée du second deviennent une enveloppe socle-observation.enveloppe/1,
-// selon les correspondances du socle (sections 6.3 et 6.4) et les précisions du module observation de
-// l'orchestrateur, ajoutée au journal d'enveloppes de l'orchestrateur, docs/c7e/observations-orchestrateur-c7e.jsonl :
+// docs/c7e/concepts.json, dans son historique Git, au premier parent de la branche courante, le registre des
+// écarts, docs/c7e/registre-ecarts.md, et les campagnes de mesure, docs/c7e/campagnes/, à leur dernier commit.
+// Chaque événement du premier, entrée proposée, promotion ou retrait, chaque ligne décidée du second et, d'une
+// campagne close, chaque indicateur défini d'une évaluation et chaque verdict deviennent une enveloppe
+// socle-observation.enveloppe/1, selon les correspondances du socle (sections 6.3, 6.4 et 6.9) et les précisions
+// du module observation de l'orchestrateur, ajoutée au journal d'enveloppes de l'orchestrateur,
+// docs/c7e/observations-orchestrateur-c7e.jsonl :
 // en ajout seul, chaque ligne chaînée à l'empreinte de la précédente, la tête docs/c7e/observations-orchestrateur-c7e.tete
 // portant le numéro et l'empreinte de la dernière (SO2). Aucun texte ne sort, et toute référence du projet sort par
 // son empreinte salée (SO3) : le sel de l'instance, partagé avec les autres systèmes qui exportent dans le projet, est
 // gardé dans son répertoire Git commun, <git-common-dir>/agent2prompt/sel ; il n'est jamais versionné, affiché ni
-// exporté. Un enregistrement déjà exporté ne l'est pas deux fois ; une ligne d'écart ou un historique réécrits depuis
-// leur export, comme une enveloppe mal formée, arrêtent l'export, sans rien écrire. L'outil ne commite rien.
+// exporté. Un enregistrement déjà exporté ne l'est pas deux fois ; une ligne d'écart, un historique ou une campagne
+// réécrits depuis leur export, comme une enveloppe mal formée ou une campagne fautive, arrêtent l'export, sans rien
+// écrire. Une campagne en cours ne sort pas : rien de ses signes avant sa clôture. L'outil ne commite rien.
 //
 // Usage :
 //   node <dépôt>/specs/orchestrateur-c7e/outils/observation.mjs exporter [--projet <dossier>]
@@ -28,6 +31,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CAMPAGNES, FORMAT_EVALUATION, FORMAT_RESULTAT, RESULTAT, campagnes, indicateurs, lireCampagne, mesurer, milliemes, verifier as verifierCampagne } from './campagne.mjs';
 
 export const SCHEMA = 'socle-observation.enveloppe/1';
 export const JOURNAL = 'docs/c7e/observations-orchestrateur-c7e.jsonl';
@@ -55,6 +59,7 @@ const OBJETS = {
   ancre: { cles: ['nature', 'ref'], requis: ['nature', 'ref'] },
   preuve: { cles: ['nature', 'ref'], requis: ['nature', 'ref'] },
   decision: { cles: ['valeur', 'vise'], requis: ['valeur', 'vise'] },
+  mesure: { cles: ['nom', 'valeur'], requis: ['nom', 'valeur'] },
 };
 const LISTES = {
   ordre: ['OC1', 'OC2', 'OC3'],
@@ -62,15 +67,23 @@ const LISTES = {
   type: ['observation', 'proposition', 'decision', 'refus', 'derogation', 'ecart'],
   profondeur: ['macro', 'meso-contrats', 'meso-composants', 'micro'],
   cible: ['instance', 'specification'],
-  ancre: ['noeud', 'critere', 'ca', 'scenario', 'fichier', 'commit', 'contrat', 'option', 'ticket', 'concept'],
+  ancre: ['noeud', 'critere', 'ca', 'scenario', 'fichier', 'commit', 'contrat', 'option', 'ticket', 'concept', 'kit', 'constitution', 'campagne'],
   preuve: ['test', 'commande', 'commit', 'fichier', 'enregistrements', 'rapport', 'champ', 'arbre'],
   decision: ['retenue', 'refusee', 'amendee'],
 };
 const NIVEAUX_DE = { OC1: ['N1', 'humain'], OC2: ['N2', 'N3', 'humain'], OC3: [] };
-// Formats, natures et sujets que produisent les correspondances de l'orchestrateur (socle, sections 6.3 et 6.4).
-const FORMATS = [FORMAT_CONCEPTS, FORMAT_ECARTS];
+// Formats, natures et sujets que produisent les correspondances de l'orchestrateur : registres (socle, sections 6.3
+// et 6.4) et campagnes de mesure (section 6.9, depuis 3.10.0).
+const FORMATS_REGISTRES = [FORMAT_CONCEPTS, FORMAT_ECARTS];
+export const FORMATS_CAMPAGNE = [FORMAT_EVALUATION, FORMAT_RESULTAT];
+const FORMATS = [...FORMATS_REGISTRES, ...FORMATS_CAMPAGNE];
 const NATURES = ['proposed', 'experimental', 'validated', 'retire', 'respecter', 'derogation'];
 const SUJETS = [SUJET_AGENT, 'developpeur', 'referent'];
+const MOTIFS_CAMPAGNE = { Q: 'valeur-q', R: 'valeur-r' };
+const CONDITIONS = ['avec', 'sans'];
+const VERDICTS = ['observe', 'non-observe', 'contraire', 'indecidable'];
+// Sujet d'une évaluation, selon son évaluateur, et le niveau qui va avec.
+const EVALUATEURS = { evaluateur: 'humain', 'observateur-externe': 'N3' };
 
 const MOTIF = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
@@ -97,6 +110,9 @@ const lireJson = (chemin) => {
 };
 const parCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const cleSource = (s) => `${s.format}|${s.journal ?? ''}|${s.numero}`;
+/** Clé d'une enveloppe dans le journal : sa source ; et son motif pour une évaluation, dont les deux indicateurs partagent la source. */
+const cleDe = (x) => (FORMATS_CAMPAGNE.includes(x.source?.format) ? `${cleSource(x.source)}|${x.motif}` : cleSource(x.source));
+const estDeCampagne = (cle) => FORMATS_CAMPAGNE.some((f) => cle.startsWith(`${f}|`));
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 export const sha256 = (texte) => createHash('sha256').update(texte, 'utf8').digest('hex');
 /** Empreinte salée d'une référence propre à l'instance (socle, section 5.1). */
@@ -170,12 +186,18 @@ export function controlerEnveloppe(x, { depart = conceptsDeDepart() } = {}) {
   if (!chaine(x.instance, EMPREINTE)) err.push('instance : l\'empreinte SHA-256 du sel de l\'instance');
   for (const k of ['ordre', 'niveau', 'type']) dansLaListe(k, x[k], LISTES[k]);
   if (!chaine(x.motif, MOTIF)) err.push(`motif « ${x.motif} » : minuscules et tirets`);
-  dansLaListe('sujet', x.sujet, SUJETS);
   dansLaListe('source.format', x.source.format, FORMATS);
-  if (x.source.journal !== undefined) err.push('source.journal : absent, chaque registre est seul de son format dans une instance');
+  const campagne = FORMATS_CAMPAGNE.includes(x.source.format);
+  if (campagne) err.push(...ecartsDeCampagne(x));
+  else {
+    dansLaListe('sujet', x.sujet, SUJETS);
+    if (x.source.journal !== undefined) err.push('source.journal : absent, chaque registre est seul de son format dans une instance');
+    if (x.nature !== undefined) dansLaListe('nature', x.nature, NATURES);
+    if (x.ancre !== undefined && x.ancre.nature === 'campagne') err.push('ancre.nature « campagne » : seulement pour une enveloppe de campagne');
+    if (x.mesure !== undefined) err.push('mesure : aucune correspondance des registres de l\'orchestrateur n\'en porte');
+  }
   if (!entier(x.source.numero)) err.push(`source.numero ${JSON.stringify(x.source.numero)} : un entier, à partir de 1`);
   if (x.precedent !== null && !chaine(x.precedent, EMPREINTE)) err.push('precedent : une empreinte SHA-256, ou null pour la première ligne');
-  if (x.nature !== undefined) dansLaListe('nature', x.nature, NATURES);
   for (const k of ['profondeur', 'cible']) if (x[k] !== undefined) dansLaListe(k, x[k], LISTES[k]);
   if (x.invariant !== undefined && !chaine(x.invariant, INVARIANT)) err.push(`invariant « ${x.invariant} » : l'identifiant d'un invariant du dépôt, préfixé par sa spécification`);
   if (x.ancre !== undefined) {
@@ -183,13 +205,44 @@ export function controlerEnveloppe(x, { depart = conceptsDeDepart() } = {}) {
     if (!chaine(x.ancre.ref, EMPREINTE) && !(x.ancre.nature === 'concept' && depart.has(x.ancre.ref))) err.push('ancre.ref : une empreinte salée, ou l\'identifiant d\'un concept du registre de départ');
   }
   if (x.preuve !== undefined) err.push('preuve : aucune correspondance de l\'orchestrateur n\'en porte');
-  if (x.mesure !== undefined) err.push('mesure : aucune correspondance de l\'orchestrateur n\'en porte');
   if (x.decision !== undefined) {
     dansLaListe('decision.valeur', x.decision.valeur, LISTES.decision);
     if (!entier(x.decision.vise) || (entier(x.numero) && x.decision.vise >= x.numero)) err.push('decision.vise : le numéro d\'une enveloppe antérieure');
   }
   if (LISTES.ordre.includes(x.ordre) && LISTES.niveau.includes(x.niveau) && !NIVEAUX_DE[x.ordre].includes(x.niveau)) {
     err.push(`niveau ${x.niveau} avec l'ordre ${x.ordre} : N1 va avec OC1, N2 et N3 avec OC2, humain avec OC1 ou OC2, et aucun système n'émet OC3`);
+  }
+  return err;
+}
+
+/**
+ * Écarts d'une enveloppe de campagne à la correspondance du socle, section 6.9 : une observation OC2 ; pour une
+ * évaluation, de nature sa condition, au sujet de son évaluateur et à son niveau, cible instance, mesure en millièmes ;
+ * pour un verdict, de nature son verdict, de l'orchestrateur au niveau N2, cible specification, mesure des paires
+ * évaluées, numéro 1 pour Q, 2 pour R ; motif valeur-q ou valeur-r ; ancre la campagne, qui est aussi son journal ;
+ * ni invariant, ni décision, ni profondeur.
+ */
+function ecartsDeCampagne(x) {
+  const err = [];
+  const evaluation = x.source.format === FORMAT_EVALUATION;
+  if (x.type !== 'observation' || x.ordre !== 'OC2') err.push('une enveloppe de campagne est une observation, à l\'ordre OC2');
+  if (!Object.values(MOTIFS_CAMPAGNE).includes(x.motif)) err.push(`motif « ${x.motif} » : valeur-q ou valeur-r, pour une campagne`);
+  if (!chaine(x.source.journal, EMPREINTE)) err.push('source.journal : l\'empreinte salée du nom de la campagne');
+  if (x.ancre?.nature !== 'campagne' || x.ancre?.ref !== x.source.journal) err.push('ancre : la campagne, { nature: campagne, ref : l\'empreinte salée de son nom, celle du journal }');
+  for (const k of ['invariant', 'decision', 'profondeur']) if (x[k] !== undefined) err.push(`${k} : aucune enveloppe de campagne n'en porte`);
+  const mesure = estObjet(x.mesure) ? x.mesure : {};
+  if (evaluation) {
+    if (!CONDITIONS.includes(x.nature)) err.push(`nature « ${x.nature} » : la condition d'une évaluation, avec ou sans`);
+    if (!(x.sujet in EVALUATEURS)) err.push(`sujet « ${x.sujet} » : evaluateur, une personne, ou observateur-externe, un modèle`);
+    else if (x.niveau !== EVALUATEURS[x.sujet]) err.push(`niveau ${x.niveau} : ${EVALUATEURS[x.sujet]} pour le sujet ${x.sujet}`);
+    if (x.cible !== 'instance') err.push('cible : instance, pour une évaluation');
+    if (mesure.nom !== 'milliemes' || !Number.isInteger(mesure.valeur) || mesure.valeur < 0 || mesure.valeur > 1000) err.push('mesure : { nom: milliemes, valeur : un entier de 0 à 1000 }');
+  } else {
+    if (!VERDICTS.includes(x.nature)) err.push(`nature « ${x.nature} » : un verdict, ${VERDICTS.join(', ')}`);
+    if (x.sujet !== SUJET_AGENT || x.niveau !== 'N2') err.push(`sujet et niveau : ${SUJET_AGENT}, N2, pour un verdict`);
+    if (x.cible !== 'specification') err.push('cible : specification, pour un verdict');
+    if (mesure.nom !== 'paires-evaluees' || !Number.isInteger(mesure.valeur) || mesure.valeur < 0) err.push('mesure : { nom: paires-evaluees, valeur : un entier positif ou nul }');
+    if (x.source.numero !== (x.motif === MOTIFS_CAMPAGNE.Q ? 1 : 2)) err.push('source.numero : 1 pour le verdict de Q, 2 pour celui de R');
   }
   return err;
 }
@@ -379,6 +432,85 @@ export function traduireEcart(l, { sel, invariants }) {
     : { ...commun, ordre: 'OC1', niveau: 'humain', type: 'derogation', sujet: 'referent' };
 }
 
+// ---- Campagnes de mesure : lues au dernier commit ----
+
+/** Lecteur des campagnes commitées, à une révision : les fichiers sous docs/c7e/campagnes, tels que Git les garde. */
+function lecteurCommite(projet, revision = 'HEAD') {
+  let chemins = [];
+  try {
+    chemins = git(projet, '-c', 'core.quotepath=false', 'ls-tree', '-r', '--name-only', revision, '--', CAMPAGNES).split('\n').filter(Boolean);
+  } catch {
+    chemins = [];
+  }
+  const sous = (rel) => chemins.filter((c) => c.startsWith(`${rel}/`)).map((c) => c.slice(rel.length + 1));
+  return {
+    existe: (rel) => chemins.includes(rel) || sous(rel).length > 0,
+    lire: (rel) => {
+      const texte = contenuA(projet, revision, rel);
+      if (texte === null) throw new Error(`${rel} : absent du commit`);
+      return texte;
+    },
+    dossiers: (rel) => [...new Set(sous(rel).filter((c) => c.includes('/')).map((c) => c.split('/')[0]))].sort(parCodePoint),
+    fichiers: (rel) => sous(rel).filter((c) => !c.includes('/')).sort(parCodePoint),
+  };
+}
+
+/**
+ * Les campagnes commitées, chacune avec son état : `close` quand son plan est ratifié, chaque ticket évalué et son
+ * résultat celui que l'outil regénère ; sinon `non-ratifiee`, `en-cours` ou `sans-resultat`. Une campagne qui ne
+ * passe pas les contrôles de `campagne.mjs` porte ses erreurs : c'est une source illisible.
+ */
+export function campagnesCommitees(projet = '.') {
+  const lecteur = lecteurCommite(projet);
+  return campagnes(projet, lecteur).map((nom) => {
+    const v = verifierCampagne({ projet, campagne: nom, lecteur });
+    if (v.erreurs.length > 0) return { nom, etat: 'fautive', erreurs: v.erreurs };
+    const lu = lireCampagne(projet, nom, lecteur);
+    if (!lu.plan.ratification) return { nom, etat: 'non-ratifiee', erreurs: [] };
+    const m = mesurer({ projet, campagne: nom, lecteur });
+    if (!m.close) return { nom, etat: 'en-cours', evaluees: m.paires.evaluees, paires: m.paires.plan, erreurs: [] };
+    if (!lecteur.existe(`${CAMPAGNES}/${nom}/${RESULTAT}`)) return { nom, etat: 'sans-resultat', erreurs: [] };
+    return { nom, etat: 'close', plan: lu.plan, evaluations: lu.evaluations, mesure: m, erreurs: [] };
+  });
+}
+
+/**
+ * Traduit une campagne close (socle, section 6.9) : pour chaque ticket, dans l'ordre du plan, une enveloppe par
+ * indicateur défini de son évaluation, numérotée par son rang, 2i − 1 avec la méthode, 2i sans ; puis le verdict de
+ * Q, numéro 1, et celui de R, numéro 2, datés de la dernière évaluation. À la version de la méthode évaluée.
+ */
+export function traduireCampagne(c, { sel }) {
+  const journal = empreinteSalee(sel, c.nom);
+  const ancre = { nature: 'campagne', ref: journal };
+  const systeme = { nom: SYSTEME, version: c.plan.methode };
+  const parTicket = new Map(c.evaluations.map((e) => [e.entete.ticket, e.entete]));
+  const res = [];
+  c.plan.paires.forEach((p, i) => {
+    CONDITIONS.forEach((condition, k) => {
+      const e = parTicket.get(p[condition]);
+      const valeurs = indicateurs(e);
+      for (const [indicateur, motif] of Object.entries(MOTIFS_CAMPAGNE)) {
+        if (valeurs[indicateur] === null) continue;
+        res.push({
+          systeme, date: `${e.date}T00:00:00Z`, ordre: 'OC2', niveau: EVALUATEURS[e.evaluateur], type: 'observation', motif, sujet: e.evaluateur,
+          source: { format: FORMAT_EVALUATION, journal, numero: 2 * i + 1 + k }, nature: condition, cible: 'instance', ancre,
+          mesure: { nom: 'milliemes', valeur: milliemes(valeurs[indicateur]) },
+        });
+      }
+    });
+  });
+  const date = `${c.evaluations.map((e) => e.entete.date).sort().at(-1)}T00:00:00Z`;
+  Object.entries(MOTIFS_CAMPAGNE).forEach(([indicateur, motif], k) => {
+    const v = c.mesure.indicateurs[indicateur];
+    res.push({
+      systeme, date, ordre: 'OC2', niveau: 'N2', type: 'observation', motif, sujet: SUJET_AGENT,
+      source: { format: FORMAT_RESULTAT, journal, numero: k + 1 }, nature: v.verdict, cible: 'specification', ancre,
+      mesure: { nom: 'paires-evaluees', valeur: v.evaluees },
+    });
+  });
+  return res;
+}
+
 // ---- Journal d'enveloppes ----
 
 export function lireJournal(projet = '.', journal = JOURNAL) {
@@ -451,7 +583,7 @@ export function lireSel(projet = '.') {
 
 const refus = (erreurs) => ({ erreurs, avertissements: [], ajoutees: 0, total: null, selTire: false });
 
-/** Sources traduites : événements des concepts, puis lignes des écarts, chacune avec sa clé de source. */
+/** Sources traduites : événements des concepts, lignes des écarts, puis campagnes closes, chacune avec sa clé. */
 function sourcesTraduites(projet, sel, { depart, invariants, numeros }) {
   const erreurs = [];
   const { evenements, avertissements } = evenementsDesConcepts(projet);
@@ -476,10 +608,18 @@ function sourcesTraduites(projet, sel, { depart, invariants, numeros }) {
     }
     if (partielle) ecarts.push({ cle: cleSource(partielle.source), e: l, traduire: () => partielle });
   }
-  return { erreurs, avertissements, concepts, ecarts };
+  // Une campagne fautive est une source illisible ; une campagne qui n'est pas close ne sort pas.
+  const etats = campagnesCommitees(projet);
+  for (const c of etats) erreurs.push(...c.erreurs);
+  const parCampagne = etats.filter((c) => c.etat === 'close').map((c) => traduireCampagne(c, { sel }).map((x) => ({ cle: cleDe(x), e: { date: x.date, n: x.source.numero, campagne: c.nom }, traduire: () => x })));
+  return { erreurs, avertissements, concepts, ecarts, campagnes: parCampagne, etats };
 }
 
-const empreinteDeTraduction = (x) => JSON.stringify([x.type, x.nature, x.motif, x.niveau, x.sujet, x.invariant ?? null, x.ancre?.ref ?? null, x.decision?.valeur ?? null]);
+// Ce qu'une source réécrite depuis son export changerait ; pour une campagne, aussi sa mesure et la version évaluée.
+const empreinteDeTraduction = (x) => JSON.stringify([
+  x.type, x.nature, x.motif, x.niveau, x.sujet, x.invariant ?? null, x.ancre?.ref ?? null, x.decision?.valeur ?? null,
+  x.mesure?.valeur ?? null, FORMATS_CAMPAGNE.includes(x.source?.format) ? x.systeme?.version ?? null : null,
+]);
 
 /**
  * Exporte les enregistrements nouveaux des deux registres ; renvoie { erreurs, avertissements, ajoutees, total,
@@ -512,29 +652,37 @@ export function exporter({ projet = '.', sel, version = versionDuSysteme(), depo
 
   const depart = conceptsDeDepart();
   const invariants = invariantsDuDepot(depot);
-  const numeros = new Map(enveloppes.map((x) => [cleSource(x.source), x.numero]));
-  const deja = new Map(enveloppes.map((x) => [cleSource(x.source), x]));
+  const numeros = new Map(enveloppes.map((x) => [cleDe(x), x.numero]));
+  const deja = new Map(enveloppes.map((x) => [cleDe(x), x]));
   const sources = sourcesTraduites(projet, sel, { depart, invariants, numeros });
   if (sources.erreurs.length > 0) return { ...refus(sources.erreurs.map((e) => `source illisible, ${e} : rien n'est exporté`)), avertissements: sources.avertissements };
 
   // Une source déjà exportée doit se traduire comme à son export : sinon elle a été réécrite depuis.
   const reecritures = [];
   const presentes = new Set();
-  for (const s of [...sources.concepts, ...sources.ecarts]) {
+  for (const s of [...sources.concepts, ...sources.ecarts, ...sources.campagnes.flat()]) {
     presentes.add(s.cle);
     const exportee = deja.get(s.cle);
     if (exportee && empreinteDeTraduction(s.traduire()) !== empreinteDeTraduction(exportee)) reecritures.push(s);
   }
   for (const [cle, x] of deja) if (!presentes.has(cle)) reecritures.push({ cle, e: { n: x.source.numero }, absente: true, format: x.source.format });
   if (reecritures.length > 0) {
-    return refus(reecritures.map((s) => (s.cle.startsWith(FORMAT_ECARTS)
-      ? `${ECARTS} réécrit : la ligne ${s.e.n} a changé depuis son export, ou n'est plus décidée : rien n'est exporté ; rétablis-la telle qu'elle a été exportée, une décision nouvelle s'inscrit sur une ligne nouvelle`
-      : `historique de ${CONCEPTS} réécrit, ou export lancé depuis une autre branche que celle de l'intégration : l'événement ${s.e.n} n'est plus celui qui a été exporté : rien n'est exporté`)));
+    return refus([...new Set(reecritures.map((s) => {
+      if (estDeCampagne(s.cle)) {
+        return s.absente
+          ? 'une campagne exportée n\'est plus close au dernier commit, ou a disparu : rien n\'est exporté ; une campagne exportée ne change plus'
+          : `${CAMPAGNES}/${s.e.campagne} réécrite depuis son export : rien n'est exporté ; une campagne exportée ne change plus`;
+      }
+      return s.cle.startsWith(FORMAT_ECARTS)
+        ? `${ECARTS} réécrit : la ligne ${s.e.n} a changé depuis son export, ou n'est plus décidée : rien n'est exporté ; rétablis-la telle qu'elle a été exportée, une décision nouvelle s'inscrit sur une ligne nouvelle`
+        : `historique de ${CONCEPTS} réécrit, ou export lancé depuis une autre branche que celle de l'intégration : l'événement ${s.e.n} n'est plus celui qui a été exporté : rien n'est exporté`;
+    }))]);
   }
 
-  // Fusion des deux registres par date, sans changer l'ordre d'un même registre ; à date égale, les concepts d'abord.
-  const files = [sources.concepts.filter((s) => !deja.has(s.cle)), sources.ecarts.filter((s) => !deja.has(s.cle))];
-  const positions = [0, 0];
+  // Fusion par date des registres et des campagnes, sans changer l'ordre d'une même source ; à date égale, les
+  // concepts d'abord, puis les écarts, puis les campagnes, dans l'ordre de leurs noms.
+  const files = [sources.concepts, sources.ecarts, ...sources.campagnes].map((f) => f.filter((s) => !deja.has(s.cle)));
+  const positions = files.map(() => 0);
   const ordre = [];
   for (;;) {
     let k = -1;
@@ -558,7 +706,8 @@ export function exporter({ projet = '.', sel, version = versionDuSysteme(), depo
     const enveloppe = { schema: SCHEMA, numero, systeme: { nom: SYSTEME, version }, instance, ...partielle, date, precedent };
     const ecarts = controlerEnveloppe(enveloppe, { depart });
     if (ecarts.length > 0) {
-      erreurs.push(...ecarts.map((x) => `${s.cle.startsWith(FORMAT_ECARTS) ? `${ECARTS}, ligne` : `${CONCEPTS}, événement`} ${s.e.n} : ${x}`));
+      const ou = estDeCampagne(s.cle) ? `${CAMPAGNES}/${s.e.campagne}, enregistrement` : s.cle.startsWith(FORMAT_ECARTS) ? `${ECARTS}, ligne` : `${CONCEPTS}, événement`;
+      erreurs.push(...ecarts.map((x) => `${ou} ${s.e.n} : ${x}`));
       continue;
     }
     const ligne = ligneDe(enveloppe);
@@ -596,11 +745,16 @@ export function etat(projet = '.') {
     return res;
   };
   let enAttente = null;
+  let campagnesDuProjet = [];
   if (!lu.erreur && (lu.sel || enveloppes.length === 0)) {
-    const exportees = new Set(enveloppes.filter(Boolean).map((x) => cleSource(x.source)));
+    const exportees = new Set(enveloppes.filter(Boolean).map((x) => cleDe(x)));
     const sources = sourcesTraduites(projet, lu.sel ?? '', { depart: conceptsDeDepart(), invariants: invariantsDuDepot(), numeros: new Map() });
-    enAttente = [...sources.concepts, ...sources.ecarts].filter((s) => !exportees.has(s.cle)).length;
-  }
+    enAttente = [...sources.concepts, ...sources.ecarts, ...sources.campagnes.flat()].filter((s) => !exportees.has(s.cle)).length;
+    const exporteesDe = new Map(sources.campagnes.map((f) => [f[0]?.e.campagne, f.every((s) => exportees.has(s.cle))]));
+    campagnesDuProjet = sources.etats.map((c) => ({
+      nom: c.nom, etat: c.etat, ...(c.etat === 'en-cours' ? { evaluees: c.evaluees, paires: c.paires } : {}), ...(c.etat === 'close' ? { exportee: exporteesDe.get(c.nom) ?? false } : {}),
+    }));
+  } else if (!lu.erreur) campagnesDuProjet = campagnesCommitees(projet).map((c) => ({ nom: c.nom, etat: c.etat, ...(c.etat === 'en-cours' ? { evaluees: c.evaluees, paires: c.paires } : {}) }));
   return {
     journal: JOURNAL,
     enveloppes: enveloppes.length,
@@ -609,6 +763,7 @@ export function etat(projet = '.') {
     parOrdreEtNiveau: compter((x) => `${x.ordre} ${x.niveau}`),
     parSujet: compter((x) => x.sujet),
     enAttente,
+    campagnes: campagnesDuProjet,
     verification,
   };
 }
@@ -669,6 +824,8 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
       sortie(`  par ordre et niveau : ${enLigne(e.parOrdreEtNiveau)}`);
       sortie(`  par sujet : ${enLigne(e.parSujet)}`);
       sortie(`en attente d'export : ${e.enAttente ?? 'inconnu, sans le sel de l\'instance'}`);
+      const ETATS = { close: 'close', 'en-cours': 'en cours', 'sans-resultat': 'toutes ses paires évaluées, résultat à écrire', 'non-ratifiee': 'plan non ratifié', fautive: 'fautive, à corriger' };
+      if (e.campagnes.length > 0) sortie(`campagnes : ${e.campagnes.map((c) => `${c.nom} ${ETATS[c.etat]}${c.etat === 'en-cours' ? `, ${c.evaluees} paires évaluées sur ${c.paires}` : ''}${c.etat === 'close' && c.exportee !== undefined ? (c.exportee ? ', exportée' : ', à exporter') : ''}`).join(' ; ')}`);
       for (const v of e.verification) erreur(`ALTÉRÉ  ${v}`);
     }
     return e.verification.length > 0 ? 1 : 0;

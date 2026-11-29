@@ -1,7 +1,8 @@
 // Recette de l'export de l'orchestrateur vers le socle d'observation (orchestrateur-c7e 3.7.0, D12 ; socle-observation
 // 1.2.0, SO1 à SO4), sur un projet d'épreuve dont la recette construit l'historique Git : installation avec le
 // registre de départ, une entrée proposée par un commit de second ordre, des écarts inscrits, une revue qui promeut,
-// propose et retire. Les dates des commits sont fixées : deux projets construits de même donnent le même journal.
+// propose et retire ; depuis 3.10.0, une campagne de mesure close et une en cours. Les dates des commits sont
+// fixées : deux projets construits de même donnent le même journal.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,8 +14,9 @@ import { fileURLToPath } from 'node:url';
 import { assembler, sourcePartagee } from '../../../tools/bundle.mjs';
 import { exporter as exporterGenerateur } from '../../generateur-skill-ticket/outils/observation.mjs';
 import {
-  CHAMPS_ENVELOPPE, JOURNAL, REQUIS_ENVELOPPE, SEL, TETE, conceptsDeDepart, controlerEnveloppe, empreinteSalee, exporter, lireJournal, principal, repertoireGitCommun, sha256, traduireConcept, verifierJournal,
+  CHAMPS_ENVELOPPE, JOURNAL, REQUIS_ENVELOPPE, SEL, TETE, campagnesCommitees, conceptsDeDepart, controlerEnveloppe, empreinteSalee, etat, exporter, lireJournal, lireSel, principal, repertoireGitCommun, sha256, traduireCampagne, traduireConcept, verifierJournal,
 } from '../outils/observation.mjs';
+import { CAMPAGNES, FORMAT_CAMPAGNE, FORMAT_EVALUATION, FORMAT_RESULTAT, empreinteDuPlan, indicateurs, mesurer, milliemes, texteDuResultat } from '../outils/campagne.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const SPEC = join(ICI, '..');
@@ -290,7 +292,8 @@ test('SO1 : une enveloppe au schéma ouvert, hors liste ou incomplète est refus
     [{ ...x, ancre: { nature: 'concept', ref: 'C_PERFORMANCE_001' } }, /ancre\.ref : une empreinte salée, ou l'identifiant d'un concept du registre de départ/],
     [{ ...x, source: { ...x.source, journal: 'a'.repeat(64) } }, /source\.journal : absent/],
     [{ ...x, preuve: { nature: 'commit', ref: 'a'.repeat(64) } }, /preuve : aucune correspondance de l'orchestrateur n'en porte/],
-    [{ ...x, mesure: { nom: 'delai-decision', valeur: 60 } }, /mesure : aucune correspondance de l'orchestrateur n'en porte/],
+    [{ ...x, mesure: { nom: 'delai-decision', valeur: 60 } }, /mesure : aucune correspondance des registres de l'orchestrateur n'en porte/],
+    [{ ...x, ancre: { nature: 'campagne', ref: 'a'.repeat(64) } }, /ancre\.nature « campagne » : seulement pour une enveloppe de campagne/],
     [{ ...x, ordre: 'OC3' }, /aucun système n'émet OC3/],
   ];
   for (const [y, motif] of cas) assert.ok(controlerEnveloppe(y).some((e) => motif.test(e)), `${motif} : ${controlerEnveloppe(y).join(' ; ')}`);
@@ -355,7 +358,7 @@ test('spécification : chaque invariant de D12, et chaque invariant du socle ép
   const module = lire(join(SPEC, 'modules', 'observation', 'SKILL.md'));
   assert.match(module, /^status: active$/m);
   const definis = [...ENTREE.matchAll(/^- \*\*(D12\.INV-\d+)\*\* : /gm)].map((m) => m[1]);
-  assert.deepStrictEqual(definis, ['D12.INV-1', 'D12.INV-2', 'D12.INV-3']);
+  assert.deepStrictEqual(definis, ['D12.INV-1', 'D12.INV-2', 'D12.INV-3', 'D12.INV-4']);
   const partage = MANIFESTE.shared.find((s) => s.from === 'specs/socle-observation/SKILL.md');
   assert.ok(partage, 'le socle d\'observation est inclus');
   assert.ok(MANIFESTE.references.some((r) => r.name === 'socle-observation' && r.version === partage.version), 'et référencé à la même version');
@@ -376,4 +379,200 @@ test('spécification : chaque invariant de D12, et chaque invariant du socle ép
   const champs = [...table.matchAll(/^\| `([a-z]+)` \| (oui|non) \|/gm)].map((m) => ({ champ: m[1], requis: m[2] === 'oui' }));
   assert.deepStrictEqual(champs.map((c) => c.champ), CHAMPS_ENVELOPPE);
   assert.deepStrictEqual(champs.filter((c) => c.requis).map((c) => c.champ), REQUIS_ENVELOPPE);
+});
+
+// ---- D12, depuis 3.10.0 : les campagnes de mesure closes ----
+
+const EVALUATRICE = 'Évaluatrice d\'épreuve';
+const TRAITANT = 'Développeur d\'épreuve';
+const ici = (nom, rel = '') => `${CAMPAGNES}/${nom}${rel}`;
+
+/** Un plan de `n` paires, ratifié le 2026-12-01 et scellé : tickets ABC-1 à ABC-2n, l'impair traité avec la méthode. */
+function planRatifie(nom, n) {
+  const plan = {
+    format: FORMAT_CAMPAGNE, nom, methode: '3.9.0', traitants: [{ nom: TRAITANT }, { modele: 'modele-a' }],
+    paires: Array.from({ length: n }, (_, i) => ({ id: `P${String(i + 1).padStart(2, '0')}`, avec: `ABC-${2 * i + 1}`, sans: `ABC-${2 * i + 2}`, complexite: 'moyenne', criticite: 'haute' })),
+  };
+  return `${JSON.stringify({ ...plan, ratification: { par: TRAITANT, date: '2026-12-01', empreinte: empreinteDuPlan(plan) } }, null, 2)}\n`;
+}
+
+/**
+ * Les évaluations de `n` paires d'une campagne, fichier → texte : la méthode devant en Q, sauf à la paire 10 ; en
+ * R, la base devant aux paires 2 et 4, la méthode à la paire 6, égalité ailleurs, et R non défini sans la méthode à
+ * la paire 3. Les paires impaires évaluées par une personne, les autres par un modèle ; dates du 2 au 4 décembre.
+ */
+function evaluationsDe(nom, n, { premiere = 1 } = {}) {
+  const res = {};
+  for (let i = premiere; i < premiere + n; i++) {
+    const id = `P${String(i).padStart(2, '0')}`;
+    const personne = i % 2 === 1;
+    const qualite = i === 10 ? ['5/10', '9/10'] : ['9/10', '5/10'];
+    const risques = { 3: ['3/5', '0/0'], 2: ['2/5', '4/5'], 4: ['2/5', '4/5'], 6: ['4/5', '2/5'] }[i] ?? ['3/5', '3/5'];
+    [['avec', 2 * i - 1], ['sans', 2 * i]].forEach(([condition, k], c) => {
+      const entete = {
+        format: FORMAT_EVALUATION, campagne: nom, paire: id, ticket: `ABC-${k}`, condition, date: `2026-12-0${2 + (i % 3)}`,
+        evaluateur: personne ? 'evaluateur' : 'observateur-externe', ...(personne ? { nom: EVALUATRICE } : { modele: 'modele-b' }),
+        conventions: qualite[c], 'cas-limites': qualite[c], dependances: risques[c],
+      };
+      res[ici(nom, `/evaluations/ABC-${k}.md`)] = `---\n${Object.entries(entete).map(([cle, v]) => `${cle}: ${v}`).join('\n')}\n---\n\n## Constats\n\n- Le ticket ABC-${k} est revu ligne à ligne par ${personne ? EVALUATRICE : 'modele-b'}.\n`;
+    });
+  }
+  return res;
+}
+
+/** Le résultat que regénère l'outil de la campagne, écrite sur le disque du projet. */
+const resultatDe = (p, nom) => texteDuResultat(mesurer({ projet: p, campagne: nom }));
+
+/** Le projet d'épreuve, puis une campagne close, `essai`, de onze paires, et une en cours, `suite`, de trois sur dix. */
+function projetAvecCampagnes({ resultat = true } = {}) {
+  const p = projet();
+  commit(p, 'Campagne essai : plan ratifié', '2026-12-01 09:00:00', { [ici('essai', '/plan.json')]: planRatifie('essai', 11) });
+  commit(p, 'Campagne essai : évaluations', '2026-12-04 18:00:00', evaluationsDe('essai', 11));
+  if (resultat) commit(p, 'Campagne essai : résultat', '2026-12-05 09:00:00', { [ici('essai', '/resultat.md')]: resultatDe(p, 'essai') });
+  commit(p, 'Campagne suite : plan et premières évaluations', '2026-12-06 09:00:00', {
+    [ici('suite', '/plan.json')]: planRatifie('suite', 10),
+    ...Object.fromEntries(Object.entries(evaluationsDe('suite', 3)).map(([k, v]) => [k, v.replace('campagne: essai', 'campagne: suite')])),
+  });
+  return p;
+}
+
+const deCampagne = (x) => [FORMAT_EVALUATION, FORMAT_RESULTAT].includes(x.source.format);
+
+test('D12 : une campagne close sort d\'un bloc, évaluations puis verdicts, à la version de la méthode évaluée ; une campagne en cours ne laisse rien voir de ses signes', () => {
+  const p = projetAvecCampagnes();
+  const r = exporter({ projet: p, sel: SEL_EPREUVE });
+  assert.deepStrictEqual(r.erreurs, []);
+  const xs = enveloppes(p).filter(deCampagne);
+  const journal = empreinteSalee(SEL_EPREUVE, 'essai');
+  // Vingt-deux tickets, deux indicateurs chacun, sauf R sans la méthode à la paire 3 ; puis les deux verdicts.
+  assert.equal(xs.length, 43 + 2);
+  assert.ok(xs.every((x) => x.source.journal === journal && x.ancre.nature === 'campagne' && x.ancre.ref === journal), 'la campagne essai seule, par l\'empreinte salée de son nom');
+  assert.ok(xs.every((x) => x.systeme.nom === 'orchestrateur-c7e' && x.systeme.version === '3.9.0'), 'à la version de la méthode évaluée');
+  const evaluations = xs.slice(0, 43);
+  const verdicts = xs.slice(43);
+  assert.ok(evaluations.every((x) => x.source.format === FORMAT_EVALUATION && x.type === 'observation' && x.ordre === 'OC2' && x.cible === 'instance'));
+  assert.deepStrictEqual(evaluations.map((x) => `${x.source.numero}${x.motif.slice(-1)}`), Array.from({ length: 22 }, (_, k) => k + 1).flatMap((k) => (k === 6 ? ['6q'] : [`${k}q`, `${k}r`])), 'dans l\'ordre du plan, Q avant R, sans l\'indicateur non défini');
+  for (const x of evaluations) {
+    const k = x.source.numero;
+    const i = Math.ceil(k / 2);
+    assert.equal(x.nature, k % 2 === 1 ? 'avec' : 'sans');
+    assert.deepStrictEqual([x.sujet, x.niveau], i % 2 === 1 ? ['evaluateur', 'humain'] : ['observateur-externe', 'N3'], `ticket ${k}`);
+  }
+  const lu = mesurer({ projet: p, campagne: 'essai' });
+  const parTicket = (k) => {
+    const texte = readFileSync(join(p, ...ici('essai', `/evaluations/ABC-${k}.md`).split('/')), 'utf8');
+    const comptes = (cle) => /(\d+)\/(\d+)/.exec(new RegExp(`^${cle}: (.+)$`, 'm').exec(texte)[1]).slice(1).map(Number);
+    const [cn, cd] = comptes('conventions');
+    const [ln, ld] = comptes('cas-limites');
+    const [dn, dd] = comptes('dependances');
+    return indicateurs({ comptes: { conventions: { n: cn, d: cd }, 'cas-limites': { n: ln, d: ld }, dependances: { n: dn, d: dd } } });
+  };
+  for (const x of evaluations) assert.deepStrictEqual(x.mesure, { nom: 'milliemes', valeur: milliemes(parTicket(x.source.numero)[x.motif === 'valeur-q' ? 'Q' : 'R']) }, `ticket ${x.source.numero}, ${x.motif}`);
+  assert.deepStrictEqual(verdicts.map((x) => [x.source.format, x.source.numero, x.motif, x.nature, x.sujet, x.niveau, x.cible, x.mesure.valeur]), [
+    [FORMAT_RESULTAT, 1, 'valeur-q', lu.indicateurs.Q.verdict, 'agent:orchestrateur-c7e', 'N2', 'specification', lu.indicateurs.Q.evaluees],
+    [FORMAT_RESULTAT, 2, 'valeur-r', lu.indicateurs.R.verdict, 'agent:orchestrateur-c7e', 'N2', 'specification', lu.indicateurs.R.evaluees],
+  ]);
+  assert.deepStrictEqual([lu.indicateurs.Q.verdict, lu.indicateurs.R.verdict], ['observe', 'non-observe'], 'la campagne d\'épreuve conclut sur les deux natures utiles');
+  assert.ok(verdicts.every((x) => x.date === '2026-12-04T00:00:00Z'), 'datés de la dernière évaluation');
+  // Avant toute borne par la ligne précédente : la dernière évaluation, pas la première ni celle de la dernière paire.
+  const close = campagnesCommitees(p).find((c) => c.nom === 'essai');
+  assert.deepStrictEqual(traduireCampagne(close, { sel: SEL_EPREUVE }).slice(-2).map((x) => x.date), ['2026-12-04T00:00:00Z', '2026-12-04T00:00:00Z']);
+  // Rien de la campagne en cours : ni évaluation, ni signe ; l'état la dit en cours.
+  assert.ok(!enveloppes(p).some((x) => x.source.journal === empreinteSalee(SEL_EPREUVE, 'suite')));
+  // Sans le sel dans ce clone, l'état dit chaque campagne, sans savoir laquelle est exportée.
+  assert.deepStrictEqual(etat(p).campagnes, [{ nom: 'essai', etat: 'close' }, { nom: 'suite', etat: 'en-cours', evaluees: 3, paires: 10 }]);
+  const e = lancer('etat', '--projet', p);
+  assert.equal(e.code, 0, e.erreur);
+  assert.match(e.sortie, /^campagnes : essai close ; suite en cours, 3 paires évaluées sur 10$/m);
+  assert.deepStrictEqual(verifierJournal(p, { sel: SEL_EPREUVE }), []);
+});
+
+test('D12 : une campagne sort une fois close, son résultat écrit et commité ; l\'état dit celles en cours et celles exportées', () => {
+  const p = projetAvecCampagnes({ resultat: false });
+  const r1 = exporter({ projet: p, sel: SEL_EPREUVE });
+  assert.deepStrictEqual(r1.erreurs, []);
+  assert.ok(!enveloppes(p).some(deCampagne), 'toutes ses paires évaluées, mais sans résultat : la campagne attend');
+  const lu = lireSel(p);
+  assert.equal(lu.sel, null, 'le sel d\'épreuve est passé en option');
+  commit(p, 'Campagne essai : résultat', '2026-12-07 09:00:00', { [ici('essai', '/resultat.md')]: resultatDe(p, 'essai') });
+  const r2 = exporter({ projet: p, sel: SEL_EPREUVE });
+  assert.deepStrictEqual([r2.erreurs, r2.ajoutees], [[], 45]);
+  const r3 = exporter({ projet: p, sel: SEL_EPREUVE });
+  assert.deepStrictEqual([r3.erreurs, r3.ajoutees], [[], 0], 'une campagne exportée ne sort pas deux fois');
+  // Un plan commité sans sa ratification : la campagne ne sort pas, et n'arrête rien.
+  const brouillon = JSON.parse(planRatifie('brouillon', 10));
+  delete brouillon.ratification;
+  commit(p, 'Campagne brouillon : plan à ratifier', '2026-12-08 09:00:00', { [ici('brouillon', '/plan.json')]: `${JSON.stringify(brouillon, null, 2)}\n` });
+  const r4 = exporter({ projet: p, sel: SEL_EPREUVE });
+  assert.deepStrictEqual([r4.erreurs, r4.ajoutees], [[], 0], 'un plan non ratifié attend');
+  // L'état, avec le sel du clone : la campagne close exportée, celle en cours avec son avancement, le plan à ratifier.
+  const commun = repertoireGitCommun(p);
+  mkdirSync(join(commun, 'agent2prompt'), { recursive: true });
+  writeFileSync(join(commun, SEL), `${SEL_EPREUVE}\n`);
+  assert.deepStrictEqual(etat(p).campagnes, [{ nom: 'brouillon', etat: 'non-ratifiee' }, { nom: 'essai', etat: 'close', exportee: true }, { nom: 'suite', etat: 'en-cours', evaluees: 3, paires: 10 }]);
+  const e = lancer('etat', '--projet', p);
+  assert.match(e.sortie, /^campagnes : brouillon plan non ratifié ; essai close, exportée ; suite en cours, 3 paires évaluées sur 10$/m);
+  assert.match(e.sortie, /^en attente d'export : 0$/m);
+});
+
+test('D12 : rien d\'une campagne ne sort en clair, ni clé de ticket, ni paire, ni nom ou modèle d\'évaluateur, ni nom de campagne', () => {
+  const p = projetAvecCampagnes();
+  assert.deepStrictEqual(exporter({ projet: p, sel: SEL_EPREUVE }).erreurs, []);
+  const texte = texteDe(p, JOURNAL);
+  for (const motif of [/ABC-\d/, /"P\d\d"/, /Évaluatrice/, /modele-[ab]/, /essai|suite/, /Développeur/, /revu ligne à ligne/, /moyenne|haute/]) assert.doesNotMatch(texte, motif, `${motif} en clair dans le journal`);
+  for (const x of enveloppes(p).filter(deCampagne)) {
+    assert.deepStrictEqual(controlerEnveloppe(x), []);
+    for (const k of ['invariant', 'decision', 'profondeur', 'preuve']) assert.equal(x[k], undefined, `${k} : aucune enveloppe de campagne n'en porte`);
+  }
+});
+
+test('D12 : une campagne exportée qui change ensuite, ou une campagne fautive, arrêtent l\'export, sans rien écrire', () => {
+  const p = projetAvecCampagnes();
+  assert.deepStrictEqual(exporter({ projet: p, sel: SEL_EPREUVE }).erreurs, []);
+  const complet = texteDe(p, JOURNAL);
+  // Une évaluation réécrite, et le résultat regénéré avec elle : la campagne a changé depuis son export.
+  const chemin = ici('essai', '/evaluations/ABC-1.md');
+  const evaluation = lire(join(p, ...chemin.split('/'))).replace('conventions: 9/10', 'conventions: 8/10');
+  writeFileSync(join(p, ...chemin.split('/')), evaluation);
+  commit(p, 'Campagne essai : évaluation corrigée', '2026-12-08 09:00:00', { [chemin]: evaluation, [ici('essai', '/resultat.md')]: resultatDe(p, 'essai') });
+  const r = exporter({ projet: p, sel: SEL_EPREUVE });
+  assert.ok(r.erreurs.includes('docs/c7e/campagnes/essai réécrite depuis son export : rien n\'est exporté ; une campagne exportée ne change plus'), r.erreurs.join(' ; '));
+  assert.equal(texteDe(p, JOURNAL), complet);
+  // Une campagne fautive, ici une évaluation avant la ratification de son plan : une source illisible.
+  const q = projetAvecCampagnes();
+  const fautive = ici('suite', '/evaluations/ABC-1.md');
+  commit(q, 'Campagne suite : évaluation mal datée', '2026-12-09 09:00:00', { [fautive]: lire(join(q, ...fautive.split('/'))).replace('date: 2026-12-03', 'date: 2026-11-30') });
+  const f = lancer('exporter', '--projet', q);
+  assert.equal(f.code, 1);
+  assert.match(f.erreur, /^REFUS {2}source illisible, docs\/c7e\/campagnes\/suite\/evaluations\/ABC-1\.md : date 2026-11-30 : avant la ratification du plan, le 2026-12-01 : rien n'est exporté$/m);
+  assert.deepStrictEqual([existsSync(join(q, JOURNAL)), existsSync(join(q, '.git', 'agent2prompt', 'sel'))], [false, false]);
+});
+
+test('D12 : une enveloppe de campagne suit la correspondance fermée du socle, section 6.9', () => {
+  const p = projetAvecCampagnes();
+  assert.deepStrictEqual(exporter({ projet: p, sel: SEL_EPREUVE }).erreurs, []);
+  const xs = enveloppes(p).filter(deCampagne);
+  const evaluation = xs.find((x) => x.sujet === 'evaluateur');
+  const verdict = xs.find((x) => x.source.format === FORMAT_RESULTAT);
+  const cas = [
+    [{ ...evaluation, niveau: 'N3' }, /niveau N3 : humain pour le sujet evaluateur/],
+    [{ ...evaluation, sujet: 'developpeur' }, /sujet « developpeur » : evaluateur, une personne, ou observateur-externe, un modèle/],
+    [{ ...evaluation, nature: 'observe' }, /nature « observe » : la condition d'une évaluation, avec ou sans/],
+    [{ ...evaluation, cible: 'specification' }, /cible : instance, pour une évaluation/],
+    [{ ...evaluation, mesure: { nom: 'milliemes', valeur: 1001 } }, /mesure : \{ nom: milliemes, valeur : un entier de 0 à 1000 \}/],
+    [{ ...evaluation, motif: 'valeur-v' }, /motif « valeur-v » : valeur-q ou valeur-r, pour une campagne/],
+    [{ ...evaluation, ancre: { nature: 'campagne', ref: 'b'.repeat(64) } }, /ancre : la campagne/],
+    [{ ...evaluation, invariant: 'orchestrateur-c7e:D7.INV-1' }, /invariant : aucune enveloppe de campagne n'en porte/],
+    [{ ...verdict, niveau: 'N3' }, /sujet et niveau : agent:orchestrateur-c7e, N2, pour un verdict/],
+    [{ ...verdict, nature: 'avec' }, /nature « avec » : un verdict, observe, non-observe, contraire, indecidable/],
+    [{ ...verdict, cible: 'instance' }, /cible : specification, pour un verdict/],
+    [{ ...verdict, source: { ...verdict.source, numero: 3 } }, /source\.numero : 1 pour le verdict de Q, 2 pour celui de R/],
+    [{ ...verdict, type: 'decision' }, /une enveloppe de campagne est une observation, à l'ordre OC2/],
+    [{ ...verdict, mesure: undefined }, /mesure : \{ nom: paires-evaluees, valeur : un entier positif ou nul \}/],
+  ];
+  for (const [y, motif] of cas) assert.ok(controlerEnveloppe(y).some((e) => motif.test(e)), `${motif} : ${controlerEnveloppe(y).join(' ; ')}`);
+  // Deux projets construits de même, avec le même sel, donnent le même journal, octet pour octet.
+  const q = projetAvecCampagnes();
+  assert.deepStrictEqual(exporter({ projet: q, sel: SEL_EPREUVE }).erreurs, []);
+  assert.equal(texteDe(q, JOURNAL), texteDe(p, JOURNAL));
 });

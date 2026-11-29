@@ -32,15 +32,15 @@ La colonne « Repris dans » cite les modules de la spécification qui reprennen
 | [`angular`](#angular-101) | 1.0.1 | 8 | 2 | 30 |
 | [`capture-sprint-jira`](#capture-sprint-jira-122) | 1.2.2 | 9 | 2 | 39 |
 | [`explication-hote-ia`](#explication-hote-ia-110) | 1.1.0 | 10 | 2 | 37 |
-| [`generateur-skill-ticket`](#generateur-skill-ticket-170) | 1.7.0 | 10 | 1 | 36 |
+| [`generateur-skill-ticket`](#generateur-skill-ticket-171) | 1.7.1 | 10 | 1 | 36 |
 | [`java`](#java-111) | 1.1.1 | 7 | 1 | 29 |
-| [`observatoire`](#observatoire-170) | 1.7.0 | 13 | 0 | 24 |
-| [`orchestrateur-c7e`](#orchestrateur-c7e-390) | 3.9.0 | 12 | 1 | 40 |
+| [`observatoire`](#observatoire-180) | 1.8.0 | 14 | 0 | 26 |
+| [`orchestrateur-c7e`](#orchestrateur-c7e-3100) | 3.10.0 | 12 | 1 | 41 |
 | [`scenario-playwright`](#scenario-playwright-168) | 1.6.8 | 17 | 5 | 76 |
 | [`skill4appli`](#skill4appli-111) | 1.1.1 | 9 | 3 | 34 |
 | [`socle-acceptable`](#socle-acceptable-120) | 1.2.0 | 8 | 0 | 14 |
 | [`socle-back-front`](#socle-back-front-110) | 1.1.0 | 7 | 0 | 21 |
-| [`socle-observation`](#socle-observation-150) | 1.5.0 | 4 | 0 | 7 |
+| [`socle-observation`](#socle-observation-160) | 1.6.0 | 4 | 0 | 7 |
 | [`sonarqube`](#sonarqube-110) | 1.1.0 | 8 | 2 | 34 |
 | [`tension-dashboard-gitlab-agent`](#tension-dashboard-gitlab-agent-220) | 2.2.0 | 7 | 3 | 17 |
 
@@ -1044,7 +1044,7 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D12.INV-4** | hors du dossier du skill, rien ne s'écrit sans la demande du développeur : le sous-agent et les commandes s'installent par une commande qu'il lance ou qu'il approuve, une commande de retrait les supprime, et, avec `gemini skills uninstall`, rien ne reste. | `agent`, `diffusion` |
 | **D12.INV-5** | le dépôt où le skill est maintenu se nomme comme son origine et le lieu de sa vérification, jamais comme une étape ; le contrat de version, les règles et la recette du skill sont écrits dans le skill. | `recette`, `diffusion` |
 
-## generateur-skill-ticket 1.7.0
+## generateur-skill-ticket 1.7.1
 
 Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tickets, produit pour chaque nœud un skill assemblé depuis le référentiel des méso-contrats, l'installe et le lance dans Gemini CLI ; chaque skill s'observe dans un champ partagé, et chaque niveau voit le ticket augmenté ; l'observateur d'ordre 3 peut juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt. Point d'entrée : [`specs/generateur-skill-ticket/SKILL.md`](specs/generateur-skill-ticket/SKILL.md).
 
@@ -1210,7 +1210,7 @@ Expert Java 21, Spring Boot 3.5 et PostgreSQL : produire et relire du code confo
 
 Dimension réservée : aucun invariant en vigueur dans cette version.
 
-## observatoire 1.7.0
+## observatoire 1.8.0
 
 Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux d'enveloppes des projets selon le socle d'observation, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte entre instances, entre systèmes par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle les examens indépendants qui précèdent leur ratification, et suit l'effet des propositions ratifiées ; compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG ; premier et troisième couplages du troisième ordre, deuxième ouvert, le dépôt observé, il propose et n'applique jamais. Point d'entrée : [`specs/observatoire/SKILL.md`](specs/observatoire/SKILL.md).
 
@@ -1240,13 +1240,14 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D4.INV-1** | une proposition suit le format `observatoire.proposition/1` : son en-tête ne porte que des valeurs minimisées, système, versions, sorte, motif, profondeur, nombres d'instances et d'enveloppes, références tronquées et statut, et, pour une proposition par invariant ou par faux refus, l'invariant du dépôt et les systèmes qui l'ont relevé ; aucun texte, chemin, clé ni nom d'une instance n'entre dans le dépôt. | `propositions` |
-| **D4.INV-2** | l'observatoire n'écrit dans le dépôt que des propositions, dans `observatoire/propositions/`, ne modifie ni une spécification ni un projet, ne commite ni ne publie : la pull request et sa ratification restent humaines ; une proposition ouverte ou ratifiée ne se répète pas, et une proposition refusée ne revient qu'avec une instance nouvelle. | `propositions`, `examens` |
+| **D4.INV-2** | l'observatoire n'écrit dans le dépôt que des propositions, dans `observatoire/propositions/`, ne modifie ni une spécification ni un projet, ne commite ni ne publie : la pull request et sa ratification restent humaines ; une proposition ouverte ou ratifiée ne se répète pas, et une proposition refusée ne revient qu'avec une instance nouvelle, une proposition « valeur », qu'avec une campagne nouvelle (D14.INV-1). | `propositions`, `examens` |
 
 ### D5 : Suivi des propositions ratifiées (active)
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D5.INV-1** | l'effet d'une proposition ratifiée se mesure par la part de son motif dans les enveloppes du système, avant et après la version qui la porte ; il ne se déclare, observé ou non observé, qu'avec au moins vingt enveloppes de part et d'autre, sinon il est indécidable. | `suivi` |
+| **D5.INV-2** | l'effet d'une proposition « valeur » ratifiée en version V est le premier verdict décisif, au moins dix paires évaluées, de son indicateur, d'une campagne close sur une version de la méthode égale ou postérieure à V, dans l'ordre des dates des verdicts, puis des instances : observé s'il l'est, non observé s'il est non observé ou contraire ; tant qu'aucun verdict ne l'est, l'effet est indécidable. | `suivi`, `campagnes` |
 
 ### D6 : Confrontation entre systèmes (active)
 
@@ -1303,7 +1304,13 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 | **D13.INV-2** | seule une fusion par merge commit, de sujet « Merge pull request #N from … », est une pull request ; son délai court de la date du plus ancien de ses commits à celle de sa fusion, et ses reprises sont ses commits au-delà du premier ; une pull request de branche `docs/ratification-<n>` est la consignation de la n° n, qui compte pour elle et jamais comme une de plus, et son délai court de la fusion de la n° n à la sienne ; une pull request fusionnée après la dernière consignée, sans consignation, est en attente. | `depot` |
 | **D13.INV-3** | un compte ne se devine pas : les points hors plan d'une pull request se lisent dans sa ligne « Décisions ratifiées » du CHANGELOG, la plus récente, quand elle dit leur nombre, sinon ils restent inconnus, hors des comptes ; les refus de la CI, que l'historique ne garde pas, se déclarent non mesurés ; le dépôt observé ne fait aucun candidat. | `depot` |
 
-## orchestrateur-c7e 3.9.0
+### D14 : Confrontation des campagnes (active)
+
+| Invariant | Énoncé | Repris dans |
+|---|---|---|
+| **D14.INV-1** | une campagne se confronte par les enveloppes de l'orchestrateur ancrées à elle : la version de la méthode évaluée, les tickets évalués, le verdict et les paires évaluées de chaque indicateur ; un verdict non observé ou contraire fait un candidat « valeur », un par indicateur, à l'orchestrateur, dès une instance, sans profondeur ni invariant, et un verdict observé ou indécidable n'en fait pas ; une proposition « valeur » refusée ne revient qu'avec une campagne nouvelle, absente de ses références. | `propositions`, `campagnes` |
+
+## orchestrateur-c7e 3.10.0
 
 Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur, une campagne de mesure de la valeur sur un plan préenregistré, avec un évaluateur indépendant et un verdict par le test du signe ; activé au démarrage de l'IA locale, sur choix du développeur. Point d'entrée : [`specs/orchestrateur-c7e/SKILL.md`](specs/orchestrateur-c7e/SKILL.md).
 
@@ -1358,7 +1365,7 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D7.INV-1** | aucune valeur de la méthode n'est annoncée comme acquise sans une campagne de mesure close (D9) qui l'observe, citée avec sa méthode, ses limites et ses données ; un indicateur non observé, contraire ou indécidable se dit tel, et toute autre valeur annoncée est étiquetée « hypothèse ». | `mesure`, `generateur-skill-ticket` |
+| **D7.INV-1** | aucune valeur de la méthode n'est annoncée comme acquise sans une campagne de mesure close (D9) qui l'observe, citée avec sa méthode, ses limites et ses données ; un indicateur non observé, contraire ou indécidable se dit tel, et toute autre valeur annoncée est étiquetée « hypothèse ». | `mesure`, `generateur-skill-ticket`, `observatoire/campagnes` |
 | **D7.INV-2** | chaque indicateur Q, R, T, C et A se calcule selon sa définition, entre 0 et 1, et les poids ω somment à 1. | `mesure` |
 
 ### D8 : Invariants du projet (active)
@@ -1399,13 +1406,14 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 | **D11.INV-5** | les possibilités du modèle se fondent sur l'analyse de l'application : à l'installation, l'IA propose celles qui s'appliquent, avec leurs repères, celles à retirer et celles qui manquent, rattachées à une couche et à une option ; le développeur seul les écrit dans le référentiel. | `qualification` |
 | **D11.INV-6** | chaque complément se justifie par au moins une possibilité à `oui` que le principal ne porte pas ; les compléments sont en plus petit nombre possible, et la qualification nomme pour chacun les possibilités qui le justifient ; un ticket que le principal porte en entier n'a aucun complément. | `qualification` |
 
-### D12 : Observation partagée : registre des concepts et registre des écarts exportés vers le socle d'observation (active)
+### D12 : Observation partagée : registre des concepts, registre des écarts et campagnes de mesure closes exportés vers le socle d'observation (active)
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D12.INV-1** | l'export lit le registre des concepts, dans son historique Git au premier parent de la branche d'intégration, et le registre des écarts, sans rien modifier, ni registre ni historique ; il n'écrit dans le projet que le journal d'enveloppes de l'orchestrateur, `docs/c7e/observations-orchestrateur-c7e.jsonl`, et sa tête ; chaque événement du registre des concepts et chaque ligne décidée du registre des écarts y devient une enveloppe, selon les correspondances du socle d'observation et les précisions du module `observation` ; l'outil reste dans le clone du dépôt Agent2Prompt : l'IA n'exporte pas d'elle-même, elle donne la commande au développeur, qui la lance. | `observation`, `generateur-skill-ticket` |
+| **D12.INV-1** | l'export lit le registre des concepts, dans son historique Git au premier parent de la branche d'intégration, le registre des écarts et, depuis 3.10.0, les campagnes de mesure, à leur dernier commit, sans rien modifier, ni registre, ni campagne, ni historique ; il n'écrit dans le projet que le journal d'enveloppes de l'orchestrateur, `docs/c7e/observations-orchestrateur-c7e.jsonl`, et sa tête ; chaque événement du registre des concepts, chaque ligne décidée du registre des écarts et, d'une campagne close, chaque indicateur défini d'une évaluation et chaque verdict y devient une enveloppe, selon les correspondances du socle d'observation et les précisions du module `observation` ; l'outil reste dans le clone du dépôt Agent2Prompt : l'IA n'exporte pas d'elle-même, elle donne la commande au développeur, qui la lance. | `observation`, `generateur-skill-ticket` |
 | **D12.INV-2** | l'orchestrateur exporte avec le sel de l'instance, gardé dans le répertoire Git commun du projet et partagé avec les autres systèmes qui y exportent, comme le générateur de skills de ticket : une instance, une identité ; sans ce sel, tout journal d'enveloppes du projet arrête l'export, comme un sel étranger à l'un d'eux, au lieu qu'un nouveau sel change l'identité de l'instance ; le sel n'est jamais versionné, affiché, exporté ni passé en argument. | `observation` |
-| **D12.INV-3** | l'export est incrémental et idempotent : un événement ou une ligne déjà exportés, reconnus par leur format et leur numéro, ne le sont pas une seconde fois, et un export sans nouveauté laisse le journal et sa tête identiques, octet pour octet ; une ligne d'écart ou un historique du registre des concepts réécrits depuis leur export l'arrêtent, sans rien écrire. | `observation`, `generateur-skill-ticket` |
+| **D12.INV-3** | l'export est incrémental et idempotent : un événement ou une ligne déjà exportés, reconnus par leur format et leur numéro, ne le sont pas une seconde fois, et un export sans nouveauté laisse le journal et sa tête identiques, octet pour octet ; une ligne d'écart, un historique du registre des concepts ou une campagne réécrits depuis leur export l'arrêtent, sans rien écrire. | `observation`, `generateur-skill-ticket` |
+| **D12.INV-4** | une campagne de mesure ne s'exporte qu'une fois close, son plan ratifié, chaque ticket évalué et son résultat, celui que regénère `campagne.mjs`, commité : d'un bloc, chaque indicateur défini de chaque évaluation, puis le verdict de chaque indicateur, à la version de la méthode évaluée ; une campagne en cours ne laisse rien voir de ses signes, une campagne fautive arrête l'export, et ni clé de ticket, ni paire, ni nom ou modèle d'évaluateur, ni nom de campagne ne sortent en clair. | `mesure`, `observation` |
 
 ### D13 : Acceptable partagé : actions confrontées au noyau du socle de l'acceptable, refus qui citent leur règle, écriture par les kits (reserved)
 
@@ -1809,7 +1817,7 @@ Socle commun back-front : contrat OpenAPI, erreurs RFC 9457, formats de données
 | **SC7.INV-5** | aucun jeton dans l'URL de connexion ; chaque abonnement vérifie le droit de lecture de la ressource ; origines explicites. Contrôle : test d'abonnement refusé (`ERROR` avec un Problem Details 403) et test de connexion depuis une origine non autorisée. | `orchestrateur-c7e`, `orchestrateur-c7e/referentiel` |
 | **SC7.INV-6** | toute mise à jour reçue en temps réel est annoncée par une région `aria-live="polite"`, sans déplacer le focus. Contrôle : test de composant et revue RGAA (critère 7.5). | `orchestrateur-c7e/referentiel` |
 
-## socle-observation 1.5.0
+## socle-observation 1.6.0
 
 Socle d'observation : l'enveloppe commune des observations, propositions, décisions et écarts qu'un système de second ordre du dépôt rend observables aux autres, au sens du troisième ordre (EVOLUTION.md, section 10) ; schéma fermé, journal en ajout seul et chaîné, minimisation, correspondances avec les formats existants. Point d'entrée : [`specs/socle-observation/SKILL.md`](specs/socle-observation/SKILL.md).
 

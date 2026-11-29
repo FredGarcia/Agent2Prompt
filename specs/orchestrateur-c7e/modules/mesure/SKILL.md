@@ -101,7 +101,7 @@ node <dépôt>/specs/orchestrateur-c7e/outils/campagne.mjs mesurer --campagne <n
 
 - Une valeur ne s'annonce acquise que pour un indicateur qu'une campagne close observe, citée avec sa méthode, ses limites et ses données ; un indicateur non observé, contraire ou indécidable se dit tel, et toute autre valeur annoncée reste une hypothèse (D7.INV-1, scénario R9).
 - Le résultat éclaire les promotions et les retraits du registre des concepts, que le développeur décide par une revue documentée (D6.INV-2) ; rien ne change de lui-même.
-- L'export du verdict vers le socle d'observation, et la proposition que l'observatoire en tirera à la version suivante de la méthode, sont la suite du jalon J4 complet du dépôt Agent2Prompt, J4b.
+- Depuis 3.10.0, une campagne close, son résultat commité, s'exporte vers le socle d'observation, d'un bloc, ses évaluations puis ses verdicts, sans clé de ticket ni nom d'évaluateur (module `observation`, D12.INV-4) ; une campagne en cours ne laisse rien voir de ses signes. L'observatoire du dépôt en tire une proposition « valeur » par indicateur sans effet observé, que la ratification décide, et une campagne sur une version qui la porte en dit l'effet.
 
 ## 6. Limites
 

@@ -1,12 +1,12 @@
 ---
 name: socle-observation
 description: Socle d'observation partagé. Il fixe l'enveloppe commune des observations, propositions, décisions et écarts qu'un système de second ordre du dépôt rend observables aux autres, au sens du troisième ordre (EVOLUTION.md, section 10) : schéma fermé, journal en ajout seul et chaîné, minimisation, correspondances avec les formats existants. À lire avant d'exporter les observations d'un système vers le milieu commun.
-version: 1.5.0
+version: 1.6.0
 ---
 
-# Socle d'observation, version 1.5.0
+# Socle d'observation, version 1.6.0
 
-Ce socle est le milieu commun du premier couplage du troisième ordre, entre systèmes (`EVOLUTION.md`, section 10.3) : chaque système de second ordre du dépôt y rend observables ses observations, ses propositions, ses décisions et ses écarts, dans une même enveloppe, sans changer ses propres formats. Un système dont la dimension d'export est active l'inclut à l'identique, à une version épinglée ; un système dont l'export est encore réservé le référence. En 1.5.0, `generateur-skill-ticket` et `orchestrateur-c7e` l'incluent et exportent leurs observations ; `observatoire` l'inclut, relève les journaux d'enveloppes de tous les systèmes, et exporte pour le binôme Agent2Dev et Agent2Test, dont le code se construit hors du dépôt, les refus, les kits, les décisions aux points de validation et les révisions de la constitution de leurs livrables. Un système ne redéfinit jamais une règle du socle : il peut seulement la préciser pour ses propres formats.
+Ce socle est le milieu commun du premier couplage du troisième ordre, entre systèmes (`EVOLUTION.md`, section 10.3) : chaque système de second ordre du dépôt y rend observables ses observations, ses propositions, ses décisions et ses écarts, dans une même enveloppe, sans changer ses propres formats. Un système dont la dimension d'export est active l'inclut à l'identique, à une version épinglée ; un système dont l'export est encore réservé le référence. En 1.6.0, `generateur-skill-ticket` et `orchestrateur-c7e` l'incluent et exportent leurs observations, l'orchestrateur aussi ses campagnes de mesure closes ; `observatoire` l'inclut, relève les journaux d'enveloppes de tous les systèmes, et exporte pour le binôme Agent2Dev et Agent2Test, dont le code se construit hors du dépôt, les refus, les kits, les décisions aux points de validation et les révisions de la constitution de leurs livrables. Un système ne redéfinit jamais une règle du socle : il peut seulement la préciser pour ses propres formats.
 
 Les identifiants du socle commencent par `SO` (`SO3.INV-1`), pour ne jamais se confondre avec ceux d'une spécification, qui commencent par `D`, ni avec ceux du socle back-front, qui commencent par `SC`, ni avec ceux du socle de l'acceptable, qui commencent par `SA`.
 
@@ -18,7 +18,7 @@ Les invariants du socle sont en vigueur dans un système dès que sa dimension d
 flowchart LR
   subgraph INSTANCE["Instance : un projet, sur le poste"]
     GEN["générateur de skills de ticket<br/>champ, relevé, registre d'apprentissage"]
-    C7E["orchestrateur C7E<br/>registre des concepts, registre des écarts"]
+    C7E["orchestrateur C7E<br/>registre des concepts, registre des écarts,<br/>campagnes de mesure closes"]
     BIN["binôme Agent2Dev et Agent2Test<br/>rubriques acceptable, kits et points des livrables"]
     SEL["sel de l'instance<br/>jamais exporté"]
     EXP["export selon SO4<br/>un outil par système ; celui de l'observatoire pour le binôme"]
@@ -37,7 +37,7 @@ Les formats sources restent ce qu'ils sont, là où ils sont : l'export les trad
 
 ## 2. Registre des dimensions du socle
 
-| ID | Dimension | Statut 1.5.0 |
+| ID | Dimension | Statut 1.6.0 |
 |---|---|---|
 | SO1 | Enveloppe : schéma fermé, ordres et niveaux | active |
 | SO2 | Chaînage : journal en ajout seul | active |
@@ -83,14 +83,14 @@ Une enveloppe par ligne, au format `socle-observation.enveloppe/1` :
 | `niveau` | oui | `N1`, `N2`, `N3`, `humain` |
 | `type` | oui | `observation`, `proposition`, `decision`, `refus`, `derogation`, `ecart` |
 | `motif` | oui | minuscules et tirets (`possibilite-inconnue`), le même pour un même écart d'une instance à l'autre |
-| `sujet` | oui | un rôle : `developpeur`, `referent`, `testeur`, `agent:<spécification>`, `observateur-N2`, `observateur-N3`, `observateur-externe` |
+| `sujet` | oui | un rôle : `developpeur`, `referent`, `testeur`, `evaluateur`, `agent:<spécification>`, `observateur-N2`, `observateur-N3`, `observateur-externe` |
 | `source` | oui | `{ format, journal, numero }` : le format source ; le journal source, empreinte salée de sa clé, présent pour un format qui tient plusieurs journaux dans une instance, comme le champ d'observation du générateur, un par ticket, absent pour un format à journal unique ; le numéro de l'enregistrement traduit dans ce journal |
 | `precedent` | oui | empreinte de la ligne précédente, `null` pour la première (section 4) |
 | `nature` | non | valeur de la liste fermée du format source : verdict d'une observation, nature d'un retour ou d'un relevé, statut d'un concept |
 | `profondeur` | non | `macro`, `meso-contrats`, `meso-composants`, `micro` |
 | `cible` | non | `instance` (ce qui relève du projet) ou `specification` (ce qui relève d'une spécification du dépôt) |
 | `invariant` | non | identifiant d'un invariant d'une spécification du dépôt, préfixé par son nom (`orchestrateur-c7e:D6.INV-3`, `socle-acceptable:SA2.INV-1`) |
-| `ancre` | non | `{ nature, ref }` ; nature : `noeud`, `critere`, `ca`, `scenario`, `fichier`, `commit`, `contrat`, `option`, `ticket`, `concept`, `kit`, `constitution` |
+| `ancre` | non | `{ nature, ref }` ; nature : `noeud`, `critere`, `ca`, `scenario`, `fichier`, `commit`, `contrat`, `option`, `ticket`, `concept`, `kit`, `constitution`, `campagne` |
 | `preuve` | non | `{ nature, ref }` ; nature : `test`, `commande`, `commit`, `fichier`, `enregistrements`, `rapport`, `champ`, `arbre` |
 | `decision` | non | `{ valeur, vise }` : `retenue`, `refusee` ou `amendee`, et le numéro de l'enveloppe visée : une proposition, ou le refus auquel répond une dérogation ou un faux refus (section 6.5) |
 | `mesure` | non | `{ nom, valeur }` : une mesure que définit une correspondance, son nom en minuscules et tirets, sa valeur un entier positif ou nul, calculé à la source (section 6.7) |
@@ -104,8 +104,8 @@ Chaque enveloppe porte l'ordre cybernétique de la boucle qui l'a produite et le
 | Niveau | Ordre | Exemples |
 |---|---|---|
 | `N1` | `OC1` | verdict conforme ou écart sur le travail ; désaccord entre deux nœuds |
-| `N2`, `N3` | `OC2` | proposition d'adaptation de la méthode ; examen d'une proposition ; mise en veille d'un motif ; examen d'une révision de la constitution, par un observateur extérieur (`N3`) |
-| `humain` | celui de la boucle où la personne intervient | correction ou ratification d'un travail (`OC1`) ; décision sur une proposition de méthode, publication d'une constitution (`OC2`) |
+| `N2`, `N3` | `OC2` | proposition d'adaptation de la méthode ; examen d'une proposition ; mise en veille d'un motif ; examen d'une révision de la constitution, par un observateur extérieur (`N3`) ; verdict d'une campagne de mesure de la méthode (`N2`) et évaluation d'un ticket de la campagne par un modèle (`N3`) |
+| `humain` | celui de la boucle où la personne intervient | correction ou ratification d'un travail (`OC1`) ; décision sur une proposition de méthode, publication d'une constitution, évaluation d'un ticket d'une campagne par une personne (`OC2`) |
 
 L'ordre `OC3` est réservé aux enregistrements de l'écosystème, que tiendra l'observatoire du dépôt : aucun système ne l'émet.
 
@@ -136,7 +136,7 @@ L'ordre `OC3` est réservé aux enregistrements de l'écosystème, que tiendra l
 - **Instance** : `instance` est l'empreinte SHA-256 du sel ; deux systèmes d'une même instance qui partagent son sel la désignent de la même façon.
 - **Références** : toute référence propre à l'instance (clé de ticket, nœud, critère, scénario, chemin, commit, nom) sort sous la forme de son empreinte salée, SHA-256 du sel suivi de `:` et de la référence. Un numéro d'enregistrement d'un journal de l'instance n'en est pas une, et sort tel quel ; une liste de numéros sort sans espace, séparée par des virgules. Seul un identifiant défini par une spécification du dépôt sort en clair : un invariant, un concept du registre de départ de l'orchestrateur, une catégorie de méso-contrat.
 - **Texte** : aucun texte libre ne sort. Résumés, commentaires, constats, raisons, contenus de retour et propositions rédigées restent dans l'instance, où l'enveloppe les retrouve par sa `source`.
-- **Personnes** : le sujet est un rôle ; le nom d'un relecteur, d'un développeur, d'un testeur ou d'un référent reste dans l'instance.
+- **Personnes** : le sujet est un rôle ; le nom d'un relecteur, d'un développeur, d'un testeur, d'un référent ou d'un évaluateur reste dans l'instance, comme le modèle d'un évaluateur ou d'un examinateur.
 - **Mesures** : une mesure n'est qu'un entier, sous un nom que définit une correspondance ; elle ne porte ni texte, ni référence, ni nom, et ne se rapporte jamais à une personne nommée : son sujet reste un rôle.
 
 ### 5.2 Invariants
@@ -277,7 +277,25 @@ L'outil d'export du binôme traduit enfin la rubrique `revisions` (`agent2dev` e
 - Ni le contenu de la constitution, ni sa version, ni les entrées relâchées, ni les preuves, ni le modèle de l'examinateur, ni la réponse à son avis ne sortent : ils restent au grand livre de l'instance.
 - Une révision s'exporte quand elle paraît dans la rubrique ; une révision exportée ne change plus.
 
-### 6.9 Invariants
+### 6.9 Orchestrateur : campagnes de mesure `docs/c7e/campagnes/<nom>/`
+
+La campagne de mesure de l'orchestrateur (`orchestrateur-c7e`, D9) confronte la valeur annoncée de la méthode à la pratique : des paires de tickets comparables, l'un traité avec la méthode, l'autre sans, évalués par un évaluateur indépendant, et un verdict par indicateur, Q la qualité et R la maîtrise des risques, une fois toutes les paires évaluées. Une campagne ne sort qu'une fois close, d'un bloc : ses évaluations, puis ses verdicts ; une campagne en cours ne laisse rien voir de ses signes. Une évaluation donne une enveloppe par indicateur défini pour son ticket, le verdict une par indicateur.
+
+| Enregistrement source | `type` | `ordre`, `niveau` | `nature` | `motif` | `sujet` | `mesure` |
+|---|---|---|---|---|---|---|
+| évaluation d'un ticket, `orchestrateur.evaluation/1`, pour un indicateur défini | `observation` | `OC2` ; `humain` pour une personne, `N3` pour un modèle | la condition : `avec`, `sans` | `valeur-q`, `valeur-r` | `evaluateur` pour une personne, `observateur-externe` pour un modèle | `milliemes`, l'indicateur de 0 à 1000 |
+| verdict d'un indicateur, `orchestrateur.resultat/1` | `observation` | `OC2`, `N2` | `observe`, `non-observe`, `contraire`, `indecidable` | `valeur-q`, `valeur-r` | `agent:orchestrateur-c7e` | `paires-evaluees`, les paires où l'indicateur est défini des deux côtés |
+
+- `systeme` est `orchestrateur-c7e`, à la version de la méthode que porte le plan de la campagne : la version évaluée, comme le binôme exporte à la version de sa source (section 6.5).
+- `source.journal` est l'empreinte salée du nom de la campagne, le même pour ses évaluations et ses verdicts. `source.numero` est, pour une évaluation, le rang de son ticket dans le plan : `2i − 1` pour le ticket traité avec la méthode dans la paire de rang `i`, `2i` pour celui traité sans ; pour un verdict, 1 pour Q et 2 pour R. Les deux enveloppes d'une même évaluation partagent sa source et se distinguent par leur motif.
+- `date` est celle de l'évaluation, à minuit UTC ; celle d'un verdict, la date de la dernière évaluation de la campagne ; bornée par la ligne précédente du journal d'enveloppes, comme partout. Les évaluations sortent dans l'ordre de leur numéro, puis les verdicts, Q avant R.
+- `ancre` est la campagne : `{ "nature": "campagne", "ref": … }`, l'empreinte salée de son nom ; elle relie les évaluations et les verdicts d'une même campagne.
+- `cible` vaut `instance` pour une évaluation, `specification` pour un verdict, qui éprouve la valeur annoncée de la méthode du dépôt. Aucune enveloppe de campagne ne porte d'`invariant`, de `decision`, de `profondeur` ni de `preuve`.
+- Un indicateur que l'évaluation ne définit pas, faute de cas applicable, ne fait pas d'enveloppe ; un verdict sort pour chaque indicateur, `indecidable` sous dix paires évaluées.
+- Ni les clés des tickets, ni les paires, ni la complexité et la criticité, ni le nom ou le modèle d'un évaluateur, ni les comptes de ses cas, ni le texte d'une évaluation, ni la ratification du plan ne sortent : ils restent dans la campagne, que l'enveloppe retrouve par sa `source`.
+- Une campagne exportée ne change plus ; une évaluation ou un résultat réécrits après l'export arrêtent l'export.
+
+### 6.10 Invariants
 
 - **SO4.INV-1** : une correspondance traduit un format source sans le modifier : il garde ses champs, sa version et son emplacement, et chaque enveloppe désigne sans ambiguïté l'enregistrement dont elle provient, par son format, son numéro et, pour un format qui tient plusieurs journaux dans une instance, son journal. Contrôle : test de l'export, qui compare les sources avant et après, sur une instance à deux journaux du même format.
 - **SO4.INV-2** : la même entrée source, avec le même sel d'instance, donne la même enveloppe, octet pour octet. Contrôle : test de l'export rejoué deux fois sur les exemples du système.
@@ -302,3 +320,5 @@ L'outil d'export du binôme traduit enfin la rubrique `revisions` (`agent2dev` e
 **1.4.0** (2026-11-25) : jalon J4 réduit du passage au troisième ordre (`EVOLUTION.md`, section 10), les signaux du deuxième couplage. Champ facultatif `mesure`, `{ nom, valeur }` : une mesure que définit une correspondance, son nom en minuscules et tirets, sa valeur un entier positif ou nul, calculé à la source ; la date d'une enveloppe pouvant être avancée pour garder le journal dans l'ordre du temps, une durée ne se déduit pas des dates. Règle de minimisation des mesures ajoutée, et SO3.INV-1 précisé : une mesure entière est un nombre, comme un numéro ; elle ne porte ni texte, ni référence, ni nom, et son sujet reste un rôle ; rien de la minimisation ne se relâche. Correspondance nouvelle, section 6.7 : la rubrique `points` des livrables d'Agent2Dev ; la présentation d'un point de validation, une observation de nature `presente`, et sa décision, qui la vise, avec la valeur `retenue`, `amendee` ou `refusee` et le délai de décision en secondes, motif `point-` suivi du point ; aucun invariant, `cible` `instance`. Invariants en section 6.8. Décisions ratifiées avant la rédaction : plan du jalon J4 réduit, Z1 à Z5. Archive : `archives/SKILL-v1.3.0.md`.
 
 **1.5.0** (2026-11-26) : jalon J5b du passage au troisième ordre (`EVOLUTION.md`, section 10), la révision dans l'instance. Correspondance nouvelle, section 6.8 : la rubrique `revisions` des livrables d'Agent2Dev et des journaux de tests d'Agent2Test ; l'examen d'une version qui relâche la constitution, une observation `OC2`, `N3`, du sujet nouveau `observateur-externe`, de nature son avis ; chaque publication, une observation `OC2`, `humain`, du référent, de nature son sens, avec la mesure `relachements` ; motif `revision-constitution`, ancre nouvelle de nature `constitution`, `source.journal` l'empreinte salée de `grand-livre` ; ni contenu, ni entrées relâchées, ni preuves, ni modèle, ni réponse ne sortent. Exemples de la section 3.2 complétés. Invariants en section 6.9 ; aucun ne change. Décisions ratifiées avant la rédaction : plan du jalon J5b, V1 à V4. Archive : `archives/SKILL-v1.4.0.md`.
+
+**1.6.0** (2026-11-29) : jalon J4b du passage au troisième ordre (`EVOLUTION.md`, section 10), la boucle du deuxième couplage. Correspondance nouvelle, section 6.9 : les campagnes de mesure de l'orchestrateur, exportées une fois closes, d'un bloc ; une évaluation donne une observation `OC2` par indicateur défini, de nature la condition, motif `valeur-q` ou `valeur-r`, au niveau `humain` sous le sujet nouveau `evaluateur` pour une personne, au niveau `N3` sous `observateur-externe` pour un modèle, avec la mesure `milliemes` ; le verdict d'un indicateur, une observation `OC2`, `N2`, de l'orchestrateur, de nature `observe`, `non-observe`, `contraire` ou `indecidable`, avec la mesure `paires-evaluees` et la `cible` `specification` ; `systeme` à la version de la méthode évaluée, ancre nouvelle de nature `campagne`, `source.journal` l'empreinte salée du nom de la campagne ; ni clé de ticket, ni paire, ni nom ou modèle d'évaluateur ne sortent. Exemples de la section 3.2 complétés. Invariants en section 6.10 ; aucun ne change. Décisions ratifiées avant la rédaction : plan du jalon J4b, B1 à B4. Archive : `archives/SKILL-v1.5.0.md`.

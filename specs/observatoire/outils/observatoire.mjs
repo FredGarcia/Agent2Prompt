@@ -77,11 +77,11 @@ const LISTES = {
   type: ['observation', 'proposition', 'decision', 'refus', 'derogation', 'ecart'],
   profondeur: ['macro', 'meso-contrats', 'meso-composants', 'micro'],
   cible: ['instance', 'specification'],
-  ancre: ['noeud', 'critere', 'ca', 'scenario', 'fichier', 'commit', 'contrat', 'option', 'ticket', 'concept', 'kit', 'constitution'],
+  ancre: ['noeud', 'critere', 'ca', 'scenario', 'fichier', 'commit', 'contrat', 'option', 'ticket', 'concept', 'kit', 'constitution', 'campagne'],
   preuve: ['test', 'commande', 'commit', 'fichier', 'enregistrements', 'rapport', 'champ', 'arbre'],
   decision: ['retenue', 'refusee', 'amendee'],
 };
-const SUJETS = ['developpeur', 'referent', 'testeur', 'observateur-N2', 'observateur-N3', 'observateur-externe'];
+const SUJETS = ['developpeur', 'referent', 'testeur', 'evaluateur', 'observateur-N2', 'observateur-N3', 'observateur-externe'];
 const PREUVES_NUMEROS = ['enregistrements', 'champ'];
 // Niveaux admis avec chaque ordre (socle, section 3.2) : aucun système n'émet OC3, réservé à l'écosystème.
 const NIVEAUX_DE = { OC1: ['N1', 'humain'], OC2: ['N2', 'N3', 'humain'], OC3: [] };
@@ -457,13 +457,14 @@ const viseeDe = (x, index) => (x.decision ? index.get(`${x.systeme.nom}:${x.deci
 const repondAUnRefus = (x, index) => viseeDe(x, index)?.type === 'refus';
 const estSignal = (x) => x.type !== 'decision' && !NATURES_NEUTRES.includes(x.nature) && !MOTIFS_GENERIQUES.includes(x.motif) && x.profondeur !== undefined;
 const cleDe = (systeme, motif, profondeur) => `${systeme}|${motif}|${profondeur ?? ''}`;
-/** Clé d'une proposition : un candidat par invariant ne se confond avec aucun retour ni aucune récurrence. */
-const cleDeProposition = (sorte, systeme, motif, profondeur) => (PAR_REGLE.includes(sorte) ? `${sorte}|${systeme}|${motif}` : cleDe(systeme, motif, profondeur));
+/** Clé d'une proposition : un candidat par invariant, par règle ou par valeur ne se confond avec aucun retour ni aucune récurrence. */
+const cleDeProposition = (sorte, systeme, motif, profondeur) => (PAR_SORTE.includes(sorte) ? `${sorte}|${systeme}|${motif}` : cleDe(systeme, motif, profondeur));
 /** Motif d'un candidat par invariant : `ecart-` suivi de l'invariant, en minuscules et tirets. */
 export const motifDInvariant = (invariant) => `ecart-${invariant.toLowerCase().replace(/[:.]/g, '-')}`;
 /** Motif d'un candidat par faux refus : `faux-refus-` suivi de la règle, en minuscules et tirets. */
 export const motifDeFauxRefus = (invariant) => `faux-refus-${invariant.toLowerCase().replace(/[:.]/g, '-')}`;
 const PAR_REGLE = ['invariant', 'faux-refus']; // sortes de candidat qui portent un invariant et ses systèmes
+const PAR_SORTE = [...PAR_REGLE, 'valeur']; // sortes de candidat reconnues par leur sorte, leur système et leur motif
 /**
  * Un écart se désigne par son instance et son ticket : l'ancre de l'enveloppe quand c'est un ticket, sinon son
  * journal source, qui pour le champ du générateur est le ticket ; à défaut, par sa source. Le même écart,
@@ -640,6 +641,62 @@ function parSignal(parInstance, toutes) {
     .map(({ delais, instances, ...g }) => ({ ...g, delaiMedian: mediane(delais), delaiMax: delais.length > 0 ? Math.max(...delais) : null, instances: instances.size }));
 }
 
+// ---- D14 : confrontation des campagnes ----
+
+export const ORCHESTRATEUR = 'orchestrateur-c7e';
+const FORMAT_EVALUATION = 'orchestrateur.evaluation/1';
+const FORMAT_RESULTAT = 'orchestrateur.resultat/1';
+/** Indicateur de chaque motif d'une campagne : Q, la qualité ; R, la maîtrise des risques (socle, section 6.9). */
+export const INDICATEURS = { 'valeur-q': 'Q', 'valeur-r': 'R' };
+const NOMS_INDICATEURS = { 'valeur-q': 'Q, la qualité', 'valeur-r': 'R, la maîtrise des risques' };
+export const VERDICTS = ['observe', 'non-observe', 'contraire', 'indecidable'];
+/** Verdicts sans effet observé : chacun fait un candidat « valeur » (plan de J4 complet, C4). */
+const SANS_EFFET = ['non-observe', 'contraire'];
+/** Une enveloppe de campagne de l'orchestrateur : une évaluation ou un verdict, ancrés à leur campagne. */
+const deCampagne = (x) => x.systeme.nom === ORCHESTRATEUR && x.ancre?.nature === 'campagne' && x.motif in INDICATEURS && [FORMAT_EVALUATION, FORMAT_RESULTAT].includes(x.source.format);
+const estVerdict = (x) => deCampagne(x) && x.source.format === FORMAT_RESULTAT && VERDICTS.includes(x.nature);
+
+/**
+ * Confrontation des campagnes (D14) : les campagnes de mesure closes de l'orchestrateur, sorties de leur instance
+ * d'un bloc (socle, section 6.9). Pour chaque instance et chaque campagne, désignée par sa référence tronquée : la
+ * version de la méthode évaluée, les tickets évalués, et pour Q et R le verdict et les paires évaluées. Un verdict
+ * non observé ou contraire fait un candidat « valeur », un par indicateur, dès une instance ; un verdict observé ou
+ * indécidable n'en fait pas.
+ */
+function parCampagne(parInstance) {
+  const campagnes = new Map();
+  const groupes = new Map();
+  for (const [instance, xs] of parInstance) {
+    for (const x of xs) {
+      if (!deCampagne(x)) continue;
+      const cle = `${instance}|${x.source.journal}`;
+      const c = campagnes.get(cle) ?? { instance: court(instance), campagne: x.source.journal.slice(0, 8), methode: x.systeme.version, tickets: new Set(), Q: null, R: null };
+      if (x.source.format === FORMAT_EVALUATION) c.tickets.add(x.source.numero);
+      else if (estVerdict(x)) {
+        const paires = x.mesure?.nom === 'paires-evaluees' ? x.mesure.valeur : null;
+        c[INDICATEURS[x.motif]] = { verdict: x.nature, paires };
+        if (SANS_EFFET.includes(x.nature)) {
+          const g = groupes.get(x.motif) ?? { motif: x.motif, instances: new Set(), references: new Set(), versions: new Set(), verdicts: [] };
+          g.instances.add(instance);
+          g.references.add(`${court(instance)}:${x.numero}`);
+          g.versions.add(x.systeme.version);
+          g.verdicts.push({ reference: `${court(instance)}:${x.numero}`, verdict: x.nature, paires, methode: x.systeme.version });
+          groupes.set(x.motif, g);
+        }
+      }
+      campagnes.set(cle, c);
+    }
+  }
+  const rubrique = [...campagnes.values()]
+    .sort((a, b) => parCodePoint(`${a.instance}|${a.campagne}`, `${b.instance}|${b.campagne}`))
+    .map(({ tickets, ...c }) => ({ ...c, evaluations: tickets.size }));
+  const candidats = [...groupes.values()].sort((a, b) => parCodePoint(a.motif, b.motif)).map((g) => ({
+    sorte: 'valeur', systeme: ORCHESTRATEUR, motif: g.motif, versions: [...g.versions].sort(comparerVersions), instances: g.instances.size,
+    enveloppes: g.references.size, references: [...g.references].sort(triReferences), verdicts: g.verdicts.sort((a, b) => triReferences(a.reference, b.reference)),
+  }));
+  return { campagnes: rubrique, candidats };
+}
+
 const REVISION = 'revision-constitution';
 const PAR_SENS = { premiere: 'premieres', neutre: 'neutres', renforcement: 'renforcements', relachement: 'relachements' };
 const PAR_AVIS = { favorable: 'favorables', reserve: 'reserves', defavorable: 'defavorables' };
@@ -682,7 +739,7 @@ function parRevision(parInstance) {
  */
 export function confronter({ magasin = magasinParDefaut(), depot = RACINE } = {}) {
   const r = relever({ magasin });
-  if (r.altere || !magasin) return { erreurs: r.erreurs, avertissements: [], candidats: [], acceptable: [], kits: [], signaux: [], ecartees: 0, instances: 0 };
+  if (r.altere || !magasin) return { erreurs: r.erreurs, avertissements: [], candidats: [], acceptable: [], kits: [], signaux: [], revisions: [], campagnes: [], ecartees: 0, instances: 0 };
   const { parInstance, toutes, ecartees, connus } = chargerMagasin(magasin, depot);
   const groupes = new Map();
   const ajouter = (x, instance, retour, ...refs) => {
@@ -714,7 +771,9 @@ export function confronter({ magasin = magasinParDefaut(), depot = RACINE } = {}
   candidats.push(...parInvariant(parInstance, toutes, depot, connus).sort((a, b) => parCodePoint(a.invariant, b.invariant)));
   const { acceptable, candidats: regles } = parRegle(parInstance, toutes, depot, connus);
   candidats.push(...regles);
-  return { erreurs: r.erreurs, avertissements: r.avertissements, candidats, acceptable, kits: parKit(parInstance), signaux: parSignal(parInstance, toutes), revisions: parRevision(parInstance), ecartees: ecartees.length, instances: parInstance.size };
+  const { campagnes, candidats: valeurs } = parCampagne(parInstance);
+  candidats.push(...valeurs);
+  return { erreurs: r.erreurs, avertissements: r.avertissements, candidats, acceptable, kits: parKit(parInstance), signaux: parSignal(parInstance, toutes), revisions: parRevision(parInstance), campagnes, ecartees: ecartees.length, instances: parInstance.size };
 }
 
 // ---- D3 : état de l'écosystème ----
@@ -780,7 +839,12 @@ export function controlerProposition(texte) {
   if (!chaine(entete.date, JOUR)) erreurs.push(`date « ${entete.date} » : AAAA-MM-JJ`);
   if (!chaine(entete.systeme, NOM)) erreurs.push(`systeme « ${entete.systeme} » : le nom d'une spécification`);
   if (!Array.isArray(entete.versions) || entete.versions.length === 0 || !entete.versions.every((v) => VERSION.test(v))) erreurs.push('versions : une liste de versions x.y.z');
-  if (!['retour', 'recurrence', ...PAR_REGLE].includes(entete.sorte)) erreurs.push(`sorte « ${entete.sorte} » : retour, recurrence, invariant ou faux-refus`);
+  if (!['retour', 'recurrence', ...PAR_SORTE].includes(entete.sorte)) erreurs.push(`sorte « ${entete.sorte} » : retour, recurrence, invariant, faux-refus ou valeur`);
+  if (entete.sorte === 'valeur') {
+    if (entete.systeme !== ORCHESTRATEUR) erreurs.push(`systeme « ${entete.systeme} » : ${ORCHESTRATEUR}, pour une proposition par valeur`);
+    if (!(entete.motif in INDICATEURS)) erreurs.push(`motif « ${entete.motif} » : valeur-q ou valeur-r, l'indicateur sans effet observé`);
+    if (entete.profondeur !== undefined) erreurs.push('profondeur : aucune pour une proposition par valeur');
+  }
   if (!chaine(entete.motif, MOTIF)) erreurs.push(`motif « ${entete.motif} » : minuscules et tirets`);
   if (entete.profondeur !== undefined && !LISTES.profondeur.includes(entete.profondeur)) erreurs.push(`profondeur « ${entete.profondeur} » hors de la liste`);
   for (const k of ['instances', 'enveloppes']) if (!entier(entete[k])) erreurs.push(`${k} : un entier, à partir de 1`);
@@ -839,6 +903,7 @@ function texteDeProposition(c, date) {
     recurrence: () => `le même motif, à la même profondeur, relevé dans ${c.instances} instances`,
     invariant: () => `l'invariant \`${c.invariant}\`, que définit la spécification, cité par des écarts de ${pluriel(c.systemes.length, 'système')}, ${c.systemes.join(', ')}, dans ${pluriel(c.instances, 'instance')}`,
     'faux-refus': () => `la règle \`${c.invariant}\`, que définit la spécification, déclarée infondée par des faux refus de ${pluriel(c.systemes.length, 'système')}, ${c.systemes.join(', ')}, dans ${pluriel(c.instances, 'instance')} : une règle trop large`,
+    valeur: () => `${c.enveloppes > 1 ? `${c.enveloppes} campagnes de mesure closes concluent` : 'une campagne de mesure close conclut'} sans effet observé de la méthode sur ${NOMS_INDICATEURS[c.motif]}, dans ${pluriel(c.instances, 'instance')}, à la version ${c.versions.join(', ')}`,
   };
   const sorte = sortes[c.sorte]();
   return `${entete.join('\n')}
@@ -849,7 +914,7 @@ Proposée par l'observatoire le ${date} : ${sorte}. Elle ne s'applique pas d'ell
 
 ## Ce qui change
 
-À rédiger par le développeur : la règle de \`${c.systeme}\` à changer, et pourquoi. Aucune donnée d'une instance n'y entre ; les références de l'en-tête ne servent qu'à retrouver les enveloppes dans le magasin local.${c.sorte === 'faux-refus' ? ' Une règle de sûreté ne s\'affaiblit jamais, et aucune entrée du noyau du socle de l\'acceptable ne se retire : ce qui change est une précision de la règle, ou de l\'entrée de constitution qui l\'applique, un chemin par un kit, ou rien, si la ratification refuse la proposition.' : ''}
+À rédiger par le développeur : la règle de \`${c.systeme}\` à changer, et pourquoi. Aucune donnée d'une instance n'y entre ; les références de l'en-tête ne servent qu'à retrouver les enveloppes dans le magasin local.${c.sorte === 'valeur' ? ` La valeur annoncée de la méthode reste une hypothèse (\`orchestrateur-c7e:D7.INV-1\`) : ce qui change est la part de la méthode que la campagne n'a pas vue agir, ou rien, si la ratification refuse la proposition. Verdicts : ${c.verdicts.map((v) => `\`${v.reference}\`, ${v.verdict === 'contraire' ? 'effet contraire' : 'effet non observé'}, ${pluriel(v.paires ?? 0, 'paire')} évaluée${(v.paires ?? 0) > 1 ? 's' : ''}, méthode ${v.methode}`).join(' ; ')}.` : ''}${c.sorte === 'faux-refus' ? ' Une règle de sûreté ne s\'affaiblit jamais, et aucune entrée du noyau du socle de l\'acceptable ne se retire : ce qui change est une précision de la règle, ou de l\'entrée de constitution qui l\'applique, un chemin par un kit, ou rien, si la ratification refuse la proposition.' : ''}
 
 ## Statut
 
@@ -877,11 +942,14 @@ export function proposer({ magasin = magasinParDefaut(), depot = RACINE, date = 
     const ouverte = memes.find((p) => p.entete.statut === 'ouverte');
     const ratifiee = memes.find((p) => p.entete.statut === 'ratifiee');
     const refusees = memes.filter((p) => p.entete.statut === 'refusee');
-    const instancesRefusees = new Set(refusees.flatMap((p) => p.entete.references.map((r) => r.split(':')[0])));
-    const nouvelles = new Set(candidat.references.map((r) => r.split(':')[0]).filter((i) => !instancesRefusees.has(i)));
+    // Une refusée revient avec une instance nouvelle ; une proposition par valeur, avec une campagne nouvelle, son
+    // verdict absent des références de la refusée : une instance suffit à la proposer.
+    const parCampagneNouvelle = candidat.sorte === 'valeur';
+    const refuseesDe = new Set(refusees.flatMap((p) => p.entete.references.map((r) => (parCampagneNouvelle ? r : r.split(':')[0]))));
+    const nouvelles = new Set(candidat.references.map((r) => (parCampagneNouvelle ? r : r.split(':')[0])).filter((i) => !refuseesDe.has(i)));
     if (ouverte) ignorees.push({ candidat: nom, raison: `déjà proposée, ouverte : ${ouverte.fichier}` });
     else if (ratifiee) ignorees.push({ candidat: nom, raison: `déjà ratifiée, en ${ratifiee.entete.version} : ${ratifiee.fichier}` });
-    else if (refusees.length > 0 && nouvelles.size === 0) ignorees.push({ candidat: nom, raison: `refusée, sans instance nouvelle : ${refusees.at(-1).fichier}` });
+    else if (refusees.length > 0 && nouvelles.size === 0) ignorees.push({ candidat: nom, raison: `refusée, sans ${parCampagneNouvelle ? 'campagne' : 'instance'} nouvelle : ${refusees.at(-1).fichier}` });
     else {
       const fichier = `${PROPOSITIONS}/${date}-${candidat.systeme}-${candidat.motif}${candidat.profondeur ? `-${candidat.profondeur}` : ''}.md`;
       if (existsSync(join(depot, fichier))) {
@@ -897,6 +965,24 @@ export function proposer({ magasin = magasinParDefaut(), depot = RACINE, date = 
 }
 
 // ---- D5 : suivi ----
+
+/**
+ * Effet d'une proposition par valeur ratifiée en version V (D5.INV-2) : le premier verdict décisif, au moins dix
+ * paires évaluées, de son indicateur, d'une campagne close sur une version de la méthode égale ou postérieure à V,
+ * dans l'ordre des dates de verdict, puis des instances ; observé s'il l'est, non observé s'il est non observé ou
+ * contraire ; indécidable tant qu'aucun ne l'est.
+ */
+function effetDeValeur(parInstance, e) {
+  const decisifs = [...parInstance]
+    .flatMap(([instance, xs]) => xs.filter((x) => estVerdict(x) && x.motif === e.motif && x.nature !== 'indecidable' && comparerVersions(x.systeme.version, e.version) >= 0).map((x) => ({ instance, x })))
+    .sort((a, b) => parCodePoint(a.x.date, b.x.date) || parCodePoint(a.instance, b.instance) || a.x.numero - b.x.numero);
+  const premier = decisifs[0];
+  if (!premier) return { effet: 'indecidable', campagne: null };
+  return {
+    effet: premier.x.nature === 'observe' ? 'observe' : 'non-observe',
+    campagne: { reference: `${court(premier.instance)}:${premier.x.numero}`, verdict: premier.x.nature, paires: premier.x.mesure?.valeur ?? null, methode: premier.x.systeme.version },
+  };
+}
 
 /**
  * Statut de chaque proposition ; pour une ratifiée, part du motif dans les enveloppes du système avant et
@@ -918,6 +1004,7 @@ export function suivre({ magasin = magasinParDefaut(), depot = RACINE } = {}) {
   const suivis = propositions.map(({ fichier, entete: e }) => {
     const base = { fichier, systeme: e.systeme, motif: e.motif, profondeur: e.profondeur ?? null, sorte: e.sorte, ...(e.invariant ? { invariant: e.invariant } : {}), statut: e.statut };
     if (e.statut !== 'ratifiee') return { ...base, effet: null };
+    if (e.sorte === 'valeur') return { ...base, version: e.version, ...effetDeValeur(parInstance, e) };
     const xs = toutes.filter((x) => x.systeme.nom === e.systeme);
     // Pour une proposition par invariant, le motif est celui des écarts qui citent l'invariant, dans les enveloppes
     // de la spécification qui le définit ; pour une règle trop large, celui des faux refus qui la citent : indécidable
@@ -1158,6 +1245,7 @@ const OPTIONS = { inscrire: ['--projet'], relever: [], etat: ['--json'], confron
 /** Une durée en secondes, lisible : secondes, minutes, ou heures à une décimale. */
 const duree = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1).replace('.', ',')} h`);
 const EFFETS = { observe: 'effet observé', 'non-observe': 'effet non observé', indecidable: 'indécidable, moins de vingt enveloppes d\'un côté' };
+const VERDICTS_EN_CLAIR = { observe: 'effet observé', 'non-observe': 'effet non observé', contraire: 'effet contraire', indecidable: 'indécidable' };
 const ECARTS = { 'a-jour': 'à jour', 'en-retard': 'en retard', inconnue: 'version inconnue du dépôt' };
 
 /**
@@ -1244,7 +1332,12 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
       for (const v of r.revisions) {
         sortie(`  ${v.systeme} : ${pluriel(v.publications, 'publication')}, ${pluriel(v.premieres, 'première')}, ${pluriel(v.neutres, 'neutre')}, ${pluriel(v.renforcements, 'renforcement')}, ${pluriel(v.relachements, 'relâchement')} de ${pluriel(v.entreesRelachees, 'entrée')} ; ${pluriel(v.examens, 'examen')} : ${pluriel(v.favorables, 'favorable')}, ${pluriel(v.reserves, 'réservé')}, ${pluriel(v.defavorables, 'défavorable')} ; ${pluriel(v.instances, 'instance')}`);
       }
-      if (r.instances < SEUIL_INSTANCES) sortie(`moins de ${SEUIL_INSTANCES} instances : aucune récurrence ni règle trop large possible ; seuls remontent les retours, et les invariants relevés par deux systèmes`);
+      if (r.campagnes.length > 0) sortie('campagnes de mesure de l\'orchestrateur : un candidat « valeur » par verdict sans effet observé');
+      for (const c of r.campagnes) {
+        const indicateur = (i) => (c[i] ? `${i} ${VERDICTS_EN_CLAIR[c[i].verdict]}${c[i].paires === null ? '' : `, ${pluriel(c[i].paires, 'paire')}`}` : `${i} sans verdict`);
+        sortie(`  ${c.instance}:${c.campagne}, méthode ${c.methode} : ${pluriel(c.evaluations, 'ticket')} évalué${c.evaluations > 1 ? 's' : ''} ; ${indicateur('Q')} ; ${indicateur('R')}`);
+      }
+      if (r.instances < SEUIL_INSTANCES) sortie(`moins de ${SEUIL_INSTANCES} instances : aucune récurrence ni règle trop large possible ; seuls remontent les retours, les invariants relevés par deux systèmes et les valeurs sans effet observé`);
     }
     return rendre(r);
   }
@@ -1277,7 +1370,12 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
     else {
       if (r.suivis.length === 0) sortie('aucune proposition dans le dépôt');
       for (const s of r.suivis) {
-        const mesure = s.effet ? ` : ${EFFETS[s.effet]} (avant ${s.avant.motif}/${s.avant.enveloppes}, après ${s.apres.motif}/${s.apres.enveloppes})` : '';
+        let mesure = '';
+        if (s.effet && s.sorte === 'valeur') {
+          mesure = s.campagne
+            ? ` : ${EFFETS[s.effet]}, premier verdict décisif ${s.campagne.reference}, ${VERDICTS_EN_CLAIR[s.campagne.verdict]}, ${pluriel(s.campagne.paires ?? 0, 'paire')}, méthode ${s.campagne.methode}`
+            : ' : indécidable, aucune campagne close d\'au moins dix paires sur une version qui la porte';
+        } else if (s.effet) mesure = ` : ${EFFETS[s.effet]} (avant ${s.avant.motif}/${s.avant.enveloppes}, après ${s.apres.motif}/${s.apres.enveloppes})`;
         sortie(`${s.statut}${s.version ? ` en ${s.version}` : ''}  ${s.fichier}${mesure}`);
       }
     }
