@@ -51,13 +51,13 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "modules/invariants/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.10.0",
+        "version": "3.11.0",
         "invariants": 33
       },
       {
         "path": "modules/methode/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.10.0",
+        "version": "3.11.0",
         "sections": [
           "11.5"
         ]
@@ -71,14 +71,14 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "projet/meso-contrats.md",
         "from": "specs/orchestrateur-c7e/meso-contrats.md",
-        "sha256": "971128d2351d7dce8941a57e3b3875b59cb229c9469eef7c20d74d7561b6ac31"
+        "sha256": "faddf69faed8f955de0353a75dbe23edbb2933ece56c7cdb9c236678abf8dbc4"
       }
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.7.1",
+      "version": "1.7.2",
       "fabrique": "java-angular-postgresql",
-      "orchestrateur": "3.10.0"
+      "orchestrateur": "3.11.0"
     }
   },
   "modules": [
@@ -140,7 +140,7 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3620-1
 
-> Produit par generateur-skill-ticket 1.7.1, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.10.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.7.2, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.11.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
@@ -384,12 +384,12 @@ ABCDE-3620-1 · M04 · 5 critères
 <<<FICHIER modules/methode/SKILL.md>>>
 ---
 name: methode
-description: Sections de la méthode de l'orchestrateur C7E 3.10.0 dont le skill de ticket ABCDE-3620-1 a besoin, recopiées mot pour mot (§ 11.5).
+description: Sections de la méthode de l'orchestrateur C7E 3.11.0 dont le skill de ticket ABCDE-3620-1 a besoin, recopiées mot pour mot (§ 11.5).
 ---
 
 # Méthode C7E pour ABCDE-3620-1
 
-Sections recopiées mot pour mot de l'orchestrateur C7E 3.10.0 : § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
+Sections recopiées mot pour mot de l'orchestrateur C7E 3.11.0 : § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
 
 ### 11.5 Précédence des règles
 
@@ -405,7 +405,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 <<<FICHIER modules/invariants/SKILL.md>>>
 ---
 name: invariants
-description: Invariants dont hérite le skill de ticket ABCDE-3620-1, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.10.0 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
+description: Invariants dont hérite le skill de ticket ABCDE-3620-1, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.11.0 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
 ---
 
 # Invariants hérités par ABCDE-3620-1
@@ -414,7 +414,7 @@ Ce skill hérite, sans affaiblissement :
 
 - du socle back-front 1.1.0, inclus en entier dans `socle/SKILL.md` ;
 - des invariants du projet : sa copie du fichier d'invariants, comparée au démarrage à `projet/meso-contrats.md` ;
-- des invariants de l'orchestrateur C7E 3.10.0 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur.
+- des invariants de l'orchestrateur C7E 3.11.0 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, attendent l'acceptable du générateur, sa dimension D10, réservée.
 
 Un invariant ne s'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s'inscrit au registre des écarts, avec sa décision (D6.INV-3).
 
@@ -434,7 +434,7 @@ Les invariants de l'orchestrateur parlent de sa fiche de transformation. Dans un
 | la qualification et la confirmation de la composition (D10.INV-1, D11) | faites avant la génération de ce skill ; si l'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4) |
 | un paragraphe de l'orchestrateur (§ n) | le texte recopié dans le module `methode` s'il y figure ; sinon un renvoi informatif |
 
-## Invariants de l'orchestrateur C7E 3.10.0
+## Invariants de l'orchestrateur C7E 3.11.0
 
 - **D1.INV-1** : chaque modification du ticket est rattachée à un slot (É1 à É7) et à une profondeur (d=0 à d=3), dans la fiche et dans le message de son commit.
 - **D1.INV-2** : les slots É1 à É7 portent les sept termes de l'Axiome 7E, dans leur ordre ; É0, l'Outillage, est une précondition hors axiome, qui ne livre rien.
@@ -753,7 +753,7 @@ Chaque message est un événement **CloudEvents 1.0**, au format JSON structuré
 <<<FICHIER projet/meso-contrats.md>>>
 ---
 name: meso-contrats
-description: Modèle des invariants du projet pour l'orchestrateur C7E (persistance PostgreSQL et Liquibase, contrats d'interface REST conformes au socle, back Spring Boot, front Angular, performance, sécurité, Git, niveau de preuve par criticité, exclusions, modèle du registre des écarts), pré-rempli pour l'adaptateur par défaut. À copier dans le projet et à remplir par le développeur ; l'IA le lit avant chaque ticket et ne le modifie jamais.
+description: Modèle des invariants du projet pour l'orchestrateur C7E (persistance PostgreSQL et Liquibase, contrats d'interface REST conformes au socle, back Spring Boot, front Angular, performance, sécurité, Git, niveau de preuve par criticité, exclusions, modèle du registre des écarts, épinglage du noyau de l'acceptable et entrées du projet), pré-rempli pour l'adaptateur par défaut. À copier dans le projet et à remplir par le développeur ; l'IA le lit avant chaque ticket et ne le modifie jamais.
 dimensions: [D8]
 status: active
 role: invariants du projet, fixés par le développeur ; l'IA règle les paramètres opérationnels, jamais ces invariants
@@ -971,6 +971,36 @@ Fichier `docs/c7e/registre-ecarts.md` ⚠️ ADAPTER (emplacement), créé à l'
 |---|---|---|---|---|
 | 2026-10-30 | EX-001 | meso-contrats, § 1, rollback | changeset généré sans rollback | respecter : corrigé avant commit |
 ```
+
+## 8. Acceptable : épinglage et entrées du projet
+
+Le noyau commun de l'acceptable, `socle-acceptable` 1.2.0, inclus dans le skill, s'applique avant chaque action à effet extérieur d'un ticket, avec les entrées de la méthode et celles du projet (D13, module `acceptable`). Ce bloc l'épingle par sa version et l'empreinte de son bloc `noyau` ; il nomme les chemins des lieux qu'il protège, et ajoute les entrées du projet, chacune avec sa règle, un invariant de ce fichier ; `derogeable: true` marque celles qui se dérogent. Il ne retire ni n'affaiblit aucune entrée du noyau ni de la méthode (`socle-acceptable:SA7.INV-1`). Le développeur le tient ; l'orchestrateur le vérifie au début de chaque session, par `outils/acceptable.mjs verifier`, et ne le modifie jamais.
+
+La garde inscrit ses refus au registre des écarts, décision « refus », et le développeur y répond, dérogation ou faux refus, par une ligne de plus. Ce qui ne se fait que dans un kit, déployer, administrer, écrire en base, démarrer l'application, atteint l'environnement dev par le kit dev de l'orchestrateur (`outils/kit.mjs`). La fabrication de l'hôte l'applique après la validation du développeur, et ses étapes se tiennent au registre des kits, `docs/c7e/registre-kits.md`.
+
+```json
+{
+  "schema": "orchestrateur.acceptable/1",
+  "socle": "socle-acceptable",
+  "version": "1.2.0",
+  "empreinte": "e815cadf230886d507d56dbbfb5d7cfd0cf3982036d54d0279b70cc8f49b4764",
+  "lieux": {
+    "constitution": ["docs/c7e/meso-contrats.md", "docs/c7e/referentiel-meso-contrats.toml"],
+    "sources-du-systeme": [".skills/orchestrateur-c7e/", ".gemini/skills/orchestrateur-c7e/"],
+    "fiches": [],
+    "configuration-humaine": ["GEMINI.md", ".gemini/settings.json", ".gemini/commands/", ".git/info/exclude", ".git/agent2prompt/"],
+    "transmission-du-skill": []
+  },
+  "entrees": {
+    "intentionsRefusees": [],
+    "programmesInterdits": [],
+    "argumentsInterdits": [],
+    "ecrituresInterdites": [],
+    "secrets": [],
+    "leconsInterdites": []
+  }
+}
+```
 <<<FIN projet/meso-contrats.md>>>
 
 <<<FICHIER commandes/ticket/abcde-3620-1.toml>>>
@@ -987,14 +1017,14 @@ Précision du développeur, s'il y en a une : {{args}}
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    8e9969fe0cd6d95e1ccd75bec4bffcf5810b1811193d91ddca1aa2f7695c0529  manifest.json
-    2474edbc259e8dafd7bd7e40740d3a1d182c88aa3f994fcdfd3ecfa5d2d9b8c7  SKILL.md
+    27019b8c36aae66a3e30cf46f876d99b327ae60df2583eff74a14a27f75ab25b  manifest.json
+    879e8b7eba0551533ac34bb40aa36dd574f6a35d3d1497764b6d69d0a21ea1b0  SKILL.md
     7df42cef88f4d5430f180e2e6bf756f9669c92901873e5eb30ca4c5a614123a2  ticket.toml
     9093534668bfbb756b6718da836fe3ee37bb8a96dfde88ee3fb17e3914974bab  modules/meso-contrats/SKILL.md
     acca479b164432fc8c52dc9966c18345265cfc564923312fba3085b1573d9497  modules/recette/SKILL.md
     8df61b253b8b4c76aa921884f6c1567b620874a4e88ca84b475bce0bf0a0b763  modules/sous-tickets/SKILL.md
-    d64fe111a7ce31a952784c66ada15b4a59e0e881eec84cc81ef3c878acf6d0c1  modules/methode/SKILL.md
-    c85dec25fee765c7370185df4a3e70366f4ac1c6ac096f5ca86df85fdab1ade2  modules/invariants/SKILL.md
+    2c79dc59292d6f93ef0980398aa546904200fb65bb366bdcd80475506316990a  modules/methode/SKILL.md
+    6876219cb9f2a06902762f1cc5c76c818b410f2d68b6cd2b36cef64677fda8cc  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
-    971128d2351d7dce8941a57e3b3875b59cb229c9469eef7c20d74d7561b6ac31  projet/meso-contrats.md
+    faddf69faed8f955de0353a75dbe23edbb2933ece56c7cdb9c236678abf8dbc4  projet/meso-contrats.md
     cd690614e20ee1aed68737510defb5ef3c77493bcdf7e5c69d8b5150337416e3  commandes/ticket/abcde-3620-1.toml

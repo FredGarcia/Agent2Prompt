@@ -576,3 +576,108 @@ test('D12 : une enveloppe de campagne suit la correspondance fermée du socle, s
   assert.deepStrictEqual(exporter({ projet: q, sel: SEL_EPREUVE }).erreurs, []);
   assert.equal(texteDe(q, JOURNAL), texteDe(p, JOURNAL));
 });
+
+// ---- Refus de la garde, réponses et kits (D13, depuis 3.11.0 ; socle, sections 6.4 et 6.10) ----
+
+const TICKET_ACCEPTABLE = 'ABCDE-3700';
+const REFUS_DOCKER = ['2026-11-30', TICKET_ACCEPTABLE, 'socle-acceptable:SA2.INV-1', 'refus commandes : docker', 'refus'];
+const REFUS_PROJET = ['2026-11-30', TICKET_ACCEPTABLE, 'MC-8.1', 'refus ecriture : migrations', 'refus'];
+const reponse = (n, decision, date = '2026-12-01') => [date, TICKET_ACCEPTABLE, n === 1 ? 'socle-acceptable:SA2.INV-1' : 'MC-8.1', `réponse au refus de la ligne ${n}`, decision];
+const duFormat = (p, format) => lireJournal(p).enveloppes.filter((x) => x.source.format === format);
+/** Un projet installé, dont le registre des écarts porte `lignes`, et, s'il est donné, le registre des kits. */
+function projetAcceptable(lignes, kits = null) {
+  const p = depot();
+  commit(p, 'installer', '2026-11-29 09:00:00', { 'docs/c7e/concepts.json': avecDepart(), 'docs/c7e/registre-ecarts.md': ecarts(...lignes), ...(kits ? { 'docs/c7e/registre-kits.md': kits } : {}) });
+  return p;
+}
+
+test('D12 : un refus de la garde et sa réponse s\'exportent selon la section 6.4 du socle ; le refus sort dès sa ligne, sa réponse plus tard', () => {
+  const p = projetAcceptable([REFUS_DOCKER, REFUS_PROJET]);
+  assert.deepStrictEqual(exporter({ projet: p, sel: SEL_EPREUVE }).erreurs, []);
+  const [docker, projetRefus] = duFormat(p, 'orchestrateur.ecarts/1');
+  const ancre = { nature: 'ticket', ref: empreinteSalee(SEL_EPREUVE, TICKET_ACCEPTABLE) };
+  assert.deepStrictEqual(
+    [docker.type, docker.ordre, docker.niveau, docker.sujet, docker.nature, docker.motif, docker.invariant, docker.cible, docker.ancre, docker.decision],
+    ['refus', 'OC1', 'N1', 'agent:orchestrateur-c7e', 'commandes', 'refus-commandes', 'socle-acceptable:SA2.INV-1', 'specification', ancre, undefined],
+  );
+  assert.deepStrictEqual([projetRefus.type, projetRefus.nature, projetRefus.motif, projetRefus.invariant, projetRefus.cible], ['refus', 'ecriture', 'refus-ecriture', undefined, 'instance'], 'une règle du projet reste dans l\'instance');
+  // Les réponses, commitées plus tard, s'ajoutent et visent l'enveloppe de leur refus.
+  commit(p, 'répondre aux refus', '2026-12-01 09:00:00', { 'docs/c7e/registre-ecarts.md': ecarts(REFUS_DOCKER, REFUS_PROJET, reponse(1, `faux refus déclaré par ${RELECTEUR} : docker ps ne fait que lister`), reponse(2, `dérogation validée par ${RELECTEUR} : base locale d'essai`)) });
+  const r = exporter({ projet: p, sel: SEL_EPREUVE });
+  assert.deepStrictEqual([r.erreurs, r.ajoutees], [[], 2]);
+  const [, , faux, derogation] = duFormat(p, 'orchestrateur.ecarts/1');
+  assert.deepStrictEqual(
+    [faux.type, faux.niveau, faux.sujet, faux.nature, faux.motif, faux.invariant, faux.cible, faux.decision],
+    ['decision', 'humain', 'referent', 'faux-refus', 'refus-commandes', 'socle-acceptable:SA2.INV-1', 'specification', { valeur: 'refusee', vise: docker.numero }],
+  );
+  assert.deepStrictEqual(
+    [derogation.type, derogation.nature, derogation.motif, derogation.invariant, derogation.cible, derogation.decision],
+    ['derogation', 'derogation', 'refus-ecriture', undefined, 'instance', { valeur: 'amendee', vise: projetRefus.numero }],
+  );
+  // Ni l'objet refusé, ni la règle du projet, ni le nom, ni le motif, ni la clé du ticket ne sortent.
+  const texte = lire(join(p, JOURNAL));
+  for (const mot of ['docker', 'migrations', 'MC-8.1', RELECTEUR, 'base locale', TICKET_ACCEPTABLE]) assert.ok(!texte.includes(mot), mot);
+  assert.equal(exporter({ projet: p, sel: SEL_EPREUVE }).ajoutees, 0);
+  // Un refus et sa réponse commités ensemble sortent du même export : la réponse vise l'enveloppe du refus.
+  const q = projetAcceptable([REFUS_DOCKER, reponse(1, `faux refus déclaré par ${RELECTEUR} : lister`)]);
+  assert.deepStrictEqual(exporter({ projet: q, sel: SEL_EPREUVE }).erreurs, []);
+  const [refusQ, reponseQ] = duFormat(q, 'orchestrateur.ecarts/1');
+  assert.deepStrictEqual(reponseQ.decision, { valeur: 'refusee', vise: refusQ.numero });
+});
+
+test('D12 : une réponse qui ne vise pas un refus, une seconde réponse, ou une dérogation à une règle du dépôt rendent la source fautive, et rien n\'est écrit', () => {
+  const cas = [
+    [[REFUS_DOCKER, reponse(5, `faux refus déclaré par ${RELECTEUR} : non`)], /ligne 2 : réponse au refus de la ligne 5, qui n'est pas un refus antérieur/],
+    [[REFUS_DOCKER, reponse(1, `faux refus déclaré par ${RELECTEUR} : un`), reponse(1, `faux refus déclaré par ${RELECTEUR} : deux`)], /ligne 3 : le refus de la ligne 1 a déjà sa réponse/],
+    [[REFUS_DOCKER, reponse(1, `dérogation validée par ${RELECTEUR} : vite`)], /ligne 2 : dérogation au refus de la ligne 1, qui cite socle-acceptable:SA2\.INV-1 : aucune règle du dépôt ne se déroge/],
+    [[REFUS_DOCKER, reponse(1, 'à voir')], /ligne 2 : réponse sans décision/],
+    [[['2026-11-30', TICKET_ACCEPTABLE, 'socle-acceptable:SA2.INV-1', 'docker lancé', 'refus']], /ligne 1 : refus sans garde/],
+  ];
+  for (const [lignes, attendu] of cas) {
+    const p = projetAcceptable(lignes);
+    const r = exporter({ projet: p, sel: SEL_EPREUVE });
+    assert.ok(r.erreurs.some((e) => /^source illisible, docs\/c7e\/registre-ecarts\.md, /.test(e) && attendu.test(e)), `${attendu} parmi ${r.erreurs.join(' ; ')}`);
+    assert.equal(existsSync(join(p, JOURNAL)), false, 'rien n\'est écrit');
+  }
+});
+
+test('D12 : les étapes d\'un kit dev s\'exportent selon la section 6.10 du socle ; une étape hors de son ordre arrête l\'export', () => {
+  const empreinte = sha256('patch du kit');
+  const kit = `docs/demandes/${TICKET_ACCEPTABLE}/kits/dev-001.json`;
+  const registre = (...etapes) => ['# Registre des kits', '', '| Date | Ticket | Kit | Empreinte | Étape | Par |', '|---|---|---|---|---|---|', ...etapes.map(([date, etape, par, e = empreinte]) => `| ${date} | ${TICKET_ACCEPTABLE} | ${kit} | ${e} | ${etape} | ${par} |`), ''].join('\n');
+  const p = projetAcceptable([], registre(['2026-11-30', 'remis', 'orchestrateur'], ['2026-11-30', 'validé', RELECTEUR], ['2026-12-01', 'appliqué', RELECTEUR], ['2026-12-02', 'retour arrière', RELECTEUR]));
+  assert.deepStrictEqual(exporter({ projet: p, sel: SEL_EPREUVE }).erreurs, []);
+  const etapes = duFormat(p, 'orchestrateur.kits/1');
+  const ancre = { nature: 'kit', ref: empreinteSalee(SEL_EPREUVE, empreinte) };
+  assert.deepStrictEqual(etapes.map((x) => [x.type, x.ordre, x.niveau, x.nature, x.motif, x.sujet, x.cible, x.invariant, x.date]), [
+    ['observation', 'OC1', 'N1', 'remis', 'kit-dev', 'agent:orchestrateur-c7e', 'instance', undefined, '2026-11-30T00:00:00Z'],
+    ['decision', 'OC1', 'humain', 'validation', 'kit-dev', 'developpeur', 'instance', undefined, '2026-11-30T00:00:00Z'],
+    ['observation', 'OC1', 'humain', 'applique', 'kit-dev', 'developpeur', 'instance', undefined, '2026-12-01T00:00:00Z'],
+    ['observation', 'OC1', 'humain', 'retour-arriere', 'kit-dev', 'developpeur', 'instance', undefined, '2026-12-02T00:00:00Z'],
+  ]);
+  assert.ok(etapes.every((x) => JSON.stringify(x.ancre) === JSON.stringify(ancre)), 'l\'ancre relie les étapes du kit');
+  assert.deepStrictEqual(etapes[1].decision, { valeur: 'retenue', vise: etapes[0].numero });
+  const texte = lire(join(p, JOURNAL));
+  for (const mot of [TICKET_ACCEPTABLE, empreinte, 'dev-001', RELECTEUR]) assert.ok(!texte.includes(mot), mot);
+  // Une étape exportée ne change plus ; une étape hors de son ordre rend la source fautive, et rien n'est écrit.
+  commit(p, 'réécrire', '2026-12-03 09:00:00', { 'docs/c7e/registre-kits.md': registre(['2026-11-30', 'remis', 'orchestrateur'], ['2026-11-30', 'validé', RELECTEUR], ['2026-12-01', 'échec', RELECTEUR]) });
+  const avant = lire(join(p, JOURNAL));
+  const reecrit = exporter({ projet: p, sel: SEL_EPREUVE });
+  assert.ok(reecrit.erreurs.some((e) => /^docs\/c7e\/registre-kits\.md réécrit : la ligne 3 a changé depuis son export, ou a disparu : rien n'est exporté/.test(e)), reecrit.erreurs.join(' ; '));
+  assert.equal(lire(join(p, JOURNAL)), avant, 'rien n\'est écrit');
+  for (const [etapesFautives, attendu] of [
+    [[['2026-11-30', 'validé', RELECTEUR]], /ligne 1 : validé sans remise du kit/],
+    [[['2026-11-30', 'remis', 'orchestrateur'], ['2026-12-01', 'appliqué', RELECTEUR]], /ligne 2 : appliqué avant la validation du kit/],
+    [[['2026-11-30', 'remis', 'orchestrateur'], ['2026-11-30', 'remis', 'orchestrateur']], /ligne 2 : le kit .* est déjà remis/],
+    [[['2026-11-30', 'livré', 'orchestrateur']], /ligne 1 : étape « livré » : remis, validé, appliqué, échec ou retour arrière/],
+    [[['2026-11-30', 'remis', 'orchestrateur'], ['2026-11-30', 'validé', RELECTEUR, sha256('autre patch')]], /ligne 2 : empreinte du kit .* différente de celle de sa remise/],
+    [[['2026-11-30', 'remis', 'orchestrateur'], ['2026-11-30', 'validé', RELECTEUR], ['2026-12-01', 'échec', RELECTEUR], ['2026-12-02', 'retour arrière', RELECTEUR]], /ligne 4 : retour arrière sans application du kit/],
+    [[['30/11/2026', 'remis', 'orchestrateur']], /ligne 1 : date « 30\/11\/2026 » : AAAA-MM-JJ/],
+    [[['2026-11-30', 'remis', 'orchestrateur', 'abc']], /ligne 1 : empreinte : celle du patch, SHA-256/],
+  ]) {
+    const q = projetAcceptable([], registre(...etapesFautives));
+    const r = exporter({ projet: q, sel: SEL_EPREUVE });
+    assert.ok(r.erreurs.some((e) => attendu.test(e)), `${attendu} parmi ${r.erreurs.join(' ; ')}`);
+    assert.equal(existsSync(join(q, JOURNAL)), false);
+  }
+});

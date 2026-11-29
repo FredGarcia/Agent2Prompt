@@ -1,10 +1,10 @@
 ---
 name: generateur-skill-ticket
 description: Générateur de skills de ticket C7E, qui fait résoudre un ticket par un arbre de skills produits pour lui. Il décompose le ticket en sous-tickets, assemble pour chaque nœud un skill depuis le référentiel des méso-contrats de l'orchestrateur C7E, l'installe et le lance dans Gemini CLI, nœud par nœud ; chaque skill s'observe dans un champ partagé et voit le ticket augmenté, l'observateur d'ordre 3 pouvant juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui s'observe lui-même et propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt. À utiliser depuis un clone du dépôt Agent2Prompt.
-version: 1.7.1
+version: 1.7.2
 ---
 
-# Générateur de skills de ticket C7E, version 1.7.1
+# Générateur de skills de ticket C7E, version 1.7.2
 
 Ce document est le point d'entrée du générateur. Un ticket n'y est plus résolu directement par l'orchestrateur C7E : il l'est par un **arbre de skills de ticket**, un par nœud, produits pour lui sur le même modèle fractal et récursif. Le générateur fait qualifier et décomposer le ticket, vérifie l'arbre, assemble chaque skill depuis les blocs ratifiés du référentiel des méso-contrats, l'installe dans Gemini CLI et le lance ; ensuite, chaque nœud se résout dans sa propre session, par son skill et ses agents. Chaque skill s'observe par rapport aux retours du développeur, ses choix et ses corrections, dans un champ d'observation partagé, et chaque niveau voit le ticket augmenté des observations des autres. L'arbre suit la composition récursive imbriquée (CRI) de la méthode C7E : le ticket et son US au niveau macro, la composition au niveau des méso-contrats, les tâches au niveau des méso-composants, les commits de la branche au niveau micro ; le besoin y descend, les preuves y remontent. Chaque ticket est aussi une recette et un cycle d'apprentissage : le générateur s'observe lui-même, classe ce qu'il apprend par profondeur, et propose ses évolutions au développeur, qui seul les promeut. Ce que les skills et le générateur observent s'exporte enfin, sans texte ni référence en clair, dans l'enveloppe commune du socle d'observation, où d'autres systèmes du dépôt peuvent s'y confronter. Depuis la version 1.5.0, l'observateur d'ordre 3 de l'arbre peut juger sur un autre modèle que celui de la session, quand le développeur nomme les deux à la génération : `champ.mjs` inscrit ce modèle à chacune de ses observations et refuse celle qui retomberait sur la session. Les règles détaillées sont dans `modules/`.
 
@@ -90,7 +90,7 @@ Clause de second ordre : un niveau agit sur la manière d'observer du niveau inf
 
 ## 6. Registre des dimensions
 
-| ID | Dimension | Introduite | Statut 1.7.1 | Dépend de | Module |
+| ID | Dimension | Introduite | Statut 1.7.2 | Dépend de | Module |
 |---|---|---|---|---|---|
 | D1 | Arbre de tickets | 1.0 | active | orchestrateur-c7e | `arbre` |
 | D2 | Assemblage et transmission des skills de ticket | 1.0 | active | D1 | `assemblage` |
@@ -116,11 +116,11 @@ Points d'extension, actifs dès 1.0.0 :
 
 Point d'extension, actif dès 1.2.0 :
 
-- **E4** : export vers le socle d'observation. Depuis 1.3.0, le champ de chaque ticket et le registre d'apprentissage, où chaque relevé est versé à sa clôture, s'exportent dans l'enveloppe `socle-observation.enveloppe/1` du socle `socle-observation` 1.6.0, selon ses correspondances, sans changer leurs formats (D9). Un nouveau format à exporter s'ajoute par une correspondance du socle, dans une version de celui-ci, sans toucher aux formats du générateur ; aucun skill de ticket ne porte l'outil ni le module `observation`.
+- **E4** : export vers le socle d'observation. Depuis 1.3.0, le champ de chaque ticket et le registre d'apprentissage, où chaque relevé est versé à sa clôture, s'exportent dans l'enveloppe `socle-observation.enveloppe/1` du socle `socle-observation` 1.7.0, selon ses correspondances, sans changer leurs formats (D9). Un nouveau format à exporter s'ajoute par une correspondance du socle, dans une version de celui-ci, sans toucher aux formats du générateur ; aucun skill de ticket ne porte l'outil ni le module `observation`.
 
 Point d'extension, actif dès 1.4.0 :
 
-- **E5** : acceptable partagé. Les kits dev, test et démo du skill racine (D4, `skill-ticket.kit/1`) et les actions des skills de ticket se confronteront, avant leur exécution, au noyau du socle `socle-acceptable` 1.2.0, épinglé ; un refus citera sa règle, et l'écriture passera par les kits, avec retour arrière, selon le contrat des kits du socle (SA8) ; le kit démo, que le skill racine produira, rejoindra ce contrat avec l'activation de D10, et scenario-playwright le jouera. En 1.4, rien n'est appliqué : aucun outil du générateur ne lit le socle, et aucun skill de ticket ne porte le module `acceptable` ni le socle ; une demande qui toucherait l'acceptable partagé reçoit la réponse « dimension D10 réservée ».
+- **E5** : acceptable partagé. Les kits dev, test et démo du skill racine (D4, `skill-ticket.kit/1`) et les actions des skills de ticket se confronteront, avant leur exécution, au noyau du socle `socle-acceptable` 1.2.0, épinglé ; un refus citera sa règle, et l'écriture passera par les kits, avec retour arrière, selon le contrat des kits du socle (SA8) ; le kit démo, que le skill racine produira, rejoindra ce contrat avec l'activation de D10, et scenario-playwright le jouera. En 1.4, rien n'est appliqué : aucun outil du générateur ne lit le socle, et aucun skill de ticket ne porte le module `acceptable` ni le socle ; depuis 1.7.2, l'orchestrateur 3.11.0 applique le noyau, sa dimension D13, dont aucun skill de ticket ne recopie les invariants avant l'activation de D10 ; une demande qui toucherait l'acceptable partagé reçoit la réponse « dimension D10 réservée ».
 
 Point d'extension, réservé dès 1.5.0 :
 
@@ -170,7 +170,7 @@ Chaque module donne, pour chacun de ses invariants, les tests qui le prouvent.
 **D2 : assemblage et transmission**
 
 - **D2.INV-1** : un skill de ticket s'assemble depuis les blocs ratifiés du référentiel et les sources du dépôt, copiés puis paramétrés ; le modèle n'écrit que la partie propre au ticket, dans les tickets de l'arbre ; l'assemblage est du code, sans token consommé, et un arbre non conforme ne donne aucun skill.
-- **D2.INV-2** : chaque skill reprend mot pour mot les invariants de l'orchestrateur qui s'appliquent à la résolution d'un ticket, tous sauf ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, et les sections de méthode qu'il déclare, et à l'identique chaque copie dont il hérite, à sa version épinglée, chaque extrait d'une copie à ses sections ; un invariant omis ou affaibli arrête la génération de tout l'arbre ; un skill produit avant 1.6.0 les reprend tous.
+- **D2.INV-2** : chaque skill reprend mot pour mot les invariants de l'orchestrateur qui s'appliquent à la résolution d'un ticket, tous sauf ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, et, tant que D10 est réservée, ceux de son acceptable, sa dimension D13, et les sections de méthode qu'il déclare, et à l'identique chaque copie dont il hérite, à sa version épinglée, chaque extrait d'une copie à ses sections ; un invariant omis ou affaibli arrête la génération de tout l'arbre ; un skill produit avant 1.6.0 les reprend tous.
 - **D2.INV-3** : un skill se relit à l'identique depuis sa transmission, table d'intégrité comprise ; la même entrée redonne les mêmes fichiers, octet pour octet, sans rien tirer au hasard ni dater, quelles que soient les fins de ligne.
 - **D2.INV-4** : chaque skill cite le générateur et sa version, sa fabrique et l'orchestrateur dont il est issu ; le Monteur ne remplace qu'un dossier qui contient déjà un skill de ticket généré.
 
@@ -226,6 +226,8 @@ Chaque module donne, pour chacun de ses invariants, les tests qui le prouvent.
 - **D11.INV-3** : `lancer` ouvre la session d'un nœud sur le modèle de la session que nomme le manifeste de son skill, un nom de modèle, sinon il refuse ; sans modèle nommé, sur les réglages du développeur.
 
 ## 11. Journal de révision
+
+**1.7.2** (2026-11-29) : correctif, jalon J3f du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.8), l'acceptable de l'orchestrateur, première moitié de « l'acceptable partout ». Référence à orchestrateur-c7e 3.11.0, dont la dimension D13, active, applique le noyau du socle de l'acceptable avant chaque action à effet extérieur d'un ticket. Un skill de ticket ne recopie pas les invariants de D13, comme ceux de D9 et D12 : l'acceptable du générateur, sa dimension D10, toujours réservée, les appliquera aux skills de ticket, avec leurs kits (jalon J3g) ; D2.INV-2 et H2 le disent, et le module des invariants d'un skill le rappelle. Socle `socle-observation` 1.7.0, inclus et épinglé, sans rien changer aux correspondances du champ ni du registre d'apprentissage ; E4 et le module `observation` citent la 1.7.0, et E5 l'acceptable de l'orchestrateur. Skills de ticket d'exemple et rapports de contexte régénérés : la copie du fichier d'invariants qu'ils portent, ici le modèle de l'orchestrateur, gagne sa section 8, qu'ils n'appliquent pas avant D10 ; la somme lue par chaque arbre d'exemple passe à 214 548 tokens (ABCDE-3620) et 126 932 (ABCDE-3512), 31 % et 29 % sous le lot 7 ; la commande des sections, qui ne rend pas la section 8, la garde hors de leurs contextes. La mesure du point d'entrée de l'orchestrateur suit son ordre de lecture, qui compte désormais son module `acceptable`. Aucune dimension ajoutée ; l'outil d'export ne change que son commentaire d'en-tête. Archive : `archives/SKILL-v1.7.1.md`.
 
 **1.7.1** (2026-11-29) : correctif, jalon J4b du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.8), la boucle du deuxième couplage. Socle `socle-observation` 1.6.0, inclus et épinglé : la correspondance des campagnes de mesure de l'orchestrateur (section 6.9), le sujet `evaluateur` et l'ancre `campagne` s'y ajoutent, sans rien changer aux correspondances du champ ni du registre d'apprentissage ; E4 et le module `observation` citent la 1.6.0. Référence à orchestrateur-c7e 3.10.0, dont l'export sort les campagnes closes : son § 8, recopié mot pour mot dans les feuilles, le dit d'une phrase, et ses invariants D9 et D12 restent hors des skills de ticket. Skills de ticket d'exemple et rapports de contexte régénérés : la somme lue par chaque arbre d'exemple passe à 214 216 tokens (ABCDE-3620) et 126 766 (ABCDE-3512), 31 % et 30 % sous le lot 7. Aucune dimension ni aucun invariant modifié ; l'outil d'export ne change que son commentaire d'en-tête. Archive : `archives/SKILL-v1.7.0.md`.
 

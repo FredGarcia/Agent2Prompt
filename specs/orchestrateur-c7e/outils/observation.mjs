@@ -1,23 +1,24 @@
 #!/usr/bin/env node
 // Export des registres et des campagnes de l'orchestrateur C7E vers le socle d'observation (orchestrateur-c7e, D12,
-// depuis 3.7.0, les campagnes depuis 3.10.0 ; socle-observation 1.6.0). Il se lance depuis le clone du dépôt
+// depuis 3.7.0, les campagnes depuis 3.10.0, les refus et les kits depuis 3.11.0 ; socle-observation 1.7.0). Il se lance depuis le clone du dépôt
 // Agent2Prompt ; l'IA de l'orchestrateur ne l'exécute pas d'elle-même : elle en donne la commande au développeur.
 //
 // L'export ne lit que ce qui est commité dans le projet, sans rien modifier : le registre des concepts,
 // docs/c7e/concepts.json, dans son historique Git, au premier parent de la branche courante, le registre des
-// écarts, docs/c7e/registre-ecarts.md, et les campagnes de mesure, docs/c7e/campagnes/, à leur dernier commit.
-// Chaque événement du premier, entrée proposée, promotion ou retrait, chaque ligne décidée du second et, d'une
-// campagne close, chaque indicateur défini d'une évaluation et chaque verdict deviennent une enveloppe
-// socle-observation.enveloppe/1, selon les correspondances du socle (sections 6.3, 6.4 et 6.9) et les précisions
+// écarts, docs/c7e/registre-ecarts.md, refus de la garde et réponses compris, le registre des kits,
+// docs/c7e/registre-kits.md, et les campagnes de mesure, docs/c7e/campagnes/, à leur dernier commit.
+// Chaque événement du premier, entrée proposée, promotion ou retrait, chaque ligne décidée du second, chaque étape
+// d'un kit et, d'une campagne close, chaque indicateur défini d'une évaluation et chaque verdict deviennent une
+// enveloppe socle-observation.enveloppe/1, selon les correspondances du socle (sections 6.3, 6.4, 6.9 et 6.10) et les précisions
 // du module observation de l'orchestrateur, ajoutée au journal d'enveloppes de l'orchestrateur,
 // docs/c7e/observations-orchestrateur-c7e.jsonl :
 // en ajout seul, chaque ligne chaînée à l'empreinte de la précédente, la tête docs/c7e/observations-orchestrateur-c7e.tete
 // portant le numéro et l'empreinte de la dernière (SO2). Aucun texte ne sort, et toute référence du projet sort par
 // son empreinte salée (SO3) : le sel de l'instance, partagé avec les autres systèmes qui exportent dans le projet, est
 // gardé dans son répertoire Git commun, <git-common-dir>/agent2prompt/sel ; il n'est jamais versionné, affiché ni
-// exporté. Un enregistrement déjà exporté ne l'est pas deux fois ; une ligne d'écart, un historique ou une campagne
-// réécrits depuis leur export, comme une enveloppe mal formée ou une campagne fautive, arrêtent l'export, sans rien
-// écrire. Une campagne en cours ne sort pas : rien de ses signes avant sa clôture. L'outil ne commite rien.
+// exporté. Un enregistrement déjà exporté ne l'est pas deux fois ; une ligne d'un registre, un historique ou une
+// campagne réécrits depuis leur export, comme une enveloppe mal formée, une campagne fautive, une réponse qui ne vise
+// pas un refus ou une étape de kit hors de son ordre, arrêtent l'export, sans rien écrire. Une campagne en cours ne sort pas : rien de ses signes avant sa clôture. L'outil ne commite rien.
 //
 // Usage :
 //   node <dépôt>/specs/orchestrateur-c7e/outils/observation.mjs exporter [--projet <dossier>]
@@ -40,6 +41,8 @@ export const CONCEPTS = 'docs/c7e/concepts.json';
 export const ECARTS = 'docs/c7e/registre-ecarts.md';
 export const FORMAT_CONCEPTS = 'orchestrateur.concepts/1';
 export const FORMAT_ECARTS = 'orchestrateur.ecarts/1';
+export const KITS = 'docs/c7e/registre-kits.md';
+export const FORMAT_KITS = 'orchestrateur.kits/1';
 export const SEL = 'agent2prompt/sel'; // sous le répertoire Git commun du projet, partagé par les systèmes de l'instance
 export const SYSTEME = 'orchestrateur-c7e';
 export const SECOND_ORDRE = '[É7-C7E]'; // marque d'un commit de second ordre (section 4 de l'orchestrateur)
@@ -74,10 +77,11 @@ const LISTES = {
 const NIVEAUX_DE = { OC1: ['N1', 'humain'], OC2: ['N2', 'N3', 'humain'], OC3: [] };
 // Formats, natures et sujets que produisent les correspondances de l'orchestrateur : registres (socle, sections 6.3
 // et 6.4) et campagnes de mesure (section 6.9, depuis 3.10.0).
-const FORMATS_REGISTRES = [FORMAT_CONCEPTS, FORMAT_ECARTS];
+const FORMATS_REGISTRES = [FORMAT_CONCEPTS, FORMAT_ECARTS, FORMAT_KITS];
 export const FORMATS_CAMPAGNE = [FORMAT_EVALUATION, FORMAT_RESULTAT];
 const FORMATS = [...FORMATS_REGISTRES, ...FORMATS_CAMPAGNE];
-const NATURES = ['proposed', 'experimental', 'validated', 'retire', 'respecter', 'derogation'];
+export const GARDES = ['commandes', 'ecriture', 'perimetre', 'lecons'];
+const NATURES = ['proposed', 'experimental', 'validated', 'retire', 'respecter', 'derogation', ...GARDES, 'faux-refus', 'remis', 'validation', 'applique', 'echec', 'retour-arriere'];
 const SUJETS = [SUJET_AGENT, 'developpeur', 'referent'];
 const MOTIFS_CAMPAGNE = { Q: 'valeur-q', R: 'valeur-r' };
 const CONDITIONS = ['avec', 'sans'];
@@ -89,7 +93,7 @@ const MOTIF = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 const EMPREINTE = /^[0-9a-f]{64}$/;
-const INVARIANT = /^[a-z][a-z0-9-]*:(?:D|SC|SO)\d+\.INV-\d+$/;
+const INVARIANT = /^[a-z][a-z0-9-]*:(?:D|SC|SO|SA)\d+\.INV-\d+$/;
 const ID_CONCEPT = /^C_([A-Z0-9]+(?:_[A-Z0-9]+)*)_(\d{3})$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const NOM = /^[a-z][a-z0-9-]*$/;
@@ -137,7 +141,7 @@ export function invariantsDuDepot(depot = RACINE) {
   for (const nom of existsSync(specs) ? readdirSync(specs) : []) {
     const entree = join(specs, nom, 'SKILL.md');
     if (!existsSync(entree)) continue;
-    for (const [, id] of lire(entree).matchAll(/\*\*((?:D|SC|SO)\d+\.INV-\d+)\*\*/g)) ids.add(`${nom}:${id}`);
+    for (const [, id] of lire(entree).matchAll(/\*\*((?:D|SC|SO|SA)\d+\.INV-\d+)\*\*/g)) ids.add(`${nom}:${id}`);
   }
   return ids;
 }
@@ -394,14 +398,16 @@ export function lignesDesEcarts(texte) {
   }
   return tableau
     .filter((c) => c[1] !== LIGNE_D_EXEMPLE)
-    .map((c, i) => ({ n: i + 1, date: c[0] ?? '', ticket: c[1] ?? '', invariant: c[2] ?? '', decision: c[4] ?? '' }));
+    .map((c, i) => ({ n: i + 1, date: c[0] ?? '', ticket: c[1] ?? '', invariant: c[2] ?? '', ecart: c[3] ?? '', decision: c[4] ?? '' }));
 }
 
-const PREFIXE_PAR_DEFAUT = { D: SYSTEME, SC: 'socle-back-front', SO: 'socle-observation' };
+const PREFIXE_PAR_DEFAUT = { D: SYSTEME, SC: 'socle-back-front', SO: 'socle-observation', SA: 'socle-acceptable' };
+/** Une règle du dépôt, préfixée ou non : celle d'une spécification, du socle back-front, d'observation ou de l'acceptable. */
+export const REGLE_DU_DEPOT = /(?:([a-z][a-z0-9-]*):)?((D|SC|SO|SA)\d+\.INV-\d+)/;
 
 /** Invariant du dépôt que cite une cellule, préfixé par sa spécification ; null pour un invariant du projet. */
 function invariantCite(cellule, invariants) {
-  const m = /(?:([a-z][a-z0-9-]*):)?((D|SC|SO)\d+\.INV-\d+)/.exec(cellule);
+  const m = REGLE_DU_DEPOT.exec(cellule);
   if (!m) return null;
   const id = `${m[1] ?? PREFIXE_PAR_DEFAUT[m[3]]}:${m[2]}`;
   return invariants.has(id) ? id : null;
@@ -414,6 +420,53 @@ const sorteDeDecision = (decision) => {
   if (/^d[ée]rogation\s+valid[ée]e\s+par\s+\S/.test(d)) return 'derogation';
   return null;
 };
+
+// Refus de la garde et réponses d'un humain (D13, depuis 3.11.0 ; socle, section 6.4) : un refus porte la décision
+// « refus » et l'écart « refus <garde> : <objet> » ; une réponse, l'écart « réponse au refus de la ligne <n> » et
+// la décision « dérogation validée par <nom> » ou « faux refus déclaré par <nom> ».
+export const REFUS = /^refus\s+(commandes|ecriture|perimetre|lecons)\s+:\s+\S/;
+export const REPONSE = /^r[ée]ponse\s+au\s+refus\s+de\s+la\s+ligne\s+(\d+)$/i;
+export const estRefus = (l) => /^refus$/i.test(l.decision.trim());
+export const reponseA = (l) => {
+  const m = REPONSE.exec(l.ecart.trim());
+  return m ? Number(m[1]) : null;
+};
+const sorteDeReponse = (decision) => {
+  const d = decision.toLowerCase();
+  if (/^d[ée]rogation\s+valid[ée]e\s+par\s+\S/.test(d)) return 'derogation';
+  if (/^faux\s+refus\s+d[ée]clar[ée]\s+par\s+\S/.test(d)) return 'faux-refus';
+  return null;
+};
+
+/** Enveloppe partielle d'un refus de la garde (socle, section 6.4). */
+export function traduireRefus(l, { sel, invariants }) {
+  const m = REFUS.exec(l.ecart.trim());
+  if (!m) throw new Error('refus sans garde : l\'écart s\'écrit « refus <garde> : <objet> », garde commandes, ecriture, perimetre ou lecons');
+  const garde = m[1];
+  const invariant = invariantCite(l.invariant, invariants);
+  return {
+    date: `${l.date}T00:00:00Z`, source: { format: FORMAT_ECARTS, numero: l.n }, type: 'refus', ordre: 'OC1', niveau: 'N1', sujet: SUJET_AGENT,
+    nature: garde, motif: `refus-${garde}`, cible: invariant ? 'specification' : 'instance', ancre: { nature: 'ticket', ref: empreinteSalee(sel, l.ticket) },
+    ...(invariant ? { invariant } : {}),
+  };
+}
+
+/** Enveloppe partielle de la réponse à un refus, qui vise l'enveloppe de ce refus (socle, section 6.4). */
+export function traduireReponse(l, refusVise, { numeroDuRefus }) {
+  if (!JOUR.test(l.date)) throw new Error(`date « ${l.date} » : AAAA-MM-JJ`);
+  const sorte = sorteDeReponse(l.decision);
+  if (!sorte) throw new Error('réponse sans décision : « dérogation validée par <nom> » ou « faux refus déclaré par <nom> »');
+  if (sorte === 'derogation') {
+    const regle = REGLE_DU_DEPOT.exec(refusVise.invariant);
+    if (regle) throw new Error(`dérogation au refus de la ligne ${refusVise.n}, qui cite ${regle[0]} : aucune règle du dépôt ne se déroge, seule une entrée du projet déclarée dérogeable (orchestrateur-c7e:D13.INV-3)`);
+  }
+  const visee = refusVise.partielle;
+  return {
+    date: `${l.date}T00:00:00Z`, source: { format: FORMAT_ECARTS, numero: l.n }, type: sorte === 'derogation' ? 'derogation' : 'decision', ordre: 'OC1', niveau: 'humain',
+    sujet: 'referent', nature: sorte, motif: visee.motif, cible: visee.cible, ancre: visee.ancre, ...(visee.invariant ? { invariant: visee.invariant } : {}),
+    decision: { valeur: sorte === 'derogation' ? 'amendee' : 'refusee', vise: numeroDuRefus() },
+  };
+}
 
 /** Enveloppe partielle d'une ligne décidée du registre des écarts (socle, section 6.4) ; null si elle attend sa décision. */
 export function traduireEcart(l, { sel, invariants }) {
@@ -430,6 +483,60 @@ export function traduireEcart(l, { sel, invariants }) {
   return sorte === 'respecter'
     ? { ...commun, ordre: 'OC1', niveau: 'N1', type: 'ecart', sujet: SUJET_AGENT }
     : { ...commun, ordre: 'OC1', niveau: 'humain', type: 'derogation', sujet: 'referent' };
+}
+
+// ---- Registre des kits (D13.INV-4, depuis 3.11.0 ; socle, section 6.10) ----
+
+/** Étapes d'un kit, dans l'ordre du registre, et leur nature d'enveloppe. */
+export const ETAPES = { remis: 'remis', 'validé': 'validation', 'appliqué': 'applique', 'échec': 'echec', 'retour arrière': 'retour-arriere' };
+
+/** Lignes du registre des kits, numérotées à partir de 1 : date, ticket, kit, empreinte du patch, étape, par. */
+export function lignesDesKits(texte) {
+  if (texte === null) return [];
+  const cellules = (l) => l.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+  const lignes = texte.split('\n');
+  const iEntete = lignes.findIndex((l) => /^\s*\|\s*Date\s*\|\s*Ticket\s*\|\s*Kit\s*\|/.test(l));
+  if (iEntete === -1) return [];
+  const tableau = [];
+  for (const l of lignes.slice(iEntete + 1)) {
+    if (!l.trim().startsWith('|')) break;
+    if (!/^\|[\s|:-]+\|$/.test(l.trim())) tableau.push(cellules(l));
+  }
+  return tableau.map((c, i) => ({ n: i + 1, date: c[0] ?? '', ticket: c[1] ?? '', kit: c[2] ?? '', empreinte: c[3] ?? '', etape: c[4] ?? '', par: c[5] ?? '' }));
+}
+
+/**
+ * Écarts d'une ligne du registre des kits à l'ordre des étapes d'un même kit : remis, une fois ; validé, après la
+ * remise ; appliqué ou échec, après la validation, une fois ; retour arrière, après une application réussie, une
+ * fois. `etats` garde, par kit, les étapes déjà lues et l'empreinte de son patch.
+ */
+export function ecartDOrdre(l, etats) {
+  if (!Object.hasOwn(ETAPES, l.etape)) return `étape « ${l.etape} » : remis, validé, appliqué, échec ou retour arrière`;
+  if (!JOUR.test(l.date)) return `date « ${l.date} » : AAAA-MM-JJ`;
+  if (!l.ticket || !l.kit) return 'ticket et kit requis';
+  if (!EMPREINTE.test(l.empreinte)) return 'empreinte : celle du patch, SHA-256';
+  const e = etats.get(l.kit);
+  if (l.etape === 'remis') return e ? `le kit ${l.kit} est déjà remis` : null;
+  if (!e) return `${l.etape} sans remise du kit ${l.kit}`;
+  if (e.empreinte !== l.empreinte) return `empreinte du kit ${l.kit} différente de celle de sa remise`;
+  const vu = (x) => e.etapes.includes(x);
+  if (l.etape === 'validé') return vu('validé') ? `le kit ${l.kit} est déjà validé` : null;
+  if (!vu('validé')) return `${l.etape} avant la validation du kit ${l.kit}`;
+  if (l.etape === 'appliqué' || l.etape === 'échec') return vu('appliqué') || vu('échec') ? `l'application du kit ${l.kit} est déjà déclarée` : null;
+  if (!vu('appliqué')) return `retour arrière sans application du kit ${l.kit}`;
+  return vu('retour arrière') ? `le retour arrière du kit ${l.kit} est déjà déclaré` : null;
+}
+
+/** Enveloppe partielle d'une étape d'un kit (socle, section 6.10). */
+export function traduireKit(l, { sel, numeroDeRemise }) {
+  const nature = ETAPES[l.etape];
+  const commun = {
+    date: `${l.date}T00:00:00Z`, source: { format: FORMAT_KITS, numero: l.n }, ordre: 'OC1', nature, motif: 'kit-dev', cible: 'instance',
+    ancre: { nature: 'kit', ref: empreinteSalee(sel, l.empreinte) },
+  };
+  if (nature === 'remis') return { ...commun, type: 'observation', niveau: 'N1', sujet: SUJET_AGENT };
+  if (nature === 'validation') return { ...commun, type: 'decision', niveau: 'humain', sujet: 'developpeur', decision: { valeur: 'retenue', vise: numeroDeRemise() } };
+  return { ...commun, type: 'observation', niveau: 'humain', sujet: 'developpeur' };
 }
 
 // ---- Campagnes de mesure : lues au dernier commit ----
@@ -597,22 +704,54 @@ function sourcesTraduites(projet, sel, { depart, invariants, numeros }) {
     const numeroDeProposition = () => (visee ? numeros.get(visee) ?? null : null);
     concepts.push({ cle, e, traduire: () => traduireConcept(e, { sel, depart, numeroDeProposition }) });
   }
+  // Registre des écarts : écarts décidés, refus de la garde et réponses, qui visent un refus antérieur.
   const ecarts = [];
+  const refusLus = new Map();
   for (const l of lignesDesEcarts(contenuA(projet, 'HEAD', ECARTS))) {
-    let partielle;
     try {
-      partielle = traduireEcart(l, { sel, invariants });
+      const vise = reponseA(l);
+      if (vise !== null) {
+        const r = refusLus.get(vise);
+        if (!r) throw new Error(`réponse au refus de la ligne ${vise}, qui n'est pas un refus antérieur`);
+        if (r.repondu) throw new Error(`le refus de la ligne ${vise} a déjà sa réponse`);
+        const partielle = traduireReponse(l, r, { numeroDuRefus: () => numeros.get(r.cle) ?? null });
+        r.repondu = true;
+        ecarts.push({ cle: cleSource(partielle.source), e: l, traduire: () => ({ ...partielle, decision: { ...partielle.decision, vise: numeros.get(r.cle) ?? null } }) });
+      } else if (estRefus(l)) {
+        if (!JOUR.test(l.date)) throw new Error(`date « ${l.date} » : AAAA-MM-JJ`);
+        if (!l.ticket) throw new Error('ticket absent');
+        const partielle = traduireRefus(l, { sel, invariants });
+        const cle = cleSource(partielle.source);
+        refusLus.set(l.n, { n: l.n, invariant: l.invariant, partielle, cle, repondu: false });
+        ecarts.push({ cle, e: l, traduire: () => partielle });
+      } else {
+        const partielle = traduireEcart(l, { sel, invariants });
+        if (partielle) ecarts.push({ cle: cleSource(partielle.source), e: l, traduire: () => partielle });
+      }
     } catch (x) {
       erreurs.push(`${ECARTS}, ligne ${l.n} : ${x.message}`);
+    }
+  }
+  // Registre des kits : chaque étape, dans l'ordre des étapes de son kit ; une validation vise sa remise.
+  const kits = [];
+  const etatsDesKits = new Map();
+  for (const l of lignesDesKits(contenuA(projet, 'HEAD', KITS))) {
+    const ecart = ecartDOrdre(l, etatsDesKits);
+    if (ecart) {
+      erreurs.push(`${KITS}, ligne ${l.n} : ${ecart}`);
       continue;
     }
-    if (partielle) ecarts.push({ cle: cleSource(partielle.source), e: l, traduire: () => partielle });
+    if (l.etape === 'remis') etatsDesKits.set(l.kit, { empreinte: l.empreinte, etapes: [], remise: cleSource({ format: FORMAT_KITS, numero: l.n }) });
+    const e = etatsDesKits.get(l.kit);
+    e.etapes.push(l.etape);
+    const remise = e.remise;
+    kits.push({ cle: cleSource({ format: FORMAT_KITS, numero: l.n }), e: l, traduire: () => traduireKit(l, { sel, numeroDeRemise: () => numeros.get(remise) ?? null }) });
   }
   // Une campagne fautive est une source illisible ; une campagne qui n'est pas close ne sort pas.
   const etats = campagnesCommitees(projet);
   for (const c of etats) erreurs.push(...c.erreurs);
   const parCampagne = etats.filter((c) => c.etat === 'close').map((c) => traduireCampagne(c, { sel }).map((x) => ({ cle: cleDe(x), e: { date: x.date, n: x.source.numero, campagne: c.nom }, traduire: () => x })));
-  return { erreurs, avertissements, concepts, ecarts, campagnes: parCampagne, etats };
+  return { erreurs, avertissements, concepts, ecarts, kits, campagnes: parCampagne, etats };
 }
 
 // Ce qu'une source réécrite depuis son export changerait ; pour une campagne, aussi sa mesure et la version évaluée.
@@ -660,7 +799,7 @@ export function exporter({ projet = '.', sel, version = versionDuSysteme(), depo
   // Une source déjà exportée doit se traduire comme à son export : sinon elle a été réécrite depuis.
   const reecritures = [];
   const presentes = new Set();
-  for (const s of [...sources.concepts, ...sources.ecarts, ...sources.campagnes.flat()]) {
+  for (const s of [...sources.concepts, ...sources.ecarts, ...sources.kits, ...sources.campagnes.flat()]) {
     presentes.add(s.cle);
     const exportee = deja.get(s.cle);
     if (exportee && empreinteDeTraduction(s.traduire()) !== empreinteDeTraduction(exportee)) reecritures.push(s);
@@ -673,6 +812,7 @@ export function exporter({ projet = '.', sel, version = versionDuSysteme(), depo
           ? 'une campagne exportée n\'est plus close au dernier commit, ou a disparu : rien n\'est exporté ; une campagne exportée ne change plus'
           : `${CAMPAGNES}/${s.e.campagne} réécrite depuis son export : rien n'est exporté ; une campagne exportée ne change plus`;
       }
+      if (s.cle.startsWith(FORMAT_KITS)) return `${KITS} réécrit : la ligne ${s.e.n} a changé depuis son export, ou a disparu : rien n'est exporté ; une étape exportée ne change plus`;
       return s.cle.startsWith(FORMAT_ECARTS)
         ? `${ECARTS} réécrit : la ligne ${s.e.n} a changé depuis son export, ou n'est plus décidée : rien n'est exporté ; rétablis-la telle qu'elle a été exportée, une décision nouvelle s'inscrit sur une ligne nouvelle`
         : `historique de ${CONCEPTS} réécrit, ou export lancé depuis une autre branche que celle de l'intégration : l'événement ${s.e.n} n'est plus celui qui a été exporté : rien n'est exporté`;
@@ -680,8 +820,8 @@ export function exporter({ projet = '.', sel, version = versionDuSysteme(), depo
   }
 
   // Fusion par date des registres et des campagnes, sans changer l'ordre d'une même source ; à date égale, les
-  // concepts d'abord, puis les écarts, puis les campagnes, dans l'ordre de leurs noms.
-  const files = [sources.concepts, sources.ecarts, ...sources.campagnes].map((f) => f.filter((s) => !deja.has(s.cle)));
+  // concepts d'abord, puis les écarts, puis les kits, puis les campagnes, dans l'ordre de leurs noms.
+  const files = [sources.concepts, sources.ecarts, sources.kits, ...sources.campagnes].map((f) => f.filter((s) => !deja.has(s.cle)));
   const positions = files.map(() => 0);
   const ordre = [];
   for (;;) {
@@ -706,7 +846,7 @@ export function exporter({ projet = '.', sel, version = versionDuSysteme(), depo
     const enveloppe = { schema: SCHEMA, numero, systeme: { nom: SYSTEME, version }, instance, ...partielle, date, precedent };
     const ecarts = controlerEnveloppe(enveloppe, { depart });
     if (ecarts.length > 0) {
-      const ou = estDeCampagne(s.cle) ? `${CAMPAGNES}/${s.e.campagne}, enregistrement` : s.cle.startsWith(FORMAT_ECARTS) ? `${ECARTS}, ligne` : `${CONCEPTS}, événement`;
+      const ou = estDeCampagne(s.cle) ? `${CAMPAGNES}/${s.e.campagne}, enregistrement` : s.cle.startsWith(FORMAT_ECARTS) ? `${ECARTS}, ligne` : s.cle.startsWith(FORMAT_KITS) ? `${KITS}, ligne` : `${CONCEPTS}, événement`;
       erreurs.push(...ecarts.map((x) => `${ou} ${s.e.n} : ${x}`));
       continue;
     }
@@ -749,7 +889,7 @@ export function etat(projet = '.') {
   if (!lu.erreur && (lu.sel || enveloppes.length === 0)) {
     const exportees = new Set(enveloppes.filter(Boolean).map((x) => cleDe(x)));
     const sources = sourcesTraduites(projet, lu.sel ?? '', { depart: conceptsDeDepart(), invariants: invariantsDuDepot(), numeros: new Map() });
-    enAttente = [...sources.concepts, ...sources.ecarts, ...sources.campagnes.flat()].filter((s) => !exportees.has(s.cle)).length;
+    enAttente = [...sources.concepts, ...sources.ecarts, ...sources.kits, ...sources.campagnes.flat()].filter((s) => !exportees.has(s.cle)).length;
     const exporteesDe = new Map(sources.campagnes.map((f) => [f[0]?.e.campagne, f.every((s) => exportees.has(s.cle))]));
     campagnesDuProjet = sources.etats.map((c) => ({
       nom: c.nom, etat: c.etat, ...(c.etat === 'en-cours' ? { evaluees: c.evaluees, paires: c.paires } : {}), ...(c.etat === 'close' ? { exportee: exporteesDe.get(c.nom) ?? false } : {}),

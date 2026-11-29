@@ -1,6 +1,6 @@
 ---
 name: acceptable
-description: Confrontation de l'acceptable (refus, dérogations et faux refus du binôme comptés par règle, par système et par instance ; règle déclarée infondée par des faux refus dans au moins deux instances proposée, trop large, à la spécification qui la définit ; aucun refus ne fait de retour, de récurrence ni de candidat par invariant). À lire pour comprendre ce que l'observatoire tire des refus.
+description: Confrontation de l'acceptable (refus, dérogations et faux refus du binôme et, depuis 1.8.1, de l'orchestrateur comptés par règle, par système et par instance ; règle déclarée infondée par des faux refus dans au moins deux instances proposée, trop large, à la spécification qui la définit ; aucun refus ne fait de retour, de récurrence ni de candidat par invariant). À lire pour comprendre ce que l'observatoire tire des refus.
 dimensions: [D8]
 status: active
 ---
@@ -11,7 +11,7 @@ Le troisième couplage du troisième ordre lie les systèmes à leurs valeurs (`
 
 ## 1. Enveloppes de l'acceptable
 
-- Un refus est une enveloppe de type `refus`. Une réponse à un refus vise l'enveloppe de son refus (`decision.vise`) : une dérogation, de type `derogation`, ou un faux refus, de type `decision` et de valeur `refusee` (socle d'observation, section 6.5).
+- Un refus est une enveloppe de type `refus`. Une réponse à un refus vise l'enveloppe de son refus (`decision.vise`) : une dérogation, de type `derogation`, ou un faux refus, de type `decision` et de valeur `refusee` (socle d'observation, section 6.5). Depuis 1.8.1, l'orchestrateur exporte de même les refus de sa garde et leurs réponses (section 6.4) : la confrontation, qui ne distingue pas les systèmes, les compte avec ceux du binôme.
 - Une décision vise une enveloppe du journal de son propre système, où les numéros recommencent à 1 ; une réponse compte sous la règle du refus qu'elle vise.
 - Les enveloppes de l'acceptable n'ont pas de profondeur : elles ne font ni retour ni récurrence (module `confrontation`) ; une réponse à un refus n'est pas un écart, et ne compte pas parmi ceux d'un invariant (module `systemes`) (D8.INV-1).
 
@@ -40,5 +40,5 @@ L'effet d'une proposition par faux refus ratifiée se mesure comme celui des aut
 
 | Invariant | Tests |
 |---|---|
-| D8.INV-1 | `tests/observatoire.test.mjs` : « D8 : les refus se confrontent par règle : refus, dérogations et faux refus comptés par système et par instance ; aucun ne fait de retour, de récurrence ni de candidat par invariant » ; « D2 : une décision vise une enveloppe du journal de son propre système : la décision d'un système ne retient pas la proposition d'un autre » ; « D8 : une règle déclarée infondée par des faux refus dans deux instances est proposée, trop large, à la spécification qui la définit ; des faux refus d'une seule instance ne font que se compter » |
+| D8.INV-1 | `tests/observatoire.test.mjs` : « D8 : les refus se confrontent par règle : refus, dérogations et faux refus comptés par système et par instance ; aucun ne fait de retour, de récurrence ni de candidat par invariant » ; « D2 : une décision vise une enveloppe du journal de son propre système : la décision d'un système ne retient pas la proposition d'un autre » ; « D8 : une règle déclarée infondée par des faux refus dans deux instances est proposée, trop large, à la spécification qui la définit ; des faux refus d'une seule instance ne font que se compter » ; « D8 et D9 : les refus de la garde de l'orchestrateur, ses réponses et les étapes de son kit dev, exportés par lui, se confrontent avec ceux du binôme, par règle et par système » |
 | D8.INV-2 | `tests/observatoire.test.mjs` : « D8 : une règle déclarée infondée par des faux refus dans deux instances est proposée, trop large, à la spécification qui la définit ; des faux refus d'une seule instance ne font que se compter » ; « D8 : les refus se confrontent par règle : refus, dérogations et faux refus comptés par système et par instance ; aucun ne fait de retour, de récurrence ni de candidat par invariant » |

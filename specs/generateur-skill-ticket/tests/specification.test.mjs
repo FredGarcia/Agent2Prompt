@@ -85,8 +85,15 @@ test('1.4.0 : D10 réservée, inerte : aucun outil ne lit le socle de l\'accepta
     const dossier = join(SPEC, 'exemples', `${cle}-skills`, 'transmissions');
     const transmissions = readdirSync(dossier).filter((nom) => nom.endsWith('.md'));
     assert.ok(transmissions.length > 0, `${cle} : transmissions d'exemple`);
+    // Depuis 1.7.2, la copie du fichier d'invariants du projet nomme le socle de l'acceptable, dans sa section 8, celle de
+    // l'orchestrateur, que les skills de ticket n'appliquent pas avant D10 : elle seule le nomme.
     for (const nom of transmissions) {
-      assert.doesNotMatch(readFileSync(join(dossier, nom), 'utf8'), /modules\/acceptable\/|socle-acceptable/, `${cle}, ${nom} : ni le module ni le socle de l'acceptable`);
+      const blocs = [...readFileSync(join(dossier, nom), 'utf8').replace(/\r\n/g, '\n').matchAll(/<<<FICHIER ([^>]+)>>>\n([\s\S]*?)\n<<<FIN \1>>>/g)];
+      assert.ok(blocs.length > 0, `${cle}, ${nom} : des fichiers`);
+      for (const [, chemin, contenu] of blocs) {
+        assert.doesNotMatch(chemin, /modules\/acceptable\/|socle-acceptable\//, `${cle}, ${nom} : ni le module ni le socle de l'acceptable`);
+        if (chemin !== 'projet/meso-contrats.md') assert.doesNotMatch(contenu, /socle-acceptable/, `${cle}, ${nom}, ${chemin} : ni le module ni le socle de l'acceptable`);
+      }
     }
   }
 });

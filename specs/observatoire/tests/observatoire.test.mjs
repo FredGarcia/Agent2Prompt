@@ -583,6 +583,34 @@ test('D9 : les kits se comptent par système et par environnement, remis, valid�
   assert.deepStrictEqual([systemesDe('A'), systemesDe('B')], [[['agent2dev', 'a-jour'], ['agent2test', 'a-jour']], [['agent2dev', 'a-jour']]], 'les kits comptent dans l\'état de l\'écosystème comme toute enveloppe');
 });
 
+test('D8 et D9 : les refus de la garde de l\'orchestrateur, ses réponses et les étapes de son kit dev, exportés par lui, se confrontent avec ceux du binôme, par règle et par système', () => {
+  const [a, b] = [projet('A'), projet('B')];
+  binome(a, 'A', livrableA2D('ECR-1', [refusDe(100, '2026-11-20T09:00:00Z', 'commandes', ['SA2.INV-1'])]));
+  // L'orchestrateur de l'instance B : deux refus de sa garde, le premier déclaré faux refus, et un kit dev remis, validé, appliqué.
+  const ticket = 'XYZ-9';
+  const empreinte = 'f'.repeat(64);
+  const kit = `docs/demandes/${ticket}/kits/dev-001.json`;
+  orchestrateur(b, 'B', [
+    ['2026-11-21', ticket, 'socle-acceptable:SA2.INV-1', 'refus commandes : docker', 'refus'],
+    ['2026-11-21', ticket, 'socle-acceptable:SA2.INV-2, orchestrateur-c7e:D4.INV-3', 'refus commandes : --force', 'refus'],
+    ['2026-11-22', ticket, 'socle-acceptable:SA2.INV-1', 'réponse au refus de la ligne 1', `faux refus déclaré par ${PAR} : docker ps ne fait que lister`],
+  ]);
+  writeFileSync(join(b, 'docs', 'c7e', 'registre-kits.md'), ['# Registre des kits', '', '| Date | Ticket | Kit | Empreinte | Étape | Par |', '|---|---|---|---|---|---|',
+    ...[['2026-11-22', 'remis', 'orchestrateur'], ['2026-11-22', 'validé', PAR], ['2026-11-23', 'appliqué', PAR]].map(([date, etape, par]) => `| ${date} | ${ticket} | ${kit} | ${empreinte} | ${etape} | ${par} |`), ''].join('\n'));
+  git(b, 'add', '--', 'docs/c7e/registre-kits.md');
+  execFileSync('git', ['commit', '-q', '-m', 'Registre des kits'], { cwd: b, env: { ...process.env, GIT_AUTHOR_DATE: '2026-11-23 09:00:00 +0000', GIT_COMMITTER_DATE: '2026-11-23 09:00:00 +0000' }, stdio: ['ignore', 'pipe', 'ignore'] });
+  assert.deepStrictEqual(exporterOrchestrateur({ projet: b, sel: SELS.B }).erreurs, []);
+  const lieux = observatoire([a, b]);
+  const r = confronter(lieux);
+  assert.deepStrictEqual(r.erreurs, []);
+  assert.deepStrictEqual(r.acceptable, [
+    { invariant: 'socle-acceptable:SA2.INV-1', refus: 2, derogations: 0, fauxRefus: 1, systemes: ['agent2dev', 'orchestrateur-c7e'], instances: 2 },
+    { invariant: 'socle-acceptable:SA2.INV-2', refus: 1, derogations: 0, fauxRefus: 0, systemes: ['orchestrateur-c7e'], instances: 1 },
+  ]);
+  assert.deepStrictEqual(r.kits, [{ systeme: 'orchestrateur-c7e', environnement: 'dev', remis: 1, valides: 1, appliques: 1, echecs: 0, retoursArriere: 0, enAttente: 0, nonNettoyes: 0, instances: 1 }]);
+  assert.deepStrictEqual(r.candidats, [], 'un faux refus d\'une seule instance ne fait pas de règle trop large');
+});
+
 test('D10 : les décisions aux points de validation se comptent par système et par point, retenues, amendées, refusées, en attente, avec leurs délais médian et maximal et leurs instances ; aucun candidat', () => {
   const [a, b] = [projet('A'), projet('B')];
   binome(a, 'A', livrableA2D('ECR-1', [], null, [

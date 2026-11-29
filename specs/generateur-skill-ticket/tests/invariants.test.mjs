@@ -56,14 +56,14 @@ test('invariants : copie du projet différente, code 1, avec les sections qui di
   const skill = copieDuSkill(ws);
   const ligne = skill.split('\n').find((l) => l.startsWith('- ') && l.includes('rollback'));
   assert.ok(ligne, 'une règle de rollback dans le modèle');
-  const projet = skill.replace(ligne, `${ligne} Revue obligatoire.`).replace(/\n## 7\. [\s\S]*$/, '\n## 8. Contrats propres au projet\n\n- Toute table porte une clé technique.\n');
+  const projet = `${skill.replace(ligne, `${ligne} Revue obligatoire.`).replace(/\n## 7\. [\s\S]*?(?=\n## 8\. )/, '').replace(/\n*$/, '')}\n\n## 9. Contrats propres au projet\n\n- Toute table porte une clé technique.\n`;
   writeFileSync(join(ws, 'docs', 'c7e', 'meso-contrats.md'), projet);
   const r = comparer(dans(ws));
   assert.equal(r.code, 1);
   assert.match(r.lignes[0], /^invariants du projet différents de ceux sur lesquels ticket-abcde-3512 a été produit : .* fait foi ; 3 sections diffèrent, à dire au développeur avant tout le reste$/);
   const texte = r.lignes.join('\n');
   assert.match(texte, /\n {2}§ 1\. Contrats de persistance[^\n]* : modifiée\n {4}\+ [^\n]*Revue obligatoire\.\n {4}- /);
-  assert.match(texte, /\n {2}§ 8\. Contrats propres au projet : ajoutée\n {4}\+ - Toute table porte une clé technique\./);
+  assert.match(texte, /\n {2}§ 9\. Contrats propres au projet : ajoutée\n {4}\+ - Toute table porte une clé technique\./);
   assert.match(texte, /\n {2}§ 7\. Registre des écarts : modèle : retirée\n/);
   assert.deepStrictEqual(differences(skill, skill), []);
 });
@@ -126,8 +126,10 @@ test('1.7.0 : sections d\'une couche, transverses toujours, modèle du registre 
     assert.ok(texte.startsWith(entete), 'l\'en-tête de la copie vient en tête');
     for (const n of attendu) assert.ok(texte.includes(section(n)), `§ ${n} mot pour mot`);
   }
-  // Toutes les couches et le registre : la copie entière.
-  assert.equal(extraireSections(copie, { couches: ['persistance', 'backend', 'frontend'], registre: true }).texte, copie.replace(/\n*$/, '\n'));
+  // Toutes les couches et le registre : la copie entière, sans sa section 8, l'acceptable de l'orchestrateur, que les
+  // skills de ticket n'appliquent pas avant l'acceptable du générateur (D10, depuis 1.7.2).
+  assert.deepStrictEqual(numeros(copie), ['1', '2', '3', '4', '5', '6', '7', '8']);
+  assert.equal(extraireSections(copie, { couches: ['persistance', 'backend', 'frontend'], registre: true }).texte, copie.replace(/\n## 8\. [\s\S]*$/, '').replace(/\n*$/, '\n'));
   // Fins de ligne CRLF admises ; une couche inconnue ne retient rien de plus.
   assert.equal(extraireSections(copie.replace(/\n/g, '\r\n'), { couches: ['backend'] }).texte, extraireSections(copie, { couches: ['backend'] }).texte);
   assert.deepStrictEqual(numeros(extraireSections(copie, { couches: ['batch'] }).texte), ['5', '6']);

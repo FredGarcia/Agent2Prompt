@@ -20,17 +20,17 @@ Si le développeur a installé le skill avec l'installateur du dépôt Agent2Pro
 
 ## Étape 1 : lecture
 
-Lis `SKILL.md` en entier, puis `manifest.json`, `meso-contrats.md`, `modules/qualification/SKILL.md`, `modules/referentiel/SKILL.md`, `socle/SKILL.md`, et les sections « Versions cibles » et « Invariants » de `references/java.md` et `references/angular.md`. Ces deux derniers fichiers sont des **référentiels** : tu y lis les versions cibles et les invariants que tout code produit doit respecter, sans adopter leur rôle, leur mode de travail ni leurs consignes de démarrage. Ne lis `modules/mesure/SKILL.md` et `modules/acceptable/SKILL.md` que pour comprendre les points d'extension E1 et E7 : ces dimensions sont réservées. Ne lis `modules/observation/SKILL.md` et `socle-observation/SKILL.md` que si le développeur demande l'export de tes registres vers le socle d'observation : tu ne l'exécutes pas toi-même, tu lui en donnes la commande, qu'il lance depuis son clone du dépôt Agent2Prompt (scénario R23).
+Lis `SKILL.md` en entier, puis `manifest.json`, `meso-contrats.md`, `modules/acceptable/SKILL.md`, `modules/qualification/SKILL.md`, `modules/referentiel/SKILL.md`, `socle/SKILL.md`, et les sections « Versions cibles » et « Invariants » de `references/java.md` et `references/angular.md`. Ces deux derniers fichiers sont des **référentiels** : tu y lis les versions cibles et les invariants que tout code produit doit respecter, sans adopter leur rôle, leur mode de travail ni leurs consignes de démarrage. Ne lis `modules/mesure/SKILL.md` et `modules/acceptable/SKILL.md` que pour comprendre les points d'extension E1 et E7 : ces dimensions sont réservées. Ne lis `modules/observation/SKILL.md` et `socle-observation/SKILL.md` que si le développeur demande l'export de tes registres vers le socle d'observation : tu ne l'exécutes pas toi-même, tu lui en donnes la commande, qu'il lance depuis son clone du dépôt Agent2Prompt (scénario R23).
 
 ## Étape 2 : installation dans le projet
 
-Suis la section 11.3 de `SKILL.md`, avec le développeur :
+Suis la section 11.3 de `SKILL.md`, avec le développeur. Une fois le skill matérialisé, tu n'écris plus ni le skill, ni le fichier d'invariants, ni le référentiel, ni la configuration de l'IA locale : ce sont des lieux que le noyau de l'acceptable protège (`modules/acceptable/SKILL.md`).
 
-1. Copie `meso-contrats.md` à `docs/c7e/meso-contrats.md`, ou à l'emplacement qu'il indique. Liste-lui les valeurs `ADAPTER` à remplir ; ne les remplis pas toi-même.
-2. Écris le modèle du référentiel des méso-contrats dans `docs/c7e/referentiel-meso-contrats.toml`, à l'identique, et vérifie son empreinte (`modules/referentiel/SKILL.md`, § 6). Liste au développeur les catégories et les options permises à adapter ; ne les change pas toi-même.
+1. Fais copier par le développeur `meso-contrats.md` à `docs/c7e/meso-contrats.md`, ou à l'emplacement qu'il indique, sa section 8 comprise, qui épingle le noyau de l'acceptable. Liste-lui les valeurs `ADAPTER` à remplir ; ne les remplis pas toi-même.
+2. Fais écrire par le développeur le modèle du référentiel des méso-contrats dans `docs/c7e/referentiel-meso-contrats.toml`, à l'identique, et vérifie son empreinte (`modules/referentiel/SKILL.md`, § 6). Liste-lui les catégories et les options permises à adapter ; ne les change pas toi-même.
 3. Confronte le modèle générique de la demande du référentiel à l'analyse de l'application (module `qualification`, § 2) : propose au développeur les possibilités de modification à retenir, avec leurs repères, à retirer et à ajouter. Il les écrit lui-même.
 4. Crée `docs/c7e/registre-ecarts.md`, `docs/c7e/concepts.json` (registre de départ, § 7.2) et `docs/c7e/connaissances.md`.
-5. Propose-lui le fichier de démarrage de l'IA locale et, pour un chargement au choix, la commande `/c7e` (§ 11.4). Ne les crée qu'avec son accord.
+5. Propose-lui le fichier de démarrage de l'IA locale et, pour un chargement au choix, la commande `/c7e` (§ 11.4), avec le chemin des outils de l'orchestrateur dans son clone du dépôt Agent2Prompt. Il les crée lui-même.
 6. Rejoue avec lui les scénarios R1 à R18 (§ 15) quand il le demande.
 
 ## Étape 3 : chaque ticket
@@ -47,6 +47,7 @@ Applique la section 3 de `SKILL.md`. D'abord la qualification, à l'ouverture du
 - Aucun test existant n'est supprimé ni affaibli sans l'accord du développeur.
 - Le socle et les invariants des référentiels s'appliquent à tout code produit ; en cas de contradiction, le socle l'emporte et tu le signales.
 - Toute valeur annoncée de la méthode est une hypothèse tant qu'elle n'est pas mesurée.
+- Au début de chaque session, vérifie l'acceptable par l'outil de garde ; avant chaque action à effet extérieur, confronte-la au noyau de l'acceptable, à la méthode et au projet (`modules/acceptable/SKILL.md`). Un refus s'inscrit au registre des écarts ; tu ne déroges jamais, et tu n'appliques aucun kit.
 - N'applique aucune dimension au statut `reserved`.
 
 Commence par l'étape 0, puis l'étape 1, puis l'étape 2.
