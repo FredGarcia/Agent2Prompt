@@ -48,7 +48,7 @@ Conséquence : à l'installation, l'IA n'écrit ni le skill, ni le fichier d'inv
 
 ## 3. Garde (D13.INV-2)
 
-L'outil reste dans le clone du dépôt Agent2Prompt, comme ceux de l'export et de la campagne : `node <clone>/specs/orchestrateur-c7e/outils/acceptable.mjs …`, le chemin que donne le fichier de démarrage (§ 11.4).
+L'outil reste dans le clone du dépôt Agent2Prompt, comme ceux de l'export et de la campagne : `node <clone>/specs/orchestrateur-c7e/outils/acceptable.mjs …`, le chemin que donne le fichier de démarrage (§ 11.4). Depuis 3.11.1, la lecture, la vérification, la confrontation et la forme des kits sont celles du noyau commun, `outils/noyau.mjs`, que le skill racine d'un arbre de skills de ticket recopie à l'identique (generateur-skill-ticket, D10) : une seule lecture des commandes pour les deux systèmes.
 
 | Commande | Qui la lance | Ce qu'elle fait |
 |---|---|---|

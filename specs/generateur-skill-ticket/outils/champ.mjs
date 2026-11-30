@@ -3,8 +3,9 @@
 // Le skill racine en livre une copie, outils/champ.mjs, à côté de rattachement.json.
 //
 // Le champ, docs/demandes/<CLÉ>/champ.jsonl, reçoit en ajout seul ce que fait chaque niveau de l'arbre :
-// les actions des agents, les retours du développeur (choix, corrections, ratifications), les
-// observations des ordres 1, 2 et 3, et les écarts inscrits au registre des écarts du projet. Un
+// les actions des agents, les retours du développeur (choix, corrections, ratifications et, depuis 1.8.0,
+// réponses aux refus), les observations des ordres 1, 2 et 3, les écarts inscrits au registre des écarts
+// du projet et, depuis 1.8.0, les refus de la garde de l'arbre et les étapes de ses kits (D10). Un
 // enregistrement par ligne, au schéma fermé skill-ticket.observation/1 ; chaque ligne porte l'empreinte
 // de la précédente, et champ.tete le numéro et l'empreinte de la dernière : une ligne réécrite, insérée
 // ou supprimée se voit. Personne n'écrit le champ à la main : ce script dépose, vérifie et lit.
@@ -13,6 +14,9 @@
 //   node champ.mjs deposer <dossier> <type> --noeud <référence> --auteur <nom> [--<champ> <valeur>]... [--date <AAAA-MM-JJTHH:MM:SSZ>]
 //   node champ.mjs verifier <dossier>
 //   node champ.mjs etat <dossier> [--json]
+//   node champ.mjs relever-demo <dossier> --noeud <racine> --auteur <nom> [--date <AAAA-MM-JJTHH:MM:SSZ>]
+//     (depuis 1.8.0 : la comparaison de la démo, kits/demo/comparaison.json, relevée par la racine, une
+//     observation d'ordre 1 par scénario du parcours, preuve rapport)
 //   <dossier> : docs/demandes/<CLÉ> ; options communes : --rattachement <rattachement.json>, par défaut à
 //   côté de ce script ; --registre <registre-ecarts.md>, par défaut docs/c7e/registre-ecarts.md du projet.
 //
@@ -33,20 +37,36 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSyn
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COMPARAISON, ecartsDeLaComparaison, verdictDuScenario } from './verifier-kits.mjs';
+
+// Le noyau commun de l'acceptable (orchestrateur-c7e 3.11.1) : sa copie voisine dans le skill racine, sa
+// source dans le dépôt. Il donne les règles du dépôt et l'ordre des étapes d'un kit.
+const ICI = dirname(fileURLToPath(import.meta.url));
+const { REGLE_DU_DEPOT, ecartDOrdre } = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
 
 export const FORMAT = 'skill-ticket.observation/1';
 export const FICHIER = 'champ.jsonl';
 export const TETE = 'champ.tete';
 const VERROU = 'champ.verrou';
 
-const TYPES = ['action', 'retour', 'observation', 'ecart'];
+const TYPES = ['action', 'retour', 'observation', 'ecart', 'refus', 'kit'];
 const COMMUNS = ['n', 'date', 'type', 'noeud', 'auteur', 'precedent'];
 const CHAMPS = {
   action: { requis: ['nature', 'ancre', 'resume'], facultatifs: ['options'] },
   retour: { requis: ['nature', 'par', 'contenu'], facultatifs: ['vise', 'motif', 'objet', 'decision'] },
   observation: { requis: ['ordre', 'verdict', 'preuve'], facultatifs: ['ancre', 'observe', 'ecart', 'proposition', 'motif', 'commentaire', 'cout', 'modele'] },
   ecart: { requis: ['ancre', 'invariant', 'constat'], facultatifs: ['observe'] },
+  refus: { requis: ['ancre', 'garde', 'objet', 'regles'], facultatifs: [] },
+  kit: { requis: ['etape', 'environnement', 'manifeste', 'empreinte'], facultatifs: ['par'] },
 };
+/** Gardes du noyau commun ; auteur des refus et des étapes des kits : la garde de l'arbre (D10). */
+export const GARDES = ['commandes', 'ecriture', 'perimetre', 'lecons'];
+export const GARDE = 'acceptable.mjs';
+/** Étapes d'un kit, environnements des kits de l'arbre. */
+export const ETAPES_KIT = ['remis', 'validé', 'appliqué', 'échec', 'retour arrière'];
+export const ENVIRONNEMENTS = ['dev', 'demo'];
+const REPONSES = ['derogation', 'faux-refus'];
+const EMPREINTE = /^[0-9a-f]{64}$/;
 const ANCRES = ['noeud', 'critere', 'ca', 'scenario', 'fichier', 'commit', 'contrat', 'option'];
 const PREUVES = ['test', 'commande', 'commit', 'fichier', 'enregistrements', 'rapport'];
 const VERDICTS = { 1: ['conforme', 'ecart'], 2: ['proposition', 'conforme'], 3: ['fondee', 'infondee', 'veille', 'bilan'] };
@@ -203,6 +223,21 @@ function controlerAncre(a, ctx, nom) {
 }
 
 const retours = (avant, nature) => avant.filter((x) => x.type === 'retour' && x.nature === nature);
+/** Réponse à un refus : la dérogation ou le faux refus qui le vise. */
+export const reponseAuRefus = (avant, n) => avant.find((x) => x.type === 'retour' && REPONSES.includes(x.nature) && x.vise === n);
+/** Une étape de kit du champ, sous la forme des lignes d'un registre des kits (noyau commun). */
+const ligneDeKit = (e, ctx) => ({ n: e.n, date: e.date.slice(0, 10), ticket: ctx.cle, kit: e.manifeste, empreinte: e.empreinte, etape: e.etape, par: e.par ?? '' });
+/** États des kits avant un enregistrement : par manifeste, l'empreinte de sa remise et ses étapes lues. */
+function etatsDesKits(avant, ctx) {
+  const etats = new Map();
+  for (const x of avant.filter((y) => y.type === 'kit')) {
+    const l = ligneDeKit(x, ctx);
+    if (ecartDOrdre(l, etats)) continue;
+    if (l.etape === 'remis') etats.set(l.kit, { empreinte: l.empreinte, etapes: [] });
+    etats.get(l.kit).etapes.push(l.etape);
+  }
+  return etats;
+}
 const propositions = (avant) => avant.filter((x) => x.type === 'observation' && x.ordre === 2 && x.verdict === 'proposition');
 const decisionSur = (avant, n) => avant.find((x) => x.type === 'retour' && x.nature === 'choix' && x.vise === n);
 
@@ -267,7 +302,18 @@ export function controler(e, avant, ctx) {
       const permis = e.noeud === ctx.cle && ctx.sousTickets ? [arbre] : estFeuille(ctx, e.noeud) ? [e.noeud] : [];
       if (!permis.includes(e.objet)) err.push(`${nom} : ratification de « ${e.objet} » par ${e.noeud} ; attendu ${permis.map((p) => `« ${p} »`).join(' ou ') || 'aucune : ce nœud ne se ratifie pas'}`);
       if (!['ratifié', 'non ratifié'].includes(e.decision)) err.push(`${nom} : décision ${e.decision}, attendu ratifié ou non ratifié`);
-    } else err.push(`${nom} : nature ${e.nature} inconnue (choix, correction, ratification)`);
+    } else if (REPONSES.includes(e.nature)) {
+      absents('motif', 'objet', 'decision');
+      const visee = cible(e.vise);
+      if (!visee || visee.type !== 'refus') err.push(`${nom} : une réponse vise un refus antérieur (vise ${e.vise})`);
+      else {
+        if (reponseAuRefus(avant, e.vise)) err.push(`${nom} : le refus n° ${e.vise} a déjà sa réponse`);
+        if (e.noeud !== visee.noeud) err.push(`${nom} : une réponse se dépose au nœud du refus, ${visee.noeud}`);
+        const regle = e.nature === 'derogation' && visee.regles.map((x) => REGLE_DU_DEPOT.exec(x)).find(Boolean);
+        if (regle) err.push(`${nom} : dérogation au refus n° ${e.vise}, qui cite ${regle[0]} : aucune règle du dépôt ne se déroge, seule une entrée du projet déclarée dérogeable (generateur-skill-ticket:D10.INV-3)`);
+      }
+      if (e.auteur !== GARDE) err.push(`${nom} : une réponse à un refus se dépose par la garde de l'arbre, ${GARDE} repondre, lancée par le développeur`);
+    } else err.push(`${nom} : nature ${e.nature} inconnue (choix, correction, ratification, derogation, faux-refus)`);
   }
 
   if (e.type === 'observation') {
@@ -324,6 +370,31 @@ export function controler(e, avant, ctx) {
     if (!texte(e.invariant)) err.push(`${nom} : invariant concerné vide`);
     if (!texte(e.constat)) err.push(`${nom} : constat vide`);
     if (e.observe !== undefined) references(e.observe);
+  }
+
+  if (e.type === 'refus') {
+    err.push(...controlerAncre(e.ancre, ctx, nom));
+    if (e.ancre?.type !== 'noeud' || e.ancre?.ref !== e.noeud) err.push(`${nom} : un refus s'ancre au nœud qui agit, noeud:${e.noeud}`);
+    if (!GARDES.includes(e.garde)) err.push(`${nom} : garde ${e.garde} inconnue (${GARDES.join(', ')})`);
+    if (!texte(e.objet)) err.push(`${nom} : objet du refus vide`);
+    if (!Array.isArray(e.regles) || e.regles.length === 0 || !e.regles.every(texte) || new Set(e.regles).size !== e.regles.length) err.push(`${nom} : un refus cite ses règles, distinctes`);
+    if (e.auteur !== GARDE) err.push(`${nom} : un refus vient de la garde de l'arbre, ${GARDE}, pas de ${e.auteur}`);
+  }
+
+  if (e.type === 'kit') {
+    if (e.noeud !== ctx.cle) err.push(`${nom} : une étape de kit se dépose au nœud racine, ${ctx.cle}`);
+    if (e.auteur !== GARDE) err.push(`${nom} : une étape de kit se dépose par la garde de l'arbre, ${GARDE}`);
+    if (!ETAPES_KIT.includes(e.etape)) err.push(`${nom} : étape ${e.etape} inconnue (${ETAPES_KIT.join(', ')})`);
+    if (!ENVIRONNEMENTS.includes(e.environnement)) err.push(`${nom} : environnement ${e.environnement} inconnu (${ENVIRONNEMENTS.join(', ')})`);
+    const dossierDesKits = `docs/demandes/${ctx.cle}/kits/`;
+    if (!cheminSur(e.manifeste ?? '') || !e.manifeste.startsWith(dossierDesKits) || !new RegExp(`/${e.environnement}-\\d{3}\\.json$`).test(e.manifeste)) err.push(`${nom} : manifeste ${e.manifeste}, attendu ${dossierDesKits}${e.environnement}-<nnn>.json`);
+    if (!EMPREINTE.test(e.empreinte ?? '')) err.push(`${nom} : empreinte du patch, SHA-256`);
+    if (e.etape === 'remis') absents('par');
+    else if (!texte(e.par)) err.push(`${nom} : une étape humaine porte le nom du développeur (par)`);
+    if (err.length === 0) {
+      const ecart = ecartDOrdre(ligneDeKit(e, ctx), etatsDesKits(avant, ctx));
+      if (ecart) err.push(`${nom} : ${ecart}`);
+    }
   }
   return err;
 }
@@ -641,6 +712,50 @@ export function deposer(dossier, partiel, { contexte, rattachement, registre = r
   }
 }
 
+// ---- Démo relevée (D10, depuis 1.8.0) ----
+
+/**
+ * La racine relève la comparaison de la démo, kits/demo/comparaison.json (skill-ticket.demo/1, écrite par
+ * scenario-playwright, D12) : une observation d'ordre 1 par scénario du parcours, sur son ancre, conforme ou écart,
+ * preuve rapport, la comparaison et son empreinte. Une fois par comparaison, après l'application déclarée de son kit
+ * démo. Renvoie { erreurs, deposes }.
+ */
+export function releverDemo(dossier, { noeud, auteur, contexte, rattachement, registre = registreParDefaut(dossier), date } = {}) {
+  const ctx = contexte ?? contexteDe(chargerRattachement(rattachement), chargerModeles(rattachement));
+  const refus = (e) => ({ erreurs: [e], deposes: [] });
+  if (noeud !== ctx.cle) return refus(`la démo se relève par la racine, ${ctx.cle}`);
+  const chemin = join(dossier, ...COMPARAISON.split('/'));
+  const ref = relatifAuProjet(dossier, COMPARAISON);
+  if (!existsSync(chemin)) return refus(`comparaison de la démo absente : ${ref} ; scenario-playwright l'écrit après la démo (D12)`);
+  let c;
+  try {
+    c = JSON.parse(lire(chemin));
+  } catch (e) {
+    return refus(`comparaison de la démo illisible : ${e.message}`);
+  }
+  let demo = null;
+  try {
+    demo = JSON.parse(lire(join(dossier, 'kits', 'demo.json')));
+  } catch {
+    // recensement absent ou illisible : verifier-kits.mjs le dit ; la comparaison se contrôle sans lui
+  }
+  const ecarts = ecartsDeLaComparaison(c, { cle: ctx.cle, projet: resolve(dossier, '..', '..', '..'), demo });
+  if (ecarts.length > 0) return { erreurs: ecarts, deposes: [] };
+  const extrait = createHash('sha256').update(readFileSync(chemin)).digest('hex');
+  const { enregistrements } = lireChamp(dossier);
+  if (enregistrements.some((e) => e.type === 'observation' && e.preuve?.nature === 'rapport' && e.preuve.ref === ref && e.preuve.extrait === extrait)) return refus(`comparaison déjà relevée au champ : ${ref}`);
+  const etapes = enregistrements.filter((e) => e.type === 'kit' && e.manifeste === c.kit.manifeste && e.empreinte === c.kit.empreinte).map((e) => e.etape);
+  if (!etapes.includes('appliqué') || etapes.includes('retour arrière')) return refus(`le kit démo ${c.kit.manifeste} n'est pas appliqué au champ, à cette empreinte : la démo se relève après son application déclarée, avant son retour arrière`);
+  const deposes = [];
+  for (const s of c.scenarios) {
+    const v = verdictDuScenario(s);
+    const r = deposer(dossier, { type: 'observation', noeud, auteur, ordre: 1, verdict: v.verdict, ...(v.ecart ? { ecart: v.ecart } : {}), ancre: { type: 'scenario', ref: s.scenario }, preuve: { nature: 'rapport', ref, extrait } }, { contexte: ctx, registre, date });
+    if (r.erreurs.length > 0) return { erreurs: r.erreurs, deposes };
+    deposes.push(...r.deposes);
+  }
+  return { erreurs: [], deposes };
+}
+
 // ---- Ligne de commande ----
 
 const DRAPEAUX = {
@@ -702,6 +817,7 @@ const USAGE = [
   'Usage : node champ.mjs deposer <dossier> <type> --noeud <référence> --auteur <nom> [--<champ> <valeur>]... [--date <AAAA-MM-JJTHH:MM:SSZ>]',
   '        node champ.mjs verifier <dossier>',
   '        node champ.mjs etat <dossier> [--json]',
+  '        node champ.mjs relever-demo <dossier> --noeud <racine> --auteur <nom> [--date <AAAA-MM-JJTHH:MM:SSZ>]',
   'Options communes : --rattachement <rattachement.json>, --registre <registre-ecarts.md>',
 ].join('\n');
 
@@ -725,7 +841,7 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
   const registre = commun('registre');
   const date = commun('date');
   const json = Boolean(commun('json'));
-  if (!['deposer', 'verifier', 'etat'].includes(commande) || !dossier || (commande === 'deposer') !== Boolean(type) || positionnels.length > (commande === 'deposer' ? 3 : 2)) {
+  if (!['deposer', 'verifier', 'etat', 'relever-demo'].includes(commande) || !dossier || (commande === 'deposer') !== Boolean(type) || positionnels.length > (commande === 'deposer' ? 3 : 2)) {
     erreur(USAGE);
     return 2;
   }
@@ -738,6 +854,24 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
     return 2;
   }
   const optionsRegistre = registre ? { registre: resolve(registre) } : {};
+  if (commande === 'relever-demo') {
+    const noeud = commun('noeud');
+    const auteur = commun('auteur');
+    if (!noeud || !auteur || Object.keys(options).length > 0 || json) {
+      erreur(USAGE);
+      return 2;
+    }
+    let r;
+    try {
+      r = releverDemo(dossier, { noeud, auteur, contexte: ctx, ...optionsRegistre, ...(date ? { date } : {}) });
+    } catch (e) {
+      erreur(`REFUS  ${e.message}`);
+      return 1;
+    }
+    for (const e of r.erreurs) erreur(`REFUS  ${e}`);
+    for (const x of r.deposes) sortie(x.type === 'ecart' ? `n° ${x.n} déposé : écart, ${x.invariant}, inscrit au registre des écarts` : `n° ${x.n} déposé : démo, ${x.ancre.ref}, ${x.verdict}`);
+    return r.erreurs.length > 0 ? 1 : 0;
+  }
   if (commande === 'verifier' || commande === 'etat') {
     if (Object.keys(options).length > 0 || date || (json && commande === 'verifier')) {
       erreur(USAGE);

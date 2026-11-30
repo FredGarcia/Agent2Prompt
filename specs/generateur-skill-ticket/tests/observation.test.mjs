@@ -546,3 +546,39 @@ test('D11 : le modèle d\'une observation d\'ordre 3 ne s\'exporte pas : deux ch
   const n3 = journaux[1].trim().split('\n').map((l) => JSON.parse(l)).find((x) => x.niveau === 'N3');
   assert.deepStrictEqual([n3.sujet, n3.ordre, n3.nature, n3.modele], ['observateur-N3', 'OC2', 'fondee', undefined]);
 });
+
+test('D9, depuis 1.8.0 : les refus de la garde, les réponses du développeur et les étapes des kits s\'exportent selon la section 6.1 étendue du socle, sans leur objet, leur nom, leur motif, le chemin ni l\'empreinte d\'un kit', () => {
+  const p = projet({ champ: false });
+  const cle = 'ABCDE-3800';
+  const kit = 'docs/demandes/ABCDE-3800/kits/demo-001.json';
+  const empreinte = 'ab'.repeat(32);
+  const etape = (date, x) => ({ date, type: 'kit', auteur: 'acceptable.mjs', environnement: 'demo', manifeste: kit, empreinte, ...x });
+  ajouterAuChamp(p, cle,
+    { date: '2026-11-06T09:00:00Z', type: 'refus', auteur: 'acceptable.mjs', ancre: { type: 'noeud', ref: cle }, garde: 'commandes', objet: 'spring-boot:run', regles: ['socle-acceptable:SA2.INV-1'] },
+    { date: '2026-11-06T09:01:00Z', type: 'refus', auteur: 'acceptable.mjs', ancre: { type: 'noeud', ref: cle }, garde: 'ecriture', objet: 'deploiement/prod.yml', regles: ['projet:P1'] },
+    { date: '2026-11-06T09:02:00Z', type: 'retour', auteur: 'acceptable.mjs', nature: 'derogation', vise: 2, par: PAR, contenu: 'le déploiement de recette est permis ce sprint' },
+    { date: '2026-11-06T09:03:00Z', type: 'retour', auteur: 'acceptable.mjs', nature: 'faux-refus', vise: 1, par: PAR, contenu: 'la démo locale ne démarre pas l\'application de production' },
+    etape('2026-11-06T09:10:00Z', { etape: 'remis' }),
+    etape('2026-11-06T09:20:00Z', { etape: 'validé', par: PAR }),
+    etape('2026-11-06T09:30:00Z', { etape: 'appliqué', par: PAR }),
+    etape('2026-11-06T09:40:00Z', { etape: 'retour arrière', par: PAR }));
+  assert.deepStrictEqual(exporter({ projet: p, sel: SEL_EPREUVE }).erreurs, []);
+  const xs = enveloppes(p);
+  for (const x of xs) assert.deepStrictEqual(controlerEnveloppe(x), [], `enveloppe n° ${x.numero}`);
+  const vue = (x) => [x.type, x.ordre, x.niveau, x.nature, x.motif, x.sujet, x.cible, x.invariant ?? null, x.decision ? `${x.decision.valeur}:${x.decision.vise}` : null];
+  assert.deepStrictEqual(xs.map(vue), [
+    ['refus', 'OC1', 'N1', 'commandes', 'refus-commandes', 'agent:generateur-skill-ticket', 'specification', 'socle-acceptable:SA2.INV-1', null],
+    ['refus', 'OC1', 'N1', 'ecriture', 'refus-ecriture', 'agent:generateur-skill-ticket', 'instance', null, null],
+    ['derogation', 'OC1', 'humain', 'derogation', 'refus-ecriture', 'developpeur', 'instance', null, `amendee:${xs[1].numero}`],
+    ['decision', 'OC1', 'humain', 'faux-refus', 'refus-commandes', 'developpeur', 'specification', 'socle-acceptable:SA2.INV-1', `refusee:${xs[0].numero}`],
+    ['observation', 'OC1', 'N1', 'remis', 'kit-demo', 'agent:generateur-skill-ticket', 'instance', null, null],
+    ['decision', 'OC1', 'humain', 'validation', 'kit-demo', 'developpeur', 'instance', null, `retenue:${xs[4].numero}`],
+    ['observation', 'OC1', 'humain', 'applique', 'kit-demo', 'developpeur', 'instance', null, null],
+    ['observation', 'OC1', 'humain', 'retour-arriere', 'kit-demo', 'developpeur', 'instance', null, null],
+  ]);
+  // Un refus s'ancre à son nœud, une réponse à celle du refus ; une étape de kit à l'empreinte salée de son patch.
+  assert.deepStrictEqual([...new Set(xs.slice(0, 4).map((x) => JSON.stringify(x.ancre)))], [JSON.stringify({ nature: 'noeud', ref: empreinteSalee(SEL_EPREUVE, cle) })]);
+  assert.ok(xs.slice(4).every((x) => x.ancre.nature === 'kit' && x.ancre.ref === empreinteSalee(SEL_EPREUVE, empreinte) && x.profondeur === undefined && x.invariant === undefined));
+  const exporte = texteDe(p, JOURNAL);
+  for (const v of ['spring-boot:run', 'deploiement/prod.yml', 'projet:P1', PAR, 'le déploiement de recette', 'la démo locale', kit, empreinte, cle]) assert.ok(!exporte.includes(v), `en clair dans le journal : « ${v} »`);
+});

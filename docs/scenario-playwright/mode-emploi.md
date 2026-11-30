@@ -1,6 +1,6 @@
 # Mode d'emploi : jouer un scénario côté utilisateur avec Playwright
 
-Ce mode d'emploi installe [`scenario-playwright`](../../specs/scenario-playwright/SKILL.md) 1.6.8 : faire faire à Chrome, sur votre poste, les manipulations d'un utilisateur décrites par un scénario. Vous écrivez le scénario en français ou en anglais, dans un texte inspiré de Gherkin, ou vous l'importez, sans IA, d'une demande Jira, d'un fichier `.feature`, d'un cas de test de Xray ou de Zephyr Scale, ou de la page d'un test de Xray enregistrée sur votre poste ; le skill indexe, sans IA, le code de votre projet ; l'IA traduit le scénario en TOML exécutable, en s'aidant de l'index ; vous ratifiez la traduction ; le skill joue le scénario, sans IA, prépare avant lui les données dont il a besoin et les nettoie après, vérifie ce qui s'affiche et ce qui se passe hors de l'écran, et rend un rapport avec ses captures. Plusieurs scénarios se jouent en campagne, dans une seule fenêtre : chaque test reçoit son verdict, conforme, non conforme ou bloqué, avec ses copies d'écran, et le rapport de conformité s'écrit prêt à coller dans Jira. Le scénario ratifié se met ensuite, sans IA, dans les tests `@playwright/test` de votre projet, que votre équipe rejoue dans sa CI, et les résultats d'une exécution ou d'une campagne s'écrivent au format d'import de Xray ou de Zephyr Scale. Vous gardez la main : chaque connexion se fait par vous, dans la fenêtre, et aucune donnée n'est modifiée hors de votre poste sans votre accord pour l'exécution.
+Ce mode d'emploi installe [`scenario-playwright`](../../specs/scenario-playwright/SKILL.md) 1.7.0 : faire faire à Chrome, sur votre poste, les manipulations d'un utilisateur décrites par un scénario. Vous écrivez le scénario en français ou en anglais, dans un texte inspiré de Gherkin, ou vous l'importez, sans IA, d'une demande Jira, d'un fichier `.feature`, d'un cas de test de Xray ou de Zephyr Scale, ou de la page d'un test de Xray enregistrée sur votre poste ; le skill indexe, sans IA, le code de votre projet ; l'IA traduit le scénario en TOML exécutable, en s'aidant de l'index ; vous ratifiez la traduction ; le skill joue le scénario, sans IA, prépare avant lui les données dont il a besoin et les nettoie après, vérifie ce qui s'affiche et ce qui se passe hors de l'écran, et rend un rapport avec ses captures. Plusieurs scénarios se jouent en campagne, dans une seule fenêtre : chaque test reçoit son verdict, conforme, non conforme ou bloqué, avec ses copies d'écran, et le rapport de conformité s'écrit prêt à coller dans Jira. Le scénario ratifié se met ensuite, sans IA, dans les tests `@playwright/test` de votre projet, que votre équipe rejoue dans sa CI, et les résultats d'une exécution ou d'une campagne s'écrivent au format d'import de Xray ou de Zephyr Scale. La démo d'un arbre de skills de ticket se joue de même, en campagne, sur l'environnement de démonstration, après l'application de son kit démo : chaque capture se compare à son image de l'objectif, l'IA en décrit les écarts, et vous jugez. Vous gardez la main : chaque connexion se fait par vous, dans la fenêtre, et aucune donnée n'est modifiée hors de votre poste sans votre accord pour l'exécution.
 
 ```mermaid
 flowchart LR
@@ -20,6 +20,8 @@ flowchart LR
   P -->|"exporter.mjs, sans IA"| E["tests du projet<br/>@playwright/test, CI"]
   R -->|"resultats.mjs"| XR["fichier d'import<br/>Xray, Zephyr Scale"]
   R -->|"resultats.mjs --format jira"| CF["rapport de conformité<br/>à coller dans Jira"]
+  K["arbre de skills de ticket<br/>kit démo appliqué"] -->|"demo.mjs preparer, sans IA"| V
+  R -->|"demo.mjs jouer, decrire,<br/>vous jugez"| CMP["comparaison à l'objectif<br/>kits/demo/"]
 ```
 
 ## 1. Prérequis
@@ -39,9 +41,9 @@ node ~/dev/Agent2Prompt/installer.mjs
 cd ~/.gemini/skills/scenario-playwright && npm ci && npm test
 ```
 
-L'installateur pose le skill dans `~/.gemini/skills/scenario-playwright/`, avec l'agent `pilote-scenario` et les commandes `/scenario:importer`, `/scenario:indexer`, `/scenario:traduire`, `/scenario:jouer`, `/scenario:designer`, `/scenario:exporter` et `/scenario:resultats`. Dans une session ouverte : `/skills reload`, `/agents reload`, `/commands reload`. Sous Linux sans écran, la recette se lance par `xvfb-run -a npm test`.
+L'installateur pose le skill dans `~/.gemini/skills/scenario-playwright/`, avec l'agent `pilote-scenario` et les commandes `/scenario:importer`, `/scenario:indexer`, `/scenario:traduire`, `/scenario:jouer`, `/scenario:designer`, `/scenario:exporter`, `/scenario:resultats` et `/scenario:demo`. Dans une session ouverte : `/skills reload`, `/agents reload`, `/commands reload`. Sous Linux sans écran, la recette se lance par `xvfb-run -a npm test`.
 
-Sans clone, remettez à l'IA la transmission [`transmissions/scenario-playwright-1.6.8.md`](../../transmissions/scenario-playwright-1.6.8.md) : elle matérialise le skill, vérifie les empreintes, installe les dépendances et lance la recette. `npm ci` installe `playwright-core`, la seule dépendance du skill, et `@playwright/test`, avec lequel la recette joue les tests exportés.
+Sans clone, remettez à l'IA la transmission [`transmissions/scenario-playwright-1.7.0.md`](../../transmissions/scenario-playwright-1.7.0.md) : elle matérialise le skill, vérifie les empreintes, installe les dépendances et lance la recette. `npm ci` installe `playwright-core`, la seule dépendance du skill, et `@playwright/test`, avec lequel la recette joue les tests exportés.
 
 ## 3. Écrire le texte de départ
 
@@ -297,11 +299,27 @@ node ~/.gemini/skills/scenario-playwright/scripts/resultats.mjs scenarios/result
 - Les copies d'écran ne s'ajoutent qu'avec `--preuves`, pour Xray : celles d'un pas sur ce pas, les autres sur le test ; elles montrent vos écrans et leurs données.
 - Rien n'est envoyé : le skill écrit un fichier, il n'écrit jamais dans Jira, Xray ni Zephyr Scale.
 
-## 14. Une cible qu'on ne sait pas nommer
+## 14. Jouer la démo d'un arbre de skills de ticket
+
+Un arbre de skills de ticket remet à sa clôture un kit démo : des données de démonstration et leur nettoyage, que la fabrication de l'hôte applique à votre environnement de démonstration, et que vous déclarez appliqué ([mode d'emploi du générateur](../generateur-skill-ticket/mode-emploi.md), section 5). Son recensement, `docs/demandes/<CLÉ>/kits/demo.json`, cite les scénarios du parcours, chacun avec son image de l'objectif, s'il en a une. La démo se joue ensuite, depuis la racine du projet, avec `/scenario:demo docs/demandes/ECR-80`, ou :
+
+```bash
+node ~/.gemini/skills/scenario-playwright/scripts/demo.mjs preparer docs/demandes/ECR-80 --adresse https://demo.exemple.fr
+```
+
+1. `preparer` importe, sans IA, du fichier Gherkin de l'arbre, `docs/demandes/ECR-80/ECR-80.feature`, les seuls scénarios du parcours, un texte chacun, dans `kits/demo/scenarios/`, sur l'adresse de la démo que vous donnez. Sans kit démo appliqué, il refuse, et rien n'est écrit.
+2. Chaque texte se traduit et se ratifie comme tout scénario (§ 7) ; sa traduction finit par une étape `capturer` nommée par le scénario, `ecr-80-s05` pour `ECR-80-S05`. Une connexion ou une coupure du réseau que le moteur ne simule pas vient d'une ligne « (à la main) » que vous ajoutez au texte.
+3. `demo.mjs jouer docs/demandes/ECR-80` joue le parcours en campagne, dans son ordre, une seule fenêtre et une seule connexion (§ 11), puis écrit la comparaison, `kits/demo/comparaison.json` : chaque scénario, son verdict, sa capture et son image de l'objectif.
+4. Pour chaque capture qui a son image, l'IA décrit les écarts, sans juger : `demo.mjs decrire … --scenario ECR-80-S05 --description "<texte>"`. `demo.mjs comparer` écrit la page `kits/demo/comparaison.html`, autonome, chaque capture à côté de son image, à ouvrir dans le navigateur.
+5. Vous jugez chaque capture, conforme ou en écart, avec son motif et votre nom : `demo.mjs juger … --scenario ECR-80-S05 --ecart "<motif>" --nom "<nom>"`, ou `--conforme`. Un jugement avant la description est refusé ; un scénario sans image se juge par son verdict.
+
+La racine de l'arbre relève ensuite la comparaison à son champ ; vous déclarez enfin le retour arrière du kit démo, son nettoyage, après quoi la démo ne se rejoue plus. Rien ne s'écrit dans le projet hors de `kits/demo/` : le parcours, le recensement et le nettoyage du kit restent ceux de l'arbre.
+
+## 15. Une cible qu'on ne sait pas nommer
 
 `/scenario:designer http://127.0.0.1:4200/clients`, ou `node <skill>/scripts/designer.mjs <adresse>` : cliquez l'élément dans la fenêtre, le skill rend sa cible, par exemple `cible = { role = "button", nom = "Supprimer", dans = { role = "row", nom = "Martin" } }`. Le clic de désignation ne déclenche rien dans la page.
 
-## 15. Ce qui ne se négocie pas
+## 16. Ce qui ne se négocie pas
 
 - Le skill ne voit aucun identifiant : vous vous connectez vous-même, dans la fenêtre, à l'application comme à Jira.
 - Le skill n'écrit jamais dans Jira, Xray ni Zephyr Scale ; d'une demande, il ne lit que la description, les champs de texte et, si vous le demandez, les commentaires.
@@ -315,16 +333,17 @@ node ~/.gemini/skills/scenario-playwright/scripts/resultats.mjs scenarios/result
 - Dans votre projet, le skill n'écrit que ses tests, ses aides et la souche de connexion, dans le dossier que vous désignez, sans aucun identifiant ; il ne remplace ni un fichier qu'il n'a pas écrit, ni la connexion de votre équipe, et garde un test retouché avant de le régénérer.
 - Une page de test enregistrée n'est que lue, sans rien exécuter ; son diagnostic ne contient aucune de ses valeurs.
 - Les résultats pour Xray et Zephyr Scale, et le rapport de conformité, sont des fichiers : rien n'est envoyé, vous les importez ou les collez vous-même.
+- La démo d'un arbre ne se joue qu'après votre déclaration de l'application de son kit démo ; l'IA décrit les écarts de chaque capture à son image de l'objectif, vous seul jugez, et rien ne s'écrit dans le projet hors de `kits/demo/`.
 - Rapports, captures, téléchargements, pages Jira et Xray enregistrées, rapports de conformité et profils restent sur votre poste.
 
-## 16. Avec les autres skills
+## 17. Avec les autres skills
 
 - [`agent-tdd-jira`](../../specs/agent-tdd-jira/SKILL.md) : ses scénarios Gherkin donnent les étiquettes, et souvent les phrases, de vos textes de départ ; écrits dans la demande, ils s'importent, et la page MHTML qu'il lit s'importe aussi.
 - [`capture-sprint-jira`](../../specs/capture-sprint-jira/SKILL.md) : ses captures MHTML des tickets d'un sprint s'importent telles quelles, sans rouvrir Jira.
 - [`agent2test`](../../specs/agent2test/SKILL.md) : son navigateur partage le vocabulaire du scénario ; la remise d'un scénario ratifié à Agent2Test est réservée.
-- [`generateur-skill-ticket`](../../specs/generateur-skill-ticket/SKILL.md) : le parcours de son kit démo, joué par ce skill, est réservé.
+- [`generateur-skill-ticket`](../../specs/generateur-skill-ticket/SKILL.md) : ce skill joue la démo de ses arbres, après l'application déclarée de leur kit démo (§ 14) ; la racine de l'arbre relève la comparaison à son champ ([mode d'emploi du générateur](../generateur-skill-ticket/mode-emploi.md), section 5).
 
-## 17. Dépannage
+## 18. Dépannage
 
 | Constat | Conduite |
 |---|---|
@@ -342,6 +361,9 @@ node ~/.gemini/skills/scenario-playwright/scripts/resultats.mjs scenarios/result
 | `LIMITE … hors d'un titre « Scénario: »` | dans Jira, écrire `Scénario:` sans numéro avant les étapes, de préférence dans un bloc de code |
 | `conflit` à l'import | un texte du même nom, écrit à la main, existe : le renommer, ou changer l'étiquette dans Jira |
 | `modifié … --remplacer pour remplacer le texte` | `--comparer`, puis `--remplacer` si le changement de Jira doit l'emporter ; refaire la traduction |
+| `kit démo non appliqué : la démo ne se joue qu'après son application déclarée` | faire appliquer le kit démo par la fabrication de l'hôte, puis déclarer son application au champ de l'arbre (mode d'emploi du générateur, section 5) |
+| `aucune étape capturer nommée …` | ajouter, à la dernière ligne de la traduction, l'étape `capturer` nommée par le scénario, `pleine_page = true`, puis faire ratifier |
+| `jugé avant la description des écarts` | faire décrire les écarts d'abord, `demo.mjs decrire`, puis juger |
 | `variable d'environnement … absente` | la définir vous-même dans le terminal (§ 5), puis relancer |
 | `accès refusé (401)` | jeton expiré, ou sans droit de lecture du projet : en créer un autre, et redéfinir la variable |
 | `… injoignable` | derrière un proxy d'entreprise : `NODE_USE_ENV_PROXY=1`, avec Node 24 ou plus ; certificat d'entreprise : `NODE_EXTRA_CA_CERTS` |

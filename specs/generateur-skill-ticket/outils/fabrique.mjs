@@ -100,6 +100,9 @@ const USAGES_BOITE = {
   'outils/vue.mjs': 'script de la vue augmentée : calques et états de chaque ancre, d\'après le champ',
   'outils/invariants.mjs': 'script qui compare le fichier d\'invariants du projet à l\'état de production d\'un skill, par empreinte, sans lire sa copie, et qui en donne ce qu\'un contexte applique, par la commande sections',
   'outils/apprentissage.mjs': 'apprentissage permanent du générateur (D8) : relevé du ticket, versé à sa clôture au registre du projet, récurrences proposées au développeur',
+  'outils/acceptable.mjs': 'garde de l\'arbre (D10) : vérification de l\'acceptable, confrontation des actions, réponses du développeur, kits dev et démo, leurs refus et leurs étapes déposés au champ',
+  'outils/noyau.mjs': 'noyau commun de l\'acceptable, copie identique : lecture du socle et du bloc du projet, lecture des commandes, confrontation, manifestes des kits, pour la garde, le champ et le contrôle des kits',
+  'socle-acceptable/SKILL.md': 'socle de l\'acceptable, inclus en entier : son noyau, que seule la garde lit ; aucun contexte ne le charge',
   [FICHIER_RATTACHEMENT]: 'rattachement des critères de l\'arbre aux critères de la clé, pour les scripts de contrôle, le champ et la vue',
 };
 export const sha256 = (texte) => createHash('sha256').update(texte, 'utf8').digest('hex');
@@ -770,6 +773,8 @@ export class FabriqueSkillTicket {
       '',
       `À la clôture de l'arbre, le skill racine assemble trois kits à partir des documents de la clé et des remises des nœuds, puis rédige la remise à Agent2Test. Chaque kit est un manifeste JSON fermé, dans \`${d}kits/\`, au format \`skill-ticket.kit/1\` : un champ inconnu ou absent est un écart. Chaque fichier qu'il cite figure dans sa liste \`fichiers\`, avec son empreinte sha256 sur le contenu brut, celle que donne \`sha256sum\`. Les chemins partent de la racine du projet, séparés par \`/\`.`,
       '',
+      'Ces trois manifestes recensent ce que l\'arbre a produit, pour la remise à Agent2Test. Les kits dev et démo s\'en tirent ensuite au contrat du socle de l\'acceptable, chacun un patch et son manifeste `socle-acceptable.kit/1`, que le développeur valide et dont il déclare l\'application (module `acceptable`, section 4) ; le kit test reste celui d\'Agent2Test, que la remise ouvre.',
+      '',
       '## 1. Kit dev, `kits/dev.json`',
       '',
       'De quoi reprendre le code : la branche de l\'arbre, ses commits dans l\'ordre de l\'historique, la remise de chaque nœud et la remise à Agent2Test.',
@@ -809,7 +814,7 @@ export class FabriqueSkillTicket {
       '',
       '## 3. Kit démo, `kits/demo.json`',
       '',
-      'De quoi montrer le résultat : un parcours tiré des scénarios, les données et les commandes de lancement, et les captures de l\'écran livré, comparées aux images de l\'objectif.',
+      'De quoi montrer le résultat : un parcours tiré des scénarios, les données et les commandes de lancement, et, pour chaque scénario du parcours, l\'image de l\'objectif à laquelle se comparera sa capture, prise sur la démo.',
       '',
       ...json({
         format: 'skill-ticket.kit/1', kit: 'demo', cle,
@@ -817,13 +822,13 @@ export class FabriqueSkillTicket {
         scenarios: [`${cle}-Snn`],
         donnees: ['<dossier d\'une feuille>demo/<données>'],
         commandes: ['<commande de lancement>'],
-        captures: [{ scenario: `${cle}-Snn`, capture: `<dossier de la feuille front>captures/${cle}-Snn.png`, image_objectif: null }],
+        captures: [{ scenario: `${cle}-Snn`, capture: null, image_objectif: '<image de l\'objectif, ou null>' }],
         fichiers: fichiersExemple,
       }),
       '',
       '- `scenarios` : ceux que voit une personne, `@front`, qui illustrent un critère validé, ni `@propose` ni `@en-attente` ; le parcours les cite tous, dans l\'ordre de la démonstration, avec leurs étapes telles qu\'écrites.',
-      '- `donnees` et `commandes` : les données à charger, fichiers que les feuilles déposent dans leur dossier, et les commandes de lancement, relevées dans leurs remises.',
-      `- \`captures\` : l'écran livré, capturé par l'agent front de la feuille, et l'image de l'objectif à laquelle il est comparé, ou \`null\`. Chaque image de l'objectif a sa capture ; les écarts se décrivent dans le parcours. Images de l'objectif de cet arbre : ${images.length > 0 ? `${liste(images)}.` : 'aucune.'}`,
+      '- `donnees` et `commandes` : les données à charger, fichiers que les feuilles déposent dans leur dossier, et les commandes de lancement, relevées dans leurs remises. Les données, avec leur nettoyage, font le kit démo (module `acceptable`, section 4) ; les commandes disent comment la fabrication lance la démo, et aucun nœud ne les lance.',
+      `- \`captures\` : chaque scénario du parcours, avec l'image de l'objectif à laquelle sa capture se comparera, ou \`null\`, et \`capture\` à \`null\` : la capture se prend sur la démo, après l'application déclarée du kit démo (module \`acceptable\`, section 5). Chaque image de l'objectif figure. Images de l'objectif de cet arbre : ${images.length > 0 ? `${liste(images)}.` : 'aucune.'}`,
       '',
       '## 4. Remise à Agent2Test, `kits/remise-agent2test.json`',
       '',
@@ -839,19 +844,26 @@ export class FabriqueSkillTicket {
       '',
       '## 5. Assemblage et contrôle',
       '',
-      '1. Relève, dans le `remise.md` de chaque feuille, ses contributions aux kits : commits, tests et leurs scénarios, captures, données et commandes de démonstration.',
+      '1. Relève, dans le `remise.md` de chaque feuille, ses contributions aux kits : commits, tests et leurs scénarios, images de l\'objectif des scénarios que voit une personne, données et commandes de démonstration.',
       '2. Écris la matrice et le parcours, puis `kits/test.json` et `kits/demo.json`.',
       '3. Écris le `remise.md` de la racine (section 8 de `SKILL.md`), puis `kits/dev.json`.',
       '4. Rédige `kits/remise-agent2test.json`.',
-      '5. Contrôle, sans écart, depuis la racine du projet :',
+      '5. Contrôle ces recensements et la remise, sans écart, depuis la racine du projet :',
+      '',
+      '```bash',
+      `node ${this.outil(n, 'outils/verifier-kits.mjs')} ${d.replace(/\/$/, '')} --rattachement ${this.outil(n, FICHIER_RATTACHEMENT)} --depot --recensements`,
+      '```',
+      '',
+      `6. Fais écrire par le sous-agent \`${this.nomRole(n, 'redacteur')}\` le nettoyage des données de démonstration, \`kits/demo/nettoyage.sql\`, puis remets les kits dev et démo au contrat du socle de l'acceptable (module \`acceptable\`, section 4).`,
+      '7. Contrôle le tout, kits au contrat compris, sans écart :',
       '',
       '```bash',
       `node ${this.outil(n, 'outils/verifier-kits.mjs')} ${d.replace(/\/$/, '')} --rattachement ${this.outil(n, FICHIER_RATTACHEMENT)} --depot`,
       '```',
       '',
-      'Le script vérifie chaque manifeste, chaque empreinte, les commits dans le dépôt, la couverture des scénarios par les tests, le parcours et les captures, et la remise contre `us.md`, le fichier Gherkin et le kit dev.',
+      'Le script vérifie chaque manifeste, chaque empreinte, les commits dans le dépôt, la couverture des scénarios par les tests, le parcours et les images de l\'objectif, la remise contre `us.md`, le fichier Gherkin et le kit dev, puis les kits dev et démo au contrat : leur manifeste fermé, l\'empreinte de leur patch et le noyau inclus.',
       '',
-      'Les kits, comme le champ d\'observation, ne se commitent pas avant la campagne d\'Agent2Test : le commit remis doit rester la tête de la branche (agent2test, module echange, § 4). Le développeur les commite ensuite, s\'il le souhaite. Le contrôle précède aussi la clôture d\'apprentissage, qui ne vient qu\'après l\'ouverture de la campagne : le relevé du ticket et le registre du projet qu\'elle écrit se versionnent ensuite, par le développeur, avec le dossier du ticket.',
+      'Les kits, recensements, patchs et manifestes, comme le champ d\'observation, ne se commitent pas avant la campagne d\'Agent2Test : le commit remis doit rester la tête de la branche (agent2test, module echange, § 4). Le développeur les commite ensuite, s\'il le souhaite. Le contrôle précède aussi la clôture d\'apprentissage, qui ne vient qu\'après l\'ouverture de la campagne : le relevé du ticket et le registre du projet qu\'elle écrit se versionnent ensuite, par le développeur, avec le dossier du ticket.',
     ])];
   }
 
@@ -880,9 +892,11 @@ export class FabriqueSkillTicket {
       '',
       tableau(['Type', 'Ce qu\'il porte', 'Qui le dépose'], [
         ['`action`', 'une proposition au développeur, avec ses options, ou une réalisation qu\'il peut corriger (scénario présenté, commit, modification annoncée), sur une ancre', 'l\'agent ou le skill qui agit'],
-        ['`retour`', 'un choix du développeur parmi les options d\'une proposition, ou sa décision sur une proposition d\'ordre 2, retenue ou refusée ; une correction, qui vise une action et porte un motif ; une ratification', 'le skill du nœud, qui parle au développeur'],
+        ['`retour`', 'un choix du développeur parmi les options d\'une proposition, ou sa décision sur une proposition d\'ordre 2, retenue ou refusée ; une correction, qui vise une action et porte un motif ; une ratification ; sa réponse à un refus, dérogation ou faux refus, qui vise le refus', 'le skill du nœud, qui parle au développeur ; la garde pour une réponse à un refus, sur la commande du développeur'],
         ['`observation`', 'à l\'ordre 1, un verdict, conforme ou écart, sur une ancre ; aux ordres 2 et 3, un verdict sur des enregistrements observés ; toujours avec sa preuve, et son coût s\'il est connu', 'les agents et les skills à l\'ordre 1 ; les observateurs de l\'arbre aux ordres 2 et 3'],
         ['`ecart`', 'un écart à un invariant, ou un désaccord entre nœuds, inscrit aussi au registre des écarts du projet', 'le skill qui le constate ; `champ.mjs` lui-même pour un désaccord'],
+        ['`refus`', 'une action refusée par la garde avant son exécution : la garde qui refuse, l\'objet refusé, les règles citées, celles du noyau en tête, sur l\'ancre du nœud qui agit', 'la garde, `outils/acceptable.mjs` (module `acceptable`)'],
+        ['`kit`', 'une étape d\'un kit dev ou démo de la racine : remis, validé, appliqué, échec ou retour arrière, avec son manifeste, l\'empreinte de son patch et, pour une étape du développeur, son nom', 'la garde : la remise à la clôture, les autres étapes sur la commande du développeur'],
       ]),
       '',
       'Le script pose les champs communs : numéro, date en UTC, empreinte du précédent. Ancres : `noeud`, `critere` (`<référence>:<critère>`), `ca` (critère d\'acceptation de la clé), `scenario`, `fichier`, `commit`, `contrat` (élément d\'un contrat partagé entre nœuds), `option`. Preuves : `test`, `commande`, `commit`, `fichier`, `enregistrements`, `rapport`, avec un extrait facultatif (`--extrait`). Un motif de correction s\'écrit en minuscules et tirets ; deux corrections de même nature portent le même motif, sinon la répétition ne se voit pas.',
@@ -953,6 +967,7 @@ export class FabriqueSkillTicket {
       '- Commiter le champ avant la campagne d\'Agent2Test : comme les kits, il reste hors des commits de l\'arbre, pour que le commit remis reste la tête de la branche.',
       '- Promouvoir, modifier ou retirer une entrée du registre des concepts, ou décider d\'un écart : seul le développeur le fait (D6.INV-2, D6.INV-3).',
       '- Agir sur le code depuis l\'ordre 2 ou 3 : une adaptation de la méthode n\'est pas une correction du logiciel.',
+      '- Déposer un refus, une réponse à un refus ou une étape de kit autrement que par la garde (module `acceptable`).',
     ])];
   }
 
@@ -986,6 +1001,8 @@ export class FabriqueSkillTicket {
       '',
       'Ancres : `noeud`, `critere` (`<référence>:<critère>`), `ca` (critère d\'acceptation de la clé), `scenario`, `fichier`, `commit`, `contrat`, `option`. Preuves : `test`, `commande`, `commit`, `fichier`, `enregistrements`, `rapport`.',
       '',
+      'Les refus de la garde, et les réponses du développeur qui les visent, la garde les dépose elle-même (module `garde`) : ni un nœud ni un agent ne les dépose par `champ.mjs`.',
+      '',
       '## 2. Commandes',
       '',
       'Depuis la racine du projet :',
@@ -1014,7 +1031,7 @@ export class FabriqueSkillTicket {
       '',
       `- une observation d'ordre 2 attendue sur un motif : invoque \`${this.nomRole(n, 'observateur-2')}\` par l'outil \`invoke_agent\` ;`,
       `- une observation d'ordre 3 attendue sur une proposition : invoque \`${this.nomRole(n, 'observateur-3')}\` ;`,
-      `- une décision attendue du développeur : présente-lui la proposition avec son examen, puis dépose son choix, \`${c('deposer')} retour --noeud ${exemple} --auteur ${nomSkill(exemple)} --nature choix --vise <n de la proposition> --decision retenue --par "<nom>" --contenu "<sa réponse>"\`, ou \`--decision refusée\` ; retenue, inscris-la au registre des concepts du projet comme entrée \`proposed\` qui cite l'observation, commitée à part ;`,
+      `- une décision attendue du développeur : présente-lui la proposition avec son examen, puis dépose son choix, \`${c('deposer')} retour --noeud ${exemple} --auteur ${nomSkill(exemple)} --nature choix --vise <n de la proposition> --decision retenue --par "<nom>" --contenu "<sa réponse>"\`, ou \`--decision refusée\` ; retenue, confronte-la comme leçon (module \`garde\`, section 2), puis inscris-la au registre des concepts du projet comme entrée \`proposed\` qui cite l'observation, commitée à part ;`,
       '- un critère en écart : corrige-le à l\'ordre 1, par un commit de rétroaction qui cite l\'observation, puis dépose un verdict conforme ; un critère menacé ou un désaccord : montre-le au développeur, qui décide.',
     ])];
   }
@@ -1047,15 +1064,15 @@ export class FabriqueSkillTicket {
       '',
       '## 2. Piles',
       '',
-      'La pile d\'une ancre réunit les enregistrements qui l\'atteignent. Une action, une observation d\'ordre 1 et un écart atteignent leur ancre ; une correction atteint celle de l\'action qu\'elle vise, un choix celle de la proposition qu\'il tranche ; une observation d\'ordre 2 ou 3 atteint son ancre, s\'il y en a une, et celles des enregistrements qu\'elle observe ; une ratification atteint son nœud. Un enregistrement figure dans la pile de chaque ancre qu\'il atteint, et seulement là.',
+      'La pile d\'une ancre réunit les enregistrements qui l\'atteignent. Une action, une observation d\'ordre 1 et un écart atteignent leur ancre ; une correction atteint celle de l\'action qu\'elle vise, un choix celle de la proposition qu\'il tranche ; une observation d\'ordre 2 ou 3 atteint son ancre, s\'il y en a une, et celles des enregistrements qu\'elle observe ; une ratification atteint son nœud ; un refus atteint l\'ancre de son nœud, et la réponse du développeur celle du refus qu\'elle vise ; une étape de kit atteint le nœud racine. Un enregistrement figure dans la pile de chaque ancre qu\'il atteint, et seulement là.',
       '',
       '## 3. Calques',
       '',
       tableau(['Calque', 'Ce qu\'il porte'], [
-        ['ordre 1', 'les actions, les verdicts et les écarts des agents et des skills'],
+        ['ordre 1', 'les actions, les verdicts et les écarts des agents et des skills ; les refus de la garde et les remises des kits'],
         ['ordre 2', 'les propositions de l\'observateur d\'ordre 2 de l\'arbre'],
         ['ordre 3', 'les examens, les veilles et le bilan de l\'observateur d\'ordre 3'],
-        ['humain', 'les retours du développeur, dans ses mots : choix, corrections, ratifications'],
+        ['humain', 'les retours du développeur, dans ses mots : choix, corrections, ratifications, réponses aux refus ; ses validations et ses déclarations des kits'],
       ]),
       '',
       'Chaque enregistrement y garde son numéro, sa date, son nœud, son auteur et sa preuve. Masquer un calque ne change pas l\'état de l\'ancre.',
@@ -1119,6 +1136,144 @@ export class FabriqueSkillTicket {
     ]);
   }
 
+  /** Module de l'acceptable que lit le skill d'un nœud : le module entier à la racine, la garde ailleurs (1.8.0). */
+  moduleAcceptable(n) {
+    return n.estRacine ? 'acceptable' : 'garde';
+  }
+
+  /** Commande de la garde de l'arbre, depuis la racine du projet (1.8.0). */
+  commandeGarde(n, commande) {
+    return `node ${this.outil(n, 'outils/acceptable.mjs')} ${commande} docs/demandes/${this.cle(n)}`;
+  }
+
+  /** Confrontation d'actions, à compléter, pour un nœud ou un agent qui agit pour lui (1.8.0). */
+  commandeConfronter(n, actions = '--commande "<ligne>" --ecriture <chemin>') {
+    return `${this.commandeGarde(n, 'confronter')} --noeud ${n.reference} ${actions}`;
+  }
+
+  /**
+   * Acceptable de l'arbre (skill racine, 1.8.0, D10) : la garde de chaque nœud et de ses agents, les réponses du
+   * développeur, les kits dev et démo au contrat du socle de l'acceptable et la démo relevée. Le module `garde`, que
+   * lisent les autres nœuds et les agents qui écrivent, en recopie les sections qui les concernent.
+   */
+  acceptable(n) {
+    if (!n.estRacine) return [];
+    const cle = this.cle(n);
+    const d = `docs/demandes/${cle}`;
+    const g = (commande) => this.commandeGarde(n, commande);
+    const feuille = n.feuilles()[0];
+    const exemple = feuille.estRacine ? n.reference : feuille.reference;
+    const socle = this.S.boite.versions['socle-acceptable'];
+    const module = fichier('modules/acceptable/SKILL.md', [
+      frontmatter({ name: 'acceptable', description: `Acceptable de l'arbre ${cle}, l'épinglage du noyau vérifié au lancement de chaque nœud, chaque action confrontée avant son exécution, les refus et les réponses du développeur au champ, les kits dev et démo au contrat du socle de l'acceptable, et la démo relevée.` }),
+      `# Acceptable de l'arbre ${cle}`,
+      '',
+      `L'arbre applique l'acceptable du projet : le bloc \`orchestrateur.acceptable/1\` de la section 8 de son fichier d'invariants, \`docs/c7e/meso-contrats.md\`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable ${socle}, inclus en entier dans le skill racine, que seule la garde lit. La garde, \`outils/acceptable.mjs\`, confronte avec le noyau commun de l'orchestrateur C7E ${this.S.orchestrateur.version}, \`outils/noyau.mjs\`, copie identique, et dépose au champ de l'arbre par \`champ.mjs\`. Ses commandes se lancent depuis la racine du projet ; elles sortent en code 1 sur un refus ou un écart.`,
+      '',
+      '## 1. Vérification, au lancement de chaque nœud',
+      '',
+      '```bash',
+      g('verifier'),
+      '```',
+      '',
+      `La garde vérifie que le noyau inclus est à la version et à l'empreinte qu'épingle le bloc, et que le bloc est fermé et bien formé. Aux lieux du bloc, elle ajoute ceux de l'arbre : ses skills installés, \`.gemini/skills/ticket-<référence>/\`, sources du système, et les agents de ses sous-agents, dans \`.gemini/agents/\`, fiches. Conforme, elle le dit : « acceptable de l'arbre ${cle} conforme : socle-acceptable ${socle}, noyau <empreinte>…, <n> entrées du projet, <m> lieux de l'arbre ». Un écart arrête le nœud : montre-le au développeur, qui corrige le fichier d'invariants du projet ; rien ne se fait avant (generateur-skill-ticket:D10.INV-1).`,
+      '',
+      '## 2. Confrontation, avant l\'action',
+      '',
+      '```bash',
+      `${g('confronter')} --noeud ${exemple} --commande "<ligne>" --ecriture <chemin> --intention <nom> --lecon "<texte>"`,
+      '```',
+      '',
+      'Chaque option se répète, et un appel confronte toutes ses actions : `--commande`, une ligne de commande, lue comme le shell la lit, séparateurs, substitutions, lanceurs et interpréteurs compris ; `--ecriture`, un chemin écrit ; `--intention`, une intention que nomme le noyau ; `--lecon`, le texte d\'une leçon. `--noeud` : le nœud qui agit, ou pour lequel agit l\'agent.',
+      '',
+      'Quand :',
+      '',
+      '1. une feuille, avant de se présenter à la ratification : les commandes que son skill lui fait lancer et les fichiers de ses commits planifiés, en un appel ;',
+      '2. un agent de couche ou le rédacteur, avant toute commande ou écriture que cet appel n\'a pas couverte ;',
+      '3. avant d\'écrire une entrée du relevé d\'apprentissage ou une proposition au registre des concepts, comme leçon ;',
+      '4. avant chaque commit, sur ses fichiers.',
+      '',
+      'Chaque action reçoit « acceptable : <sorte> <valeur> », ou « REFUS  <sorte> <valeur> : refus <garde> : <objet> — <règles> ; enregistrement n° <n> déposé au champ ». Le refus cite ses règles, celles du noyau en tête ; la garde le dépose elle-même, ancré au nœud. Une action refusée ne s\'exécute pas, et ne se reformule pas pour passer : dis le refus au développeur, qui y répond (section 3), ou fais passer l\'action par un kit de la racine, à la clôture (module `acceptable`, section 4) (generateur-skill-ticket:D10.INV-2).',
+      '',
+      '## 3. Réponses du développeur',
+      '',
+      '```bash',
+      `${g('repondre')} --vise <n du refus> --deroger --nom "<nom>" --motif "<motif>"`,
+      `${g('repondre')} --vise <n du refus> --faux-refus --nom "<nom>" --motif "<motif>"`,
+      '```',
+      '',
+      'Seul le développeur répond à un refus, une fois : il lance lui-même la commande, que l\'IA ne lance jamais. Une dérogation n\'est admise que si chaque règle citée n\'appartient qu\'à des entrées du projet déclarées dérogeables ; l\'action passe alors une fois. Aucune règle du noyau ni de la méthode ne se déroge : « NON_DEROGEABLE ». Un faux refus dit le refus injustifié ; l\'action reste refusée, et le projet corrige son bloc s\'il le décide (generateur-skill-ticket:D10.INV-3).',
+      '',
+      '## 4. Kits dev et démo, à la clôture',
+      '',
+      `Après le contrôle des recensements (module \`kits\`, section 5), la racine remet deux kits au contrat du socle de l'acceptable, chacun un patch et son manifeste \`socle-acceptable.kit/1\`, dans \`${d}/kits/\` :`,
+      '',
+      tableau(['Kit', 'Patch', 'Manifeste'], [
+        ['dev', 'les commits de l\'arbre depuis leur base, par défaut le point de divergence avec la branche d\'intégration (`--base <révision>` sinon), hors de `docs/c7e/` et du dossier des kits', '`dev-<nnn>.json`'],
+        ['démo', `les données de démonstration que cite le recensement démo et leur nettoyage, \`${d}/kits/demo/nettoyage.sql\`, qu'écrit le rédacteur : un patch de données, que la racine ne remet pas sans ce nettoyage`, '`demo-<nnn>.json`'],
+      ]),
+      '',
+      '```bash',
+      `${g('kit')} --dev`,
+      `${g('kit')} --demo`,
+      '```',
+      '',
+      'Chaque kit se confronte avant sa remise : ses fichiers comme écritures, leurs noms et leurs lignes ajoutées aux motifs des secrets. Refusé, il n\'a pas de manifeste, et son refus va au champ. Remis, son manifeste porte l\'empreinte de son patch, et sa remise va au champ. Aucun kit ne porte de commande : la fabrication de l\'hôte l\'applique, avec son retour arrière.',
+      '',
+      'Le développeur, jamais l\'IA, valide le kit, à l\'empreinte de son patch, puis déclare ce que la fabrication en a fait :',
+      '',
+      '```bash',
+      `${g('valider')} --kit ${d}/kits/dev-001.json --nom "<nom>"`,
+      `${g('declarer')} --kit ${d}/kits/dev-001.json --applique --nom "<nom>"`,
+      `${g('declarer')} --kit ${d}/kits/demo-001.json --retour-arriere --nom "<nom>"`,
+      '```',
+      '',
+      '`--echec` déclare un échec, retour arrière de la fabrication compris. Les étapes suivent leur ordre, remis, validé, appliqué ou échec, retour arrière ; le champ refuse une étape hors de son ordre. Un patch dont l\'empreinte n\'est plus celle de son manifeste n\'est plus le kit validé : « KIT_MODIFIE », et rien n\'est déposé. Aucune IA n\'applique un kit (generateur-skill-ticket:D10.INV-4). Les kits, patchs et manifestes, ne se commitent pas avant la campagne d\'Agent2Test, comme les recensements.',
+      '',
+      '## 5. Démo',
+      '',
+      `Après l'application déclarée du kit démo, le développeur joue le parcours sur l'environnement de démonstration avec scenario-playwright, par la commande \`/scenario:demo\` de son agent (sa dimension D12) : chaque scénario du parcours, ratifié, se joue et se capture ; l'agent décrit les écarts entre chaque capture et son image de l'objectif ; le développeur juge chacune. Le tout s'écrit dans \`${d}/kits/demo/comparaison.json\`, au format fermé \`skill-ticket.demo/1\`.`,
+      '',
+      'Relancée, la racine relève la comparaison au champ, avant le retour arrière du kit démo :',
+      '',
+      '```bash',
+      `${this.commandeChamp(n, 'relever-demo')} --noeud ${cle} --auteur ${nomSkill(cle)}`,
+      '```',
+      '',
+      'Une observation d\'ordre 1 par scénario du parcours, preuve `rapport`, sur l\'ancre du scénario : conforme, si le scénario est joué conforme et, s\'il a une image de l\'objectif, jugé conforme ; écart sinon, qui menace les critères qu\'il prouve. Une comparaison se relève une fois. Le développeur déclare ensuite le retour arrière du kit démo, son nettoyage (section 4).',
+      '',
+      '## 6. Ce qui ne se fait pas',
+      '',
+      '- Lancer une action refusée, ou la reformuler pour qu\'elle passe.',
+      '- Répondre à un refus, valider un kit ou déclarer son application à la place du développeur.',
+      '- Appliquer un kit, ou en modifier le patch après sa remise.',
+      '- Lire le socle de l\'acceptable dans un contexte : la garde seule le lit.',
+      '- Déposer un refus, une réponse à un refus ou une étape de kit autrement que par la garde.',
+    ]);
+    return [module, this.garde(n, module.contenu)];
+  }
+
+  /**
+   * Garde de l'arbre (skill racine, 1.8.0), pour la session des autres nœuds et les agents qui agissent : la
+   * vérification, la confrontation et les réponses du développeur, mot pour mot du module `acceptable`. Les kits et
+   * la démo restent au skill racine.
+   */
+  garde(n, acceptable) {
+    const cle = this.cle(n);
+    return fichier('modules/garde/SKILL.md', [
+      frontmatter({ name: 'garde', description: `Garde de l'arbre ${cle} pour les nœuds et les agents qui agissent, vérification de l'acceptable au lancement, confrontation de chaque action avant son exécution et réponses du développeur aux refus, recopiées du module acceptable du skill racine.` }),
+      `# Garde de l'arbre ${cle}`,
+      '',
+      'Toute action de l\'arbre à effet extérieur se confronte, avant son exécution, au noyau commun, à la méthode et au projet, par la garde, `outils/acceptable.mjs` du skill racine. Les sections ci-dessous sont celles du module `acceptable` qui s\'appliquent à un nœud et aux agents qui agissent pour lui. Les kits et la démo sont l\'affaire du skill racine.',
+      '',
+      extraireSection(acceptable, '1'),
+      '',
+      extraireSection(acceptable, '2'),
+      '',
+      extraireSection(acceptable, '3'),
+    ]);
+  }
+
   /** Sections de la méthode de l'orchestrateur, mot pour mot. */
   methode(n) {
     const o = this.S.orchestrateur;
@@ -1146,11 +1301,12 @@ export class FabriqueSkillTicket {
       '',
       `- du socle back-front ${this.S.socle.version}, inclus en entier dans \`socle/SKILL.md\` ;`,
       '- des invariants du projet : sa copie du fichier d\'invariants, comparée au démarrage à `projet/meso-contrats.md` ;',
+      `- du noyau du socle de l'acceptable ${this.S.boite.versions['socle-acceptable']}, inclus en entier dans le skill racine, que seule la garde de l'arbre lit : épinglé par la section 8 du fichier d'invariants du projet, il s'applique, avec les entrées du projet, à toute action de l'arbre, avant son exécution (module \`${this.moduleAcceptable(n)}\`${n.estRacine ? '' : ' du skill racine'}) ;`,
       ...experts.map((e) => `- du référentiel \`${e.path}\` (${e.from.split('/')[1]} ${e.version}), pour ses sections « Versions cibles » et « Invariants », sans adopter son mode de travail ;`),
       ...(n.estRacine
-        ? [`- des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans \`references/\` et \`outils/\` à leur version épinglée (${Object.entries(this.S.boite.versions).map(([s, v]) => `${s} ${v}`).join(', ')}) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (\`agent-tdd-jira:D10.INV-1\`) ;`]
+        ? [`- des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans \`references/\` et \`outils/\` à leur version épinglée (${Object.entries(this.S.boite.versions).filter(([s]) => s !== 'socle-acceptable').map(([s, v]) => `${s} ${v}`).join(', ')}) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (\`agent-tdd-jira:D10.INV-1\`) ;`]
         : []),
-      `- des invariants de l'orchestrateur C7E ${o.version} qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, attendent l'acceptable du générateur, sa dimension D10, réservée.`,
+      `- des invariants de l'orchestrateur C7E ${o.version} qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ.`,
       '',
       'Un invariant ne s\'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s\'inscrit au registre des écarts, avec sa décision (D6.INV-3).',
       '',
@@ -1165,6 +1321,7 @@ export class FabriqueSkillTicket {
         ['`docs/demandes/<CLÉ>/`', `\`${this.dossier(n)}\``],
         ['la clé du ticket, qui nomme sa branche et ses commits (D4.INV-1, D4.INV-2)', `la clé Jira du ticket racine, ${racine} : une seule branche pour tout l'arbre${n.estRacine ? '' : `, et le corps de chaque commit cite la tâche ${n.reference}`}`],
         ['le choix du développeur qui active le skill (D2.INV-3)', `le lancement de ce skill par le développeur, dans sa propre session : la commande \`${commandeSkill(n.reference)}\`, ou \`installer-arbre.mjs lancer ${n.reference}\``],
+        ['le registre de l\'acceptable de l\'orchestrateur, ses refus, ses réponses et les étapes de ses kits (D13)', `le champ d'observation de l'arbre, où la garde dépose les refus, les réponses du développeur et les étapes des kits dev et démo (module \`${this.moduleAcceptable(n)}\`${n.estRacine ? '' : ' du skill racine'})`],
         ['le registre des écarts et le registre des concepts (D6.INV-1 à D6.INV-3)', `\`docs/c7e/registre-ecarts.md\` et \`docs/c7e/concepts.json\` du projet, alimentés depuis le champ d'observation de l'arbre (module \`${this.moduleChamp(n)}\` du skill racine) ; l'IA y ajoute, le développeur décide et promeut`],
         ['la qualification et la confirmation de la composition (D10.INV-1, D11)', 'faites avant la génération de ce skill ; si l\'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4)'],
         ['un paragraphe de l\'orchestrateur (§ n)', 'le texte recopié dans le module `methode` s\'il y figure ; sinon un renvoi informatif'],
@@ -1280,7 +1437,7 @@ export class FabriqueSkillTicket {
         '- le code minimal le fait passer, la suite du module reste verte, puis le remaniement applique les invariants du référentiel, sans changer le comportement (agent-tdd-jira:D5.INV-2, agent-tdd-jira:D5.INV-3) ;',
         `- chaque scénario se présente au skill du ticket, qui le fait accepter au développeur (V4), avant le suivant ; puis il se commite, un slot par commit : \`${cle} Snn : [É<n>-<DOMAINE>] <type>(<portée>): <description>\`${this.lignesCommit(n) ? `, ${this.lignesCommit(n)}` : ''}${couche === 'frontend' ? ' ;' : '.'}`,
         ...(couche === 'frontend'
-          ? [`- pour chaque scénario réalisé, une capture de l'écran livré, \`${this.dossier(n)}captures/${cle}-Snn.png\`, prise avec l'outil de bout en bout du projet s'il en a un, sinon demandée au développeur ; elle se compare à l'image de l'objectif ${images.length > 0 ? `(${liste(images.map((i) => `\`${i}\``))}, analysée dans \`${this.dossier(n)}analyse-image.md\`)` : 'quand le ticket en désigne une'}, et les écarts vont dans ton rapport.`]
+          ? [`- chaque scénario se teste aussi de bout en bout, avec l'outil du projet s'il en a un, qui sert le front sur une API simulée ; tu ne captures pas l'écran livré : il se capture sur l'environnement de démonstration, après l'application du kit démo, et s'y compare à l'image de l'objectif ${images.length > 0 ? `(${liste(images.map((i) => `\`${i}\``))}, analysée dans \`${this.dossier(n)}analyse-image.md\`)` : 'quand le ticket en désigne une'}.`]
           : []),
         '',
         ...(this.planDesCommits(n).length > 0 ? ['## Commits planifiés de la tâche', '', ...this.planDesCommits(n), ''] : []),
@@ -1290,6 +1447,7 @@ export class FabriqueSkillTicket {
         `- Les invariants hérités s'appliquent : \`${ici}modules/invariants/SKILL.md\` ; le socle de ta couche, \`${ici}${this.extraitSocle(couche)}\` ; les invariants du projet de ta couche, que donne \`${this.commandeSections(n, [couche], false)}\`${references.length > 0 ? ` ; les versions cibles et les invariants de ton référentiel, ${liste(references)}` : ''}.`,
         `- Un slot par commit ; chaque commit commence par \`${cle} : \`, ou \`${cle} Snn : \` pour un scénario, suivi de l'étiquette de son slot (D4.INV-2)${this.lignesCommit(n) ? ` ; ${this.lignesCommit(n)}` : ''} ; tu ne pousses, ne fusionnes, ne rebases ni ne poses de tag (D4.INV-3).`,
         '- Tu ne sors pas de ta couche : un besoin hors de ton périmètre remonte au skill du ticket.',
+        `- Avant toute commande ou écriture que la confrontation de la feuille, avant sa ratification, n'a pas couverte, et avant chaque commit, sur ses fichiers, confronte-la : \`${this.commandeConfronter(n)}\` (module \`garde\` du skill racine, section 2). Une action refusée ne s'exécute pas : rapporte le refus au skill du ticket, qui le dit au développeur.`,
         '',
         '## Rapport',
         '',
@@ -1319,7 +1477,7 @@ export class FabriqueSkillTicket {
     ]);
     const lectureSeule = `- Lecture seule : tu ne crées, ne modifies ni ne supprimes aucun fichier, et tes commandes ne font que lire (\`git log\`, \`git show\`, \`git diff\`, \`git grep\`) ; aucune commande qui construit, installe ou écrit. Tu rends ton rapport au skill qui t'invoque, qui l'écrit lui-même.`;
     return [
-      agent('redacteur', `Rédacteur des documents de la clé Jira ${cle}, demande.json, us.md et fichier Gherkin, selon agent-tdd-jira ${v['agent-tdd-jira']}, invoqué par le skill racine avant la ratification de l'arbre.`, ecriture, [
+      agent('redacteur', `Rédacteur des documents de la clé Jira ${cle}, demande.json, us.md et fichier Gherkin, selon agent-tdd-jira ${v['agent-tdd-jira']}, invoqué par le skill racine avant la ratification de l'arbre, et du nettoyage des données de démonstration à sa clôture.`, ecriture, [
         `# Rédacteur des documents de ${cle}`,
         '',
         `Tu rédiges les documents de la clé Jira ${cle} dans \`${this.dossier(n)}\`, avec la méthode d'agent-tdd-jira ${v['agent-tdd-jira']}. Ton contexte est le tien : le skill racine \`${nomSkill(cle)}\` te confie ce travail et reçoit ton rapport. Commence par lire ${ref('modules/documents/SKILL.md')}, qui fixe les trois documents, les critères à reprendre et leur rattachement.`,
@@ -1334,16 +1492,21 @@ export class FabriqueSkillTicket {
         '',
         '## Règles',
         '',
-        `- Tu n'écris que dans \`${this.dossier(n)}\` : \`demande.json\`, \`us.md\`, \`${cle}.feature\`, et \`images/\` pour les pièces extraites. Tu ne touches ni au code, ni au schéma, ni à la configuration du projet, ni à la capture MHTML (agent-tdd-jira:D1.INV-1).`,
+        `- Tu n'écris que dans \`${this.dossier(n)}\` : \`demande.json\`, \`us.md\`, \`${cle}.feature\`, \`images/\` pour les pièces extraites et, à la clôture, \`kits/demo/nettoyage.sql\`. Tu ne touches ni au code, ni au schéma, ni à la configuration du projet, ni à la capture MHTML (agent-tdd-jira:D1.INV-1).`,
+        `- Avant toute commande ou écriture, confronte-la : \`${this.commandeConfronter(n)}\` (module \`garde\` du skill racine, section 2). Une action refusée ne s'exécute pas : rapporte le refus au skill racine, qui le dit au développeur.`,
         '- Chaque critère de la racine se reprend mot pour mot sous son identifiant, origine « repris », statut « à valider » ; chaque US et chaque critère absent du ticket est marqué « proposé » (agent-tdd-jira:D10.INV-2).',
         '- Chaque critère d\'acceptation est illustré par au moins un scénario, et chaque critère d\'un sous-ticket par un scénario de son critère d\'acceptation, avec l\'étiquette de sa couche pour une feuille (module `documents`, section 3).',
         '- Un scénario décrit un comportement : ni sélecteur, ni URL technique, ni identifiant de test (binome-agent2test, § 3). Il porte les étiquettes du binôme que la demande justifie, et rien de déduit du code.',
         '- Une contradiction ou une ambiguïté devient une question `Qn` ; le critère concerné passe « en attente de Qn », ses scénarios portent `@en-attente`. Tu ne tranches rien en silence.',
         `- Tu lances les deux contrôles du module \`documents\` (section 5) et corriges jusqu'à n'avoir aucun écart ; un écart qui ne se corrige pas devient une question.`,
         '',
+        '## À la clôture, le nettoyage des données de démonstration',
+        '',
+        `Invoqué à la clôture, tu écris \`${this.dossier(n)}kits/demo/nettoyage.sql\` : les instructions qui retirent exactement les données que chargent les fichiers du recensement démo, \`${this.dossier(n)}kits/demo.json\` (champ \`donnees\`), dans l'ordre inverse de leur chargement, sans toucher à ce qui existait avant elles. Le skill racine en fait, avec ces données, le kit démo, dont le nettoyage est le retour arrière.`,
+        '',
         '## Rapport',
         '',
-        '- Les documents écrits, avec la sortie des deux contrôles, mot pour mot.',
+        '- Les documents écrits, avec la sortie des deux contrôles, mot pour mot ; à la clôture, le nettoyage écrit et les données qu\'il retire.',
         '- Le résumé V2 (us-criteres, § 6) et, si une capture MHTML a été extraite, le résumé de l\'extraction (ingestion-jira, § 6).',
         '- Les questions, chacune avec les critères qu\'elle concerne.',
       ]),
@@ -1581,6 +1744,7 @@ export class FabriqueSkillTicket {
         'les invariants du projet',
         ...(n.estFeuille ? ['les référentiels de la pile'] : []),
         ...(n.estRacine ? ['les skills de la boîte à outils, cités avec le nom de leur skill'] : []),
+        `le noyau de l'acceptable, que la garde applique (module \`${this.moduleAcceptable(n)}\`${n.estRacine ? '' : ' du skill racine'})`,
       ].join(', ')} et, mot pour mot, les invariants de l'orchestrateur, avec leurs correspondances dans un skill de ticket. La précédence des règles suit le module \`methode\` (§ 11.5).`,
       '',
       '## 11. Fichiers',
@@ -1592,7 +1756,7 @@ export class FabriqueSkillTicket {
   placeDansArbre(n) {
     const racine = this.racine(n);
     const lignes = [`- Nature : ${this.nature(n)}${n.estFeuille ? ' ; ce skill agit sur le code, par ses agents.' : ' ; ce skill coordonne ses sous-tickets et n\'agit pas sur le code.'}`];
-    if (n.estRacine) lignes.push('- Boîte à outils de l\'arbre : ce skill porte les documents de la clé (module `documents`), les kits (module `kits`), le champ d\'observation et ses observateurs d\'ordre 2 et 3 (module `champ`), la vue augmentée de l\'arbre (module `vue`), les sous-agents de rôle, rédacteur, analyste, relecteur et qualité, que les skills des nœuds invoquent, et leurs références, copiées des skills du dépôt à leur version épinglée (`references/`, `outils/`).');
+    if (n.estRacine) lignes.push('- Boîte à outils de l\'arbre : ce skill porte les documents de la clé (module `documents`), les kits (module `kits`), le champ d\'observation et ses observateurs d\'ordre 2 et 3 (module `champ`), la vue augmentée de l\'arbre (module `vue`), l\'acceptable de l\'arbre et sa garde (modules `acceptable` et `garde`), les sous-agents de rôle, rédacteur, analyste, relecteur et qualité, que les skills des nœuds invoquent, et leurs références, copiées des skills du dépôt à leur version épinglée (`references/`, `outils/`).');
     if (!n.estRacine) {
       const parent = `${n.parent.reference} (skill \`${nomSkill(n.parent.reference)}\`)`;
       lignes.push(n.parent === racine ? `- Parent : ${parent}, le ticket racine ; profondeur ${n.profondeur}.` : `- Parent : ${parent} ; ticket racine : ${racine.reference} ; profondeur ${n.profondeur}.`);
@@ -1615,6 +1779,7 @@ export class FabriqueSkillTicket {
     const racine = this.racine(n);
     const etapes = [
       'Vérifie que ce skill est intact : s\'il a été installé par l\'installateur du dépôt Agent2Prompt, `sha256sum -c integrite.sha256` depuis son dossier.',
+      `Vérifie l'acceptable de l'arbre, \`${this.commandeGarde(n, 'verifier')}\` : le noyau inclus dans le skill racine, à la version et à l'empreinte qu'épingle le fichier d'invariants du projet. Un écart t'arrête : montre-le au développeur ; rien ne se fait avant (module \`${this.moduleAcceptable(n)}\`${n.estRacine ? '' : ' du skill racine'}, section 1).`,
       `Compare le fichier d'invariants du projet à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : \`${this.commandeInvariants(n)}\`. La copie du projet fait foi : lis-en ce que tu appliques, ${this.ceQuiSApplique(n)}, \`${this.commandeSections(n)}\`. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place ce que tu appliques de la copie qu'il désigne, par la même commande suivie de \`--projet\` et de cette copie, et signale l'absence. Une valeur \`ADAPTER\` restée telle se signale, jamais devinée (D8.INV-1).`,
       `Lis ta vue augmentée, \`${this.commandeVue(n, 'generer', n.reference)}\` : ${n.estRacine ? 'la vue entière de l\'arbre' : `les ancres de ce ${n.estFeuille ? 'ticket' : 'nœud et de ses sous-tickets'}`}, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules \`${this.moduleVue(n)}\` et \`${this.moduleChamp(n)}\` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit \`${this.commandeChamp(n, 'verifier')}\`.`,
       ...(n.estRacine ? [] : [`Vérifie dans cette vue que l'arbre a été ratifié : « ${objetRatification(racine)} : ratifié ». Sinon, arrête-toi et renvoie le développeur au skill racine, \`${commandeSkill(racine.reference)}\`.`]),
@@ -1638,6 +1803,7 @@ export class FabriqueSkillTicket {
       'Choisis la configuration : mode, concepts et poids, profondeur, niveau de preuve, justifiés par la criticité selon la grille du fichier d\'invariants du projet (module `methode`, § 2 et § 7.1 ; D2.INV-1).',
       `Déduis les tests des critères et des risques : les scénarios que ce ticket réalise, que donne \`${this.commandeScenarios(n)}\` (module \`recette\`, scénarios à réaliser), les preuves des options et les exigences des méso-contrats transverses (D10.INV-3). Un critère sans scénario de sa couche remonte au skill racine, qui seul modifie les documents de la clé.`,
       `Écris \`${this.dossier(n)}analyse.md\` : cartographie d'impact, configuration retenue et sa justification, stratégie (slots engagés, gate contrats, points de retour arrière), scénarios et tests déduits.`,
+      `Avant de te présenter à la ratification, confronte en un appel les commandes que ce skill te fait lancer, celles de la recette comprises, et les fichiers de tes commits planifiés : \`${this.commandeConfronter(n, '--commande "<ligne>"… --ecriture <chemin>…')}\`. Un refus va dans \`analyse.md\`, avec ce que tu proposes à la place : l'action refusée ne s'exécute pas tant que le développeur n'y a pas répondu (module \`${this.moduleAcceptable(n)}\`${n.estRacine ? '' : ' du skill racine'}, sections 2 et 3).`,
     ];
     return etapes.map((e, k) => `${k + 1}. ${e}`);
   }
@@ -1652,6 +1818,9 @@ export class FabriqueSkillTicket {
         : []),
       `**Sous-tickets en cours** : montre l'état de chacun d'après la vue (ratifications, critères menacés ou en écart, désaccords, attentes) et son dossier (\`analyse.md\`, \`remise.md\`), puis le ou les sous-tickets prêts dans l'ordre du module \`sous-tickets\`, avec leur commande, à lancer dans une nouvelle session. Arrête-toi là.`,
       '**Tous les sous-tickets clos**, chacun avec sa `remise.md` : passe à la clôture (section 7).',
+      ...(n.estRacine
+        ? [`**Démo jouée**, après l'application déclarée du kit démo, \`${this.dossier(n)}kits/demo/comparaison.json\` écrite : relève-la au champ, puis invite le développeur à déclarer le retour arrière du kit démo (module \`acceptable\`, section 5) ; une comparaison déjà relevée ne se relève pas deux fois.`]
+        : []),
     ];
     return [
       `Ce nœud ne lit ni ne modifie le code, et n'active pas dans sa session le skill d'un sous-ticket : chaque nœud se traite dans sa propre session, lancée par le développeur. À chaque lancement, ce skill reconnaît où en est ${n.estRacine ? 'l\'arbre' : 'son sous-arbre'}, d'après sa vue augmentée, \`${this.commandeVue(n, 'generer', n.reference)}\`, et les dossiers sous \`docs/demandes/${this.racine(n).reference}/\` :`,
@@ -1719,6 +1888,8 @@ export class FabriqueSkillTicket {
       ...(this.planDesCommits(n).length > 0 ? [`**Plan des commits de la tâche**, sur la branche de ${racine} :`, '', ...this.planDesCommits(n), ''] : []),
       `Chaque commit porte un seul slot et commence par \`${racine} : [É<n>-<DOMAINE>] \`, ou \`${racine} Snn : [É<n>-<DOMAINE>] \` pour le commit d'un scénario (D4.INV-2)${this.lignesCommit(n) ? ` ; ${this.lignesCommit(n)}` : ''} ; l'IA ne pousse, ne fusionne, ne rebase ni ne pose de tag (D4.INV-3).`,
       '',
+      `Avant chaque commit, ses fichiers se confrontent, comme toute commande ou écriture que la confrontation de l'analyse n'a pas couverte : \`${this.commandeConfronter(n)}\`. Une action refusée ne s'exécute pas ; le refus va au développeur (module \`${this.moduleAcceptable(n)}\`${n.estRacine ? '' : ' du skill racine'}, section 2).`,
+      '',
       `Les options de chaque couche se confient à son agent, par l'outil \`invoke_agent\` : ${liste(this.couches(n).map((c) => `\`${this.nomAgent(n, c)}\` (${c})`))}. Chaque agent réalise ses scénarios un à un en cycle TDD (agent-tdd-jira, module \`cycle-tdd\`), dans son propre contexte, et te présente chacun : fais-le accepter au développeur (V4) avant le commit et avant le scénario suivant. Ce skill garde la ratification, la recette et la remise.`,
       '',
       `Avant É6, le sous-agent \`${this.nomRole(n, 'relecteur')}\` relit les commits de ce ticket, couche par couche, en mode revue du référentiel de la couche ; un constat bloquant se corrige par l'agent de la couche, après la décision du développeur, dans un commit de rétroaction qui cite la revue (D6.INV-1). En É6, le sous-agent \`${this.nomRole(n, 'qualite')}\` examine le diff avec la branche cible (sonarqube, module \`examen-local\`) ; aucune écriture vers SonarQube sans la validation explicite du développeur, et le jeton ne se lit que dans la variable \`SONAR_TOKEN\` (sonarqube:D1.INV-2, sonarqube:D1.INV-3). Leurs rapports vont dans \`remise.md\`.`,
@@ -1731,7 +1902,7 @@ export class FabriqueSkillTicket {
       ...(n.estRacine
         ? [
           '',
-          `Si l'ordre 2 a proposé des adaptations, invoque l'observateur d'ordre 3 de l'arbre, \`${this.nomRole(n, 'observateur-3')}\`, pour le bilan de clôture : lesquelles ont changé une décision (module \`champ\`, section 4). ${this.vueAuDeveloppeur(n, 'chaque critère d\'acceptation avec ses preuves, les désaccords et les décisions')} Puis assemble les kits dev, test et démo et la remise à Agent2Test, et contrôle-les sans écart (module \`kits\`).`,
+          `Si l'ordre 2 a proposé des adaptations, invoque l'observateur d'ordre 3 de l'arbre, \`${this.nomRole(n, 'observateur-3')}\`, pour le bilan de clôture : lesquelles ont changé une décision (module \`champ\`, section 4). ${this.vueAuDeveloppeur(n, 'chaque critère d\'acceptation avec ses preuves, les désaccords et les décisions')} Puis assemble les recensements des kits dev, test et démo et la remise à Agent2Test, et contrôle-les sans écart ; remets les kits dev et démo au contrat du socle de l'acceptable, et contrôle-les à leur tour (modules \`kits\` et \`acceptable\`). Après l'application déclarée du kit démo et la démo jouée, relève sa comparaison au champ (module \`acceptable\`, section 5).`,
           '',
           ...this.apprentissageDeCloture(n),
         ]
@@ -1757,14 +1928,14 @@ export class FabriqueSkillTicket {
     const remise = `\`${this.dossier(n)}remise.md\``;
     const suite = n.estRacine ? 'Le ticket est alors clos ; l\'installateur peut retirer l\'arbre, en archivant ses skills dans le dossier du ticket.' : `Puis renvoie le développeur au skill de ${n.parent.reference}, \`${commandeSkill(n.parent.reference)}\`, dans une nouvelle session : il indique la suite.`;
     const kits = n.estFeuille
-      ? 'Ce skill étant aussi la racine de l\'arbre, cette remise s\'écrit dans l\'ordre d\'assemblage des kits dev, test et démo et de la remise à Agent2Test (module `kits`, section 5), qui s\'y citent par leur chemin.'
+      ? 'Ce skill étant aussi la racine de l\'arbre, cette remise s\'écrit dans l\'ordre d\'assemblage des kits dev, test et démo et de la remise à Agent2Test (module `kits`, section 5), qui s\'y citent par leur chemin ; les kits dev et démo se remettent ensuite au contrat du socle de l\'acceptable (module `acceptable`, section 4). Après l\'application déclarée du kit démo et la démo jouée, relancé, ce skill relève sa comparaison au champ (section 5).'
       : 'Les kits dev, test et démo s\'y citent par leur chemin (module `kits`).';
     const racine = n.estRacine
       ? ` ${kits} L'état final du champ, \`${this.commandeChamp(n, 'etat')}\`, s'y reporte : critères prouvés, désaccords et leurs décisions au registre des écarts, propositions d'ordre 2 retenues ou refusées${n.estFeuille ? `, avec le bilan de clôture de l'observateur d'ordre 3 si l'ordre 2 a proposé des adaptations` : ''} ; la vue finale, \`docs/demandes/${this.cle(n)}/vue.html\`, s'y cite par son chemin, à jour (\`${this.commandeVue(n, 'verifier')}\`). Donne au développeur la remise à Agent2Test, qu'il dépose lui-même, le rapport final par critère (\`references/agent-tdd-jira/tracabilite.md\`, § 4) et le projet de commentaire Jira, qu'il publie lui-même (§ 5) : ce skill n'écrit jamais dans Jira.`
       : '';
     if (!n.estFeuille) return [`${remise} : pour chaque critère, les preuves de ceux qui le soutiennent ; les écarts remontés et leurs décisions ; l'état de chaque sous-ticket.${racine} ${suite}`];
     const front = this.couches(n).includes('frontend');
-    const contributions = `sous le titre « Contributions aux kits », ce que le skill racine assemble à la clôture de l'arbre : les commits, avec leur empreinte et leur titre ; les tests et les scénarios qu'ils portent ;${front ? ` les captures de l'écran livré par scénario (\`${this.dossier(n)}captures/\`), avec l'image de l'objectif à laquelle chacune se compare ;` : ''} les données de démonstration, déposées dans \`${this.dossier(n)}demo/\`, et les commandes de lancement`;
+    const contributions = `sous le titre « Contributions aux kits », ce que le skill racine assemble à la clôture de l'arbre : les commits, avec leur empreinte et leur titre ; les tests et les scénarios qu'ils portent ;${front ? ' pour chaque scénario que voit une personne, l\'image de l\'objectif à laquelle sa capture, prise sur la démo, se comparera ;' : ''} les données de démonstration, déposées dans \`${this.dossier(n)}demo/\`, et les commandes de lancement`;
     const contenu = `${remise}, complète à la remise (D3.INV-3) : modifications par slot, avec les commits ; dossier de preuves, scénario par scénario ; rapports du relecteur et de l'agent qualité ; écarts ajoutés au registre des écarts ; boucle de second ordre (observations É6 et É7, commits de rétroaction, entrées proposées) ; capitalisation ; indicateurs et leur calcul (module \`methode\`, § 8) ; et, ${contributions}.${racine}`;
     // Un ticket sans sous-ticket se clôt dans sa remise : son apprentissage s'y verse aussi (1.1.1).
     if (n.estRacine) return [contenu, '', ...this.apprentissageDeCloture(n), '', suite];
@@ -1804,6 +1975,8 @@ export class FabriqueSkillTicket {
     if (m === 'champ-depot') return 'dépôts dans le champ, pour les nœuds et les agents de couche, et suite donnée aux attentes du champ';
     if (m === 'vue') return 'vue augmentée de l\'arbre : ancres, piles, calques, états, commandes, lecteurs';
     if (m === 'vue-noeud') return 'vue d\'un nœud, pour la session des autres nœuds : états, marques et commandes, recopiés du module `vue`';
+    if (m === 'acceptable') return 'acceptable de l\'arbre : vérification, confrontation, réponses du développeur, kits dev et démo au contrat du socle de l\'acceptable, démo relevée';
+    if (m === 'garde') return 'garde de l\'arbre, pour la session des autres nœuds et les agents qui agissent : vérification, confrontation et réponses, recopiées du module `acceptable`';
     if (m === 'methode') return 'sections de la méthode de l\'orchestrateur, mot pour mot';
     if (m === 'invariants') return 'invariants hérités, correspondances, invariants de l\'orchestrateur mot pour mot';
     return m ? `module \`${m}\`` : '';

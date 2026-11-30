@@ -80,7 +80,7 @@ Un scénario que le format texte n'exprime pas n'est pas écrit, et l'import dit
 ## 5. Le texte importé (D16.INV-4)
 
 ```text
-# Importé de Jira par importer.mjs (scenario-playwright 1.6.8), sans IA : le scénario est recopié tel qu'écrit dans Jira.
+# Importé de Jira par importer.mjs (scenario-playwright 1.7.0), sans IA : le scénario est recopié tel qu'écrit dans Jira.
 # Demande : DEMO-8, « Créer un client depuis Jira »
 # Scénario : @DEMO-8-S03, description
 # Source : https://jira.exemple.fr/browse/DEMO-8
@@ -148,6 +148,7 @@ Les textes du dossier dont la provenance désigne la même demande sont comparé
 | `--profil-jira <nom>` | profil du navigateur pour Jira, `jira` par défaut ; pour une demande Jira seulement |
 | `--delai-connexion <s>` | attente de la demande par l'adresse, de 1 à 900 s, 300 par défaut ; pour une demande Jira seulement |
 | `--api <url>` | adresse de l'API de Xray ou de Zephyr Scale (module `cas-de-test`, § 3) ; pour `xray:`, `xray-dc:`, `zephyr:` et `zephyr-dc:` seulement |
+| `--etiquettes É1,É2` | depuis 1.7.0, n'importe que les scénarios qui portent l'une de ces étiquettes, avec ou sans `@` ; une étiquette qu'aucun ne porte est introuvable, code 1 ; la comparaison se borne aux scénarios retenus : le texte d'un autre scénario n'est pas dit disparu ; pour un fichier `.feature` ou une archive `.zip` seulement : la démo d'un arbre de skills de ticket importe ainsi les scénarios de son parcours (module `demo`) |
 
 Sortie : `page enregistrée : …` par l'adresse, une ligne `Demande <CLÉ> (Jira Cloud ou Data Center), « résumé » : n scénarios (par zone)`, les `LIMITE …`, une ligne par scénario (état, étiquette, titre, fichier ou motif), puis `Bilan : …`. Les autres sources ont leur propre première ligne, et une ligne `introuvable` par test absent (module `cas-de-test`, § 8).
 
@@ -172,7 +173,7 @@ Le lecteur, sans navigateur : MHTML, demande, lignes du HTML, scénarios, étiqu
 
 <!-- fichier : scripts/jira.mjs -->
 ```javascript
-// scenario-playwright 1.6.8 : scénarios Gherkin d'une demande Jira enregistrée en MHTML, lus sans IA.
+// scenario-playwright 1.7.0 : scénarios Gherkin d'une demande Jira enregistrée en MHTML, lus sans IA.
 //
 // Le décodage du MHTML (en-têtes, frontière, quoted-printable, base64, jeu de caractères) et les
 // marqueurs de Jira Cloud et de Jira Data Center sont repris d'agent-tdd-jira 1.3.4 (module
@@ -620,7 +621,7 @@ export function texteImporte(sc, { cle, resume, source, page = null, date, adres
   const jira = origine.nom === 'Jira';
   const facon = sc.manuel ? 'chaque pas du test manuel devient « Quand <action> », avec ses données, puis « Alors <résultat attendu> »' : `le scénario est recopié tel qu'écrit ${origine.dans}`;
   const entete = [
-    `# Importé ${origine.de} par importer.mjs (scenario-playwright 1.6.8), sans IA : ${facon}.`,
+    `# Importé ${origine.de} par importer.mjs (scenario-playwright 1.7.0), sans IA : ${facon}.`,
     jira ? `# Demande : ${cle}${resume ? `, « ${resume} »` : ''}` : `# Lot : ${lot}`,
     `# Scénario : @${sc.etiquette}, ${sc.provenance}`,
     `# Source : ${source}`,
@@ -726,7 +727,7 @@ La ligne de commande : options, genre de la source, page par l'adresse (capture)
 <!-- fichier : scripts/importer.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.6.8 : importe en textes de départ, sans IA, les scénarios Gherkin d'une demande Jira,
+// scenario-playwright 1.7.0 : importe en textes de départ, sans IA, les scénarios Gherkin d'une demande Jira,
 // d'un fichier .feature ou d'une archive .zip d'un export, les tests de Xray et de Zephyr Scale lus par leur
 // API, et les pages de tests de Xray enregistrées en HTML complet.
 //
@@ -737,7 +738,8 @@ La ligne de commande : options, genre de la source, page par l'adresse (capture)
 //   node <dossier du skill>/scripts/importer.mjs <page.html | dossier de pages> --diagnostic
 // Sources :
 //   page.mhtml | adresse de la demande  demande Jira (D16) ; options --commentaires, --profil-jira nom, --delai-connexion s
-//   fichier.feature | export.zip        scénarios d'un fichier .feature, ou des fichiers .feature d'une archive (D17)
+//   fichier.feature | export.zip        scénarios d'un fichier .feature, ou des fichiers .feature d'une archive (D17) ;
+//                                       --etiquettes É1,É2 n'en importe que les scénarios qui portent l'une d'elles
 //   page.html | dossier de pages        pages de tests de Xray enregistrées en HTML complet, avec leurs cadres (D17.INV-7) ;
 //                                       --diagnostic en décrit la structure, sans aucune de leurs valeurs, et n'écrit rien
 //   xray:CLÉ[,CLÉ…]                     tests de Xray Cloud, avec XRAY_CLIENT_ID et XRAY_CLIENT_SECRET ; --api pour une autre région
@@ -763,14 +765,14 @@ import { diagnostic, ErreurPage, LIMITES_PAGES, lirePage, pagesDuDossier, testDe
 import { dossierProfil, lireReglages, ouvrirNavigateur } from './session.mjs';
 import { origineDe, RE_PROFIL } from './texte.mjs';
 
-const USAGE = 'Usage : node scripts/importer.mjs <page.mhtml | adresse de la demande | fichier.feature | export.zip | page.html | dossier de pages | xray:CLÉ,… | xray-dc:CLÉ,… | zephyr:CLÉ,… | zephyr-dc:CLÉ,…> --adresse <url> [--origines o1,o2] [--profil nom] [--dossier dossier] [--remplacer | --comparer | --diagnostic] [--api url] [--commentaires] [--profil-jira nom] [--delai-connexion s]';
+const USAGE = 'Usage : node scripts/importer.mjs <page.mhtml | adresse de la demande | fichier.feature | export.zip | page.html | dossier de pages | xray:CLÉ,… | xray-dc:CLÉ,… | zephyr:CLÉ,… | zephyr-dc:CLÉ,…> --adresse <url> [--origines o1,o2] [--profil nom] [--dossier dossier] [--remplacer | --comparer | --diagnostic] [--api url] [--commentaires] [--profil-jira nom] [--delai-connexion s] [--etiquettes É1,É2]';
 export const PROFIL_JIRA = 'jira';
 export const DELAI_CONNEXION = 300;
 const MARQUEURS = '[data-testid^="issue.views."], #summary-val, #description-val';
 
 /** Lit la ligne de commande ; rend { options } ou { erreur }. */
 export function lireArguments(args) {
-  const o = { source: null, adresse: null, origines: [], profil: null, dossier: 'scenarios', commentaires: false, remplacer: false, comparer: false, diagnostic: false, profilJira: PROFIL_JIRA, delaiConnexion: DELAI_CONNEXION, api: null, optionsJira: [] };
+  const o = { source: null, adresse: null, origines: [], profil: null, dossier: 'scenarios', commentaires: false, remplacer: false, comparer: false, diagnostic: false, profilJira: PROFIL_JIRA, delaiConnexion: DELAI_CONNEXION, api: null, optionsJira: [], etiquettes: [] };
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     const suivant = () => {
@@ -783,7 +785,10 @@ export function lireArguments(args) {
       else if (a === '--profil') o.profil = suivant();
       else if (a === '--dossier') o.dossier = suivant();
       else if (a === '--api') o.api = suivant();
-      else if (a === '--profil-jira') {
+      else if (a === '--etiquettes') {
+        o.etiquettes = suivant().split(',').map((x) => x.trim().replace(/^@/, '')).filter(Boolean);
+        if (!o.etiquettes.length) throw new Error('--etiquettes attend au moins une étiquette');
+      } else if (a === '--profil-jira') {
         o.optionsJira.push(a);
         o.profilJira = suivant();
         if (!RE_PROFIL.test(o.profilJira)) throw new Error(`--profil-jira invalide : « ${o.profilJira} » (minuscules, chiffres, - et _)`);
@@ -949,20 +954,25 @@ function lireFichier(o, source, dossier) {
   } else {
     fichiers = [{ nom, texte: octets.toString('utf8') }];
   }
-  const { scenarios, horsScenario } = extraireScenarios(fichiers.map((f) => ({ zone: 'fichier', libelle: f.nom, lignes: lignesDe(f.texte) })));
+  const lus = extraireScenarios(fichiers.map((f) => ({ zone: 'fichier', libelle: f.nom, lignes: lignesDe(f.texte) })));
+  const { horsScenario } = lus;
+  // --etiquettes : seuls les scénarios qui portent l'une des étiquettes données ; une étiquette qu'aucun ne porte est introuvable.
+  const scenarios = o.etiquettes.length ? lus.scenarios.filter((sc) => sc.etiquettesPropres.some((e) => o.etiquettes.includes(e))) : lus.scenarios;
+  const introuvables = o.etiquettes.filter((e) => !scenarios.some((sc) => sc.etiquettesPropres.includes(e))).map((cle) => ({ cle, motif: `aucun scénario ${archive ? 'de l\'archive' : 'du fichier'} ne porte cette étiquette` }));
   const zones = parZone(scenarios);
   if (archive) console.log(`Archive ${nom} : ${compte(fichiers.length, 'fichier .feature', 'fichiers .feature')}, ${compte(scenarios.length, 'scénario', 'scénarios')}${zones.length ? ` (${zones.join(', ')})` : ''}`);
-  else console.log(`Fichier ${nom} : ${compte(scenarios.length, 'scénario', 'scénarios')}`);
+  else console.log(`Fichier ${nom} : ${compte(scenarios.length, 'scénario', 'scénarios')}${o.etiquettes.length ? `, ${scenarios.length > 1 ? 'retenus par leur étiquette' : 'retenu par son étiquette'} sur ${lus.scenarios.length}` : ''}`);
   for (const l of limites) console.log(`LIMITE ${l}`);
   lignesHors(horsScenario);
   if (scenarios.length === 0) {
-    console.log(`Bilan : aucun scénario Gherkin trouvé ${archive ? 'dans l\'archive' : 'dans le fichier'}`);
+    for (const i of introuvables) ligne('introuvable', i.cle, i.motif);
+    console.log(`Bilan : aucun scénario Gherkin trouvé ${archive ? 'dans l\'archive' : 'dans le fichier'}${o.etiquettes.length ? ' sous ces étiquettes' : ''}`);
     return { code: 1 };
   }
   const lot = `${archive ? 'archive' : 'fichier'} ${chemin(dossier, fichier)}`;
   return {
     scenarios, lots: lot, prefixe: prefixeDe(fichier), identite: identitesGherkin(scenarios), origine: archive ? ORIGINES.zip : ORIGINES.feature, nomLot: 'ce scénario',
-    contexte: { lot, source: `${lot} (sha256 ${sha256(octets)})` },
+    contexte: { lot, source: `${lot} (sha256 ${sha256(octets)})` }, introuvables,
   };
 }
 
@@ -1063,7 +1073,8 @@ function ecrireTextes(o, lecture, dossier) {
     : [];
   const importes = textesImportes(existants, lecture.lots);
   attribuerEtiquettes(lecture.scenarios, lecture.prefixe, importes, lecture.identite);
-  const etats = comparer(lecture.scenarios, importes, existants.map((f) => f.fichier), textesImportes(existants, null));
+  // Sous --etiquettes, la comparaison se borne aux scénarios retenus : le texte d'un autre scénario n'est pas disparu.
+  const etats = comparer(lecture.scenarios, importes, existants.map((f) => f.fichier), textesImportes(existants, null)).filter((e) => !(o.etiquettes.length && e.etat === 'disparu'));
   const introuvables = lecture.introuvables ?? [];
   const refusees = lecture.refusees ?? [];
   const { dans } = lecture.origine;
@@ -1149,6 +1160,7 @@ export async function main(args, env = process.env) {
   if (source.genre === 'page' && !source.dossier && !existsSync(resolve(o.source))) return refus(`${o.source} : fichier introuvable`);
   if (source.genre !== 'jira' && o.optionsJira.length) return refus(`${[...new Set(o.optionsJira)].join(', ')} : pour une demande Jira seulement`);
   if (source.genre !== 'api' && o.api !== null) return refus('--api : pour xray:, xray-dc:, zephyr: et zephyr-dc: seulement');
+  if (o.etiquettes.length && !['feature', 'zip'].includes(source.genre)) return refus('--etiquettes : pour un fichier .feature ou une archive .zip seulement');
   if (!o.comparer && !o.diagnostic) {
     const erreurs = verifierReglages(o);
     if (erreurs.length) return refus(erreurs);

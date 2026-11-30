@@ -84,7 +84,7 @@ Depuis le projet, sur sa branche d'intégration, avec Node 20 ou plus récent :
 
 | Point | Règle active en 3.11 |
 |---|---|
-| E6 | le registre des concepts et le registre des écarts s'exportent selon les correspondances du socle `socle-observation` 1.7.0, précisées par la section 3 ; depuis 3.10.0, les campagnes de mesure closes aussi, d'un bloc (section 6.9 du socle) ; depuis 3.11.0, les refus et leurs réponses (section 6.4) et le registre des kits (section 6.10) ; un registre de plus à exporter attend sa correspondance dans une version du socle ; la transmission ne porte pas l'outil |
+| E6 | le registre des concepts et le registre des écarts s'exportent selon les correspondances du socle `socle-observation` 1.8.0, précisées par la section 3 ; depuis 3.10.0, les campagnes de mesure closes aussi, d'un bloc (section 6.9 du socle) ; depuis 3.11.0, les refus et leurs réponses (section 6.4) et le registre des kits (section 6.10) ; un registre de plus à exporter attend sa correspondance dans une version du socle ; la transmission ne porte pas l'outil |
 
 ## 8. Recette
 

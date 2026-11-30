@@ -1,0 +1,44 @@
+{
+  "format": "skill-ticket.demo/1",
+  "cle": "ABCDE-3620",
+  "kit": {
+    "manifeste": "docs/demandes/ABCDE-3620/kits/demo-001.json",
+    "empreinte": "1875601d32bed300a0601896187445ccbfcd01db613d5bbfc77a6c791afcf8bc"
+  },
+  "campagne": "docs/demandes/ABCDE-3620/kits/demo/scenarios/resultats/20261106-111500-campagne/campagne.json",
+  "scenarios": [
+    {
+      "scenario": "ABCDE-3620-S05",
+      "jeu": "conforme",
+      "capture": {
+        "chemin": "docs/demandes/ABCDE-3620/kits/demo/scenarios/resultats/20261106-111500-campagne/20261106-111500-ABCDE-3620-S05/captures/04-abcde-3620-s05.png",
+        "sha256": "5af52444953a73f0d3ed825ee12b70132e0689a30263aaa788915704f7d39123"
+      },
+      "image": null,
+      "description": null,
+      "jugement": null
+    },
+    {
+      "scenario": "ABCDE-3620-S06",
+      "jeu": "conforme",
+      "capture": {
+        "chemin": "docs/demandes/ABCDE-3620/kits/demo/scenarios/resultats/20261106-111500-campagne/20261106-111501-ABCDE-3620-S06/captures/04-abcde-3620-s06.png",
+        "sha256": "a0f872a8dfcf362b979a5689aea9e726dd083e60f35ebfe12278830d809cb479"
+      },
+      "image": null,
+      "description": null,
+      "jugement": null
+    },
+    {
+      "scenario": "ABCDE-3620-S07",
+      "jeu": "conforme",
+      "capture": {
+        "chemin": "docs/demandes/ABCDE-3620/kits/demo/scenarios/resultats/20261106-111500-campagne/20261106-111502-ABCDE-3620-S07/captures/05-abcde-3620-s07.png",
+        "sha256": "816dc16b7ca34a09fa52fe520c539ac3a5a39eeb8b3c8714818a9ceb588113fc"
+      },
+      "image": null,
+      "description": null,
+      "jugement": null
+    }
+  ]
+}

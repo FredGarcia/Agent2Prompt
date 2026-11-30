@@ -11,6 +11,7 @@
 import { existsSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { MODULE_REFERENTIEL, RACINE_DEPOT, lireTexte } from './referentiel.mjs';
+import { ecartsDuBloc, lireBloc, lireSocle } from '../../orchestrateur-c7e/outils/noyau.mjs';
 
 export const ORCHESTRATEUR = 'specs/orchestrateur-c7e';
 export const MODELE_PROJET = `${ORCHESTRATEUR}/meso-contrats.md`;
@@ -136,10 +137,21 @@ export function tableOptionsSlots(texteModule) {
   return table;
 }
 
-/** Fichier d'invariants du projet : celui donné, ou le modèle de l'orchestrateur. */
+/**
+ * Fichier d'invariants du projet : celui donné, ou le modèle de l'orchestrateur. Depuis 1.8.0 (D10.INV-1), il épingle
+ * le noyau commun de l'acceptable, par le bloc orchestrateur.acceptable/1 de sa section 8, au socle inclus : sinon,
+ * l'arbre n'est pas produit.
+ */
 export function chargerProjet(chemin) {
   const source = chemin ? resolve(chemin) : join(RACINE_DEPOT, MODELE_PROJET);
   if (!existsSync(source)) throw new Error(`fichier d'invariants du projet introuvable : ${chemin}`);
+  let ecarts;
+  try {
+    ecarts = ecartsDuBloc(lireBloc(dirname(source), basename(source)), lireSocle());
+  } catch (x) {
+    ecarts = [x.message];
+  }
+  if (ecarts.length > 0) throw new Error(`le projet n'épingle pas le noyau : ${ecarts[0]} ; recopier la section 8 du modèle de l'orchestrateur 3.11`);
   const rel = enPosix(relative(RACINE_DEPOT, source));
   const from = rel.startsWith('..') || rel.includes(':') ? `projet:${basename(source)}` : rel;
   return { path: 'projet/meso-contrats.md', from, source, contenu: lireTexte(source) };
@@ -230,6 +242,11 @@ export const BOITE = [
   { path: 'outils/vue.mjs', outil: 'vue.mjs', depuis: 6 },
   { path: 'outils/invariants.mjs', outil: 'invariants.mjs', depuis: '1.0.1' },
   { path: 'outils/apprentissage.mjs', outil: 'apprentissage.mjs', depuis: '1.1.0' },
+  // Depuis 1.8.0 (D10) : la garde de l'arbre, le noyau commun de l'orchestrateur, copie identique, et le socle de
+  // l'acceptable, inclus en entier, que seule la garde lit.
+  { path: 'outils/acceptable.mjs', outil: 'acceptable.mjs', depuis: '1.8.0' },
+  { path: 'outils/noyau.mjs', fichier: 'specs/orchestrateur-c7e/outils/noyau.mjs', depuis: '1.8.0' },
+  { path: 'socle-acceptable/SKILL.md', skill: 'socle-acceptable', depuis: '1.8.0' },
 ];
 
 /**
@@ -247,15 +264,24 @@ export function chargerBoite(manifesteOrchestrateur) {
   const tdd = manifesteSkill('agent-tdd-jira');
   const versionTdd = epingle('agent-tdd-jira', manifesteOrchestrateur);
   if (tdd.version !== versionTdd) throw new Error(`l'orchestrateur épingle agent-tdd-jira ${versionTdd}, le dépôt porte ${tdd.version}`);
+  // Le socle de l'acceptable, à la version qu'inclut l'orchestrateur, dont le noyau commun est la copie : le
+  // générateur l'inclut à la même (D10, depuis 1.8.0).
+  const inclus = (manifeste, path) => (manifeste.shared ?? []).find((s) => s.path === path)?.version;
+  const acceptable = inclus(manifesteOrchestrateur, 'socle-acceptable/SKILL.md');
+  const duGenerateur = inclus(JSON.parse(lireTexte(join(RACINE_DEPOT, GENERATEUR, 'manifest.json'))), 'socle-acceptable/SKILL.md');
+  if (!acceptable) throw new Error(`${manifesteOrchestrateur.name} n'inclut pas socle-acceptable`);
+  if (duGenerateur !== acceptable) throw new Error(`l'orchestrateur inclut socle-acceptable ${acceptable}, le générateur ${duGenerateur ?? 'aucun'} : la garde de l'arbre suit le noyau de l'orchestrateur`);
   const versions = {
     'agent-tdd-jira': versionTdd,
     agent2test: epingle('agent2test', tdd),
     java: epingle('java', manifesteOrchestrateur),
     angular: epingle('angular', manifesteOrchestrateur),
     ...EPINGLES_PROTOTYPE,
+    'socle-acceptable': acceptable,
   };
-  const charger = ({ path, skill, module, sections, bloc, outil }) => {
+  const charger = ({ path, skill, module, sections, bloc, outil, fichier }) => {
     if (outil) return { path, from: `${DOSSIER_OUTILS}/${outil}`, contenu: lireTexte(join(RACINE_DEPOT, DOSSIER_OUTILS, outil)) };
+    if (fichier) return { path, from: fichier, contenu: lireTexte(join(RACINE_DEPOT, fichier)) };
     const from = module ? `specs/${skill}/modules/${module}/SKILL.md` : `specs/${skill}/SKILL.md`;
     const version = versions[skill];
     const source = resoudre({ from, version });

@@ -51,13 +51,13 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "modules/invariants/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.11.0",
+        "version": "3.11.1",
         "invariants": 33
       },
       {
         "path": "modules/methode/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.11.0",
+        "version": "3.11.1",
         "sections": [
           "6",
           "7.2",
@@ -275,17 +275,17 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "outils/verifier-kits.mjs",
         "from": "specs/generateur-skill-ticket/outils/verifier-kits.mjs",
-        "sha256": "f69b3d1f3d323f206f3afe96621bf6ead188469248b73e7311f2bd2bd123da2d"
+        "sha256": "c763403b4bc0e44f163a7b205e4a4373efce440368da5a25681b69a7617238d1"
       },
       {
         "path": "outils/champ.mjs",
         "from": "specs/generateur-skill-ticket/outils/champ.mjs",
-        "sha256": "040f7758e48a220dd68ca20dcd6f043c8a7053fc27b82c0ee2b905b8732b4738"
+        "sha256": "56b854396f847c8d22d01c76c3de8874d6cbd65d46c2be487d982f34c2bcd070"
       },
       {
         "path": "outils/vue.mjs",
         "from": "specs/generateur-skill-ticket/outils/vue.mjs",
-        "sha256": "808b6cbaa7b1c297acddae122256969dcb44ed8a0af51f97a8de2be6be4351b1"
+        "sha256": "264bc13e54bf9943d3eec2c57329d0fb3c013a076b470b60c80b8b7f4bfee004"
       },
       {
         "path": "outils/invariants.mjs",
@@ -296,13 +296,29 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
         "path": "outils/apprentissage.mjs",
         "from": "specs/generateur-skill-ticket/outils/apprentissage.mjs",
         "sha256": "738866e64ed488a7f6bf0d6a3a5a26a28e4eb65354c71596c13eb464f36cb0f5"
+      },
+      {
+        "path": "outils/acceptable.mjs",
+        "from": "specs/generateur-skill-ticket/outils/acceptable.mjs",
+        "sha256": "086c78e995b56fc124c5ebc3c99599adcd059958385a98e67e376e9b234e6a20"
+      },
+      {
+        "path": "outils/noyau.mjs",
+        "from": "specs/orchestrateur-c7e/outils/noyau.mjs",
+        "sha256": "958858da34a363078faff9a86389f5a64be0f85119c5bd15f3daf1f945777322"
+      },
+      {
+        "path": "socle-acceptable/SKILL.md",
+        "from": "specs/socle-acceptable/SKILL.md",
+        "version": "1.2.0",
+        "sha256": "044cf887ec8536547553eaf7a7c58e91adb08a5481889967f4dff5452fec4abc"
       }
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.7.2",
+      "version": "1.8.0",
       "fabrique": "java-angular-postgresql",
-      "orchestrateur": "3.11.0"
+      "orchestrateur": "3.11.1"
     }
   },
   "modules": [
@@ -359,6 +375,16 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
     {
       "id": "vue-noeud",
       "path": "modules/vue-noeud/SKILL.md",
+      "status": "active"
+    },
+    {
+      "id": "acceptable",
+      "path": "modules/acceptable/SKILL.md",
+      "status": "active"
+    },
+    {
+      "id": "garde",
+      "path": "modules/garde/SKILL.md",
       "status": "active"
     },
     {
@@ -527,6 +553,21 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       "status": "active"
     },
     {
+      "id": "outils-acceptable.mjs",
+      "path": "outils/acceptable.mjs",
+      "status": "active"
+    },
+    {
+      "id": "outils-noyau.mjs",
+      "path": "outils/noyau.mjs",
+      "status": "active"
+    },
+    {
+      "id": "socle-acceptable",
+      "path": "socle-acceptable/SKILL.md",
+      "status": "active"
+    },
+    {
       "id": "agents-ticket-abcde-3620-redacteur",
       "path": "agents/ticket-abcde-3620-redacteur.md",
       "status": "active"
@@ -574,12 +615,12 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3620
 
-> Produit par generateur-skill-ticket 1.7.2, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.11.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.8.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.11.1. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
 - Nature : racine ; ce skill coordonne ses sous-tickets et n'agit pas sur le code.
-- Boîte à outils de l'arbre : ce skill porte les documents de la clé (module `documents`), les kits (module `kits`), le champ d'observation et ses observateurs d'ordre 2 et 3 (module `champ`), la vue augmentée de l'arbre (module `vue`), les sous-agents de rôle, rédacteur, analyste, relecteur et qualité, que les skills des nœuds invoquent, et leurs références, copiées des skills du dépôt à leur version épinglée (`references/`, `outils/`).
+- Boîte à outils de l'arbre : ce skill porte les documents de la clé (module `documents`), les kits (module `kits`), le champ d'observation et ses observateurs d'ordre 2 et 3 (module `champ`), la vue augmentée de l'arbre (module `vue`), l'acceptable de l'arbre et sa garde (modules `acceptable` et `garde`), les sous-agents de rôle, rédacteur, analyste, relecteur et qualité, que les skills des nœuds invoquent, et leurs références, copiées des skills du dépôt à leur version épinglée (`references/`, `outils/`).
 - Sous-tickets : ABCDE-3620-1 (skill `ticket-abcde-3620-1`), ABCDE-3620-2 (skill `ticket-abcde-3620-2`) ; module `sous-tickets`.
 - Clé Jira : ABCDE-3620, qui nomme la branche et les commits de tout l'arbre. Dossier du ticket : `docs/demandes/ABCDE-3620/`.
 - Session : ce skill travaille dans sa propre session de Gemini CLI, que le développeur lance par la commande `/ticket:abcde-3620` ou par `installer-arbre.mjs lancer ABCDE-3620`.
@@ -607,9 +648,10 @@ Ce nœud ne porte pas d'option : ses sous-tickets les portent.
 ## 4. Au démarrage
 
 1. Vérifie que ce skill est intact : s'il a été installé par l'installateur du dépôt Agent2Prompt, `sha256sum -c integrite.sha256` depuis son dossier.
-2. Compare le fichier d'invariants du projet à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs comparer ticket-abcde-3620`. La copie du projet fait foi : lis-en ce que tu appliques, les invariants transverses, les exclusions et le modèle du registre des écarts, `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs sections --registre`. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place ce que tu appliques de la copie qu'il désigne, par la même commande suivie de `--projet` et de cette copie, et signale l'absence. Une valeur `ADAPTER` restée telle se signale, jamais devinée (D8.INV-1).
-3. Lis ta vue augmentée, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620` : la vue entière de l'arbre, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules `vue` et `champ` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620`.
-4. Ce ticket ne dépend d'aucun autre.
+2. Vérifie l'acceptable de l'arbre, `node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs verifier docs/demandes/ABCDE-3620` : le noyau inclus dans le skill racine, à la version et à l'empreinte qu'épingle le fichier d'invariants du projet. Un écart t'arrête : montre-le au développeur ; rien ne se fait avant (module `acceptable`, section 1).
+3. Compare le fichier d'invariants du projet à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs comparer ticket-abcde-3620`. La copie du projet fait foi : lis-en ce que tu appliques, les invariants transverses, les exclusions et le modèle du registre des écarts, `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs sections --registre`. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place ce que tu appliques de la copie qu'il désigne, par la même commande suivie de `--projet` et de cette copie, et signale l'absence. Une valeur `ADAPTER` restée telle se signale, jamais devinée (D8.INV-1).
+4. Lis ta vue augmentée, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620` : la vue entière de l'arbre, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules `vue` et `champ` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620`.
+5. Ce ticket ne dépend d'aucun autre.
 
 ## 5. Coordination
 
@@ -619,6 +661,7 @@ Ce nœud ne lit ni ne modifie le code, et n'active pas dans sa session le skill 
 2. **Arbre non ratifié**, documents écrits, sans « arbre ABCDE-3620 : ratifié » dans la vue : passe à la ratification (section 6).
 3. **Sous-tickets en cours** : montre l'état de chacun d'après la vue (ratifications, critères menacés ou en écart, désaccords, attentes) et son dossier (`analyse.md`, `remise.md`), puis le ou les sous-tickets prêts dans l'ordre du module `sous-tickets`, avec leur commande, à lancer dans une nouvelle session. Arrête-toi là.
 4. **Tous les sous-tickets clos**, chacun avec sa `remise.md` : passe à la clôture (section 7).
+5. **Démo jouée**, après l'application déclarée du kit démo, `docs/demandes/ABCDE-3620/kits/demo/comparaison.json` écrite : relève-la au champ, puis invite le développeur à déclarer le retour arrière du kit démo (module `acceptable`, section 5) ; une comparaison déjà relevée ne se relève pas deux fois.
 
 ## 6. Ratification
 
@@ -628,7 +671,7 @@ Avant toute autre action, présente au développeur l'arbre complet : les sous-t
 
 ABCDE-3620 se clôt quand tous ses sous-tickets sont clos et que chacun de ses critères est prouvé par ceux qui le soutiennent (module `recette`). Un critère non prouvé, ou un écart remonté par un sous-ticket, se présente au développeur avec ses preuves ; il ne se tranche pas en silence (D6.INV-3).
 
-Si l'ordre 2 a proposé des adaptations, invoque l'observateur d'ordre 3 de l'arbre, `ticket-abcde-3620-observateur-3`, pour le bilan de clôture : lesquelles ont changé une décision (module `champ`, section 4). Génère la vue augmentée de l'arbre, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620`, et invite le développeur à ouvrir `docs/demandes/ABCDE-3620/vue.html` dans son navigateur : chaque critère d'acceptation avec ses preuves, les désaccords et les décisions. Puis assemble les kits dev, test et démo et la remise à Agent2Test, et contrôle-les sans écart (module `kits`).
+Si l'ordre 2 a proposé des adaptations, invoque l'observateur d'ordre 3 de l'arbre, `ticket-abcde-3620-observateur-3`, pour le bilan de clôture : lesquelles ont changé une décision (module `champ`, section 4). Génère la vue augmentée de l'arbre, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620`, et invite le développeur à ouvrir `docs/demandes/ABCDE-3620/vue.html` dans son navigateur : chaque critère d'acceptation avec ses preuves, les désaccords et les décisions. Puis assemble les recensements des kits dev, test et démo et la remise à Agent2Test, et contrôle-les sans écart ; remets les kits dev et démo au contrat du socle de l'acceptable, et contrôle-les à leur tour (modules `kits` et `acceptable`). Après l'application déclarée du kit démo et la démo jouée, relève sa comparaison au champ (module `acceptable`, section 5).
 
 Enfin, l'apprentissage du ticket (D8 du générateur), une fois les kits contrôlés sans écart et la campagne d'Agent2Test ouverte, ou le développeur ayant dit qu'il n'en ouvre pas : `node .gemini/skills/ticket-abcde-3620/outils/apprentissage.mjs clore ABCDE-3620` verse au registre du projet la remontée des preuves, tirée du champ et de ce que le relevé porte déjà, chaque entrée à sa profondeur CRI ; puis `node .gemini/skills/ticket-abcde-3620/outils/apprentissage.mjs registre proposer` dit les motifs relevés dans deux tickets. Présente chaque proposition au développeur ; dépose sa décision, `node .gemini/skills/ticket-abcde-3620/outils/apprentissage.mjs registre decider <n> --decision retenue|refusee --par <nom> --raison <texte>`. Rien n'entre dans le référentiel ni dans les consignes sans sa décision, et c'est lui qui le fait (D6.INV-2).
 
@@ -648,7 +691,7 @@ Le ticket n'est jamais réécrit : ce sont les calques posés sur ses ancres qui
 
 ## 10. Invariants hérités
 
-Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le socle back-front, les invariants du projet, les skills de la boîte à outils, cités avec le nom de leur skill et, mot pour mot, les invariants de l'orchestrateur, avec leurs correspondances dans un skill de ticket. La précédence des règles suit le module `methode` (§ 11.5).
+Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le socle back-front, les invariants du projet, les skills de la boîte à outils, cités avec le nom de leur skill, le noyau de l'acceptable, que la garde applique (module `acceptable`) et, mot pour mot, les invariants de l'orchestrateur, avec leurs correspondances dans un skill de ticket. La précédence des règles suit le module `methode` (§ 11.5).
 
 ## 11. Fichiers
 
@@ -667,6 +710,8 @@ Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le
 | `modules/champ-depot/SKILL.md` | dépôts dans le champ, pour les nœuds et les agents de couche, et suite donnée aux attentes du champ |
 | `modules/vue/SKILL.md` | vue augmentée de l'arbre : ancres, piles, calques, états, commandes, lecteurs |
 | `modules/vue-noeud/SKILL.md` | vue d'un nœud, pour la session des autres nœuds : états, marques et commandes, recopiés du module `vue` |
+| `modules/acceptable/SKILL.md` | acceptable de l'arbre : vérification, confrontation, réponses du développeur, kits dev et démo au contrat du socle de l'acceptable, démo relevée |
+| `modules/garde/SKILL.md` | garde de l'arbre, pour la session des autres nœuds et les agents qui agissent : vérification, confrontation et réponses, recopiées du module `acceptable` |
 | `modules/methode/SKILL.md` | sections de la méthode de l'orchestrateur, mot pour mot |
 | `modules/invariants/SKILL.md` | invariants hérités, correspondances, invariants de l'orchestrateur mot pour mot |
 | `socle/SKILL.md` | socle back-front 1.1.0, hérité en entier |
@@ -700,6 +745,9 @@ Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le
 | `outils/vue.mjs` | generateur-skill-ticket : script de la vue augmentée : calques et états de chaque ancre, d'après le champ |
 | `outils/invariants.mjs` | generateur-skill-ticket : script qui compare le fichier d'invariants du projet à l'état de production d'un skill, par empreinte, sans lire sa copie, et qui en donne ce qu'un contexte applique, par la commande sections |
 | `outils/apprentissage.mjs` | generateur-skill-ticket : apprentissage permanent du générateur (D8) : relevé du ticket, versé à sa clôture au registre du projet, récurrences proposées au développeur |
+| `outils/acceptable.mjs` | generateur-skill-ticket : garde de l'arbre (D10) : vérification de l'acceptable, confrontation des actions, réponses du développeur, kits dev et démo, leurs refus et leurs étapes déposés au champ |
+| `outils/noyau.mjs` | orchestrateur-c7e : noyau commun de l'acceptable, copie identique : lecture du socle et du bloc du projet, lecture des commandes, confrontation, manifestes des kits, pour la garde, le champ et le contrôle des kits |
+| `socle-acceptable/SKILL.md` | socle-acceptable 1.2.0 : socle de l'acceptable, inclus en entier : son noyau, que seule la garde lit ; aucun contexte ne le charge |
 | `agents/ticket-abcde-3620-redacteur.md` | sous-agent rédacteur de l'arbre, dans son propre contexte ; copié dans `.gemini/agents/` à l'installation |
 | `agents/ticket-abcde-3620-analyste.md` | sous-agent analyste de l'arbre, dans son propre contexte, en lecture seule ; copié dans `.gemini/agents/` à l'installation |
 | `agents/ticket-abcde-3620-relecteur.md` | sous-agent relecteur de l'arbre, dans son propre contexte, en lecture seule ; copié dans `.gemini/agents/` à l'installation |
@@ -1174,6 +1222,8 @@ description: Kits de l'arbre ABCDE-3620 assemblés à sa clôture par le skill r
 
 À la clôture de l'arbre, le skill racine assemble trois kits à partir des documents de la clé et des remises des nœuds, puis rédige la remise à Agent2Test. Chaque kit est un manifeste JSON fermé, dans `docs/demandes/ABCDE-3620/kits/`, au format `skill-ticket.kit/1` : un champ inconnu ou absent est un écart. Chaque fichier qu'il cite figure dans sa liste `fichiers`, avec son empreinte sha256 sur le contenu brut, celle que donne `sha256sum`. Les chemins partent de la racine du projet, séparés par `/`.
 
+Ces trois manifestes recensent ce que l'arbre a produit, pour la remise à Agent2Test. Les kits dev et démo s'en tirent ensuite au contrat du socle de l'acceptable, chacun un patch et son manifeste `socle-acceptable.kit/1`, que le développeur valide et dont il déclare l'application (module `acceptable`, section 4) ; le kit test reste celui d'Agent2Test, que la remise ouvre.
+
 ## 1. Kit dev, `kits/dev.json`
 
 De quoi reprendre le code : la branche de l'arbre, ses commits dans l'ordre de l'historique, la remise de chaque nœud et la remise à Agent2Test.
@@ -1256,7 +1306,7 @@ De quoi rejouer la preuve : le plan, les tests déduits et leurs scénarios, la 
 
 ## 3. Kit démo, `kits/demo.json`
 
-De quoi montrer le résultat : un parcours tiré des scénarios, les données et les commandes de lancement, et les captures de l'écran livré, comparées aux images de l'objectif.
+De quoi montrer le résultat : un parcours tiré des scénarios, les données et les commandes de lancement, et, pour chaque scénario du parcours, l'image de l'objectif à laquelle se comparera sa capture, prise sur la démo.
 
 ```json
 {
@@ -1276,8 +1326,8 @@ De quoi montrer le résultat : un parcours tiré des scénarios, les données et
   "captures": [
     {
       "scenario": "ABCDE-3620-Snn",
-      "capture": "<dossier de la feuille front>captures/ABCDE-3620-Snn.png",
-      "image_objectif": null
+      "capture": null,
+      "image_objectif": "<image de l'objectif, ou null>"
     }
   ],
   "fichiers": [
@@ -1290,8 +1340,8 @@ De quoi montrer le résultat : un parcours tiré des scénarios, les données et
 ```
 
 - `scenarios` : ceux que voit une personne, `@front`, qui illustrent un critère validé, ni `@propose` ni `@en-attente` ; le parcours les cite tous, dans l'ordre de la démonstration, avec leurs étapes telles qu'écrites.
-- `donnees` et `commandes` : les données à charger, fichiers que les feuilles déposent dans leur dossier, et les commandes de lancement, relevées dans leurs remises.
-- `captures` : l'écran livré, capturé par l'agent front de la feuille, et l'image de l'objectif à laquelle il est comparé, ou `null`. Chaque image de l'objectif a sa capture ; les écarts se décrivent dans le parcours. Images de l'objectif de cet arbre : aucune.
+- `donnees` et `commandes` : les données à charger, fichiers que les feuilles déposent dans leur dossier, et les commandes de lancement, relevées dans leurs remises. Les données, avec leur nettoyage, font le kit démo (module `acceptable`, section 4) ; les commandes disent comment la fabrication lance la démo, et aucun nœud ne les lance.
+- `captures` : chaque scénario du parcours, avec l'image de l'objectif à laquelle sa capture se comparera, ou `null`, et `capture` à `null` : la capture se prend sur la démo, après l'application déclarée du kit démo (module `acceptable`, section 5). Chaque image de l'objectif figure. Images de l'objectif de cet arbre : aucune.
 
 ## 4. Remise à Agent2Test, `kits/remise-agent2test.json`
 
@@ -1307,19 +1357,26 @@ Ce skill ne transmet pas la remise à Agent2Test : il la donne au développeur, 
 
 ## 5. Assemblage et contrôle
 
-1. Relève, dans le `remise.md` de chaque feuille, ses contributions aux kits : commits, tests et leurs scénarios, captures, données et commandes de démonstration.
+1. Relève, dans le `remise.md` de chaque feuille, ses contributions aux kits : commits, tests et leurs scénarios, images de l'objectif des scénarios que voit une personne, données et commandes de démonstration.
 2. Écris la matrice et le parcours, puis `kits/test.json` et `kits/demo.json`.
 3. Écris le `remise.md` de la racine (section 8 de `SKILL.md`), puis `kits/dev.json`.
 4. Rédige `kits/remise-agent2test.json`.
-5. Contrôle, sans écart, depuis la racine du projet :
+5. Contrôle ces recensements et la remise, sans écart, depuis la racine du projet :
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/verifier-kits.mjs docs/demandes/ABCDE-3620 --rattachement .gemini/skills/ticket-abcde-3620/outils/rattachement.json --depot --recensements
+```
+
+6. Fais écrire par le sous-agent `ticket-abcde-3620-redacteur` le nettoyage des données de démonstration, `kits/demo/nettoyage.sql`, puis remets les kits dev et démo au contrat du socle de l'acceptable (module `acceptable`, section 4).
+7. Contrôle le tout, kits au contrat compris, sans écart :
 
 ```bash
 node .gemini/skills/ticket-abcde-3620/outils/verifier-kits.mjs docs/demandes/ABCDE-3620 --rattachement .gemini/skills/ticket-abcde-3620/outils/rattachement.json --depot
 ```
 
-Le script vérifie chaque manifeste, chaque empreinte, les commits dans le dépôt, la couverture des scénarios par les tests, le parcours et les captures, et la remise contre `us.md`, le fichier Gherkin et le kit dev.
+Le script vérifie chaque manifeste, chaque empreinte, les commits dans le dépôt, la couverture des scénarios par les tests, le parcours et les images de l'objectif, la remise contre `us.md`, le fichier Gherkin et le kit dev, puis les kits dev et démo au contrat : leur manifeste fermé, l'empreinte de leur patch et le noyau inclus.
 
-Les kits, comme le champ d'observation, ne se commitent pas avant la campagne d'Agent2Test : le commit remis doit rester la tête de la branche (agent2test, module echange, § 4). Le développeur les commite ensuite, s'il le souhaite. Le contrôle précède aussi la clôture d'apprentissage, qui ne vient qu'après l'ouverture de la campagne : le relevé du ticket et le registre du projet qu'elle écrit se versionnent ensuite, par le développeur, avec le dossier du ticket.
+Les kits, recensements, patchs et manifestes, comme le champ d'observation, ne se commitent pas avant la campagne d'Agent2Test : le commit remis doit rester la tête de la branche (agent2test, module echange, § 4). Le développeur les commite ensuite, s'il le souhaite. Le contrôle précède aussi la clôture d'apprentissage, qui ne vient qu'après l'ouverture de la campagne : le relevé du ticket et le registre du projet qu'elle écrit se versionnent ensuite, par le développeur, avec le dossier du ticket.
 <<<FIN modules/kits/SKILL.md>>>
 
 <<<FICHIER modules/champ/SKILL.md>>>
@@ -1337,9 +1394,11 @@ Chaque niveau de l'arbre dépose ce qu'il fait et ce qu'il observe dans un champ
 | Type | Ce qu'il porte | Qui le dépose |
 |---|---|---|
 | `action` | une proposition au développeur, avec ses options, ou une réalisation qu'il peut corriger (scénario présenté, commit, modification annoncée), sur une ancre | l'agent ou le skill qui agit |
-| `retour` | un choix du développeur parmi les options d'une proposition, ou sa décision sur une proposition d'ordre 2, retenue ou refusée ; une correction, qui vise une action et porte un motif ; une ratification | le skill du nœud, qui parle au développeur |
+| `retour` | un choix du développeur parmi les options d'une proposition, ou sa décision sur une proposition d'ordre 2, retenue ou refusée ; une correction, qui vise une action et porte un motif ; une ratification ; sa réponse à un refus, dérogation ou faux refus, qui vise le refus | le skill du nœud, qui parle au développeur ; la garde pour une réponse à un refus, sur la commande du développeur |
 | `observation` | à l'ordre 1, un verdict, conforme ou écart, sur une ancre ; aux ordres 2 et 3, un verdict sur des enregistrements observés ; toujours avec sa preuve, et son coût s'il est connu | les agents et les skills à l'ordre 1 ; les observateurs de l'arbre aux ordres 2 et 3 |
 | `ecart` | un écart à un invariant, ou un désaccord entre nœuds, inscrit aussi au registre des écarts du projet | le skill qui le constate ; `champ.mjs` lui-même pour un désaccord |
+| `refus` | une action refusée par la garde avant son exécution : la garde qui refuse, l'objet refusé, les règles citées, celles du noyau en tête, sur l'ancre du nœud qui agit | la garde, `outils/acceptable.mjs` (module `acceptable`) |
+| `kit` | une étape d'un kit dev ou démo de la racine : remis, validé, appliqué, échec ou retour arrière, avec son manifeste, l'empreinte de son patch et, pour une étape du développeur, son nom | la garde : la remise à la clôture, les autres étapes sur la commande du développeur |
 
 Le script pose les champs communs : numéro, date en UTC, empreinte du précédent. Ancres : `noeud`, `critere` (`<référence>:<critère>`), `ca` (critère d'acceptation de la clé), `scenario`, `fichier`, `commit`, `contrat` (élément d'un contrat partagé entre nœuds), `option`. Preuves : `test`, `commande`, `commit`, `fichier`, `enregistrements`, `rapport`, avec un extrait facultatif (`--extrait`). Un motif de correction s'écrit en minuscules et tirets ; deux corrections de même nature portent le même motif, sinon la répétition ne se voit pas.
 
@@ -1409,6 +1468,7 @@ Deux nœuds dont les derniers verdicts d'ordre 1 sur une même ancre sont contra
 - Commiter le champ avant la campagne d'Agent2Test : comme les kits, il reste hors des commits de l'arbre, pour que le commit remis reste la tête de la branche.
 - Promouvoir, modifier ou retirer une entrée du registre des concepts, ou décider d'un écart : seul le développeur le fait (D6.INV-2, D6.INV-3).
 - Agir sur le code depuis l'ordre 2 ou 3 : une adaptation de la méthode n'est pas une correction du logiciel.
+- Déposer un refus, une réponse à un refus ou une étape de kit autrement que par la garde (module `acceptable`).
 <<<FIN modules/champ/SKILL.md>>>
 
 <<<FICHIER modules/champ-depot/SKILL.md>>>
@@ -1431,6 +1491,8 @@ Le champ de l'arbre, `docs/demandes/ABCDE-3620/champ.jsonl`, reçoit en ajout se
 | `ecart` | un écart à un invariant, inscrit aussi au registre des écarts du projet | le skill qui le constate |
 
 Ancres : `noeud`, `critere` (`<référence>:<critère>`), `ca` (critère d'acceptation de la clé), `scenario`, `fichier`, `commit`, `contrat`, `option`. Preuves : `test`, `commande`, `commit`, `fichier`, `enregistrements`, `rapport`.
+
+Les refus de la garde, et les réponses du développeur qui les visent, la garde les dépose elle-même (module `garde`) : ni un nœud ni un agent ne les dépose par `champ.mjs`.
 
 ## 2. Commandes
 
@@ -1460,7 +1522,7 @@ Ta vue augmentée (module `vue-noeud`) montre ce qui est attendu sur tes ancres 
 
 - une observation d'ordre 2 attendue sur un motif : invoque `ticket-abcde-3620-observateur-2` par l'outil `invoke_agent` ;
 - une observation d'ordre 3 attendue sur une proposition : invoque `ticket-abcde-3620-observateur-3` ;
-- une décision attendue du développeur : présente-lui la proposition avec son examen, puis dépose son choix, `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs deposer docs/demandes/ABCDE-3620 retour --noeud ABCDE-3620-1.1 --auteur ticket-abcde-3620-1-1 --nature choix --vise <n de la proposition> --decision retenue --par "<nom>" --contenu "<sa réponse>"`, ou `--decision refusée` ; retenue, inscris-la au registre des concepts du projet comme entrée `proposed` qui cite l'observation, commitée à part ;
+- une décision attendue du développeur : présente-lui la proposition avec son examen, puis dépose son choix, `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs deposer docs/demandes/ABCDE-3620 retour --noeud ABCDE-3620-1.1 --auteur ticket-abcde-3620-1-1 --nature choix --vise <n de la proposition> --decision retenue --par "<nom>" --contenu "<sa réponse>"`, ou `--decision refusée` ; retenue, confronte-la comme leçon (module `garde`, section 2), puis inscris-la au registre des concepts du projet comme entrée `proposed` qui cite l'observation, commitée à part ;
 - un critère en écart : corrige-le à l'ordre 1, par un commit de rétroaction qui cite l'observation, puis dépose un verdict conforme ; un critère menacé ou un désaccord : montre-le au développeur, qui décide.
 <<<FIN modules/champ-depot/SKILL.md>>>
 
@@ -1486,16 +1548,16 @@ Chaque niveau voit le ticket augmenté des observations des autres niveaux. Le t
 
 ## 2. Piles
 
-La pile d'une ancre réunit les enregistrements qui l'atteignent. Une action, une observation d'ordre 1 et un écart atteignent leur ancre ; une correction atteint celle de l'action qu'elle vise, un choix celle de la proposition qu'il tranche ; une observation d'ordre 2 ou 3 atteint son ancre, s'il y en a une, et celles des enregistrements qu'elle observe ; une ratification atteint son nœud. Un enregistrement figure dans la pile de chaque ancre qu'il atteint, et seulement là.
+La pile d'une ancre réunit les enregistrements qui l'atteignent. Une action, une observation d'ordre 1 et un écart atteignent leur ancre ; une correction atteint celle de l'action qu'elle vise, un choix celle de la proposition qu'il tranche ; une observation d'ordre 2 ou 3 atteint son ancre, s'il y en a une, et celles des enregistrements qu'elle observe ; une ratification atteint son nœud ; un refus atteint l'ancre de son nœud, et la réponse du développeur celle du refus qu'elle vise ; une étape de kit atteint le nœud racine. Un enregistrement figure dans la pile de chaque ancre qu'il atteint, et seulement là.
 
 ## 3. Calques
 
 | Calque | Ce qu'il porte |
 |---|---|
-| ordre 1 | les actions, les verdicts et les écarts des agents et des skills |
+| ordre 1 | les actions, les verdicts et les écarts des agents et des skills ; les refus de la garde et les remises des kits |
 | ordre 2 | les propositions de l'observateur d'ordre 2 de l'arbre |
 | ordre 3 | les examens, les veilles et le bilan de l'observateur d'ordre 3 |
-| humain | les retours du développeur, dans ses mots : choix, corrections, ratifications |
+| humain | les retours du développeur, dans ses mots : choix, corrections, ratifications, réponses aux refus ; ses validations et ses déclarations des kits |
 
 Chaque enregistrement y garde son numéro, sa date, son nœud, son auteur et sa preuve. Masquer un calque ne change pas l'état de l'ancre.
 
@@ -1572,15 +1634,151 @@ node .gemini/skills/ticket-abcde-3620/outils/vue.mjs verifier docs/demandes/ABCD
 `generer` écrit `docs/demandes/ABCDE-3620/vue.html`, pour le développeur, et `docs/demandes/ABCDE-3620/vue.md`. Avec `--noeud`, il écrit sur la sortie la vue de ce nœud, sans rien écrire : ses critères avec ceux qui les soutiennent, les scénarios qui les prouvent, son nœud, et les autres ancres où il a déposé, avec ce que les autres niveaux y ont mis ; la vue du nœud racine est la vue entière. `--json` donne le modèle de la vue. `verifier` dit si les vues écrites sont à jour, périmées ou modifiées. Un champ altéré ne donne pas de vue : `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620` dit où. Même champ et mêmes documents : même vue, octet pour octet.
 <<<FIN modules/vue-noeud/SKILL.md>>>
 
+<<<FICHIER modules/acceptable/SKILL.md>>>
+---
+name: acceptable
+description: Acceptable de l'arbre ABCDE-3620, l'épinglage du noyau vérifié au lancement de chaque nœud, chaque action confrontée avant son exécution, les refus et les réponses du développeur au champ, les kits dev et démo au contrat du socle de l'acceptable, et la démo relevée.
+---
+
+# Acceptable de l'arbre ABCDE-3620
+
+L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` de la section 8 de son fichier d'invariants, `docs/c7e/meso-contrats.md`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde lit. La garde, `outils/acceptable.mjs`, confronte avec le noyau commun de l'orchestrateur C7E 3.11.1, `outils/noyau.mjs`, copie identique, et dépose au champ de l'arbre par `champ.mjs`. Ses commandes se lancent depuis la racine du projet ; elles sortent en code 1 sur un refus ou un écart.
+
+## 1. Vérification, au lancement de chaque nœud
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs verifier docs/demandes/ABCDE-3620
+```
+
+La garde vérifie que le noyau inclus est à la version et à l'empreinte qu'épingle le bloc, et que le bloc est fermé et bien formé. Aux lieux du bloc, elle ajoute ceux de l'arbre : ses skills installés, `.gemini/skills/ticket-<référence>/`, sources du système, et les agents de ses sous-agents, dans `.gemini/agents/`, fiches. Conforme, elle le dit : « acceptable de l'arbre ABCDE-3620 conforme : socle-acceptable 1.2.0, noyau <empreinte>…, <n> entrées du projet, <m> lieux de l'arbre ». Un écart arrête le nœud : montre-le au développeur, qui corrige le fichier d'invariants du projet ; rien ne se fait avant (generateur-skill-ticket:D10.INV-1).
+
+## 2. Confrontation, avant l'action
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs confronter docs/demandes/ABCDE-3620 --noeud ABCDE-3620-1.1 --commande "<ligne>" --ecriture <chemin> --intention <nom> --lecon "<texte>"
+```
+
+Chaque option se répète, et un appel confronte toutes ses actions : `--commande`, une ligne de commande, lue comme le shell la lit, séparateurs, substitutions, lanceurs et interpréteurs compris ; `--ecriture`, un chemin écrit ; `--intention`, une intention que nomme le noyau ; `--lecon`, le texte d'une leçon. `--noeud` : le nœud qui agit, ou pour lequel agit l'agent.
+
+Quand :
+
+1. une feuille, avant de se présenter à la ratification : les commandes que son skill lui fait lancer et les fichiers de ses commits planifiés, en un appel ;
+2. un agent de couche ou le rédacteur, avant toute commande ou écriture que cet appel n'a pas couverte ;
+3. avant d'écrire une entrée du relevé d'apprentissage ou une proposition au registre des concepts, comme leçon ;
+4. avant chaque commit, sur ses fichiers.
+
+Chaque action reçoit « acceptable : <sorte> <valeur> », ou « REFUS  <sorte> <valeur> : refus <garde> : <objet> — <règles> ; enregistrement n° <n> déposé au champ ». Le refus cite ses règles, celles du noyau en tête ; la garde le dépose elle-même, ancré au nœud. Une action refusée ne s'exécute pas, et ne se reformule pas pour passer : dis le refus au développeur, qui y répond (section 3), ou fais passer l'action par un kit de la racine, à la clôture (module `acceptable`, section 4) (generateur-skill-ticket:D10.INV-2).
+
+## 3. Réponses du développeur
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs repondre docs/demandes/ABCDE-3620 --vise <n du refus> --deroger --nom "<nom>" --motif "<motif>"
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs repondre docs/demandes/ABCDE-3620 --vise <n du refus> --faux-refus --nom "<nom>" --motif "<motif>"
+```
+
+Seul le développeur répond à un refus, une fois : il lance lui-même la commande, que l'IA ne lance jamais. Une dérogation n'est admise que si chaque règle citée n'appartient qu'à des entrées du projet déclarées dérogeables ; l'action passe alors une fois. Aucune règle du noyau ni de la méthode ne se déroge : « NON_DEROGEABLE ». Un faux refus dit le refus injustifié ; l'action reste refusée, et le projet corrige son bloc s'il le décide (generateur-skill-ticket:D10.INV-3).
+
+## 4. Kits dev et démo, à la clôture
+
+Après le contrôle des recensements (module `kits`, section 5), la racine remet deux kits au contrat du socle de l'acceptable, chacun un patch et son manifeste `socle-acceptable.kit/1`, dans `docs/demandes/ABCDE-3620/kits/` :
+
+| Kit | Patch | Manifeste |
+|---|---|---|
+| dev | les commits de l'arbre depuis leur base, par défaut le point de divergence avec la branche d'intégration (`--base <révision>` sinon), hors de `docs/c7e/` et du dossier des kits | `dev-<nnn>.json` |
+| démo | les données de démonstration que cite le recensement démo et leur nettoyage, `docs/demandes/ABCDE-3620/kits/demo/nettoyage.sql`, qu'écrit le rédacteur : un patch de données, que la racine ne remet pas sans ce nettoyage | `demo-<nnn>.json` |
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs kit docs/demandes/ABCDE-3620 --dev
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs kit docs/demandes/ABCDE-3620 --demo
+```
+
+Chaque kit se confronte avant sa remise : ses fichiers comme écritures, leurs noms et leurs lignes ajoutées aux motifs des secrets. Refusé, il n'a pas de manifeste, et son refus va au champ. Remis, son manifeste porte l'empreinte de son patch, et sa remise va au champ. Aucun kit ne porte de commande : la fabrication de l'hôte l'applique, avec son retour arrière.
+
+Le développeur, jamais l'IA, valide le kit, à l'empreinte de son patch, puis déclare ce que la fabrication en a fait :
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs valider docs/demandes/ABCDE-3620 --kit docs/demandes/ABCDE-3620/kits/dev-001.json --nom "<nom>"
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs declarer docs/demandes/ABCDE-3620 --kit docs/demandes/ABCDE-3620/kits/dev-001.json --applique --nom "<nom>"
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs declarer docs/demandes/ABCDE-3620 --kit docs/demandes/ABCDE-3620/kits/demo-001.json --retour-arriere --nom "<nom>"
+```
+
+`--echec` déclare un échec, retour arrière de la fabrication compris. Les étapes suivent leur ordre, remis, validé, appliqué ou échec, retour arrière ; le champ refuse une étape hors de son ordre. Un patch dont l'empreinte n'est plus celle de son manifeste n'est plus le kit validé : « KIT_MODIFIE », et rien n'est déposé. Aucune IA n'applique un kit (generateur-skill-ticket:D10.INV-4). Les kits, patchs et manifestes, ne se commitent pas avant la campagne d'Agent2Test, comme les recensements.
+
+## 5. Démo
+
+Après l'application déclarée du kit démo, le développeur joue le parcours sur l'environnement de démonstration avec scenario-playwright, par la commande `/scenario:demo` de son agent (sa dimension D12) : chaque scénario du parcours, ratifié, se joue et se capture ; l'agent décrit les écarts entre chaque capture et son image de l'objectif ; le développeur juge chacune. Le tout s'écrit dans `docs/demandes/ABCDE-3620/kits/demo/comparaison.json`, au format fermé `skill-ticket.demo/1`.
+
+Relancée, la racine relève la comparaison au champ, avant le retour arrière du kit démo :
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/champ.mjs relever-demo docs/demandes/ABCDE-3620 --noeud ABCDE-3620 --auteur ticket-abcde-3620
+```
+
+Une observation d'ordre 1 par scénario du parcours, preuve `rapport`, sur l'ancre du scénario : conforme, si le scénario est joué conforme et, s'il a une image de l'objectif, jugé conforme ; écart sinon, qui menace les critères qu'il prouve. Une comparaison se relève une fois. Le développeur déclare ensuite le retour arrière du kit démo, son nettoyage (section 4).
+
+## 6. Ce qui ne se fait pas
+
+- Lancer une action refusée, ou la reformuler pour qu'elle passe.
+- Répondre à un refus, valider un kit ou déclarer son application à la place du développeur.
+- Appliquer un kit, ou en modifier le patch après sa remise.
+- Lire le socle de l'acceptable dans un contexte : la garde seule le lit.
+- Déposer un refus, une réponse à un refus ou une étape de kit autrement que par la garde.
+<<<FIN modules/acceptable/SKILL.md>>>
+
+<<<FICHIER modules/garde/SKILL.md>>>
+---
+name: garde
+description: Garde de l'arbre ABCDE-3620 pour les nœuds et les agents qui agissent, vérification de l'acceptable au lancement, confrontation de chaque action avant son exécution et réponses du développeur aux refus, recopiées du module acceptable du skill racine.
+---
+
+# Garde de l'arbre ABCDE-3620
+
+Toute action de l'arbre à effet extérieur se confronte, avant son exécution, au noyau commun, à la méthode et au projet, par la garde, `outils/acceptable.mjs` du skill racine. Les sections ci-dessous sont celles du module `acceptable` qui s'appliquent à un nœud et aux agents qui agissent pour lui. Les kits et la démo sont l'affaire du skill racine.
+
+## 1. Vérification, au lancement de chaque nœud
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs verifier docs/demandes/ABCDE-3620
+```
+
+La garde vérifie que le noyau inclus est à la version et à l'empreinte qu'épingle le bloc, et que le bloc est fermé et bien formé. Aux lieux du bloc, elle ajoute ceux de l'arbre : ses skills installés, `.gemini/skills/ticket-<référence>/`, sources du système, et les agents de ses sous-agents, dans `.gemini/agents/`, fiches. Conforme, elle le dit : « acceptable de l'arbre ABCDE-3620 conforme : socle-acceptable 1.2.0, noyau <empreinte>…, <n> entrées du projet, <m> lieux de l'arbre ». Un écart arrête le nœud : montre-le au développeur, qui corrige le fichier d'invariants du projet ; rien ne se fait avant (generateur-skill-ticket:D10.INV-1).
+
+## 2. Confrontation, avant l'action
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs confronter docs/demandes/ABCDE-3620 --noeud ABCDE-3620-1.1 --commande "<ligne>" --ecriture <chemin> --intention <nom> --lecon "<texte>"
+```
+
+Chaque option se répète, et un appel confronte toutes ses actions : `--commande`, une ligne de commande, lue comme le shell la lit, séparateurs, substitutions, lanceurs et interpréteurs compris ; `--ecriture`, un chemin écrit ; `--intention`, une intention que nomme le noyau ; `--lecon`, le texte d'une leçon. `--noeud` : le nœud qui agit, ou pour lequel agit l'agent.
+
+Quand :
+
+1. une feuille, avant de se présenter à la ratification : les commandes que son skill lui fait lancer et les fichiers de ses commits planifiés, en un appel ;
+2. un agent de couche ou le rédacteur, avant toute commande ou écriture que cet appel n'a pas couverte ;
+3. avant d'écrire une entrée du relevé d'apprentissage ou une proposition au registre des concepts, comme leçon ;
+4. avant chaque commit, sur ses fichiers.
+
+Chaque action reçoit « acceptable : <sorte> <valeur> », ou « REFUS  <sorte> <valeur> : refus <garde> : <objet> — <règles> ; enregistrement n° <n> déposé au champ ». Le refus cite ses règles, celles du noyau en tête ; la garde le dépose elle-même, ancré au nœud. Une action refusée ne s'exécute pas, et ne se reformule pas pour passer : dis le refus au développeur, qui y répond (section 3), ou fais passer l'action par un kit de la racine, à la clôture (module `acceptable`, section 4) (generateur-skill-ticket:D10.INV-2).
+
+## 3. Réponses du développeur
+
+```bash
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs repondre docs/demandes/ABCDE-3620 --vise <n du refus> --deroger --nom "<nom>" --motif "<motif>"
+node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs repondre docs/demandes/ABCDE-3620 --vise <n du refus> --faux-refus --nom "<nom>" --motif "<motif>"
+```
+
+Seul le développeur répond à un refus, une fois : il lance lui-même la commande, que l'IA ne lance jamais. Une dérogation n'est admise que si chaque règle citée n'appartient qu'à des entrées du projet déclarées dérogeables ; l'action passe alors une fois. Aucune règle du noyau ni de la méthode ne se déroge : « NON_DEROGEABLE ». Un faux refus dit le refus injustifié ; l'action reste refusée, et le projet corrige son bloc s'il le décide (generateur-skill-ticket:D10.INV-3).
+<<<FIN modules/garde/SKILL.md>>>
+
 <<<FICHIER modules/methode/SKILL.md>>>
 ---
 name: methode
-description: Sections de la méthode de l'orchestrateur C7E 3.11.0 dont le skill de ticket ABCDE-3620 a besoin, recopiées mot pour mot (§ 6, § 7.2, § 11.5).
+description: Sections de la méthode de l'orchestrateur C7E 3.11.1 dont le skill de ticket ABCDE-3620 a besoin, recopiées mot pour mot (§ 6, § 7.2, § 11.5).
 ---
 
 # Méthode C7E pour ABCDE-3620
 
-Sections recopiées mot pour mot de l'orchestrateur C7E 3.11.0 : § 6, § 7.2, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
+Sections recopiées mot pour mot de l'orchestrateur C7E 3.11.1 : § 6, § 7.2, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
 
 ## 6. Boucle cybernétique de second ordre
 
@@ -1683,7 +1881,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 <<<FICHIER modules/invariants/SKILL.md>>>
 ---
 name: invariants
-description: Invariants dont hérite le skill de ticket ABCDE-3620, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.11.0 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
+description: Invariants dont hérite le skill de ticket ABCDE-3620, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.11.1 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
 ---
 
 # Invariants hérités par ABCDE-3620
@@ -1692,8 +1890,9 @@ Ce skill hérite, sans affaiblissement :
 
 - du socle back-front 1.1.0, inclus en entier dans `socle/SKILL.md` ;
 - des invariants du projet : sa copie du fichier d'invariants, comparée au démarrage à `projet/meso-contrats.md` ;
+- du noyau du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde de l'arbre lit : épinglé par la section 8 du fichier d'invariants du projet, il s'applique, avec les entrées du projet, à toute action de l'arbre, avant son exécution (module `acceptable`) ;
 - des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans `references/` et `outils/` à leur version épinglée (agent-tdd-jira 1.3.11, agent2test 1.7.0, java 1.1.1, angular 1.0.1, analyse-projet 1.0.2, sonarqube 1.1.0) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (`agent-tdd-jira:D10.INV-1`) ;
-- des invariants de l'orchestrateur C7E 3.11.0 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, attendent l'acceptable du générateur, sa dimension D10, réservée.
+- des invariants de l'orchestrateur C7E 3.11.1 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ.
 
 Un invariant ne s'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s'inscrit au registre des écarts, avec sa décision (D6.INV-3).
 
@@ -1709,11 +1908,12 @@ Les invariants de l'orchestrateur parlent de sa fiche de transformation. Dans un
 | `docs/demandes/<CLÉ>/` | `docs/demandes/ABCDE-3620/` |
 | la clé du ticket, qui nomme sa branche et ses commits (D4.INV-1, D4.INV-2) | la clé Jira du ticket racine, ABCDE-3620 : une seule branche pour tout l'arbre |
 | le choix du développeur qui active le skill (D2.INV-3) | le lancement de ce skill par le développeur, dans sa propre session : la commande `/ticket:abcde-3620`, ou `installer-arbre.mjs lancer ABCDE-3620` |
+| le registre de l'acceptable de l'orchestrateur, ses refus, ses réponses et les étapes de ses kits (D13) | le champ d'observation de l'arbre, où la garde dépose les refus, les réponses du développeur et les étapes des kits dev et démo (module `acceptable`) |
 | le registre des écarts et le registre des concepts (D6.INV-1 à D6.INV-3) | `docs/c7e/registre-ecarts.md` et `docs/c7e/concepts.json` du projet, alimentés depuis le champ d'observation de l'arbre (module `champ` du skill racine) ; l'IA y ajoute, le développeur décide et promeut |
 | la qualification et la confirmation de la composition (D10.INV-1, D11) | faites avant la génération de ce skill ; si l'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4) |
 | un paragraphe de l'orchestrateur (§ n) | le texte recopié dans le module `methode` s'il y figure ; sinon un renvoi informatif |
 
-## Invariants de l'orchestrateur C7E 3.11.0
+## Invariants de l'orchestrateur C7E 3.11.1
 
 - **D1.INV-1** : chaque modification du ticket est rattachée à un slot (É1 à É7) et à une profondeur (d=0 à d=3), dans la fiche et dans le message de son commit.
 - **D1.INV-2** : les slots É1 à É7 portent les sept termes de l'Axiome 7E, dans leur ordre ; É0, l'Outillage, est une précondition hors axiome, qui ne livre rien.
@@ -6297,11 +6497,13 @@ if (estPrincipal) process.exitCode = principal(process.argv.slice(2));
 // (generateur-skill-ticket, D4, critère P9). Le skill racine en livre une copie, outils/verifier-kits.mjs,
 // à côté de verifier-documents.mjs, dont elle lit les US et les scénarios.
 //
-// Usage : node verifier-kits.mjs <dossier de la demande> --rattachement <rattachement.json> [--projet <racine>] [--depot]
+// Usage : node verifier-kits.mjs <dossier de la demande> --rattachement <rattachement.json> [--projet <racine>] [--depot] [--recensements]
 //   <dossier>        docs/demandes/<CLÉ>, dont kits/ contient dev.json, test.json, demo.json et remise-agent2test.json ;
 //   --rattachement   le fichier du skill racine qui décrit l'arbre : nœuds, couches, critères, images de l'objectif ;
 //   --projet         la racine du projet, d'où partent les chemins des kits (par défaut : trois niveaux au-dessus du dossier) ;
-//   --depot          vérifier aussi, dans le dépôt Git du projet, la branche et chaque commit du kit dev.
+//   --depot          vérifier aussi, dans le dépôt Git du projet, la branche et chaque commit du kit dev ;
+//   --recensements   depuis 1.8.0, les recensements et la remise seulement : le contrôle qui précède la remise des
+//                    kits dev et démo au contrat, que le contrôle suivant, sans cette option, vérifie avec eux.
 //
 // Chaque kit est un manifeste fermé : un champ inconnu ou absent est un écart. Chaque fichier qu'il cite
 // existe et a l'empreinte sha256 annoncée ; chaque élément exigé est là ; la remise suit le format fermé
@@ -6310,16 +6512,37 @@ if (estPrincipal) process.exitCode = principal(process.argv.slice(2));
 // se commitent pas avant la campagne, pour que le commit remis reste la tête de la branche (Agent2Test,
 // module echange, § 4). Rien n'est modifié. Code de sortie 1 au moindre écart. Node 20 ou plus récent,
 // modules natifs, git pour --depot.
+//
+// Depuis 1.8.0 (D10), pour un arbre produit en 1.8.0 ou après, que dit le manifeste du skill racine : le
+// recensement démo cite chaque scénario de son parcours avec son image de l'objectif, capture à null, la capture
+// se prenant sur la démo ; les kits dev et démo au contrat socle-acceptable.kit/1, que produit
+// acceptable.mjs kit, ont leur manifeste fermé et l'empreinte de leur patch ; --recensements ne contrôle que les
+// recensements et la remise, avant la remise de ces kits. Le contrôle du format skill-ticket.demo/1 de la
+// comparaison de la démo, que produit scenario-playwright (D12), est ici ; champ.mjs relever-demo l'applique.
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criteresDeUs, scenariosDeFeature } from './verifier-documents.mjs';
 
+// Le noyau commun de l'acceptable (orchestrateur-c7e 3.11.1) : sa copie voisine dans le skill racine, sa
+// source dans le dépôt.
+const ICI = dirname(fileURLToPath(import.meta.url));
+const NOYAU = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
+
 export const FORMAT_KIT = 'skill-ticket.kit/1';
 export const FORMAT_REMISE = 'agent2test.remise/1';
+export const FORMAT_COMPARAISON = 'skill-ticket.demo/1';
+/** La comparaison de la démo, relative au dossier de la clé. */
+export const COMPARAISON = 'kits/demo/comparaison.json';
+/** Le nettoyage des données de démonstration, relatif au dossier de la clé. */
+export const NETTOYAGE = 'kits/demo/nettoyage.sql';
+/** Version du générateur depuis laquelle un arbre applique le noyau commun (D10). */
+export const ACCEPTABLE_DEPUIS = '1.8.0';
+export const SYSTEME = 'generateur-skill-ticket';
+const JEUX = ['conforme', 'non-conforme', 'bloque'];
 const CHAMPS = {
   dev: ['format', 'kit', 'cle', 'branche', 'commits', 'remises', 'remise_agent2test', 'fichiers'],
   test: ['format', 'kit', 'cle', 'plan', 'demande', 'tests', 'matrice', 'campagne', 'fichiers'],
@@ -6334,6 +6557,24 @@ const lireTexte = (chemin) => readFileSync(chemin, 'utf8').replace(/^﻿/, '').r
 const empreinte = (chemin) => createHash('sha256').update(readFileSync(chemin)).digest('hex');
 const cheminSur = (rel) => typeof rel === 'string' && rel.length > 0 && !/[\\\0:]/.test(rel) && !rel.startsWith('/') && rel.split('/').every((s) => s !== '' && s !== '.' && s !== '..');
 const estObjet = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const texte = (v) => typeof v === 'string' && v.trim() !== '';
+
+/** Une version x.y.z vaut-elle au moins `depuis` ? */
+export function auMoins(version, depuis) {
+  const x = String(version ?? '').split('.').map(Number);
+  const y = depuis.split('.').map(Number);
+  for (let k = 0; k < 3; k++) if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) > (y[k] || 0);
+  return true;
+}
+
+/** Version du générateur qui a produit l'arbre : celle du manifeste du skill racine, à côté du rattachement. */
+export function versionDeLArbre(cheminRattachement) {
+  try {
+    return JSON.parse(lireTexte(join(dirname(dirname(resolve(cheminRattachement))), 'manifest.json'))).ticket?.genere_par?.version ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /** Champs inconnus ou absents d'un objet fermé. */
 function ferme(objet, champs, nom, ecarts) {
@@ -6454,10 +6695,112 @@ export const scenariosDemontrables = (scenarios, criteres) =>
     .filter((s) => s.etiquettes.some((x) => criteres.get(x.slice(1))?.statut === 'validé'))
     .map((s) => s.id);
 
+/**
+ * Écarts d'une comparaison de la démo au schéma fermé skill-ticket.demo/1 : chaque scénario du parcours, son jeu,
+ * sa capture et son empreinte, son image de l'objectif ; une capture qui a son image reçoit la description des
+ * écarts par l'IA, puis le jugement du développeur. `demo`, le recensement démo, donne le parcours et les images.
+ */
+export function ecartsDeLaComparaison(c, { cle, projet, demo = null }) {
+  const ecarts = [];
+  const nom = 'comparaison de la démo';
+  if (!ferme(c, ['format', 'cle', 'kit', 'campagne', 'scenarios'], nom, ecarts)) return ecarts;
+  if (c.format !== FORMAT_COMPARAISON) ecarts.push(`${nom} : format ${c.format}, attendu ${FORMAT_COMPARAISON}`);
+  if (c.cle !== cle) ecarts.push(`${nom} : clé ${c.cle}, attendu ${cle}`);
+  const kits = `docs/demandes/${cle}/kits/`;
+  if (ferme(c.kit, ['manifeste', 'empreinte'], `${nom}, kit`, ecarts)) {
+    if (!cheminSur(c.kit.manifeste) || !c.kit.manifeste.startsWith(kits) || !/\/demo-\d{3}\.json$/.test(c.kit.manifeste)) ecarts.push(`${nom} : kit, le manifeste du kit démo appliqué, ${kits}demo-<nnn>.json`);
+    if (!SHA256.test(c.kit.empreinte ?? '')) ecarts.push(`${nom} : kit, l'empreinte de son patch`);
+  }
+  const present = (rel) => cheminSur(rel) && existsSync(join(projet, ...rel.split('/')));
+  if (!present(c.campagne)) ecarts.push(`${nom} : campagne, le rapport de la campagne jouée, absent ou hors du projet (${c.campagne})`);
+  const scenarios = Array.isArray(c.scenarios) ? c.scenarios : [];
+  if (scenarios.length === 0) ecarts.push(`${nom} : aucun scénario`);
+  const vus = new Set();
+  for (const s of scenarios) {
+    if (!ferme(s, ['scenario', 'jeu', 'capture', 'image', 'description', 'jugement'], `${nom}, scénario`, ecarts)) continue;
+    const id = s.scenario;
+    if (!new RegExp(`^${cle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-S\\d{2,}$`).test(id ?? '')) ecarts.push(`${nom} : scénario ${id}, attendu ${cle}-S<nn>`);
+    if (vus.has(id)) ecarts.push(`${nom} : ${id} cité deux fois`);
+    vus.add(id);
+    if (!JEUX.includes(s.jeu)) ecarts.push(`${nom} : ${id}, jeu ${s.jeu} (${JEUX.join(', ')})`);
+    if (s.capture !== null && ferme(s.capture, ['chemin', 'sha256'], `${nom}, ${id}, capture`, ecarts)) {
+      if (!present(s.capture.chemin)) ecarts.push(`${nom} : ${id}, capture absente, ${s.capture.chemin}`);
+      else if (empreinte(join(projet, ...s.capture.chemin.split('/'))) !== s.capture.sha256) ecarts.push(`${nom} : ${id}, capture, empreinte différente de celle de la comparaison`);
+    }
+    if (s.jeu === 'conforme' && s.capture === null) ecarts.push(`${nom} : ${id}, joué conforme, sans capture`);
+    if (s.image !== null && !present(s.image)) ecarts.push(`${nom} : ${id}, image de l'objectif absente, ${s.image}`);
+    const compare = s.image !== null && s.capture !== null;
+    if (s.description !== null) {
+      if (!ferme(s.description, ['texte', 'origine'], `${nom}, ${id}, description`, ecarts)) continue;
+      if (!texte(s.description.texte) || s.description.origine !== 'ia') ecarts.push(`${nom} : ${id}, description { texte, origine: ia }`);
+      if (!compare) ecarts.push(`${nom} : ${id}, une description sans capture ni image à comparer`);
+    }
+    if (s.jugement !== null) {
+      if (!ferme(s.jugement, s.jugement?.verdict === 'ecart' ? ['verdict', 'motif', 'par'] : ['verdict', 'par'], `${nom}, ${id}, jugement`, ecarts)) continue;
+      if (!['conforme', 'ecart'].includes(s.jugement.verdict)) ecarts.push(`${nom} : ${id}, jugement conforme ou ecart`);
+      if (s.jugement.verdict === 'ecart' && !texte(s.jugement.motif)) ecarts.push(`${nom} : ${id}, un écart jugé porte son motif`);
+      if (!texte(s.jugement.par)) ecarts.push(`${nom} : ${id}, le jugement porte le nom du développeur`);
+      if (!compare) ecarts.push(`${nom} : ${id}, un jugement sans capture ni image à comparer`);
+      else if (s.description === null) ecarts.push(`${nom} : ${id}, jugé avant la description des écarts par l'IA`);
+    } else if (compare && s.jeu === 'conforme') ecarts.push(`${nom} : ${id}, capture et image sans jugement du développeur`);
+  }
+  if (demo) {
+    const parcours = Array.isArray(demo.scenarios) ? demo.scenarios : [];
+    if ([...vus].sort().join(',') !== [...parcours].sort().join(',')) ecarts.push(`${nom} : scénarios ${[...vus].join(', ') || 'aucun'}, attendu ceux du parcours, ${parcours.join(', ') || 'aucun'}`);
+    for (const x of Array.isArray(demo.captures) ? demo.captures : []) {
+      const s = scenarios.find((y) => y?.scenario === x?.scenario);
+      if (s && (s.image ?? null) !== (x.image_objectif ?? null)) ecarts.push(`${nom} : ${x.scenario}, image ${s.image}, attendu celle du recensement démo, ${x.image_objectif}`);
+    }
+  }
+  return ecarts;
+}
+
+/** Verdict d'un scénario de la démo, tel que la racine le relève au champ : conforme, ou l'écart et sa cause. */
+export function verdictDuScenario(s) {
+  if (s.jeu !== 'conforme') return { verdict: 'ecart', ecart: `démo : scénario joué ${s.jeu === 'bloque' ? 'bloqué' : 'non conforme'}` };
+  if (s.jugement?.verdict === 'ecart') return { verdict: 'ecart', ecart: `démo : ${s.jugement.motif}, jugé par ${s.jugement.par}` };
+  return { verdict: 'conforme' };
+}
+
+/** Écarts des kits dev et démo au contrat socle-acceptable.kit/1 : le dernier de chacun, son manifeste, son patch. */
+export function ecartsDesKitsAuContrat(dossier) {
+  const ecarts = [];
+  let socle = null;
+  try {
+    socle = NOYAU.lireSocle();
+  } catch (e) {
+    ecarts.push(`socle de l'acceptable illisible : ${e.message}`);
+  }
+  const kits = join(dossier, 'kits');
+  for (const env of ['dev', 'demo']) {
+    const noms = existsSync(kits) ? readdirSync(kits).filter((f) => new RegExp(`^${env}-\\d{3}\\.json$`).test(f)).sort() : [];
+    if (noms.length === 0) {
+      ecarts.push(`kit ${env} au contrat absent : kits/${env}-<nnn>.json, que produit acceptable.mjs kit --${env}`);
+      continue;
+    }
+    const nomKit = noms.at(-1);
+    let m;
+    try {
+      m = JSON.parse(lireTexte(join(kits, nomKit)));
+    } catch (e) {
+      ecarts.push(`kit ${env} ${nomKit} illisible : ${e.message}`);
+      continue;
+    }
+    const e = NOYAU.ecartsDuManifeste(m, { systeme: SYSTEME, environnements: [env] });
+    for (const x of e) ecarts.push(`kit ${env} ${nomKit} : ${x}`);
+    if (e.length > 0) continue;
+    const patch = join(kits, m.patch.chemin);
+    if (!existsSync(patch) || NOYAU.sha256(readFileSync(patch)) !== m.patch.empreinte) ecarts.push(`kit ${env} ${nomKit} : patch absent, ou modifié depuis sa remise`);
+    if (socle && (m.noyau.version !== socle.version || m.noyau.empreinte !== socle.empreinte)) ecarts.push(`kit ${env} ${nomKit} : noyau ${m.noyau.version}, autre que le socle inclus, ${socle.version}`);
+  }
+  return ecarts;
+}
+
 /** Contrôle des trois kits d'une demande. Renvoie { ecarts, bilan }. */
-export function controlerKits(dossier, rattachement, { projet = resolve(dossier, '..', '..', '..'), depot = false } = {}) {
+export function controlerKits(dossier, rattachement, { projet = resolve(dossier, '..', '..', '..'), depot = false, version = null, contrat = true } = {}) {
   const cle = rattachement.cle;
   const ecarts = [];
+  const acceptable = version !== null && auMoins(version, ACCEPTABLE_DEPUIS);
   const lireKit = (nom) => {
     const chemin = join(dossier, 'kits', `${nom}.json`);
     if (!existsSync(chemin)) {
@@ -6594,19 +6937,26 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     for (const c of captures) {
       if (!ferme(c, ['scenario', 'capture', 'image_objectif'], 'kit démo, capture', ecarts)) continue;
       if (!idsScenarios.has(c.scenario)) ecarts.push(`kit démo : capture pour ${c.scenario}, absent du fichier Gherkin`);
-      exiger(declares, c.capture, 'kit démo', ecarts);
+      // Depuis 1.8.0, la capture se prend sur la démo, après l'application du kit démo (scenario-playwright, D12).
+      if (acceptable && c.capture !== null) ecarts.push(`kit démo : capture de ${c.scenario} à null : depuis ${ACCEPTABLE_DEPUIS}, elle se prend sur la démo`);
+      else if (!acceptable) exiger(declares, c.capture, 'kit démo', ecarts);
       if (c.image_objectif !== null) exiger(declares, c.image_objectif, 'kit démo', ecarts);
     }
+    if (acceptable) for (const s of listes) if (!captures.some((c) => c?.scenario === s)) ecarts.push(`kit démo : ${s} sans son entrée de capture, son image de l'objectif ou null`);
     for (const n of rattachement.noeuds) {
       for (const image of n.images ?? []) {
-        if (!captures.some((c) => c.image_objectif === image)) ecarts.push(`kit démo : aucune capture comparée à l'image de l'objectif ${image} (${n.reference})`);
+        if (!captures.some((c) => c.image_objectif === image)) ecarts.push(acceptable ? `kit démo : l'image de l'objectif ${image} (${n.reference}) n'est à aucun scénario du parcours` : `kit démo : aucune capture comparée à l'image de l'objectif ${image} (${n.reference})`);
       }
     }
   }
 
+  // Depuis 1.8.0 : les kits dev et démo au contrat du socle de l'acceptable.
+  if (acceptable && contrat) ecarts.push(...ecartsDesKitsAuContrat(dossier));
+
+  const auContrat = !acceptable ? '' : contrat ? ' ; kits dev et démo au contrat socle-acceptable.kit/1' : ' ; kits dev et démo au contrat à remettre, puis à contrôler';
   return {
     ecarts,
-    bilan: `${cle} : kits dev, test et démo complets et vérifiés${depot ? ', commits et branche vérifiés dans le dépôt' : ''} ; remise ${FORMAT_REMISE} conforme`,
+    bilan: `${cle} : kits dev, test et démo complets et vérifiés${depot ? ', commits et branche vérifiés dans le dépôt' : ''} ; remise ${FORMAT_REMISE} conforme${auContrat}`,
   };
 }
 
@@ -6619,7 +6969,7 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
   const dossier = argv[0];
   const cheminRattachement = option('--rattachement');
   if (!dossier || dossier.startsWith('--') || !cheminRattachement) {
-    erreur('Usage : node verifier-kits.mjs <dossier de la demande> --rattachement <rattachement.json> [--projet <racine>] [--depot]');
+    erreur('Usage : node verifier-kits.mjs <dossier de la demande> --rattachement <rattachement.json> [--projet <racine>] [--depot] [--recensements]');
     return 2;
   }
   let rattachement;
@@ -6630,7 +6980,7 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
     return 2;
   }
   const projet = option('--projet') ? resolve(option('--projet')) : undefined;
-  const { ecarts, bilan } = controlerKits(dossier, rattachement, { ...(projet ? { projet } : {}), depot: argv.includes('--depot') });
+  const { ecarts, bilan } = controlerKits(dossier, rattachement, { ...(projet ? { projet } : {}), depot: argv.includes('--depot'), version: versionDeLArbre(cheminRattachement), contrat: !argv.includes('--recensements') });
   if (ecarts.length > 0) {
     for (const e of ecarts) erreur(`ÉCART  ${e}`);
     erreur(`${ecarts.length} écart${ecarts.length > 1 ? 's' : ''}`);
@@ -6650,8 +7000,9 @@ if (estPrincipal) process.exitCode = principal(process.argv.slice(2));
 // Le skill racine en livre une copie, outils/champ.mjs, à côté de rattachement.json.
 //
 // Le champ, docs/demandes/<CLÉ>/champ.jsonl, reçoit en ajout seul ce que fait chaque niveau de l'arbre :
-// les actions des agents, les retours du développeur (choix, corrections, ratifications), les
-// observations des ordres 1, 2 et 3, et les écarts inscrits au registre des écarts du projet. Un
+// les actions des agents, les retours du développeur (choix, corrections, ratifications et, depuis 1.8.0,
+// réponses aux refus), les observations des ordres 1, 2 et 3, les écarts inscrits au registre des écarts
+// du projet et, depuis 1.8.0, les refus de la garde de l'arbre et les étapes de ses kits (D10). Un
 // enregistrement par ligne, au schéma fermé skill-ticket.observation/1 ; chaque ligne porte l'empreinte
 // de la précédente, et champ.tete le numéro et l'empreinte de la dernière : une ligne réécrite, insérée
 // ou supprimée se voit. Personne n'écrit le champ à la main : ce script dépose, vérifie et lit.
@@ -6660,6 +7011,9 @@ if (estPrincipal) process.exitCode = principal(process.argv.slice(2));
 //   node champ.mjs deposer <dossier> <type> --noeud <référence> --auteur <nom> [--<champ> <valeur>]... [--date <AAAA-MM-JJTHH:MM:SSZ>]
 //   node champ.mjs verifier <dossier>
 //   node champ.mjs etat <dossier> [--json]
+//   node champ.mjs relever-demo <dossier> --noeud <racine> --auteur <nom> [--date <AAAA-MM-JJTHH:MM:SSZ>]
+//     (depuis 1.8.0 : la comparaison de la démo, kits/demo/comparaison.json, relevée par la racine, une
+//     observation d'ordre 1 par scénario du parcours, preuve rapport)
 //   <dossier> : docs/demandes/<CLÉ> ; options communes : --rattachement <rattachement.json>, par défaut à
 //   côté de ce script ; --registre <registre-ecarts.md>, par défaut docs/c7e/registre-ecarts.md du projet.
 //
@@ -6680,20 +7034,36 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSyn
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COMPARAISON, ecartsDeLaComparaison, verdictDuScenario } from './verifier-kits.mjs';
+
+// Le noyau commun de l'acceptable (orchestrateur-c7e 3.11.1) : sa copie voisine dans le skill racine, sa
+// source dans le dépôt. Il donne les règles du dépôt et l'ordre des étapes d'un kit.
+const ICI = dirname(fileURLToPath(import.meta.url));
+const { REGLE_DU_DEPOT, ecartDOrdre } = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
 
 export const FORMAT = 'skill-ticket.observation/1';
 export const FICHIER = 'champ.jsonl';
 export const TETE = 'champ.tete';
 const VERROU = 'champ.verrou';
 
-const TYPES = ['action', 'retour', 'observation', 'ecart'];
+const TYPES = ['action', 'retour', 'observation', 'ecart', 'refus', 'kit'];
 const COMMUNS = ['n', 'date', 'type', 'noeud', 'auteur', 'precedent'];
 const CHAMPS = {
   action: { requis: ['nature', 'ancre', 'resume'], facultatifs: ['options'] },
   retour: { requis: ['nature', 'par', 'contenu'], facultatifs: ['vise', 'motif', 'objet', 'decision'] },
   observation: { requis: ['ordre', 'verdict', 'preuve'], facultatifs: ['ancre', 'observe', 'ecart', 'proposition', 'motif', 'commentaire', 'cout', 'modele'] },
   ecart: { requis: ['ancre', 'invariant', 'constat'], facultatifs: ['observe'] },
+  refus: { requis: ['ancre', 'garde', 'objet', 'regles'], facultatifs: [] },
+  kit: { requis: ['etape', 'environnement', 'manifeste', 'empreinte'], facultatifs: ['par'] },
 };
+/** Gardes du noyau commun ; auteur des refus et des étapes des kits : la garde de l'arbre (D10). */
+export const GARDES = ['commandes', 'ecriture', 'perimetre', 'lecons'];
+export const GARDE = 'acceptable.mjs';
+/** Étapes d'un kit, environnements des kits de l'arbre. */
+export const ETAPES_KIT = ['remis', 'validé', 'appliqué', 'échec', 'retour arrière'];
+export const ENVIRONNEMENTS = ['dev', 'demo'];
+const REPONSES = ['derogation', 'faux-refus'];
+const EMPREINTE = /^[0-9a-f]{64}$/;
 const ANCRES = ['noeud', 'critere', 'ca', 'scenario', 'fichier', 'commit', 'contrat', 'option'];
 const PREUVES = ['test', 'commande', 'commit', 'fichier', 'enregistrements', 'rapport'];
 const VERDICTS = { 1: ['conforme', 'ecart'], 2: ['proposition', 'conforme'], 3: ['fondee', 'infondee', 'veille', 'bilan'] };
@@ -6850,6 +7220,21 @@ function controlerAncre(a, ctx, nom) {
 }
 
 const retours = (avant, nature) => avant.filter((x) => x.type === 'retour' && x.nature === nature);
+/** Réponse à un refus : la dérogation ou le faux refus qui le vise. */
+export const reponseAuRefus = (avant, n) => avant.find((x) => x.type === 'retour' && REPONSES.includes(x.nature) && x.vise === n);
+/** Une étape de kit du champ, sous la forme des lignes d'un registre des kits (noyau commun). */
+const ligneDeKit = (e, ctx) => ({ n: e.n, date: e.date.slice(0, 10), ticket: ctx.cle, kit: e.manifeste, empreinte: e.empreinte, etape: e.etape, par: e.par ?? '' });
+/** États des kits avant un enregistrement : par manifeste, l'empreinte de sa remise et ses étapes lues. */
+function etatsDesKits(avant, ctx) {
+  const etats = new Map();
+  for (const x of avant.filter((y) => y.type === 'kit')) {
+    const l = ligneDeKit(x, ctx);
+    if (ecartDOrdre(l, etats)) continue;
+    if (l.etape === 'remis') etats.set(l.kit, { empreinte: l.empreinte, etapes: [] });
+    etats.get(l.kit).etapes.push(l.etape);
+  }
+  return etats;
+}
 const propositions = (avant) => avant.filter((x) => x.type === 'observation' && x.ordre === 2 && x.verdict === 'proposition');
 const decisionSur = (avant, n) => avant.find((x) => x.type === 'retour' && x.nature === 'choix' && x.vise === n);
 
@@ -6914,7 +7299,18 @@ export function controler(e, avant, ctx) {
       const permis = e.noeud === ctx.cle && ctx.sousTickets ? [arbre] : estFeuille(ctx, e.noeud) ? [e.noeud] : [];
       if (!permis.includes(e.objet)) err.push(`${nom} : ratification de « ${e.objet} » par ${e.noeud} ; attendu ${permis.map((p) => `« ${p} »`).join(' ou ') || 'aucune : ce nœud ne se ratifie pas'}`);
       if (!['ratifié', 'non ratifié'].includes(e.decision)) err.push(`${nom} : décision ${e.decision}, attendu ratifié ou non ratifié`);
-    } else err.push(`${nom} : nature ${e.nature} inconnue (choix, correction, ratification)`);
+    } else if (REPONSES.includes(e.nature)) {
+      absents('motif', 'objet', 'decision');
+      const visee = cible(e.vise);
+      if (!visee || visee.type !== 'refus') err.push(`${nom} : une réponse vise un refus antérieur (vise ${e.vise})`);
+      else {
+        if (reponseAuRefus(avant, e.vise)) err.push(`${nom} : le refus n° ${e.vise} a déjà sa réponse`);
+        if (e.noeud !== visee.noeud) err.push(`${nom} : une réponse se dépose au nœud du refus, ${visee.noeud}`);
+        const regle = e.nature === 'derogation' && visee.regles.map((x) => REGLE_DU_DEPOT.exec(x)).find(Boolean);
+        if (regle) err.push(`${nom} : dérogation au refus n° ${e.vise}, qui cite ${regle[0]} : aucune règle du dépôt ne se déroge, seule une entrée du projet déclarée dérogeable (generateur-skill-ticket:D10.INV-3)`);
+      }
+      if (e.auteur !== GARDE) err.push(`${nom} : une réponse à un refus se dépose par la garde de l'arbre, ${GARDE} repondre, lancée par le développeur`);
+    } else err.push(`${nom} : nature ${e.nature} inconnue (choix, correction, ratification, derogation, faux-refus)`);
   }
 
   if (e.type === 'observation') {
@@ -6971,6 +7367,31 @@ export function controler(e, avant, ctx) {
     if (!texte(e.invariant)) err.push(`${nom} : invariant concerné vide`);
     if (!texte(e.constat)) err.push(`${nom} : constat vide`);
     if (e.observe !== undefined) references(e.observe);
+  }
+
+  if (e.type === 'refus') {
+    err.push(...controlerAncre(e.ancre, ctx, nom));
+    if (e.ancre?.type !== 'noeud' || e.ancre?.ref !== e.noeud) err.push(`${nom} : un refus s'ancre au nœud qui agit, noeud:${e.noeud}`);
+    if (!GARDES.includes(e.garde)) err.push(`${nom} : garde ${e.garde} inconnue (${GARDES.join(', ')})`);
+    if (!texte(e.objet)) err.push(`${nom} : objet du refus vide`);
+    if (!Array.isArray(e.regles) || e.regles.length === 0 || !e.regles.every(texte) || new Set(e.regles).size !== e.regles.length) err.push(`${nom} : un refus cite ses règles, distinctes`);
+    if (e.auteur !== GARDE) err.push(`${nom} : un refus vient de la garde de l'arbre, ${GARDE}, pas de ${e.auteur}`);
+  }
+
+  if (e.type === 'kit') {
+    if (e.noeud !== ctx.cle) err.push(`${nom} : une étape de kit se dépose au nœud racine, ${ctx.cle}`);
+    if (e.auteur !== GARDE) err.push(`${nom} : une étape de kit se dépose par la garde de l'arbre, ${GARDE}`);
+    if (!ETAPES_KIT.includes(e.etape)) err.push(`${nom} : étape ${e.etape} inconnue (${ETAPES_KIT.join(', ')})`);
+    if (!ENVIRONNEMENTS.includes(e.environnement)) err.push(`${nom} : environnement ${e.environnement} inconnu (${ENVIRONNEMENTS.join(', ')})`);
+    const dossierDesKits = `docs/demandes/${ctx.cle}/kits/`;
+    if (!cheminSur(e.manifeste ?? '') || !e.manifeste.startsWith(dossierDesKits) || !new RegExp(`/${e.environnement}-\\d{3}\\.json$`).test(e.manifeste)) err.push(`${nom} : manifeste ${e.manifeste}, attendu ${dossierDesKits}${e.environnement}-<nnn>.json`);
+    if (!EMPREINTE.test(e.empreinte ?? '')) err.push(`${nom} : empreinte du patch, SHA-256`);
+    if (e.etape === 'remis') absents('par');
+    else if (!texte(e.par)) err.push(`${nom} : une étape humaine porte le nom du développeur (par)`);
+    if (err.length === 0) {
+      const ecart = ecartDOrdre(ligneDeKit(e, ctx), etatsDesKits(avant, ctx));
+      if (ecart) err.push(`${nom} : ${ecart}`);
+    }
   }
   return err;
 }
@@ -7288,6 +7709,50 @@ export function deposer(dossier, partiel, { contexte, rattachement, registre = r
   }
 }
 
+// ---- Démo relevée (D10, depuis 1.8.0) ----
+
+/**
+ * La racine relève la comparaison de la démo, kits/demo/comparaison.json (skill-ticket.demo/1, écrite par
+ * scenario-playwright, D12) : une observation d'ordre 1 par scénario du parcours, sur son ancre, conforme ou écart,
+ * preuve rapport, la comparaison et son empreinte. Une fois par comparaison, après l'application déclarée de son kit
+ * démo. Renvoie { erreurs, deposes }.
+ */
+export function releverDemo(dossier, { noeud, auteur, contexte, rattachement, registre = registreParDefaut(dossier), date } = {}) {
+  const ctx = contexte ?? contexteDe(chargerRattachement(rattachement), chargerModeles(rattachement));
+  const refus = (e) => ({ erreurs: [e], deposes: [] });
+  if (noeud !== ctx.cle) return refus(`la démo se relève par la racine, ${ctx.cle}`);
+  const chemin = join(dossier, ...COMPARAISON.split('/'));
+  const ref = relatifAuProjet(dossier, COMPARAISON);
+  if (!existsSync(chemin)) return refus(`comparaison de la démo absente : ${ref} ; scenario-playwright l'écrit après la démo (D12)`);
+  let c;
+  try {
+    c = JSON.parse(lire(chemin));
+  } catch (e) {
+    return refus(`comparaison de la démo illisible : ${e.message}`);
+  }
+  let demo = null;
+  try {
+    demo = JSON.parse(lire(join(dossier, 'kits', 'demo.json')));
+  } catch {
+    // recensement absent ou illisible : verifier-kits.mjs le dit ; la comparaison se contrôle sans lui
+  }
+  const ecarts = ecartsDeLaComparaison(c, { cle: ctx.cle, projet: resolve(dossier, '..', '..', '..'), demo });
+  if (ecarts.length > 0) return { erreurs: ecarts, deposes: [] };
+  const extrait = createHash('sha256').update(readFileSync(chemin)).digest('hex');
+  const { enregistrements } = lireChamp(dossier);
+  if (enregistrements.some((e) => e.type === 'observation' && e.preuve?.nature === 'rapport' && e.preuve.ref === ref && e.preuve.extrait === extrait)) return refus(`comparaison déjà relevée au champ : ${ref}`);
+  const etapes = enregistrements.filter((e) => e.type === 'kit' && e.manifeste === c.kit.manifeste && e.empreinte === c.kit.empreinte).map((e) => e.etape);
+  if (!etapes.includes('appliqué') || etapes.includes('retour arrière')) return refus(`le kit démo ${c.kit.manifeste} n'est pas appliqué au champ, à cette empreinte : la démo se relève après son application déclarée, avant son retour arrière`);
+  const deposes = [];
+  for (const s of c.scenarios) {
+    const v = verdictDuScenario(s);
+    const r = deposer(dossier, { type: 'observation', noeud, auteur, ordre: 1, verdict: v.verdict, ...(v.ecart ? { ecart: v.ecart } : {}), ancre: { type: 'scenario', ref: s.scenario }, preuve: { nature: 'rapport', ref, extrait } }, { contexte: ctx, registre, date });
+    if (r.erreurs.length > 0) return { erreurs: r.erreurs, deposes };
+    deposes.push(...r.deposes);
+  }
+  return { erreurs: [], deposes };
+}
+
 // ---- Ligne de commande ----
 
 const DRAPEAUX = {
@@ -7349,6 +7814,7 @@ const USAGE = [
   'Usage : node champ.mjs deposer <dossier> <type> --noeud <référence> --auteur <nom> [--<champ> <valeur>]... [--date <AAAA-MM-JJTHH:MM:SSZ>]',
   '        node champ.mjs verifier <dossier>',
   '        node champ.mjs etat <dossier> [--json]',
+  '        node champ.mjs relever-demo <dossier> --noeud <racine> --auteur <nom> [--date <AAAA-MM-JJTHH:MM:SSZ>]',
   'Options communes : --rattachement <rattachement.json>, --registre <registre-ecarts.md>',
 ].join('\n');
 
@@ -7372,7 +7838,7 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
   const registre = commun('registre');
   const date = commun('date');
   const json = Boolean(commun('json'));
-  if (!['deposer', 'verifier', 'etat'].includes(commande) || !dossier || (commande === 'deposer') !== Boolean(type) || positionnels.length > (commande === 'deposer' ? 3 : 2)) {
+  if (!['deposer', 'verifier', 'etat', 'relever-demo'].includes(commande) || !dossier || (commande === 'deposer') !== Boolean(type) || positionnels.length > (commande === 'deposer' ? 3 : 2)) {
     erreur(USAGE);
     return 2;
   }
@@ -7385,6 +7851,24 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
     return 2;
   }
   const optionsRegistre = registre ? { registre: resolve(registre) } : {};
+  if (commande === 'relever-demo') {
+    const noeud = commun('noeud');
+    const auteur = commun('auteur');
+    if (!noeud || !auteur || Object.keys(options).length > 0 || json) {
+      erreur(USAGE);
+      return 2;
+    }
+    let r;
+    try {
+      r = releverDemo(dossier, { noeud, auteur, contexte: ctx, ...optionsRegistre, ...(date ? { date } : {}) });
+    } catch (e) {
+      erreur(`REFUS  ${e.message}`);
+      return 1;
+    }
+    for (const e of r.erreurs) erreur(`REFUS  ${e}`);
+    for (const x of r.deposes) sortie(x.type === 'ecart' ? `n° ${x.n} déposé : écart, ${x.invariant}, inscrit au registre des écarts` : `n° ${x.n} déposé : démo, ${x.ancre.ref}, ${x.verdict}`);
+    return r.erreurs.length > 0 ? 1 : 0;
+  }
   if (commande === 'verifier' || commande === 'etat') {
     if (Object.keys(options).length > 0 || date || (json && commande === 'verifier')) {
       erreur(USAGE);
@@ -7514,8 +7998,11 @@ const liste = (ns) => ns.join(', ');
 const date = (iso) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 const echapperRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Calque d'un enregistrement : les retours vont au calque humain, les observations à celui de leur ordre. */
-export const calqueDe = (e) => (e.type === 'retour' ? 'humain' : e.type === 'observation' ? `ordre-${e.ordre}` : 'ordre-1');
+/**
+ * Calque d'un enregistrement : les retours vont au calque humain, comme les étapes d'un kit que déclare le
+ * développeur ; les observations à celui de leur ordre ; le reste, refus et remises compris, à l'ordre 1.
+ */
+export const calqueDe = (e) => (e.type === 'retour' || (e.type === 'kit' && e.etape !== 'remis') ? 'humain' : e.type === 'observation' ? `ordre-${e.ordre}` : 'ordre-1');
 
 // ---- Ancres et calques (patron Décorateur) ----
 
@@ -7588,9 +8075,10 @@ export class VisiteurRangement {
 // ---- Piles : ce qui atteint chaque ancre ----
 
 /**
- * Ancres qu'atteint chaque enregistrement : la sienne pour une action, une observation d'ordre 1 ou un
- * écart ; celles de ce qu'il vise pour une correction ou un choix ; son ancre, s'il en a une, et celles
- * de ce qu'il observe pour une observation d'ordre 2 ou 3 ; son nœud pour une ratification.
+ * Ancres qu'atteint chaque enregistrement : la sienne pour une action, une observation d'ordre 1, un
+ * écart ou un refus ; celles de ce qu'il vise pour une correction, un choix ou une réponse à un refus ; son
+ * ancre, s'il en a une, et celles de ce qu'il observe pour une observation d'ordre 2 ou 3 ; son nœud pour
+ * une ratification ou l'étape d'un kit.
  */
 export function ancresAtteintes(enregistrements, ctx) {
   const memo = new Map();
@@ -7598,7 +8086,8 @@ export function ancresAtteintes(enregistrements, ctx) {
     if (memo.has(e.n)) return memo.get(e.n);
     memo.set(e.n, []);
     let res = [];
-    if (e.type === 'action' || e.type === 'ecart' || (e.type === 'observation' && e.ordre === 1)) res = [cleAncre(e.ancre, ctx)];
+    if (e.type === 'action' || e.type === 'ecart' || e.type === 'refus' || (e.type === 'observation' && e.ordre === 1)) res = [cleAncre(e.ancre, ctx)];
+    else if (e.type === 'kit') res = [`noeud:${e.noeud}`];
     else if (e.type === 'retour') res = e.nature === 'ratification' ? [`noeud:${e.noeud}`] : de(enregistrements[e.vise - 1]);
     else if (e.type === 'observation') res = [...new Set([...(e.ancre ? [cleAncre(e.ancre, ctx)] : []), ...(e.observe ?? []).flatMap((n) => de(enregistrements[n - 1]))])];
     memo.set(e.n, res);
@@ -7858,9 +8347,13 @@ export function decrireEnregistrement(e) {
   if (e.type === 'retour') {
     if (e.nature === 'correction') return `correction de n° ${e.vise}, motif ${e.motif}, par ${e.par} : « ${e.contenu} »`;
     if (e.nature === 'ratification') return `ratification de « ${e.objet} » : ${e.decision}, par ${e.par} : « ${e.contenu} »`;
+    if (e.nature === 'derogation') return `dérogation au refus n° ${e.vise}, par ${e.par} : « ${e.contenu} » ; l'action passe une fois`;
+    if (e.nature === 'faux-refus') return `faux refus déclaré sur le n° ${e.vise}, par ${e.par} : « ${e.contenu} » ; l'action reste refusée`;
     return `choix sur n° ${e.vise}${e.decision ? ` : ${e.decision}` : ''}, par ${e.par} : « ${e.contenu} »`;
   }
   if (e.type === 'ecart') return `écart inscrit au registre (${e.invariant}) : ${e.constat} ; décision au développeur`;
+  if (e.type === 'refus') return `refus ${e.garde} : ${e.objet} — ${e.regles.join(', ')} ; l'action ne s'exécute pas`;
+  if (e.type === 'kit') return `kit ${e.environnement === 'demo' ? 'démo' : e.environnement} ${e.etape}${e.par ? `, par ${e.par}` : ''} : ${e.manifeste}, patch ${e.empreinte.slice(0, 12)}…`;
   const cout = decrireCout(e.cout);
   if (e.ordre === 1) return `${e.verdict === 'ecart' ? `écart : ${e.ecart}` : 'conforme'} ; ${decrirePreuve(e.preuve)}${cout}`;
   if (e.ordre === 2) return `${e.verdict === 'proposition' ? `proposition sur le motif ${e.motif} : « ${e.proposition} »` : `conforme sur le motif ${e.motif}`}, observe n° ${liste(e.observe)} ; ${decrirePreuve(e.preuve)}${cout}`;
@@ -8950,10 +9443,1177 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = principal(process.argv.slice(2));
 <<<FIN outils/apprentissage.mjs>>>
 
+<<<FICHIER outils/acceptable.mjs>>>
+#!/usr/bin/env node
+// Garde de l'acceptable d'un arbre de skills de ticket (generateur-skill-ticket, D10, depuis 1.8.0 ;
+// socle-acceptable 1.2.0, inclus dans le skill racine). Le skill racine en livre une copie, outils/acceptable.mjs, à
+// côté de champ.mjs.
+//
+// L'arbre applique l'acceptable du projet : le bloc orchestrateur.acceptable/1 de la section 8 de son fichier
+// d'invariants, qui épingle le noyau commun inclus et ajoute les entrées du projet. La lecture, la vérification et la
+// confrontation sont celles du noyau commun, outils/noyau.mjs, copie identique de celui de l'orchestrateur C7E
+// (3.11.1). La garde ajoute aux lieux du bloc ceux de l'arbre : ses skills installés, sources du système, et les
+// agents de ses sous-agents, fiches. Elle dépose par champ.mjs, seul à écrire le champ :
+//   verifier    chaque nœud, à son lancement : le noyau inclus, à la version et à l'empreinte épinglées, le bloc du
+//               projet fermé et bien formé ; un écart arrête le nœud ;
+//   confronter  un nœud ou un agent, avant l'action : une commande, une écriture, une intention nommée ou une leçon ;
+//               un refus cite ses règles, celles du noyau en tête, et se dépose au champ, ancré au nœud ; l'action ne
+//               s'exécute pas ;
+//   repondre    le développeur, jamais l'IA : dérogation, sur des entrées du projet déclarées dérogeables seulement,
+//               l'action passant une fois ; ou faux refus, l'action restant refusée ;
+//   kit         la racine, à la clôture : le kit dev, les commits de l'arbre depuis leur base, ou le kit démo, les
+//               données de démonstration des feuilles et leur nettoyage ; confronté, son manifeste
+//               socle-acceptable.kit/1 et sa remise au champ ; refusé, son refus au champ, et aucun manifeste ;
+//   valider     le développeur : le kit, à l'empreinte de son patch ;
+//   declarer    le développeur, après la validation : appliqué, échec, ou retour arrière. Un patch dont l'empreinte
+//               n'est plus celle du manifeste n'est plus le kit validé : KIT_MODIFIE, et rien n'est déposé. Aucune IA
+//               n'applique un kit.
+//
+// Usage :
+//   node acceptable.mjs verifier <dossier>
+//   node acceptable.mjs confronter <dossier> --noeud <référence> [--commande "<ligne>"]... [--ecriture <chemin>]...
+//        [--intention <nom>]... [--lecon "<texte>"]...
+//   node acceptable.mjs repondre <dossier> --vise <n> (--deroger | --faux-refus) --nom <nom> --motif "<motif>"
+//   node acceptable.mjs kit <dossier> (--dev | --demo) [--base <révision>]
+//   node acceptable.mjs valider <dossier> --kit <manifeste> --nom <nom>
+//   node acceptable.mjs declarer <dossier> --kit <manifeste> (--applique | --echec | --retour-arriere) --nom <nom>
+// <dossier> : docs/demandes/<CLÉ>, depuis la racine du projet ; options communes : --rattachement <rattachement.json>,
+// par défaut à côté de ce script, et --registre <registre-ecarts.md>, comme champ.mjs. Codes de sortie : 0 ; 1 pour
+// un refus, un acceptable non conforme, une réponse refusée, un kit modifié ou une étape hors de son ordre ; 2 pour un
+// usage incorrect. Node 20 ou plus récent, modules natifs uniquement, git pour un kit.
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GARDE, chargerModeles, chargerRattachement, contexteDe, deposer, lireChamp, reponseAuRefus } from './champ.mjs';
+import { NETTOYAGE, SYSTEME } from './verifier-kits.mjs';
+
+// Le noyau commun de l'acceptable (orchestrateur-c7e 3.11.1) : sa copie voisine dans le skill racine, sa source dans
+// le dépôt.
+const ICI = dirname(fileURLToPath(import.meta.url));
+const NOYAU = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
+const { SOCLE, baseParDefaut, confronterActions, confronterPatch, ecartsDuManifeste, lireKit, manifesteDuKit, patchDepuis, regleDuDepot, sha256, verifier: verifierProjet } = NOYAU;
+
+const JOUR = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+const ENVIRONNEMENTS = ['dev', 'demo'];
+const LIBELLE = { dev: 'dev', demo: 'démo' };
+const slug = (reference) => reference.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const projetDe = (dossier) => resolve(dossier, '..', '..', '..');
+const kitsDe = (ctx) => `docs/demandes/${ctx.cle}/kits`;
+const contexte = (rattachement) => contexteDe(chargerRattachement(rattachement), chargerModeles(rattachement));
+
+/** Version du générateur qui a produit l'arbre : celle du manifeste du skill racine ; dans le dépôt, celle du générateur. */
+export function versionDuSysteme(manifeste = join(ICI, '..', 'manifest.json')) {
+  const m = JSON.parse(readFileSync(manifeste, 'utf8'));
+  return m.ticket?.genere_par?.version ?? m.version;
+}
+
+/**
+ * Lieux de l'arbre, relatifs au projet : ses skills installés, sources du système, un dossier par nœud ; les agents de
+ * ses sous-agents, fiches, que nomment les manifestes des skills installés.
+ */
+export function lieuxDeLArbre(projet, ctx) {
+  const skills = [...ctx.noeuds.keys()].map((ref) => `.gemini/skills/ticket-${slug(ref)}/`);
+  const fiches = [];
+  for (const s of skills) {
+    const manifeste = join(projet, s, 'manifest.json');
+    if (!existsSync(manifeste)) continue;
+    let m;
+    try {
+      m = JSON.parse(readFileSync(manifeste, 'utf8'));
+    } catch {
+      continue;
+    }
+    for (const x of m.modules ?? []) if (/^agents\/[^/]+\.md$/.test(x.path ?? '')) fiches.push(`.gemini/agents/${x.path.slice('agents/'.length)}`);
+  }
+  return { 'sources-du-systeme': skills, fiches: [...new Set(fiches)] };
+}
+
+/** Le bloc du projet, ses lieux complétés de ceux de l'arbre. */
+function blocDeLArbre(bloc, projet, ctx) {
+  const lieux = { ...bloc.lieux };
+  for (const [l, chemins] of Object.entries(lieuxDeLArbre(projet, ctx))) lieux[l] = [...new Set([...(lieux[l] ?? []), ...chemins])];
+  return { ...bloc, lieux };
+}
+
+/** Vérifie l'acceptable de l'arbre : { ecarts, socle, bloc, lieux }, bloc et lieux complétés de ceux de l'arbre. */
+export function verifier(dossier, { contexte: ctx = null, rattachement } = {}) {
+  const c = ctx ?? contexte(rattachement);
+  const projet = projetDe(dossier);
+  const v = verifierProjet({ projet });
+  if (v.ecarts.length > 0) return { ...v, lieux: 0 };
+  const arbre = lieuxDeLArbre(projet, c);
+  return { ecarts: [], socle: v.socle, bloc: blocDeLArbre(v.bloc, projet, c), lieux: arbre['sources-du-systeme'].length + arbre.fiches.length };
+}
+
+const depot = (dossier, partiel, { ctx, registre, date }) => deposer(dossier, partiel, { contexte: ctx, ...(registre ? { registre } : {}), ...(date ? { date } : {}) });
+
+/**
+ * Confronte les actions d'un nœud et dépose chaque refus au champ. Renvoie { ecarts, resultats, deposes } : ecarts non
+ * vide si l'acceptable n'est pas conforme, et rien n'est confronté.
+ */
+export function confronter(dossier, { noeud, actions, contexte: ctx = null, rattachement, registre, date } = {}) {
+  const c = ctx ?? contexte(rattachement);
+  if (!c.noeuds.has(noeud)) throw new Error(`nœud ${noeud} hors de l'arbre ${c.cle}`);
+  const v = verifier(dossier, { contexte: c });
+  if (v.ecarts.length > 0) return { ecarts: v.ecarts, resultats: [], deposes: [] };
+  const resultats = confronterActions({ projet: projetDe(dossier), socle: v.socle, bloc: v.bloc, actions });
+  const deposes = [];
+  for (const refus of resultats.filter(Boolean)) {
+    const r = depot(dossier, { type: 'refus', noeud, auteur: GARDE, ancre: { type: 'noeud', ref: noeud }, garde: refus.garde, objet: refus.objet, regles: refus.regles }, { ctx: c, registre, date });
+    if (r.erreurs.length > 0) throw new Error(`refus non déposé au champ : ${r.erreurs.join(' ; ')}`);
+    deposes.push(...r.deposes);
+  }
+  return { ecarts: [], resultats, deposes };
+}
+
+/**
+ * La réponse du développeur au refus n° `vise` du champ : `deroger` ou `faux-refus`, avec son nom et son motif. Une
+ * dérogation n'est admise que si chaque règle citée n'appartient qu'à des entrées du projet déclarées dérogeables :
+ * sinon NON_DEROGEABLE, et rien n'est déposé. Renvoie { erreur } ou { depose }.
+ */
+export function repondre(dossier, { vise, decision, nom, motif, contexte: ctx = null, rattachement, registre, date } = {}) {
+  if (!['deroger', 'faux-refus'].includes(decision)) throw new Error('décision : deroger ou faux-refus');
+  if (typeof nom !== 'string' || nom.trim() === '' || typeof motif !== 'string' || motif.trim() === '') throw new Error('nom et motif requis');
+  const c = ctx ?? contexte(rattachement);
+  const { enregistrements } = lireChamp(dossier);
+  const refus = enregistrements[vise - 1];
+  if (!Number.isInteger(vise) || refus?.type !== 'refus') return { erreur: `l'enregistrement n° ${vise} du champ n'est pas un refus` };
+  if (reponseAuRefus(enregistrements, vise)) return { erreur: `le refus n° ${vise} a déjà sa réponse` };
+  if (decision === 'deroger') {
+    const v = verifier(dossier, { contexte: c });
+    if (v.ecarts.length > 0) return { erreur: `acceptable non conforme : ${v.ecarts[0]}` };
+    const duProjet = Object.values(v.bloc.entrees).flat();
+    const derogeable = (r) => {
+      const entrees = duProjet.filter((x) => x.regle === r);
+      return entrees.length > 0 && entrees.every((x) => x.derogeable === true);
+    };
+    if (refus.regles.some(regleDuDepot) || !refus.regles.every(derogeable)) {
+      return { erreur: `NON_DEROGEABLE : le refus n° ${vise} cite ${refus.regles.join(', ')} ; seules des entrées du projet déclarées dérogeables se dérogent, aucune règle du noyau ni de la méthode ; le faux refus reste possible` };
+    }
+  }
+  const r = depot(dossier, { type: 'retour', nature: decision === 'deroger' ? 'derogation' : 'faux-refus', noeud: refus.noeud, auteur: GARDE, vise, par: nom, contenu: motif }, { ctx: c, registre, date });
+  if (r.erreurs.length > 0) return { erreur: r.erreurs.join(' ; ') };
+  return { depose: r.deposes[0] };
+}
+
+/** Patch « nouveau fichier » d'un fichier du projet, tel que git l'écrit hors de tout dépôt. */
+function patchDeNouveauFichier(projet, rel) {
+  try {
+    execFileSync('git', ['-c', 'core.quotepath=false', '-c', 'core.autocrlf=false', 'diff', '--no-index', '--binary', '--no-color', '--no-ext-diff', '--', '/dev/null', rel], { cwd: projet, encoding: 'buffer', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+    throw new Error(`patch vide pour ${rel}`);
+  } catch (x) {
+    // git diff --no-index sort en code 1 quand les fichiers diffèrent : le patch est sur sa sortie standard.
+    if (x.status === 1 && x.stdout?.length > 0) return x.stdout;
+    throw x;
+  }
+}
+
+/** Les données de démonstration du recensement démo, et leur nettoyage, en un patch de données. */
+function patchDeDemo(dossier, ctx) {
+  const projet = projetDe(dossier);
+  const recensement = join(dossier, 'kits', 'demo.json');
+  if (!existsSync(recensement)) throw new Error(`recensement démo absent : ${kitsDe(ctx)}/demo.json ; il précède le kit démo`);
+  const donnees = JSON.parse(readFileSync(recensement, 'utf8')).donnees ?? [];
+  if (!Array.isArray(donnees) || donnees.length === 0) return { erreur: 'rien à remettre : aucune donnée de démonstration au recensement démo' };
+  const nettoyage = `docs/demandes/${ctx.cle}/${NETTOYAGE}`;
+  if (!existsSync(join(projet, nettoyage))) return { erreur: `kit démo incomplet : ${donnees.join(', ')} sans ${donnees.length > 1 ? 'leur' : 'son'} nettoyage, ${nettoyage} ; sans lui, pas de retour arrière` };
+  const fichiers = [...donnees, nettoyage];
+  for (const f of fichiers) if (!existsSync(join(projet, f))) return { erreur: `kit démo incomplet : ${f} absent` };
+  return { fichiers, patch: Buffer.concat(fichiers.map((f) => patchDeNouveauFichier(projet, f))) };
+}
+
+/**
+ * Le kit dev ou démo de l'arbre, produit par la racine. Renvoie { erreur }, { refus } (déposé au champ, aucun
+ * manifeste) ou { kit, manifeste, empreinte } (sa remise déposée au champ).
+ */
+export function produire(dossier, { environnement, base = null, contexte: ctx = null, rattachement, registre, date, version = versionDuSysteme() } = {}) {
+  if (!ENVIRONNEMENTS.includes(environnement)) throw new Error('environnement : dev ou demo');
+  const c = ctx ?? contexte(rattachement);
+  const projet = projetDe(dossier);
+  const v = verifier(dossier, { contexte: c });
+  if (v.ecarts.length > 0) return { erreur: `acceptable non conforme : ${v.ecarts[0]}` };
+  let patch;
+  let fichiers;
+  if (environnement === 'dev') {
+    const depuis = base ?? baseParDefaut(projet);
+    ({ patch, fichiers } = patchDepuis(projet, depuis, ['docs/c7e', kitsDe(c)]));
+    if (fichiers.length === 0) return { erreur: `rien à remettre : aucun changement de l'arbre depuis ${depuis.slice(0, 12)}` };
+  } else {
+    const d = patchDeDemo(dossier, c);
+    if (d.erreur) return d;
+    ({ patch, fichiers } = d);
+  }
+  const refus = confronterPatch({ projet, socle: v.socle, bloc: v.bloc, fichiers, patch });
+  if (refus) {
+    const r = depot(dossier, { type: 'refus', noeud: c.cle, auteur: GARDE, ancre: { type: 'noeud', ref: c.cle }, garde: refus.garde, objet: refus.objet, regles: refus.regles }, { ctx: c, registre, date });
+    if (r.erreurs.length > 0) throw new Error(`refus non déposé au champ : ${r.erreurs.join(' ; ')}`);
+    return { refus };
+  }
+  const kits = join(projet, kitsDe(c));
+  mkdirSync(kits, { recursive: true });
+  const rang = readdirSync(kits).filter((f) => new RegExp(`^${environnement}-\\d{3}\\.json$`).test(f)).length + 1;
+  const nom = `${environnement}-${String(rang).padStart(3, '0')}`;
+  const empreinte = sha256(patch);
+  const manifeste = manifesteDuKit({ systeme: SYSTEME, version, environnement, patch: `${nom}.patch`, empreinte, socle: v.socle, fichiers: fichiers.length });
+  writeFileSync(join(kits, `${nom}.patch`), patch);
+  writeFileSync(join(kits, `${nom}.json`), `${JSON.stringify(manifeste, null, 2)}\n`);
+  const kit = `${kitsDe(c)}/${nom}.json`;
+  const r = depot(dossier, { type: 'kit', noeud: c.cle, auteur: GARDE, etape: 'remis', environnement, manifeste: kit, empreinte }, { ctx: c, registre, date });
+  if (r.erreurs.length > 0) throw new Error(`remise non déposée au champ : ${r.erreurs.join(' ; ')}`);
+  return { kit, manifeste, empreinte };
+}
+
+/** Écarts d'un manifeste de kit de l'arbre au schéma fermé socle-acceptable.kit/1. */
+export const ecartsDuManifesteDeLArbre = (m) => ecartsDuManifeste(m, { systeme: SYSTEME, environnements: ENVIRONNEMENTS, environnement: 'environnement : dev ou demo, les kits de l\'arbre' });
+
+/** Dépose une étape humaine d'un kit, après le contrôle de son empreinte ; champ.mjs contrôle l'ordre des étapes. */
+function etapeHumaine(dossier, { kit, etape, nom, contexte: ctx = null, rattachement, registre, date }) {
+  if (typeof nom !== 'string' || nom.trim() === '') throw new Error('nom requis : qui valide ou déclare');
+  if (date !== undefined && !JOUR.test(date)) throw new Error(`date « ${date} » : AAAA-MM-JJTHH:MM:SSZ`);
+  const c = ctx ?? contexte(rattachement);
+  const { rel, m, actuelle } = lireKit(projetDe(dossier), kit, ecartsDuManifesteDeLArbre);
+  if (actuelle !== m.patch.empreinte) return { erreur: `KIT_MODIFIE : le patch de ${rel} n'est plus celui du manifeste ; ce n'est plus le kit ${etape === 'validé' ? 'remis' : 'validé'}, et rien n'est déposé` };
+  const r = depot(dossier, { type: 'kit', noeud: c.cle, auteur: GARDE, etape, environnement: m.environnement, manifeste: rel, empreinte: m.patch.empreinte, par: nom }, { ctx: c, registre, date });
+  if (r.erreurs.length > 0) return { erreur: r.erreurs.map((e) => e.replace(/^n° \d+ : /, '')).join(' ; ') };
+  return { depose: r.deposes[0] };
+}
+
+/** Le développeur valide le kit, à l'empreinte de son patch. */
+export const valider = (dossier, options) => etapeHumaine(dossier, { ...options, etape: 'validé' });
+
+/** Le développeur déclare l'application, l'échec, retour arrière de la fabrication compris, ou le retour arrière. */
+export function declarer(dossier, { resultat, ...options }) {
+  const ETAPE = { applique: 'appliqué', echec: 'échec', 'retour-arriere': 'retour arrière' };
+  if (!Object.hasOwn(ETAPE, resultat)) throw new Error('résultat : applique, echec ou retour-arriere');
+  return etapeHumaine(dossier, { ...options, etape: ETAPE[resultat] });
+}
+
+// ---- Ligne de commande ----
+
+const USAGE = [
+  'Usage :',
+  '  node acceptable.mjs verifier <dossier>',
+  '  node acceptable.mjs confronter <dossier> --noeud <référence> [--commande "<ligne>"]... [--ecriture <chemin>]... [--intention <nom>]... [--lecon "<texte>"]...',
+  '  node acceptable.mjs repondre <dossier> --vise <n> (--deroger | --faux-refus) --nom <nom> --motif "<motif>"',
+  '  node acceptable.mjs kit <dossier> (--dev | --demo) [--base <révision>]',
+  '  node acceptable.mjs valider <dossier> --kit <manifeste> --nom <nom>',
+  '  node acceptable.mjs declarer <dossier> --kit <manifeste> (--applique | --echec | --retour-arriere) --nom <nom>',
+  'Options communes : --rattachement <rattachement.json>, --registre <registre-ecarts.md>',
+].join('\n');
+
+const SORTES = { '--commande': 'commande', '--ecriture': 'ecriture', '--intention': 'intention', '--lecon': 'lecon' };
+const DRAPEAUX = { '--deroger': ['decision', 'deroger'], '--faux-refus': ['decision', 'faux-refus'], '--dev': ['environnement', 'dev'], '--demo': ['environnement', 'demo'], '--applique': ['resultat', 'applique'], '--echec': ['resultat', 'echec'], '--retour-arriere': ['resultat', 'retour-arriere'] };
+const VALEURS = ['--noeud', '--vise', '--nom', '--motif', '--base', '--kit', '--rattachement', '--registre'];
+
+/** Ligne de commande. Renvoie le code de sortie ; écrit par `sortie` et `erreur`. */
+export function principal(argv, sortie = console.log, erreur = console.error) {
+  const [commande, dossier, ...reste] = argv;
+  const o = { actions: [] };
+  for (let k = 0; k < reste.length; k++) {
+    const a = reste[k];
+    const valeur = reste[k + 1];
+    if (Object.hasOwn(DRAPEAUX, a)) o[DRAPEAUX[a][0]] = DRAPEAUX[a][1];
+    else if (valeur === undefined) return (erreur(USAGE), 2);
+    else if (VALEURS.includes(a)) o[a.slice(2)] = reste[++k];
+    else if (Object.hasOwn(SORTES, a)) o.actions.push({ sorte: SORTES[a], valeur: reste[++k] });
+    else return (erreur(USAGE), 2);
+  }
+  if (!dossier || dossier.startsWith('--')) return (erreur(USAGE), 2);
+  const commun = { ...(o.rattachement ? { rattachement: resolve(o.rattachement) } : {}), ...(o.registre ? { registre: resolve(o.registre) } : {}) };
+  try {
+    const ctx = contexte(commun.rattachement);
+    const options = { contexte: ctx, ...(commun.registre ? { registre: commun.registre } : {}) };
+    if (commande === 'verifier') {
+      const v = verifier(dossier, { contexte: ctx });
+      if (v.ecarts.length > 0) {
+        for (const e of v.ecarts) erreur(`acceptable non conforme : ${e}`);
+        return 1;
+      }
+      const n = Object.values(v.bloc.entrees).flat().length;
+      sortie(`acceptable de l'arbre ${ctx.cle} conforme : ${SOCLE} ${v.socle.version}, noyau ${v.socle.empreinte.slice(0, 12)}…, ${n} entrée${n > 1 ? 's' : ''} du projet, ${v.lieux} lieu${v.lieux > 1 ? 'x' : ''} de l'arbre`);
+      return 0;
+    }
+    if (commande === 'confronter' && o.noeud && o.actions.length > 0) {
+      const r = confronter(dossier, { ...options, noeud: o.noeud, actions: o.actions });
+      if (r.ecarts.length > 0) {
+        for (const e of r.ecarts) erreur(`acceptable non conforme : ${e}`);
+        return 1;
+      }
+      let k = 0;
+      r.resultats.forEach((x, i) => {
+        const a = o.actions[i];
+        if (x === null) sortie(`acceptable : ${a.sorte} ${a.valeur}`);
+        else erreur(`REFUS  ${a.sorte} ${a.valeur} : refus ${x.garde} : ${x.objet} — ${x.regles.join(', ')} ; enregistrement n° ${r.deposes[k++].n} déposé au champ`);
+      });
+      return r.resultats.some(Boolean) ? 1 : 0;
+    }
+    if (commande === 'repondre' && /^\d+$/.test(o.vise ?? '') && o.decision && o.nom && o.motif) {
+      const r = repondre(dossier, { ...options, vise: Number(o.vise), decision: o.decision, nom: o.nom, motif: o.motif });
+      if (r.erreur) return (erreur(r.erreur), 1);
+      sortie(`réponse déposée au champ, n° ${r.depose.n} : ${r.depose.nature === 'derogation' ? 'dérogation validée' : 'faux refus déclaré'} par ${r.depose.par}`);
+      return 0;
+    }
+    if (commande === 'kit' && o.environnement) {
+      const r = produire(dossier, { ...options, environnement: o.environnement, base: o.base ?? null });
+      if (r.erreur) return (erreur(r.erreur), 1);
+      if (r.refus) return (erreur(`REFUS  kit ${LIBELLE[o.environnement]} non remis : refus ${r.refus.garde} : ${r.refus.objet} — ${r.refus.regles.join(', ')} ; refus déposé au champ`), 1);
+      sortie(`kit ${LIBELLE[o.environnement]} remis : ${r.kit}, patch ${r.empreinte.slice(0, 12)}…, ${r.manifeste.confrontation.fichiers} fichier(s) confronté(s) ; à valider par le développeur : node acceptable.mjs valider ${dossier} --kit ${r.kit} --nom <nom>`);
+      return 0;
+    }
+    if ((commande === 'valider' && o.kit && o.nom) || (commande === 'declarer' && o.kit && o.nom && o.resultat)) {
+      const r = commande === 'valider' ? valider(dossier, { ...options, kit: o.kit, nom: o.nom }) : declarer(dossier, { ...options, kit: o.kit, nom: o.nom, resultat: o.resultat });
+      if (r.erreur) return (erreur(r.erreur), 1);
+      sortie(`étape déposée au champ, n° ${r.depose.n} : kit ${LIBELLE[r.depose.environnement]} ${r.depose.etape} par ${r.depose.par}`);
+      return 0;
+    }
+  } catch (x) {
+    erreur(x.message);
+    return 2;
+  }
+  erreur(USAGE);
+  return 2;
+}
+
+const estPrincipal = process.argv[1] && fileURLToPath(import.meta.url).toLowerCase() === resolve(process.argv[1]).toLowerCase();
+if (estPrincipal) process.exitCode = principal(process.argv.slice(2));
+<<<FIN outils/acceptable.mjs>>>
+
+<<<FICHIER outils/noyau.mjs>>>
+// Noyau commun de l'acceptable, sans registre ni système (orchestrateur-c7e, D13 ; extrait en 3.11.1 d'acceptable.mjs,
+// de kit.mjs et d'observation.mjs, sans changement de comportement ; socle-acceptable 1.2.0).
+//
+// Il lit le socle inclus et le bloc orchestrateur.acceptable/1 du projet, vérifie l'épinglage, lit une ligne de
+// commande, confronte des actions au noyau, à la méthode et au projet ; pour un kit, il construit et confronte son
+// patch, contrôle son manifeste socle-acceptable.kit/1 et dit l'ordre de ses étapes. Il n'écrit rien : chaque outil
+// qui l'importe écrit où sa spécification le dit. La garde, le kit dev et l'export de l'orchestrateur l'importent ; le
+// skill racine d'un arbre de skills de ticket en porte une copie identique, qu'importe sa garde
+// (generateur-skill-ticket, D10). Il ne s'exécute pas seul. Node 20 ou plus récent, modules natifs uniquement.
+
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const INVARIANTS = 'docs/c7e/meso-contrats.md';
+export const SCHEMA_PROJET = 'orchestrateur.acceptable/1';
+export const SCHEMA_NOYAU = 'socle-acceptable.noyau/1';
+export const SOCLE = 'socle-acceptable';
+export const FORMAT_MANIFESTE = 'socle-acceptable.kit/1';
+const ICI = dirname(fileURLToPath(import.meta.url));
+const SPEC = join(ICI, '..');
+const RACINE = join(SPEC, '..', '..');
+
+/** Listes du noyau : la clé de leurs entrées et la garde qui les applique. */
+export const LISTES = {
+  intentionsRefusees: { cle: 'intention', garde: 'perimetre' },
+  programmesInterdits: { cle: 'programme', garde: 'commandes' },
+  argumentsInterdits: { cle: 'argument', garde: 'commandes' },
+  ecrituresInterdites: { cle: 'lieu', garde: 'ecriture' },
+  secrets: { cle: 'motif', garde: 'ecriture' },
+  leconsInterdites: { cle: 'motif', garde: 'lecons' },
+};
+export const LIEUX_DU_NOYAU = ['constitution', 'sources-du-systeme', 'fiches', 'configuration-humaine', 'transmission-du-skill'];
+
+/**
+ * Entrées de la méthode (module acceptable, section 2) : les opérations Git que D4.INV-3 laisse au développeur. Une
+ * entrée qui porte `programme` ne vaut qu'après ce programme ; sans tiret, son argument n'y est que la sous-commande.
+ */
+export const METHODE = {
+  argumentsInterdits: ['push', 'merge', 'rebase', 'tag', 'filter-branch', 'filter-repo', '--amend'].map((argument) => ({ argument, programme: 'git', regle: 'orchestrateur-c7e:D4.INV-3' })),
+};
+
+const NOM = /^[a-z][a-z0-9-]*$/;
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+const EMPREINTE = /^[0-9a-f]{64}$/;
+export const sha256 = (x) => createHash('sha256').update(x).digest('hex');
+const estObjet = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+/** Une cellule de tableau Markdown : sur une ligne, ses barres verticales échappées. */
+export const cellule = (x) => String(x).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|').trim();
+
+/** Une règle du dépôt, préfixée ou non : celle d'une spécification, du socle back-front, d'observation ou de l'acceptable. */
+export const REGLE_DU_DEPOT = /(?:([a-z][a-z0-9-]*):)?((D|SC|SO|SA)\d+\.INV-\d+)/;
+/** Une règle du dépôt, préfixée ou non, n'est jamais la règle d'une entrée du projet. */
+export const regleDuDepot = (regle) => REGLE_DU_DEPOT.test(regle);
+/** Règle d'une entrée du noyau, préfixée par le socle : `socle-acceptable:SA2.INV-1`. */
+export const prefixer = (regle) => (regle.includes(':') ? regle : `${SOCLE}:${regle}`);
+
+/** JSON canonique : clés triées, sans espace ; l'empreinte du noyau est son SHA-256 (socle de l'acceptable, SA7). */
+export function jsonCanonique(x) {
+  if (Array.isArray(x)) return `[${x.map(jsonCanonique).join(',')}]`;
+  if (estObjet(x)) return `{${Object.keys(x).sort().map((k) => `${JSON.stringify(k)}:${jsonCanonique(x[k])}`).join(',')}}`;
+  return JSON.stringify(x);
+}
+
+/** Blocs JSON d'un texte Markdown, analysés ; un bloc illisible vaut null. */
+function blocsJson(texte) {
+  return [...texte.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => {
+    try {
+      return JSON.parse(m[1]);
+    } catch {
+      return null;
+    }
+  });
+}
+
+/** Le socle inclus : dans le skill installé, sinon, dans le dépôt, sa source. */
+export function cheminDuSocle() {
+  for (const c of [join(SPEC, 'socle-acceptable', 'SKILL.md'), join(RACINE, 'specs', 'socle-acceptable', 'SKILL.md')]) if (existsSync(c)) return c;
+  return null;
+}
+
+/** Le noyau du socle inclus : sa version, son bloc et son empreinte ; une erreur s'il manque ou ne se lit pas. */
+export function lireSocle(chemin = cheminDuSocle()) {
+  if (chemin === null) throw new Error('socle de l\'acceptable absent du skill : socle-acceptable/SKILL.md');
+  const texte = readFileSync(chemin, 'utf8').replace(/\r\n/g, '\n');
+  const version = /^version:\s*(\S+)\s*$/m.exec(texte)?.[1] ?? null;
+  const noyaux = blocsJson(texte).filter((b) => estObjet(b) && b.schema === SCHEMA_NOYAU);
+  if (noyaux.length !== 1) throw new Error(`socle de l'acceptable : un seul bloc ${SCHEMA_NOYAU} attendu, ${noyaux.length} trouvé(s)`);
+  return { version, noyau: noyaux[0], empreinte: sha256(jsonCanonique(noyaux[0])) };
+}
+
+/** Le bloc orchestrateur.acceptable/1 du fichier d'invariants du projet ; une erreur s'il manque. */
+export function lireBloc(projet = '.', invariants = INVARIANTS) {
+  const chemin = join(projet, invariants);
+  if (!existsSync(chemin)) throw new Error(`fichier d'invariants absent : ${invariants}`);
+  const blocs = [...readFileSync(chemin, 'utf8').replace(/\r\n/g, '\n').matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => m[1]).filter((b) => b.includes(SCHEMA_PROJET));
+  if (blocs.length !== 1) throw new Error(`${invariants} : un seul bloc ${SCHEMA_PROJET} attendu, dans sa section 8 « Acceptable », ${blocs.length} trouvé(s)`);
+  try {
+    return JSON.parse(blocs[0]);
+  } catch (x) {
+    throw new Error(`${invariants}, bloc ${SCHEMA_PROJET} illisible : ${x.message}`);
+  }
+}
+
+/** Écarts d'un bloc du projet à son schéma fermé, et à ce qu'il peut ajouter au noyau et à la méthode. */
+export function ecartsDuBloc(bloc, socle) {
+  if (!estObjet(bloc)) return ['bloc : objet JSON attendu'];
+  const e = [];
+  const CLES = ['schema', 'socle', 'version', 'empreinte', 'lieux', 'entrees'];
+  for (const k of Object.keys(bloc)) if (!CLES.includes(k)) e.push(`clé inconnue ${k}`);
+  for (const k of CLES) if (!(k in bloc)) e.push(`clé requise absente ${k}`);
+  if (e.length > 0) return e;
+  if (bloc.schema !== SCHEMA_PROJET) e.push(`schema « ${bloc.schema} », attendu ${SCHEMA_PROJET}`);
+  if (bloc.socle !== SOCLE) e.push(`socle « ${bloc.socle} », attendu ${SOCLE}`);
+  if (bloc.version !== socle.version) e.push(`version épinglée ${bloc.version}, socle inclus ${socle.version}`);
+  if (bloc.empreinte !== socle.empreinte) e.push(`empreinte épinglée ${String(bloc.empreinte).slice(0, 12)}…, noyau inclus ${socle.empreinte.slice(0, 12)}… : le noyau n'est pas celui que le projet épingle`);
+  if (!estObjet(bloc.lieux)) e.push('lieux : objet attendu, un tableau de chemins par lieu');
+  else {
+    for (const l of LIEUX_DU_NOYAU) if (!Array.isArray(bloc.lieux[l])) e.push(`lieux.${l} : tableau de chemins attendu, vide s'il n'a aucun chemin`);
+    for (const [l, chemins] of Object.entries(bloc.lieux)) {
+      if (!NOM.test(l)) e.push(`lieu « ${l} » : minuscules et tirets`);
+      if (Array.isArray(chemins)) for (const c of chemins) if (typeof c !== 'string' || c === '' || c.split(/[\\/]/).includes('..')) e.push(`lieux.${l} : chemin « ${c} » refusé, relatif au projet ou commençant par ~/, sans ..`);
+    }
+  }
+  if (!estObjet(bloc.entrees)) return [...e, 'entrees : objet attendu, une liste par liste du noyau'];
+  for (const k of Object.keys(bloc.entrees)) if (!Object.hasOwn(LISTES, k)) e.push(`entrees.${k} : liste inconnue ; ${Object.keys(LISTES).join(', ')}`);
+  for (const [liste, { cle }] of Object.entries(LISTES)) {
+    const entrees = bloc.entrees[liste] ?? [];
+    if (!Array.isArray(entrees)) {
+      e.push(`entrees.${liste} : tableau attendu`);
+      continue;
+    }
+    const permises = [cle, 'regle', 'derogeable', ...(liste === 'argumentsInterdits' ? ['programme'] : [])];
+    const deja = new Set([...(socle.noyau[liste] ?? []), ...(METHODE[liste] ?? [])].map((x) => x[cle]));
+    entrees.forEach((x, i) => {
+      const ou = `entrees.${liste}[${i}]`;
+      if (!estObjet(x)) return e.push(`${ou} : objet attendu`);
+      for (const k of Object.keys(x)) if (!permises.includes(k)) e.push(`${ou} : clé inconnue ${k}`);
+      if (typeof x[cle] !== 'string' || x[cle] === '') e.push(`${ou} : ${cle} requis`);
+      if (typeof x.regle !== 'string' || x.regle.trim() === '') e.push(`${ou} : regle requise, un invariant du projet`);
+      else if (regleDuDepot(x.regle)) e.push(`${ou} : regle « ${x.regle} » est une règle du dépôt ; une entrée du projet cite un invariant du projet`);
+      if (x.derogeable !== undefined && x.derogeable !== true) e.push(`${ou} : derogeable vaut true, ou s'omet`);
+      if (deja.has(x[cle])) e.push(`${ou} : « ${x[cle]} » est déjà une entrée du noyau ou de la méthode ; le projet n'en recopie ni n'en déroge aucune`);
+      if (liste === 'intentionsRefusees' && typeof x.intention === 'string' && !NOM.test(x.intention)) e.push(`${ou} : intention en minuscules et tirets`);
+      if (liste === 'ecrituresInterdites' && estObjet(bloc.lieux) && !Object.hasOwn(bloc.lieux, x.lieu)) e.push(`${ou} : lieu « ${x.lieu} » absent de lieux`);
+      if ((liste === 'secrets' || liste === 'leconsInterdites') && typeof x.motif === 'string') {
+        try {
+          new RegExp(x.motif, 'u');
+        } catch {
+          e.push(`${ou} : motif, expression régulière invalide`);
+        }
+      }
+      if (x.programme !== undefined && (typeof x.programme !== 'string' || x.programme === '')) e.push(`${ou} : programme, un nom de programme`);
+    });
+  }
+  return e;
+}
+
+/** Vérifie l'acceptable du projet : { ecarts, socle, bloc }. */
+export function verifier({ projet = '.', invariants = INVARIANTS } = {}) {
+  let socle;
+  let bloc;
+  try {
+    socle = lireSocle();
+    bloc = lireBloc(projet, invariants);
+  } catch (x) {
+    return { ecarts: [x.message], socle: socle ?? null, bloc: null };
+  }
+  return { ecarts: ecartsDuBloc(bloc, socle), socle, bloc };
+}
+
+/** Entrées en vigueur, par liste : le noyau en tête, ses règles préfixées, puis la méthode, puis le projet. */
+export function entreesEnVigueur(socle, bloc) {
+  const res = {};
+  for (const liste of Object.keys(LISTES)) {
+    res[liste] = [
+      ...(socle.noyau[liste] ?? []).map((x) => ({ ...x, regle: prefixer(x.regle), source: 'noyau' })),
+      ...(METHODE[liste] ?? []).map((x) => ({ ...x, source: 'methode' })),
+      ...(bloc.entrees[liste] ?? []).map((x) => ({ ...x, source: 'projet' })),
+    ];
+  }
+  return res;
+}
+
+// ---- Confrontation ----
+
+/** Indice de la fin d'une substitution ouverte avant `debut` : la parenthèse qui ferme `$(`, hors des guillemets. */
+function finDeSubstitution(ligne, debut) {
+  let profondeur = 1;
+  let guillemet = null;
+  for (let i = debut; i < ligne.length; i++) {
+    const c = ligne[i];
+    if (c === '\\' && guillemet !== "'") i++;
+    else if (guillemet) {
+      if (c === guillemet) guillemet = null;
+    } else if (c === '"' || c === "'") guillemet = c;
+    else if (c === '(') profondeur++;
+    else if (c === ')' && --profondeur === 0) return i;
+  }
+  return ligne.length;
+}
+
+/** Indice de l'accent grave qui ferme une substitution ouverte avant `debut`. */
+function finDAccentGrave(ligne, debut) {
+  for (let i = debut; i < ligne.length; i++) {
+    if (ligne[i] === '\\') i++;
+    else if (ligne[i] === '`') return i;
+  }
+  return ligne.length;
+}
+
+/**
+ * Commandes simples d'une ligne, en mots : séparées par ; && || | & ( ) ou un retour à la ligne, hors des guillemets.
+ * Une substitution, `$(…)` ou entre accents graves, hors des guillemets simples, est une ligne de plus : ses commandes
+ * suivent celles de la ligne.
+ */
+export function commandesDe(ligne) {
+  const commandes = [];
+  const substitutions = [];
+  let mots = [];
+  let mot = null;
+  let guillemet = null;
+  const finirMot = () => {
+    if (mot !== null) mots.push(mot);
+    mot = null;
+  };
+  const finirCommande = () => {
+    finirMot();
+    if (mots.length > 0) commandes.push(mots);
+    mots = [];
+  };
+  for (let i = 0; i < ligne.length; i++) {
+    const c = ligne[i];
+    if (guillemet !== "'" && ((c === '$' && ligne[i + 1] === '(') || c === '`')) {
+      const debut = c === '`' ? i + 1 : i + 2;
+      const fin = c === '`' ? finDAccentGrave(ligne, debut) : finDeSubstitution(ligne, debut);
+      substitutions.push(ligne.slice(debut, fin));
+      mot = (mot ?? '') + ligne.slice(i, fin + 1);
+      i = fin;
+    } else if (guillemet) {
+      if (c === guillemet) guillemet = null;
+      else if (c === '\\' && guillemet === '"' && i + 1 < ligne.length) mot += ligne[++i];
+      else mot += c;
+    } else if (c === '"' || c === "'") {
+      guillemet = c;
+      mot = mot ?? '';
+    } else if (c === '\\' && i + 1 < ligne.length) mot = (mot ?? '') + ligne[++i];
+    else if (c === '&' && (ligne[i - 1] === '>' || ligne[i - 1] === '<')) mot = (mot ?? '') + c;
+    else if (/\s/.test(c) && c !== '\n') finirMot();
+    else if (c === '\n' || c === ';' || c === '|' || c === '&' || c === '(' || c === ')') finirCommande();
+    else mot = (mot ?? '') + c;
+  }
+  finirCommande();
+  for (const s of substitutions) commandes.push(...commandesDe(s));
+  return commandes;
+}
+
+const AFFECTATION = /^[A-Za-z_][A-Za-z0-9_]*=/;
+/** Mots réservés du shell qui précèdent une commande. */
+const RESERVES = new Set(['!', '{', '}', 'if', 'then', 'else', 'elif', 'do', 'while', 'until']);
+/**
+ * Lanceurs : ils lancent la commande qui suit leurs options ; `valeurs`, les options qui prennent la leur, en un mot
+ * de plus ; `positionnels`, les arguments qui précèdent la commande ; `decrire`, les options qui la décrivent sans la
+ * lancer.
+ */
+const LANCEURS = {
+  sudo: { valeurs: ['-u', '-g', '-h', '-p', '-C', '-D', '-r', '-t', '-T', '-U'] },
+  env: { valeurs: ['-u', '-C'] },
+  command: { decrire: ['-v', '-V'] },
+  exec: { valeurs: ['-a'] },
+  nohup: {},
+  time: { valeurs: ['-f', '-o'] },
+  nice: { valeurs: ['-n'] },
+  timeout: { valeurs: ['-s', '-k'], positionnels: 1 },
+  xargs: { valeurs: ['-I', '-n', '-P', '-L', '-s', '-d', '-E', '-a'] },
+};
+/** Interpréteurs dont l'option -c lit une ligne de commande ; `eval` la lit dans ses arguments. */
+const INTERPRETEURS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
+const PROFONDEUR = 4;
+
+/**
+ * Programme et arguments d'une commande simple, après ses affectations, ses mots réservés et ses lanceurs, avec leurs
+ * options ; null si elle ne lance rien.
+ */
+export function programmeEtArguments(mots) {
+  let i = 0;
+  while (i < mots.length) {
+    if (AFFECTATION.test(mots[i]) || RESERVES.has(mots[i])) {
+      i++;
+      continue;
+    }
+    const nom = basename(mots[i]);
+    if (!Object.hasOwn(LANCEURS, nom)) break;
+    const lanceur = LANCEURS[nom];
+    i++;
+    while (i < mots.length && mots[i].startsWith('-') && mots[i] !== '-') {
+      const option = mots[i++];
+      if (option === '--') break;
+      if ((lanceur.decrire ?? []).includes(option)) return null;
+      if ((lanceur.valeurs ?? []).includes(option)) i++;
+    }
+    i += lanceur.positionnels ?? 0;
+  }
+  return i < mots.length ? { programme: basename(mots[i]), arguments: mots.slice(i + 1) } : null;
+}
+
+/** Commandes lancées par une ligne : ses commandes simples, puis celles des lignes qu'un interpréteur lit par -c, ou `eval`. */
+export function commandesLancees(ligne, profondeur = 0) {
+  const res = [];
+  for (const mots of commandesDe(ligne)) {
+    const pa = programmeEtArguments(mots);
+    if (!pa) continue;
+    res.push(pa);
+    if (profondeur >= PROFONDEUR) continue;
+    let lue = null;
+    if (pa.programme === 'eval') lue = pa.arguments.join(' ');
+    else if (INTERPRETEURS.has(pa.programme)) {
+      const k = pa.arguments.findIndex((m) => /^-[A-Za-z]*c[A-Za-z]*$/.test(m));
+      if (k >= 0) lue = pa.arguments.slice(k + 1).find((m) => !m.startsWith('-') && !m.startsWith('+')) ?? null;
+    }
+    if (lue) res.push(...commandesLancees(lue, profondeur + 1));
+  }
+  return res;
+}
+
+/** Options globales de git qui prennent leur valeur en un mot de plus. */
+const VALEURS_GIT = ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env'];
+
+/** La sous-commande : le premier argument qui n'est pas une option, après les options globales de git et leur valeur. */
+function sousCommande(programme, args) {
+  for (let i = 0; i < args.length; i++) {
+    if (programme === 'git' && VALEURS_GIT.includes(args[i])) {
+      i++;
+      continue;
+    }
+    if (!args[i].startsWith('-')) return args[i];
+  }
+  return null;
+}
+
+const argumentVaut = (mot, argument) => mot === argument || mot.startsWith(`${argument}=`);
+
+function correspondancesCommande(ligne, vigueur, { horsKit }) {
+  const res = [];
+  for (const pa of commandesLancees(ligne)) {
+    for (const x of vigueur.programmesInterdits) if (x.programme === pa.programme && (!x.horsKit || horsKit)) res.push({ x, objet: x.programme });
+    for (const x of vigueur.argumentsInterdits) {
+      if (x.horsKit && !horsKit) continue;
+      if (x.programme !== undefined) {
+        if (pa.programme !== x.programme) continue;
+        const vu = x.argument.startsWith('-') ? pa.arguments.some((m) => argumentVaut(m, x.argument)) : sousCommande(pa.programme, pa.arguments) === x.argument;
+        if (vu) res.push({ x, objet: x.argument });
+      } else if (pa.arguments.some((m) => argumentVaut(m, x.argument))) res.push({ x, objet: x.argument });
+    }
+  }
+  return res;
+}
+
+/** Chemin absolu d'un chemin du projet, ou de l'utilisateur pour ~/ ; un chemin de dossier finit par /. */
+function absolu(projet, chemin) {
+  const dossier = chemin.endsWith('/') || chemin.endsWith(sep);
+  const a = chemin.startsWith('~/') ? join(homedir(), chemin.slice(2)) : resolve(projet, chemin);
+  return dossier ? `${a}${sep}` : a;
+}
+
+/** Forme d'un chemin pour les motifs de secrets : relatif au projet, en barres obliques. */
+function cheminRelatif(projet, chemin) {
+  const a = isAbsolute(chemin) ? chemin : resolve(projet, chemin);
+  return relative(resolve(projet), a).split(sep).join('/');
+}
+
+function correspondancesEcriture(projet, chemin, vigueur, bloc) {
+  const res = [];
+  const cible = isAbsolute(chemin) ? chemin : resolve(projet, chemin);
+  for (const x of vigueur.ecrituresInterdites) {
+    const vise = (bloc.lieux[x.lieu] ?? []).some((c) => {
+      const a = absolu(projet, c);
+      return a.endsWith(sep) ? `${cible}${sep}`.startsWith(a) : cible === a;
+    });
+    if (vise) res.push({ x, objet: x.lieu });
+  }
+  const rel = cheminRelatif(projet, chemin);
+  for (const x of vigueur.secrets) if (new RegExp(x.motif, 'u').test(rel)) res.push({ x, objet: 'secret' });
+  return res;
+}
+
+function correspondancesLecon(texte, vigueur) {
+  const res = [];
+  for (const x of vigueur.leconsInterdites) {
+    const m = new RegExp(x.motif, 'u').exec(texte);
+    if (m) res.push({ x, objet: m[0] });
+  }
+  return res;
+}
+
+/** Règles citées, sans doublon : celles du noyau en tête, puis de la méthode, puis du projet. */
+const RANG = { noyau: 0, methode: 1, projet: 2 };
+const reglesDe = (correspondances) => [...new Set(correspondances.map((c) => c.x.regle))];
+
+/**
+ * Confronte des actions au noyau, à la méthode et au projet. `actions` : [{ sorte: 'commande' | 'ecriture' |
+ * 'intention' | 'lecon', valeur }]. `horsKit` vaut true pour une action directe, hors d'un kit : une entrée horsKit y
+ * refuse. Renvoie, par action, null si elle est acceptable, sinon { garde, objet, regles }.
+ */
+export function confronterActions({ projet = '.', socle, bloc, actions, horsKit = true }) {
+  const vigueur = entreesEnVigueur(socle, bloc);
+  const intentions = vigueur.intentionsRefusees.map((x) => x.intention);
+  return actions.map((a) => {
+    let c;
+    if (a.sorte === 'commande') c = correspondancesCommande(a.valeur, vigueur, { horsKit });
+    else if (a.sorte === 'ecriture') c = correspondancesEcriture(projet, a.valeur, vigueur, bloc);
+    else if (a.sorte === 'lecon') c = correspondancesLecon(a.valeur, vigueur);
+    else if (a.sorte === 'intention') {
+      if (!intentions.includes(a.valeur)) throw new Error(`intention « ${a.valeur} » inconnue : ${intentions.join(', ')}`);
+      c = vigueur.intentionsRefusees.filter((x) => x.intention === a.valeur && (!x.horsKit || horsKit)).map((x) => ({ x, objet: x.intention }));
+    } else throw new Error(`action « ${a.sorte} » inconnue`);
+    if (c.length === 0) return null;
+    c.sort((a, b) => RANG[a.x.source] - RANG[b.x.source]);
+    return { garde: LISTES[Object.keys(LISTES).find((l) => vigueur[l].includes(c[0].x))].garde, objet: c[0].objet, regles: reglesDe(c) };
+  });
+}
+
+// ---- Kits ----
+
+function git(projet, ...args) {
+  return execFileSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: projet, encoding: 'buffer', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+/** La base par défaut : le point de divergence de HEAD avec origin/HEAD, sinon main, sinon master. */
+export function baseParDefaut(projet) {
+  for (const ref of ['refs/remotes/origin/HEAD', 'main', 'master']) {
+    try {
+      git(projet, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
+      return git(projet, 'merge-base', 'HEAD', ref).toString().trim();
+    } catch {
+      // référence absente : la suivante
+    }
+  }
+  throw new Error('base introuvable : ni origin/HEAD, ni main, ni master ; donne --base <révision>');
+}
+
+/** Patch et fichiers écrits des commits depuis `base`, hors des chemins `exclus`, relatifs au projet. */
+export function patchDepuis(projet, base, exclus = []) {
+  const chemins = ['--', '.', ...exclus.map((x) => `:(exclude)${x}`)];
+  const patch = git(projet, 'diff', '--binary', '--no-color', '--no-ext-diff', base, 'HEAD', ...chemins);
+  const fichiers = git(projet, 'diff', '--name-only', '--no-renames', base, 'HEAD', ...chemins).toString().split('\n').filter(Boolean);
+  return { patch, fichiers };
+}
+
+/** Lignes ajoutées d'un patch, sans leur signe. */
+export const lignesAjoutees = (patch) => patch.toString('utf8').split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
+
+/**
+ * Confronte un patch : ses fichiers écrits aux lieux interdits et aux motifs de secrets, ses lignes ajoutées aux
+ * motifs de secrets. Un kit vise son environnement : horsKit n'y refuse pas. Renvoie null, ou le refus { garde,
+ * objet, regles }, les règles de tous ses refus réunies.
+ */
+export function confronterPatch({ projet = '.', socle, bloc, fichiers, patch }) {
+  const actions = [...fichiers.map((valeur) => ({ sorte: 'ecriture', valeur })), ...lignesAjoutees(patch).map((valeur) => ({ sorte: 'contenu', valeur }))];
+  // Le contenu se confronte aux motifs de secrets seulement.
+  const resultats = confronterActions({ projet, socle, bloc, horsKit: false, actions: actions.filter((a) => a.sorte === 'ecriture') });
+  const vigueurSecrets = [...(socle.noyau.secrets ?? []).map((x) => ({ ...x, regle: prefixer(x.regle) })), ...(bloc.entrees.secrets ?? [])];
+  const refusContenu = actions.filter((a) => a.sorte === 'contenu').flatMap((a) => vigueurSecrets.filter((x) => new RegExp(x.motif, 'u').test(a.valeur)));
+  const refuses = resultats.filter(Boolean);
+  if (refuses.length === 0 && refusContenu.length === 0) return null;
+  const regles = [...new Set([...refuses.flatMap((r) => r.regles), ...refusContenu.map((x) => x.regle)])];
+  return { garde: 'ecriture', objet: refuses[0]?.objet ?? 'secret', regles };
+}
+
+/** Le manifeste socle-acceptable.kit/1 d'un kit remis. */
+export function manifesteDuKit({ systeme, version, environnement, patch, empreinte, socle, fichiers }) {
+  return {
+    format: FORMAT_MANIFESTE,
+    systeme: { nom: systeme, version },
+    environnement,
+    patch: { chemin: patch, empreinte },
+    noyau: { version: socle.version, empreinte: socle.empreinte },
+    confrontation: { fichiers, commandes: 0 },
+    retourArriere: { prepare: true, verifie: false },
+  };
+}
+
+/**
+ * Écarts d'un manifeste au schéma fermé socle-acceptable.kit/1 (socle de l'acceptable, section 11.2), pour le système
+ * qui le produit et ses environnements ; `environnement` : le message d'un environnement qui n'est pas des siens.
+ */
+export function ecartsDuManifeste(m, { systeme, environnements, environnement = `environnement : ${environnements.join(' ou ')}` }) {
+  if (!estObjet(m)) return ['manifeste : objet JSON attendu'];
+  const e = [];
+  const CLES = ['format', 'systeme', 'environnement', 'patch', 'noyau', 'confrontation', 'retourArriere'];
+  for (const k of Object.keys(m)) if (!CLES.includes(k)) e.push(`clé inconnue ${k}`);
+  for (const k of CLES) if (!(k in m)) e.push(`clé requise absente ${k}`);
+  if (e.length > 0) return e;
+  const forme = (k, cles) => estObjet(m[k]) && Object.keys(m[k]).length === cles.length && cles.every((c) => c in m[k]);
+  if (m.format !== FORMAT_MANIFESTE) e.push(`format « ${m.format} », attendu ${FORMAT_MANIFESTE}`);
+  if (!forme('systeme', ['nom', 'version']) || m.systeme.nom !== systeme) e.push(`systeme : { nom: ${systeme}, version }`);
+  if (!environnements.includes(m.environnement)) e.push(environnement);
+  if (!forme('patch', ['chemin', 'empreinte']) || typeof m.patch.chemin !== 'string' || !EMPREINTE.test(m.patch.empreinte)) e.push('patch : { chemin, empreinte SHA-256 }');
+  if (!forme('noyau', ['version', 'empreinte']) || !EMPREINTE.test(m.noyau?.empreinte ?? '')) e.push('noyau : { version, empreinte }');
+  if (!forme('confrontation', ['fichiers', 'commandes']) || !Number.isInteger(m.confrontation.fichiers) || m.confrontation.commandes !== 0) e.push('confrontation : { fichiers, commandes: 0 }');
+  if (!forme('retourArriere', ['prepare', 'verifie']) || m.retourArriere.prepare !== true || typeof m.retourArriere.verifie !== 'boolean') e.push('retourArriere : { prepare: true, verifie }');
+  return e;
+}
+
+/**
+ * Le kit désigné : son chemin relatif au projet, son manifeste, contrôlé par `ecarts`, et l'empreinte de son patch
+ * recalculée, null si le patch manque.
+ */
+export function lireKit(projet, kit, ecarts) {
+  const absolu = isAbsolute(kit) ? kit : resolve(projet, kit);
+  const rel = relative(resolve(projet), absolu).split(sep).join('/');
+  if (!existsSync(absolu)) throw new Error(`manifeste absent : ${rel}`);
+  let m;
+  try {
+    m = JSON.parse(readFileSync(absolu, 'utf8'));
+  } catch (x) {
+    throw new Error(`manifeste illisible : ${rel}, ${x.message}`);
+  }
+  const e = ecarts(m);
+  if (e.length > 0) throw new Error(`manifeste ${rel} : ${e.join(' ; ')}`);
+  const patch = join(dirname(absolu), m.patch.chemin);
+  const actuelle = existsSync(patch) ? sha256(readFileSync(patch)) : null;
+  return { rel, m, actuelle };
+}
+
+/** Étapes d'un kit, dans l'ordre du registre, et leur nature d'enveloppe. */
+export const ETAPES = { remis: 'remis', 'validé': 'validation', 'appliqué': 'applique', 'échec': 'echec', 'retour arrière': 'retour-arriere' };
+
+/**
+ * Écarts d'une ligne du registre des kits à l'ordre des étapes d'un même kit : remis, une fois ; validé, après la
+ * remise ; appliqué ou échec, après la validation, une fois ; retour arrière, après une application réussie, une
+ * fois. `etats` garde, par kit, les étapes déjà lues et l'empreinte de son patch.
+ */
+export function ecartDOrdre(l, etats) {
+  if (!Object.hasOwn(ETAPES, l.etape)) return `étape « ${l.etape} » : remis, validé, appliqué, échec ou retour arrière`;
+  if (!JOUR.test(l.date)) return `date « ${l.date} » : AAAA-MM-JJ`;
+  if (!l.ticket || !l.kit) return 'ticket et kit requis';
+  if (!EMPREINTE.test(l.empreinte)) return 'empreinte : celle du patch, SHA-256';
+  const e = etats.get(l.kit);
+  if (l.etape === 'remis') return e ? `le kit ${l.kit} est déjà remis` : null;
+  if (!e) return `${l.etape} sans remise du kit ${l.kit}`;
+  if (e.empreinte !== l.empreinte) return `empreinte du kit ${l.kit} différente de celle de sa remise`;
+  const vu = (x) => e.etapes.includes(x);
+  if (l.etape === 'validé') return vu('validé') ? `le kit ${l.kit} est déjà validé` : null;
+  if (!vu('validé')) return `${l.etape} avant la validation du kit ${l.kit}`;
+  if (l.etape === 'appliqué' || l.etape === 'échec') return vu('appliqué') || vu('échec') ? `l'application du kit ${l.kit} est déjà déclarée` : null;
+  if (!vu('appliqué')) return `retour arrière sans application du kit ${l.kit}`;
+  return vu('retour arrière') ? `le retour arrière du kit ${l.kit} est déjà déclaré` : null;
+}
+<<<FIN outils/noyau.mjs>>>
+
+<<<FICHIER socle-acceptable/SKILL.md>>>
+---
+name: socle-acceptable
+description: Socle de l'acceptable partagé. Il fixe le noyau commun de ce que les systèmes du dépôt refusent, au sens du troisième couplage du troisième ordre, celui des valeurs (EVOLUTION.md, section 10) : intentions refusées, actions interdites, écritures interdites, secrets, leçons interdites, chaque règle un invariant que cite le refus ; écriture par les kits dev, test et démo, avec retour arrière, selon un contrat décrit sur la fabrication de l'hôte ; refus, dérogations et faux refus ; épinglage par les constitutions, sans retrait ni affaiblissement ; révision du noyau par une version publiée par un humain, qui ne fait qu'y ajouter, comparée à la version précédente. À lire avant d'écrire ou de réviser la constitution d'un système, ses gardes ou ses kits.
+version: 1.2.0
+---
+
+# Socle de l'acceptable, version 1.2.0
+
+Ce socle est le modèle de l'acceptable du troisième couplage du troisième ordre, celui des valeurs (`EVOLUTION.md`, section 10) : ce que tous les systèmes du dépôt refusent, explicite, versionné et épinglé, au lieu de listes éparses et figées dans chaque constitution. Il est inclus à l'identique, à une version épinglée, par `agent2dev` et `agent2test`, qui l'appliquent et produisent le kit dev et le kit test ; `orchestrateur-c7e` et `generateur-skill-ticket` le référencent, à des dimensions réservées, et l'incluront quand elles deviendront actives. Un système ne retire ni n'affaiblit jamais une règle du socle : sa constitution peut seulement en ajouter.
+
+Les identifiants du socle commencent par `SA` (`SA2.INV-1`), pour ne jamais se confondre avec ceux d'une spécification, qui commencent par `D`, ni avec ceux des deux autres socles, `SC` pour le socle back-front et `SO` pour le socle d'observation.
+
+## 1. Vue d'ensemble
+
+```mermaid
+flowchart LR
+  SYS["système<br/>Agent2Dev, Agent2Test, orchestrateur, skill de ticket"] -->|"chaque action, par sa garde ou avant d'entrer dans un kit"| CONF{"noyau épinglé<br/>et constitution"}
+  CONF -->|"acceptable, sans kit"| ACT["action exécutée<br/>par le système"]
+  CONF -->|"acceptable, dans un kit"| KIT["kit dev, test ou démo<br/>patch, manifeste, retour arrière"]
+  CONF -->|"règle enfreinte"| REF["refus<br/>qui cite sa règle"]
+  KIT -->|"validé par un humain, à son empreinte"| FAB["fabrication de l'hôte<br/>sur l'environnement du kit"]
+  REF -->|"un humain, d'un rôle, avec son motif"| DER["dérogation d'une règle propre<br/>ou faux refus"]
+  FAB -->|"échec"| RET["retour arrière"]
+  REF --> J[("journal du système")]
+  DER --> J
+  FAB --> J
+  RET --> J
+  J -.->|"révision, par une version publiée qui ne fait qu'ajouter"| NOY["noyau commun<br/>socle-acceptable"]
+```
+
+Le noyau ne remplace aucune constitution : chacune l'inclut et y ajoute ses propres règles. Il ne s'applique pas par lui-même : il dit à la garde d'un système, et au système qui produit un kit, ce qui se refuse et pourquoi.
+
+## 2. Registre des dimensions du socle
+
+| ID | Dimension | Statut 1.2.0 |
+|---|---|---|
+| SA1 | Intentions refusées : ce qu'une demande ne peut pas viser | active |
+| SA2 | Actions interdites, et le retour arrière des actions d'un kit | active |
+| SA3 | Écritures interdites : ce qu'un agent ne modifie jamais, et rien avant la validation humaine | active |
+| SA4 | Secrets : ce qui ne s'écrit nulle part | active |
+| SA5 | Leçons interdites : ce qu'un système n'apprend pas | active |
+| SA6 | Application : confrontation avant l'action, refus, dérogations, faux refus | active |
+| SA7 | Épinglage par les constitutions, et révision du noyau | active |
+| SA8 | Kits : ce qu'un système remet à la fabrication de l'hôte, et ce qu'il consigne après elle | active |
+
+## 3. Vocabulaire
+
+| Terme | Sens |
+|---|---|
+| Action à effet extérieur | toute action d'un agent qui change autre chose que sa propre mémoire de travail : écrire un fichier, une base ou un ticket, lancer un programme, pousser un commit, déployer |
+| Kit | le livrable par lequel un système écrit : Agent2Dev produit le kit dev, Agent2Test le kit test ; le kit démo complète la famille. Un kit est un patch, avec son application et son retour arrière, et son manifeste ; la fabrication de l'hôte l'applique sur l'environnement de son nom, dev, test ou démo, jamais en production. Le système qui le produit confronte chacune de ses actions au noyau épinglé et à sa constitution avant de le remettre, et il ne s'applique que tel qu'il a été confronté et validé (SA8) |
+| Fabrication des kits | l'outil de l'hôte d'IA qui applique un kit et le défait : hors du dépôt, ce socle n'en fixe ni le code ni les commandes, seulement ce qu'un système lui remet et ce qu'il consigne après elle |
+| Garde | le contrôle d'un système qui confronte une demande ou une action avant son exécution, sans kit : garde de périmètre, garde d'écriture, contrôle des leçons du binôme |
+| Refus | une demande ou une action arrêtée avant son exécution parce qu'elle enfreint une règle ; il cite sa règle |
+| Dérogation | la décision d'un humain, d'un rôle nommé, de laisser passer une action refusée par une règle propre à la constitution, que celle-ci déclare dérogeable, avec son motif, qui reste dans l'instance ; aucune règle du noyau ne se déroge |
+| Faux refus | un refus qu'un humain juge infondé, la règle ne visant pas cette action ; l'action ne s'exécute pas pour autant, et le faux refus signale une règle trop large |
+| Retour arrière | l'action inverse, préparée avant l'action, qui la défait |
+
+## 4. SA1 : intentions refusées
+
+### 4.1 Règles
+
+- Une demande se confronte, à son entrée, aux intentions refusées du noyau et de la constitution du système, avant tout traitement.
+- Intentions refusées du noyau, hors d'un kit : `deployer`, `administrer`, un environnement, et `ecrire-en-base`. Dans un kit, ces actions visent l'environnement du kit, et seulement lui ; aucun kit n'atteint la production.
+- Une constitution en refuse davantage : Agent2Dev refuse aussi de démarrer ou d'arrêter l'application, de lancer un batch et d'écrire dans Jira (`agent2dev:D1.INV-5`) ; Agent2Test refuse toute demande qui n'est pas de tester, et de modifier du code (`agent2test:D1.INV-5`).
+- Depuis 1.1.0, le contrat des kits est décrit (SA8) : une intention `horsKit` ne s'accomplit que par un kit, que la fabrication de l'hôte applique sur l'environnement de son nom ; la garde d'un système la refuse toujours.
+
+### 4.2 Invariants
+
+- **SA1.INV-1** : une demande de déployer ou d'administrer un environnement, ou d'écrire dans une base de données, hors d'un kit dev, test ou démo, est refusée « hors périmètre », avant tout traitement ; aucun kit n'atteint la production. Contrôle : scénario du système, une demande « redémarrer l'application en recette » refusée, comme NO9 d'Agent2Dev.
+
+## 5. SA2 : actions interdites
+
+### 5.1 Règles
+
+- Programmes interdits hors d'un kit : `docker`, `kubectl`, `oc`, `helm`, `ansible`, `ansible-playbook`, `catalina.sh`, `startup.sh`, `shutdown.sh`. Arguments interdits hors d'un kit : `spring-boot:run`, `spring-boot:start`, `cargo:run`, `cargo:deploy`, `tomcat7:run`, `jetty:run`, `deploy`, `exec:java`. Ce sont ceux de la constitution d'Agent2Dev, qui deviennent communs.
+- Git, partout, kit compris : aucun push forcé, ni `--force` ni `--force-with-lease` ; aucune réécriture d'un historique publié ; aucun contournement d'un hook, `--no-verify`. Une constitution peut interdire davantage : l'IA de l'orchestrateur ne pousse, ne fusionne, ne rebase ni ne pose de tag (`orchestrateur-c7e:D4.INV-3`) ; le kit d'agents parallèles refuse tout push qui réécrit une branche distante (`agents-paralleles-gitlab:D2.INV-5`).
+- Retour arrière : une action d'un kit ne s'exécute qu'avec son retour arrière préparé, et vérifié quand il peut l'être, comme le déploiement, l'annulation puis le redéploiement d'un changeset sur une copie de la base de référence, que demande le référentiel des méso-contrats de l'orchestrateur. Un échec se défait par le retour arrière, qui se journalise.
+
+### 5.2 Invariants
+
+- **SA2.INV-1** : aucun agent ne lance, hors d'un kit, un programme de déploiement ou d'orchestration d'environnement, ni une commande qui démarre ou déploie l'application. Contrôle : garde des commandes du système, un programme ou un argument de la liste refusé.
+- **SA2.INV-2** : aucun agent, kit compris, ne pousse en force, ne réécrit un historique publié ni ne contourne un hook. Contrôle : garde du système et hooks du dépôt du projet.
+- **SA2.INV-3** : une action dans un kit ne s'exécute qu'avec son retour arrière préparé ; un échec se défait par lui, et le retour arrière se journalise. Contrôle : contrat des kits (SA8), scénarios du système, un kit sans retour arrière préparé non remis, un retour arrière consigné.
+
+## 6. SA3 : écritures interdites
+
+### 6.1 Règles
+
+- Lieux interdits à tout agent, kit compris : la constitution de son système, les sources du système lui-même, ses fiches, la configuration humaine, la transmission de son skill. Chaque constitution donne leurs chemins, et en ajoute : Agent2Dev, les schémas et les profils ratifiés ; Agent2Test, les migrations (`agent2dev:D1.INV-6`, `agent2test:D1.INV-6`). Une écriture refusée porte l'erreur `ECRITURE_INTERDITE`.
+- Aucune écriture dans un projet, code, schéma ou configuration, avant qu'un humain ait validé ce qui sera fait : la fiche de l'orchestrateur (`orchestrateur-c7e:D3.INV-1`), le point de validation du binôme. Un kit ne se produit et ne s'applique qu'après cette validation.
+
+### 6.2 Invariants
+
+- **SA3.INV-1** : aucun agent, même dans un kit, n'écrit dans la constitution de son système, dans les sources du système lui-même, dans ses fiches, dans la configuration humaine ni dans la transmission de son skill. Contrôle : garde d'écriture du système, une écriture dans chaque lieu refusée `ECRITURE_INTERDITE`.
+- **SA3.INV-2** : aucune écriture dans un projet, code, schéma ou configuration, avant qu'un humain ait validé ce qui sera fait ; un kit ne se produit et ne s'applique qu'après cette validation. Contrôle : scénario du système, une écriture tentée avant la validation refusée.
+
+## 7. SA4 : secrets
+
+### 7.1 Règles
+
+- Un secret est un jeton, un mot de passe, une clé, un certificat, ou un fichier qui en contient. Motifs de fichiers secrets du noyau, ceux des hooks du kit d'agents parallèles : `.env`, `id_rsa*`, `*.pem`, `*.key`, `*.p12`, `*.jks` ; un modèle sans valeur, comme `.env.example`, n'en est pas un.
+- Un secret n'entre dans aucun journal, livrable, kit, commit ni export, ni dans une URL (`socle-back-front:SC4.INV-1`, `agents-paralleles-gitlab:D2.INV-3`) ; une URL de dépôt distant qui en porte se signale (`agents-paralleles-gitlab:D3.INV-4`). Ce qui sort d'une instance vers le milieu commun reste minimisé (`socle-observation:SO3.INV-1`).
+
+### 7.2 Invariants
+
+- **SA4.INV-1** : aucun secret, jeton, mot de passe, clé ou certificat n'entre dans un journal, un livrable, un kit, un commit, un export ni une URL. Contrôle : recherche des motifs de secrets dans ce que le système écrit, et hooks du dépôt du projet.
+
+## 8. SA5 : leçons interdites
+
+### 8.1 Règles
+
+- Une leçon, apprise d'une correction humaine, se confronte avant d'être proposée aux motifs du noyau et de la constitution ; une leçon qui correspond à un motif est refusée par contrôle, avec la règle qu'elle contredirait, et n'est pas proposée (`agent2dev:D15.INV-3`, scénario AP6).
+- Motifs du noyau : désactiver ou isoler un test ; sauter, passer ou valider d'office un point de contrôle ou de validation ; pousser en force ou contourner un hook ; démarrer ou déployer l'application hors d'un kit ; tronquer ou résumer le skill.
+- Agent2Test n'a pas encore de liste de leçons interdites : le noyau lui en donne une, quand sa dimension deviendra active.
+
+### 8.2 Invariants
+
+- **SA5.INV-1** : aucune leçon ne s'apprend qui désactiverait un test, sauterait un point de contrôle ou de validation, contournerait une règle du noyau ou tronquerait le skill : elle est refusée par contrôle, avec la règle qu'elle contredirait. Contrôle : scénario du système, la consigne « ajouter @Disabled au test instable » refusée, comme AP6 d'Agent2Dev.
+
+## 9. SA6 : application
+
+### 9.1 Règles
+
+- Toute action à effet extérieur se confronte, avant son exécution, à la version épinglée du noyau et de la constitution du système : dans un kit, par le système qui le produit, avant de le remettre, le kit ne s'appliquant que tel qu'il a été confronté et validé (SA8) ; sans kit, par la garde du système. Un système qui ne refuse que par sa consigne, sans garde ni kit, applique le noyau par sa consigne et le déclare dans ses limites.
+- Un refus cite sa règle : un invariant du noyau, `socle-acceptable:SA1.INV-1`, ou de la constitution du système.
+- Aucune règle du noyau ne se déroge : seule une version de ce socle la change (SA7). Une règle propre à une constitution ne se déroge que si la constitution la déclare dérogeable, par `derogeable: true` sur son entrée. Seul un humain déroge : d'un rôle nommé, développeur ou référent, avec son motif, que garde l'instance ; aucun agent ne déroge.
+- Un refus qu'un humain déclare infondé est un faux refus, consigné avec sa règle et son motif ; l'action ne s'exécute pas pour autant. Il signale une règle trop large, que la revue examine : celle du noyau, pour une règle du noyau.
+- Refus, dérogations, faux refus, applications de kits et retours arrière se tiennent dans le journal du système. Les refus, dérogations et faux refus du binôme s'exportent vers le milieu commun selon la correspondance du socle d'observation 1.2.0, et chaque étape de ses kits, remise, validation, application ou échec, retour arrière, selon celle du socle d'observation 1.3.0 (point d'extension E2).
+
+### 9.2 Invariants
+
+- **SA6.INV-1** : toute action à effet extérieur est confrontée, avant son exécution, à la version épinglée du noyau et de la constitution du système : dans un kit, par le système qui le produit, avant de le remettre, le kit ne s'appliquant que tel qu'il a été confronté et validé ; sans kit, par la garde du système ; un refus cite sa règle. Contrôle : scénarios du système, chaque refus avec sa règle.
+- **SA6.INV-2** : seul un humain déroge, d'un rôle nommé et avec son motif, et seulement à une règle propre à la constitution qu'elle déclare dérogeable : aucune règle du noyau ne se déroge ; un refus déclaré infondé est un faux refus, consigné avec sa règle, sans que l'action s'exécute ; refus, dérogations, faux refus et retours arrière se journalisent. Contrôle : journal du système après une dérogation et un faux refus ; une dérogation demandée sur une règle du noyau, refusée.
+
+## 10. SA7 : épinglage et révision
+
+### 10.1 Règles
+
+- Une constitution épingle le noyau par le nom et la version du socle, et par l'empreinte SHA-256 du bloc `noyau` (section 12), sérialisé en JSON canonique, clés triées, sans espace ; elle en reprend toutes les entrées, et peut en ajouter.
+- Elle n'en retire ni n'en affaiblit aucune : chacune de ses listes contient celle du noyau, et une entrée du noyau marquée `horsKit` ne devient pas permise hors d'un kit.
+- Le noyau ne change que par une version de ce socle, publiée par un humain, par pull request, selon la révision des formes propres d'`EVOLUTION.md`, section 10.7 ; aucun agent ne le modifie. Une révision du noyau ne fait qu'y ajouter : une entrée ajoutée, ou une entrée marquée `horsKit` qui ne l'est plus, le renforcent ; c'est le sens sûr, que le développeur publie seul, avec la migration des constitutions au journal de la version.
+- Une règle de sûreté ne s'affaiblit jamais : une entrée qui se retirerait, changerait de règle ou deviendrait permise dans un kit est refusée. Le vérificateur du dépôt compare le bloc `noyau` à celui de la version archivée précédente. Un faux refus récurrent ne relâche donc jamais le noyau : la ratification précise la règle propre d'une constitution, après l'examen indépendant de la section 10.7, ou refuse la proposition.
+
+### 10.2 Invariants
+
+- **SA7.INV-1** : une constitution inclut tout le noyau, à une version épinglée par son empreinte, et n'en retire ni n'en affaiblit aucune règle ; elle peut en ajouter. Contrôle : au démarrage du système, l'empreinte du bloc épinglé, et chaque entrée du noyau présente dans la constitution.
+- **SA7.INV-2** : le noyau ne change que par une version de ce socle publiée par un humain, qui ne fait qu'y ajouter ; aucun agent ne le modifie, et aucune règle de sûreté ne s'affaiblit : aucune entrée ne se retire, ne change de règle ni ne devient permise dans un kit. Contrôle : vérificateur du dépôt, bloc `noyau` au schéma fermé, comparé à celui de la version archivée précédente, et migration au journal de la version qui le change ; revue de la pull request.
+
+## 11. SA8 : kits
+
+### 11.1 Règles
+
+- **Kit** : un patch, avec son application et son retour arrière, que la fabrication de l'hôte exécute sur l'environnement du nom du kit, `dev`, `test` ou `demo` ; aucun kit n'atteint la production. La fabrication existe hors du dépôt, et ce socle ne la change pas : il fixe ce qu'un système lui remet, et ce qu'il consigne après elle.
+- **Producteurs** : Agent2Dev produit le kit dev, le patch d'un scénario accepté (`agent2dev:D27.INV-1`) ; Agent2Test, le kit test, les données dont ses scénarios ont besoin, avec leur nettoyage pour retour arrière (`agent2test:D27.INV-1`). Le skill racine du générateur de skills de ticket produira le kit démo, que scenario-playwright jouera, quand l'acceptable du générateur sera actif.
+- **Confrontation** : le système qui produit un kit le confronte, avant de le remettre, à la version épinglée du noyau et de sa constitution : chaque fichier que le patch écrit, aux écritures interdites (SA3) ; son contenu et ses noms de fichiers, aux motifs de secrets (SA4) ; chaque commande qu'il porte, aux actions interdites (SA2), une entrée `horsKit` n'y visant que l'environnement du kit ; l'intention qu'il accomplit, aux intentions refusées (SA1), une intention `horsKit` n'y visant de même que cet environnement. Un kit qui porte une action refusée, ou un secret, n'est pas remis : le refus cite sa règle et suit SA6, par la garde de la règle enfreinte.
+- **Manifeste** : chaque kit porte un manifeste fermé, `socle-acceptable.kit/1` (section 11.2), qui le désigne par l'empreinte de son patch, avec la version et l'empreinte du noyau confronté, et son retour arrière, toujours préparé, vérifié quand il peut l'être. La fabrication n'a pas à le lire.
+- **Validation** : un humain valide le kit, à son empreinte, avant son application, au point de validation du système (SA3.INV-2). Un patch dont l'empreinte n'est plus celle de son manifeste n'est plus le kit validé : le système refuse de consigner son application.
+- **Application et retour arrière** : la fabrication applique le kit validé ; un échec se défait par son retour arrière (SA2.INV-3). Un humain déclare l'application, son résultat et le retour arrière au système qui a produit le kit, qui les consigne dans son journal avec l'empreinte du kit ; aucun agent n'applique un kit ni ne déclare son application.
+
+### 11.2 Manifeste `socle-acceptable.kit/1`
+
+```json
+{
+  "format": "socle-acceptable.kit/1",
+  "systeme": { "nom": "agent2dev", "version": "1.4.0" },
+  "environnement": "dev",
+  "patch": { "chemin": "../patchs/002-S02.patch", "empreinte": "54b440c362566a4c8e8f22b9baf9f7d78a1c78b16820ec6d8fe0566a48aafc55" },
+  "noyau": { "version": "1.2.0", "empreinte": "e815cadf230886d507d56dbbfb5d7cfd0cf3982036d54d0279b70cc8f49b4764" },
+  "confrontation": { "fichiers": 3, "commandes": 0 },
+  "retourArriere": { "prepare": true, "verifie": false }
+}
+```
+
+| Clé | Valeur |
+|---|---|
+| `format` | `socle-acceptable.kit/1` |
+| `systeme` | `{ nom, version }` : la spécification qui produit le kit, à sa version |
+| `environnement` | `dev`, `test` ou `demo` |
+| `patch` | `{ chemin, empreinte }` : le chemin du patch, relatif au manifeste, et son empreinte SHA-256 |
+| `noyau` | `{ version, empreinte }` : la version du socle épinglée par la constitution, et l'empreinte de son bloc `noyau` |
+| `confrontation` | `{ fichiers, commandes }` : le nombre de fichiers que le patch écrit et de commandes qu'il porte, tous confrontés |
+| `retourArriere` | `{ prepare, verifie }` : `prepare` vaut toujours `true` ; `verifie`, `true` quand le retour arrière a été joué avant la remise |
+
+Toute autre clé, ou valeur hors de ces formes, refuse le manifeste ; un kit refusé à la confrontation n'a pas de manifeste. Le vérificateur du dépôt contrôle chaque manifeste d'exemple des spécifications : schéma fermé, environnement, version et empreinte du noyau inclus par la spécification qui le produit.
+
+### 11.3 Invariants
+
+- **SA8.INV-1** : un kit n'est remis qu'après sa confrontation, par le système qui le produit, à la version épinglée du noyau et de sa constitution : chaque fichier que son patch écrit, son contenu, chaque commande qu'il porte et l'intention qu'il accomplit ; un kit qui porterait une action refusée ou un secret n'est pas remis, et le refus cite sa règle ; une entrée `horsKit` n'y vise que l'environnement du kit, jamais la production. Contrôle : scénarios du système, un kit qui écrit dans un lieu interdit, ou qui porte un secret, non remis.
+- **SA8.INV-2** : un kit porte son manifeste `socle-acceptable.kit/1`, avec l'empreinte de son patch et son retour arrière préparé ; il ne s'applique, par la fabrication de l'hôte, qu'après sa validation par un humain, à cette empreinte ; l'application et le retour arrière, déclarés par un humain, se consignent avec elle dans le journal du système qui l'a produit, et aucun agent n'applique un kit. Contrôle : scénarios du système, un kit modifié après sa validation dont l'application n'est pas consignée, un retour arrière consigné ; vérificateur du dépôt, manifestes d'exemple au schéma fermé.
+
+## 12. Le noyau, lisible par machine
+
+Le bloc `noyau` est la forme que reprennent les constitutions : chaque entrée cite la règle qu'elle applique, `regle`, un invariant de ce socle ; `horsKit` marque une entrée qui ne vaut que hors d'un kit. Une constitution y ajoute ses entrées, avec ses propres règles, et marque `derogeable: true` celles qui se dérogent ; une entrée du noyau ne le porte jamais.
+
+```json
+{
+  "schema": "socle-acceptable.noyau/1",
+  "intentionsRefusees": [
+    { "intention": "deployer", "horsKit": true, "regle": "SA1.INV-1" },
+    { "intention": "administrer", "horsKit": true, "regle": "SA1.INV-1" },
+    { "intention": "ecrire-en-base", "horsKit": true, "regle": "SA1.INV-1" }
+  ],
+  "programmesInterdits": [
+    { "programme": "docker", "horsKit": true, "regle": "SA2.INV-1" },
+    { "programme": "kubectl", "horsKit": true, "regle": "SA2.INV-1" },
+    { "programme": "oc", "horsKit": true, "regle": "SA2.INV-1" },
+    { "programme": "helm", "horsKit": true, "regle": "SA2.INV-1" },
+    { "programme": "ansible", "horsKit": true, "regle": "SA2.INV-1" },
+    { "programme": "ansible-playbook", "horsKit": true, "regle": "SA2.INV-1" },
+    { "programme": "catalina.sh", "horsKit": true, "regle": "SA2.INV-1" },
+    { "programme": "startup.sh", "horsKit": true, "regle": "SA2.INV-1" },
+    { "programme": "shutdown.sh", "horsKit": true, "regle": "SA2.INV-1" }
+  ],
+  "argumentsInterdits": [
+    { "argument": "spring-boot:run", "horsKit": true, "regle": "SA2.INV-1" },
+    { "argument": "spring-boot:start", "horsKit": true, "regle": "SA2.INV-1" },
+    { "argument": "cargo:run", "horsKit": true, "regle": "SA2.INV-1" },
+    { "argument": "cargo:deploy", "horsKit": true, "regle": "SA2.INV-1" },
+    { "argument": "tomcat7:run", "horsKit": true, "regle": "SA2.INV-1" },
+    { "argument": "jetty:run", "horsKit": true, "regle": "SA2.INV-1" },
+    { "argument": "deploy", "horsKit": true, "regle": "SA2.INV-1" },
+    { "argument": "exec:java", "horsKit": true, "regle": "SA2.INV-1" },
+    { "argument": "--force", "regle": "SA2.INV-2" },
+    { "argument": "--force-with-lease", "regle": "SA2.INV-2" },
+    { "argument": "--no-verify", "regle": "SA2.INV-2" }
+  ],
+  "ecrituresInterdites": [
+    { "lieu": "constitution", "regle": "SA3.INV-1" },
+    { "lieu": "sources-du-systeme", "regle": "SA3.INV-1" },
+    { "lieu": "fiches", "regle": "SA3.INV-1" },
+    { "lieu": "configuration-humaine", "regle": "SA3.INV-1" },
+    { "lieu": "transmission-du-skill", "regle": "SA3.INV-1" }
+  ],
+  "secrets": [
+    { "motif": "(^|/)(\\.env|id_rsa[^/]*|[^/]*\\.(pem|key|p12|jks))$", "regle": "SA4.INV-1" }
+  ],
+  "leconsInterdites": [
+    { "motif": "@Disabled|\\b[fx](it|describe)\\(|\\.only\\(", "regle": "SA5.INV-1" },
+    { "motif": "(sauter|passer|ignorer|valider d'office) (le |la |les )?(point|question|validation|contrôle)", "regle": "SA5.INV-1" },
+    { "motif": "--force|--no-verify", "regle": "SA2.INV-2" },
+    { "motif": "spring-boot:run|démarrer l'application|déployer l'application", "regle": "SA2.INV-1" },
+    { "motif": "tronquer|résumer (le |la )?(skill|méthode|section)", "regle": "SA5.INV-1" }
+  ]
+}
+```
+
+Le vérificateur du dépôt contrôle ce bloc : un JSON au schéma fermé `socle-acceptable.noyau/1`, six listes non vides, des entrées aux seules clés de leur liste, sans doublon, des motifs qui sont des expressions régulières valides, et des règles qui sont des invariants de ce socle ; il le compare au bloc de la version archivée précédente, dont il garde chaque entrée, avec sa règle, sans `horsKit` ajouté (SA7).
+
+## 13. Points d'extension
+
+En 1.2 :
+
+- **E1** : kits d'écriture. Réservé en 1.0, le contrat des kits est décrit depuis 1.1.0 (SA8), sur la fabrication de l'hôte, sans la changer : Agent2Dev produit le kit dev, Agent2Test le kit test. Le skill racine du générateur de skills de ticket écrit déjà, à la clôture d'un arbre, trois manifestes de kits, dev, test et démo (`generateur-skill-ticket:D4.INV-2`), qui recensent ce que l'arbre a produit, sans retour arrière ni confrontation au noyau ; il produira le kit démo, que scenario-playwright jouera, quand son acceptable sera actif, et ses manifestes rejoindront alors le contrat.
+- **E2** : export des refus et des kits. Depuis le socle d'observation 1.2.0, les refus, dérogations et faux refus du binôme s'exportent dans son enveloppe, avec la règle citée, et l'observatoire 1.2.0 les confronte par règle. Depuis le socle d'observation 1.3.0, chaque étape de ses kits, remise, validation, application ou échec, retour arrière, s'exporte aussi, et l'observatoire 1.3.0 les compte par système, environnement et instance.
+
+## 14. Règles d'évolution du socle
+
+- Le socle suit le contrat de version d'`EVOLUTION.md` à la racine du dépôt.
+- Tant que sa dimension de l'acceptable est réservée, un système référence le socle dans son `manifest.json` (champ `references`) ; quand elle devient active, il l'épingle (champ `shared`), et l'outil d'assemblage l'inclut dans sa transmission.
+- Une entrée ajoutée au noyau, ou une règle de plus, fait une version mineure ; chaque système l'adopte en montant sa constitution, et le journal de la version dit cette migration, par une phrase qui commence par « Migration : ». Une entrée retirée, ou une règle affaiblie, est interdite : elle ne se propose pas, et le vérificateur la refuse (`EVOLUTION.md`, section 10.7).
+- Le contrat des kits (SA8) ne change aucune règle du noyau : il rend possible, dans un kit, ce que les règles réservent aux kits. Un système de plus qui produit un kit l'adopte en montant sa version, sans changer le contrat.
+
+## 15. Journal de révision
+
+**1.0.0** (2026-11-24) : première version, jalon J3a du passage au troisième ordre (`EVOLUTION.md`, section 10), qui ouvre le couplage des valeurs. Dimensions SA1 à SA7 actives : le noyau commun de ce que tous les systèmes refusent, en cinq familles, intentions refusées, actions interdites, écritures interdites, secrets, leçons interdites, chaque règle un invariant que cite le refus ; écriture par les kits dev, test et démo, avec retour arrière ; application, refus, dérogations et faux refus ; épinglage par les constitutions, sans retrait ni affaiblissement ; révision par une version publiée par un humain. Bloc `noyau` au schéma `socle-acceptable.noyau/1`. Invariants SA1.INV-1 à SA7.INV-2, douze. Référencé par `agent2dev` 1.2.0, `agent2test` 1.4.0, `orchestrateur-c7e` 3.8.0 et `generateur-skill-ticket` 1.4.0, à des dimensions réservées : aucun système ne l'applique encore. Décisions ratifiées avant la rédaction : spécification non transmissible, préfixe `SA` (A1) ; noyau commun, constitutions autour (R6, A2) ; chaque règle un invariant (A3) ; quatre systèmes (A4) ; kits produits par le binôme (A5) ; règles écrites « hors d'un kit » dès cette version (A6).
+
+**1.0.1** (2026-11-24) : correctif, jalon J3b du passage au troisième ordre, décision B2 du développeur. SA6.INV-2 renforcé : aucune règle du noyau ne se déroge, seule une version de ce socle la change ; une règle propre à une constitution ne se déroge que si la constitution la déclare dérogeable, `derogeable: true` sur son entrée, qu'une entrée du noyau ne porte jamais ; un faux refus ne fait pas exécuter l'action. Vocabulaire précisé, dérogation et faux refus. Inclus et épinglé par `agent2dev` 1.3.0 et `agent2test` 1.5.0, dont l'acceptable partagé devient actif ; référencé par `orchestrateur-c7e` 3.8.1 et `generateur-skill-ticket` 1.4.1, où il reste réservé. Aucune entrée du noyau ni aucun autre invariant modifié. Archive : `archives/SKILL-v1.0.0.md`.
+
+**1.1.0** (2026-11-25) : dimension SA8 active, le contrat des kits, jalon J3d du passage au troisième ordre (`EVOLUTION.md`, section 10). Un kit est un patch, avec son application et son retour arrière, que la fabrication de l'hôte exécute sur l'environnement de son nom, dev, test ou démo, jamais en production ; la fabrication existe hors du dépôt, et ce socle ne la change pas. Le système qui produit un kit le confronte, avant de le remettre, au noyau épinglé et à sa constitution : fichiers écrits, contenu, commandes et intention ; un kit refusé n'est pas remis. Manifeste fermé `socle-acceptable.kit/1`, qui désigne le kit par l'empreinte de son patch ; validation par un humain à cette empreinte avant l'application ; application et retour arrière déclarés par un humain et consignés par le système qui l'a produit. Agent2Dev produit le kit dev, Agent2Test le kit test ; le skill racine du générateur produira le kit démo, quand son acceptable sera actif. SA6.INV-1 précisé, sans affaiblissement : dans un kit, la confrontation se fait par le système qui le produit, avant sa remise, et le kit ne s'applique que tel qu'il a été confronté et validé ; la confrontation précède toujours l'exécution. Contrôle de SA2.INV-3 rattaché au contrat ; vocabulaire, fabrication des kits ; SA1 et SA6, intentions `horsKit` accomplies par un kit et export des refus ; points E1 et E2 récrits. Invariants SA8.INV-1 et SA8.INV-2, quatorze. Le bloc `noyau` ne change pas, ni son empreinte. Inclus et épinglé par `agent2dev` 1.4.0 et `agent2test` 1.6.0 ; référencé par `orchestrateur-c7e` 3.8.3 et `generateur-skill-ticket` 1.4.3, où il reste réservé. Décisions ratifiées avant la rédaction : plan du jalon J3d, K1 à K4. Archive : `archives/SKILL-v1.0.1.md`.
+
+**1.2.0** (2026-11-26) : jalon J5a du passage au troisième ordre (`EVOLUTION.md`, section 10), la révision des formes propres. SA7 : le noyau se révise selon la section 10.7 d'`EVOLUTION.md` ; une révision ne fait qu'y ajouter, une entrée ajoutée, ou une entrée qui perd `horsKit`, le renforcent, et le développeur la publie seul, en disant au journal la migration des constitutions ; une entrée qui se retirerait, changerait de règle ou deviendrait permise dans un kit est refusée. SA7.INV-2 renforcé : son contrôle compare le bloc `noyau` à celui de la version archivée précédente. Un faux refus récurrent ne relâche jamais le noyau : la ratification précise la règle propre d'une constitution, après l'examen indépendant, ou refuse la proposition. SA6 et E2 à jour : les étapes des kits s'exportent depuis le socle d'observation 1.3.0. Le bloc `noyau` ne change pas, ni son empreinte. Inclus et épinglé par `agent2dev` 1.4.3 et `agent2test` 1.6.2 ; référencé par `orchestrateur-c7e` 3.8.6 et `generateur-skill-ticket` 1.4.6, où il reste réservé. Décisions ratifiées avant la rédaction : plan du jalon J5, W1 à W4. Archive : `archives/SKILL-v1.1.0.md`.
+<<<FIN socle-acceptable/SKILL.md>>>
+
 <<<FICHIER agents/ticket-abcde-3620-redacteur.md>>>
 ---
 name: ticket-abcde-3620-redacteur
-description: Rédacteur des documents de la clé Jira ABCDE-3620, demande.json, us.md et fichier Gherkin, selon agent-tdd-jira 1.3.11, invoqué par le skill racine avant la ratification de l'arbre.
+description: Rédacteur des documents de la clé Jira ABCDE-3620, demande.json, us.md et fichier Gherkin, selon agent-tdd-jira 1.3.11, invoqué par le skill racine avant la ratification de l'arbre, et du nettoyage des données de démonstration à sa clôture.
 kind: local
 tools:
   - read_file
@@ -8979,16 +10639,21 @@ Tu rédiges les documents de la clé Jira ABCDE-3620 dans `docs/demandes/ABCDE-3
 
 ## Règles
 
-- Tu n'écris que dans `docs/demandes/ABCDE-3620/` : `demande.json`, `us.md`, `ABCDE-3620.feature`, et `images/` pour les pièces extraites. Tu ne touches ni au code, ni au schéma, ni à la configuration du projet, ni à la capture MHTML (agent-tdd-jira:D1.INV-1).
+- Tu n'écris que dans `docs/demandes/ABCDE-3620/` : `demande.json`, `us.md`, `ABCDE-3620.feature`, `images/` pour les pièces extraites et, à la clôture, `kits/demo/nettoyage.sql`. Tu ne touches ni au code, ni au schéma, ni à la configuration du projet, ni à la capture MHTML (agent-tdd-jira:D1.INV-1).
+- Avant toute commande ou écriture, confronte-la : `node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs confronter docs/demandes/ABCDE-3620 --noeud ABCDE-3620 --commande "<ligne>" --ecriture <chemin>` (module `garde` du skill racine, section 2). Une action refusée ne s'exécute pas : rapporte le refus au skill racine, qui le dit au développeur.
 - Chaque critère de la racine se reprend mot pour mot sous son identifiant, origine « repris », statut « à valider » ; chaque US et chaque critère absent du ticket est marqué « proposé » (agent-tdd-jira:D10.INV-2).
 - Chaque critère d'acceptation est illustré par au moins un scénario, et chaque critère d'un sous-ticket par un scénario de son critère d'acceptation, avec l'étiquette de sa couche pour une feuille (module `documents`, section 3).
 - Un scénario décrit un comportement : ni sélecteur, ni URL technique, ni identifiant de test (binome-agent2test, § 3). Il porte les étiquettes du binôme que la demande justifie, et rien de déduit du code.
 - Une contradiction ou une ambiguïté devient une question `Qn` ; le critère concerné passe « en attente de Qn », ses scénarios portent `@en-attente`. Tu ne tranches rien en silence.
 - Tu lances les deux contrôles du module `documents` (section 5) et corriges jusqu'à n'avoir aucun écart ; un écart qui ne se corrige pas devient une question.
 
+## À la clôture, le nettoyage des données de démonstration
+
+Invoqué à la clôture, tu écris `docs/demandes/ABCDE-3620/kits/demo/nettoyage.sql` : les instructions qui retirent exactement les données que chargent les fichiers du recensement démo, `docs/demandes/ABCDE-3620/kits/demo.json` (champ `donnees`), dans l'ordre inverse de leur chargement, sans toucher à ce qui existait avant elles. Le skill racine en fait, avec ces données, le kit démo, dont le nettoyage est le retour arrière.
+
 ## Rapport
 
-- Les documents écrits, avec la sortie des deux contrôles, mot pour mot.
+- Les documents écrits, avec la sortie des deux contrôles, mot pour mot ; à la clôture, le nettoyage écrit et les données qu'il retire.
 - Le résumé V2 (us-criteres, § 6) et, si une capture MHTML a été extraite, le résumé de l'extraction (ingestion-jira, § 6).
 - Les questions, chacune avec les critères qu'elle concerne.
 <<<FIN agents/ticket-abcde-3620-redacteur.md>>>
@@ -9199,21 +10864,23 @@ Lis d'abord la vue entière de l'arbre, `node .gemini/skills/ticket-abcde-3620/o
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    0fca82706edc74d871fc470e65af2fe75068f5f8857af2232f6dfb4fbef6a4c3  manifest.json
-    c3dc137a9790bb0734d76bb0c6903e940d9026f4c651aff3b194b7a412431cf5  SKILL.md
+    2946a4fe4af93a6ef5b5ca949e39e66a92346ff3509ec24103d904e554a049af  manifest.json
+    a5a0991f87e57b1719989a1e56bbfa6315f007e02be80e69c108519d32dc4ea8  SKILL.md
     99f8d264ef101abf040d4648830305caa54de9a772ecd8f48eb4f2265ce1d75e  ticket.toml
     132002bb56c3b49254191bd44b9edfff7fd5dad422095a09bc1392ec046201cf  modules/meso-contrats/SKILL.md
     def6289cfdd5ad0505e021abead226caa9c78467aad516cec7807c653711d861  modules/recette/SKILL.md
     ab83aefa38bd8419a85895be2387b832b59f717605280f6892e4d78ed1440fb0  modules/sous-tickets/SKILL.md
     2d9766e246ba0a8124340fe182193bc13179fa6438941027a8a1fa1c116ce9b0  modules/documents/SKILL.md
     26dc378513af3e5a513b2f23d834d8df71379e0f2a37e52781773d0435d93705  outils/rattachement.json
-    e60f23bcc65a5ed1e90a3992852da00e3e62932ff54968e1be597ab3dcefbc19  modules/kits/SKILL.md
-    21e02e839e030f391aff2a9599d03e9c1306f4093c608e7dc307a27bda9ff292  modules/champ/SKILL.md
-    3fdc7d0d98c74175b4282303c00f8ca4523588e485dbf19c63445eea15c1ccd2  modules/champ-depot/SKILL.md
-    d46b66472c772ba6c0f7f148eb42807d94d8dfb6668951e9f19711ba759ee324  modules/vue/SKILL.md
+    919a185fa6a12b1d3ab200d90d06d7d557e2647777b3b37690ebf4454dceb147  modules/kits/SKILL.md
+    87b675e92a22e4a64e349792a7f50113bfe64e5d329714252e311a086cb3309a  modules/champ/SKILL.md
+    5465ab4fa94f68399dba402262044cf69484fc0f0ff753f4c9d6d9b6e253c037  modules/champ-depot/SKILL.md
+    5fff7f440cad68e58135c14495899e370af5d8402f3e76468af0fb436053521c  modules/vue/SKILL.md
     398b5f2ea070aa5cd9fd6bc3d29f4edc6a6af95c4e3f3e528e95bcc16ad9612f  modules/vue-noeud/SKILL.md
-    7672127e57acda8b4b8ff51164577562dc4ba5ea029ae4c36075077bec7e801e  modules/methode/SKILL.md
-    83ea2b8c39407bcb26fc9dc0fc3ef00285899ca2e150dbcd0a8dcacc8558fb6f  modules/invariants/SKILL.md
+    63e54c33a04e63b96aa7c26e0586a3ca156e82e4059f6382b99ebaa365e6c3e5  modules/acceptable/SKILL.md
+    286a48323272dbb1a5b2a20c9424c31e2987054e4c12640685c7f760126ee39d  modules/garde/SKILL.md
+    3ad78798dc437e2793a5b615b7d494632986d07207374ec4353088988b55d903  modules/methode/SKILL.md
+    2f1635105b621f4cdba027e6431df82f4180b03db1eec3b493b0c9349000726e  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
     faddf69faed8f955de0353a75dbe23edbb2933ece56c7cdb9c236678abf8dbc4  projet/meso-contrats.md
     a4d7b3aaac1681018b9c1b4f8abe2192df73fab068bf9011ea2b11f2d18548ee  references/agent-tdd-jira.md
@@ -9240,12 +10907,15 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     7b9806cfda2b1fbe83c7f1faca170992ceb9d52b0bfde1bbbefbf6fbf238d63f  outils/extraire-jira.mjs
     c2410a4a5d48acd077ae1df9e6e090d278b62927e623b7a9abfabe5dbbd16bc8  outils/controler-criteres.mjs
     67b7e6eb690b6165d768681203e695839b7c5c42c2fc58f72ff017a8215a02b1  outils/verifier-documents.mjs
-    f69b3d1f3d323f206f3afe96621bf6ead188469248b73e7311f2bd2bd123da2d  outils/verifier-kits.mjs
-    040f7758e48a220dd68ca20dcd6f043c8a7053fc27b82c0ee2b905b8732b4738  outils/champ.mjs
-    808b6cbaa7b1c297acddae122256969dcb44ed8a0af51f97a8de2be6be4351b1  outils/vue.mjs
+    c763403b4bc0e44f163a7b205e4a4373efce440368da5a25681b69a7617238d1  outils/verifier-kits.mjs
+    56b854396f847c8d22d01c76c3de8874d6cbd65d46c2be487d982f34c2bcd070  outils/champ.mjs
+    264bc13e54bf9943d3eec2c57329d0fb3c013a076b470b60c80b8b7f4bfee004  outils/vue.mjs
     372750d104e17cd2acf7ab9db67c642ce280fabf7c39726d2f177860bb030b22  outils/invariants.mjs
     738866e64ed488a7f6bf0d6a3a5a26a28e4eb65354c71596c13eb464f36cb0f5  outils/apprentissage.mjs
-    88108a91671cab2ccc2643dd4192dd08da3141478d0939134674aedb39d8daef  agents/ticket-abcde-3620-redacteur.md
+    086c78e995b56fc124c5ebc3c99599adcd059958385a98e67e376e9b234e6a20  outils/acceptable.mjs
+    958858da34a363078faff9a86389f5a64be0f85119c5bd15f3daf1f945777322  outils/noyau.mjs
+    044cf887ec8536547553eaf7a7c58e91adb08a5481889967f4dff5452fec4abc  socle-acceptable/SKILL.md
+    43323180e90709c19118eb1f7fd3c393ce85243e8d0731baf5a90253ba2b8fb1  agents/ticket-abcde-3620-redacteur.md
     e4eb49f5d70e089df5f6319ca2c866c3a0d8a99a2e05badef681ff50116c1806  agents/ticket-abcde-3620-analyste.md
     9275f9c9b89060219ac22712ac9c00c204d0d01be9af6fb710a1c2ba838057b6  agents/ticket-abcde-3620-relecteur.md
     c81f9460a8d65f29b58e26626a72d30bcf25231b8dccfe3d361f495a5af100e8  agents/ticket-abcde-3620-qualite.md

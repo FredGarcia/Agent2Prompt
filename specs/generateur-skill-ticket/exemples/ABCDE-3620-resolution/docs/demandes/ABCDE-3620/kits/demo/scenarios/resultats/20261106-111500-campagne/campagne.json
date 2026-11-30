@@ -1,0 +1,102 @@
+{
+  "format": "scenario-playwright.campagne/1",
+  "skill": "scenario-playwright",
+  "version": "1.7.0",
+  "debut": "2026-11-06T10:15:00.000Z",
+  "fin": "2026-11-06T10:17:20.000Z",
+  "duree_ms": 140000,
+  "profil": "defaut",
+  "navigateur": {
+    "canal": "chrome",
+    "version": "142.0.7444.59"
+  },
+  "tests": [
+    {
+      "scenario": "../../ABCDE-3620-S05.toml",
+      "fichier": "ABCDE-3620-S05.toml",
+      "titre": "Une ligne ajoutée apparaît à l'écran et met à jour la date-heure",
+      "etiquettes": [
+        "ABCDE-3620-S05",
+        "ABCDE-3620-CA05",
+        "back",
+        "front"
+      ],
+      "dossier": "20261106-111500-ABCDE-3620-S05",
+      "statut": "reussi",
+      "verdict": "conforme",
+      "cause": null,
+      "jeu": null,
+      "duree_ms": 41000,
+      "bilan": {
+        "jeux": 1,
+        "etapes": 4,
+        "reussies": 4,
+        "echecs": 0,
+        "non_jouees": 0,
+        "preparations": 0,
+        "nettoyages": 0,
+        "nettoyages_en_echec": 0
+      }
+    },
+    {
+      "scenario": "../../ABCDE-3620-S06.toml",
+      "fichier": "ABCDE-3620-S06.toml",
+      "titre": "Une mise à jour est annoncée sans déplacer le focus",
+      "etiquettes": [
+        "ABCDE-3620-S06",
+        "ABCDE-3620-CA05",
+        "front"
+      ],
+      "dossier": "20261106-111501-ABCDE-3620-S06",
+      "statut": "reussi",
+      "verdict": "conforme",
+      "cause": null,
+      "jeu": null,
+      "duree_ms": 44000,
+      "bilan": {
+        "jeux": 1,
+        "etapes": 4,
+        "reussies": 4,
+        "echecs": 0,
+        "non_jouees": 0,
+        "preparations": 0,
+        "nettoyages": 0,
+        "nettoyages_en_echec": 0
+      }
+    },
+    {
+      "scenario": "../../ABCDE-3620-S07.toml",
+      "fichier": "ABCDE-3620-S07.toml",
+      "titre": "Après une coupure, l'écran reprend par l'instantané",
+      "etiquettes": [
+        "ABCDE-3620-S07",
+        "ABCDE-3620-CA05",
+        "back",
+        "front"
+      ],
+      "dossier": "20261106-111502-ABCDE-3620-S07",
+      "statut": "reussi",
+      "verdict": "conforme",
+      "cause": null,
+      "jeu": null,
+      "duree_ms": 47000,
+      "bilan": {
+        "jeux": 1,
+        "etapes": 5,
+        "reussies": 5,
+        "echecs": 0,
+        "non_jouees": 0,
+        "preparations": 0,
+        "nettoyages": 0,
+        "nettoyages_en_echec": 0
+      }
+    }
+  ],
+  "bilan": {
+    "tests": 3,
+    "conformes": 3,
+    "non_conformes": 0,
+    "bloques": 0
+  },
+  "verdict": "conforme"
+}

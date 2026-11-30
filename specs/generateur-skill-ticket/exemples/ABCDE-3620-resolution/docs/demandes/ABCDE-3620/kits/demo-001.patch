@@ -1,0 +1,22 @@
+diff --git a/docs/demandes/ABCDE-3620/ABCDE-3620-2/demo/donnees.sql b/docs/demandes/ABCDE-3620/ABCDE-3620-2/demo/donnees.sql
+new file mode 100644
+index 0000000..76baee7
+--- /dev/null
++++ b/docs/demandes/ABCDE-3620/ABCDE-3620-2/demo/donnees.sql
+@@ -0,0 +1,6 @@
++-- Données de démonstration de ABCDE-3620 : CMD-1 avec 3 lignes, CMD-2 sans ligne. Données fictives.
++insert into commande (id, reference, statut) values (1, 'CMD-1', 'EN_COURS'), (2, 'CMD-2', 'EN_COURS');
++insert into ligne_commande (id, commande_id, libelle, quantite, enregistree_le) values
++  (1, 1, 'Vanne DN50', 2, timestamp with time zone '2026-11-02 09:40:00+01'),
++  (2, 1, 'Joint torique', 10, timestamp with time zone '2026-11-02 10:02:00+01'),
++  (3, 1, 'Manomètre', 1, timestamp with time zone '2026-11-02 10:15:00+01');
+diff --git a/docs/demandes/ABCDE-3620/kits/demo/nettoyage.sql b/docs/demandes/ABCDE-3620/kits/demo/nettoyage.sql
+new file mode 100644
+index 0000000..49a1950
+--- /dev/null
++++ b/docs/demandes/ABCDE-3620/kits/demo/nettoyage.sql
+@@ -0,0 +1,4 @@
++-- Nettoyage des données de démonstration de ABCDE-3620 : retire exactement ce que charge
++-- ABCDE-3620-2/demo/donnees.sql, dans l'ordre inverse de son chargement. Données fictives.
++delete from ligne_commande where id in (1, 2, 3);
++delete from commande where id in (1, 2);
