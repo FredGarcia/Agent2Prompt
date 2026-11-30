@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Observatoire de l'écosystème Agent2Prompt (observatoire 1.7.0) : le premier couplage du troisième ordre,
+// Observatoire de l'écosystème Agent2Prompt (observatoire 1.10.0) : le premier couplage du troisième ordre,
 // entre systèmes (EVOLUTION.md, section 10.3), et la boucle du troisième, avec les valeurs. Il se lance depuis le
 // clone du dépôt, sur le poste.
 //
@@ -14,7 +14,9 @@
 // l'effet de celles que la ratification a fait entrer dans une version. Il contrôle les examens indépendants,
 // dans observatoire/examens/, qu'écrivent des observateurs sur un autre modèle : une proposition ne se ratifie
 // qu'avec le sien. Il lit enfin la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG :
-// délais de ratification et de consignation, reprises des pull requests, points hors plan ratifiés (D13). Il
+// délais de ratification et de consignation, reprises des pull requests, points hors plan ratifiés (D13) ; il
+// recalcule les comptes que chaque plan cite au CHANGELOG, au commit qu'il a lu, et contrôle le contrat d'évolution,
+// EVOLUTION.md, forme propre du dépôt, contre sa version archivée précédente, que tools/verifier.mjs applique. Il
 // propose et n'applique jamais : il ne modifie aucune spécification, n'écrit aucun examen, ne commite ni ne
 // publie. Il ne lit des instances que leurs enveloppes : jamais leur sel ; l'export du binôme, qui agit à la
 // source, est un outil à part, export-binome.mjs.
@@ -26,7 +28,7 @@
 //   node specs/observatoire/outils/observatoire.mjs confronter [--json]
 //   node specs/observatoire/outils/observatoire.mjs proposer [--date AAAA-MM-JJ]
 //   node specs/observatoire/outils/observatoire.mjs suivre [--json]
-//   node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--json]
+//   node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne]
 //   node specs/observatoire/outils/observatoire.mjs verifier
 // etat, confronter, proposer et suivre relèvent d'abord les projets inscrits ; depot ne lit que l'historique Git
 // et le CHANGELOG du clone. Codes de sortie : 0 ; 1 pour un refus, un journal altéré ou un magasin altéré ; 2
@@ -1035,8 +1037,9 @@ const REPONSE = '## Réponse à l\'examen';
 
 /**
  * En-tête d'un examen et ses écarts au format `observatoire.examen/1` (D11.INV-2) : date, objet, pour une
- * spécification son nom et sa version, l'examinateur, un rôle, son modèle déclaré, son avis ; un corps qui
- * commence par `## Avis`. `nom` : le nom du fichier, qui dit ce que l'examen vise.
+ * spécification son nom et sa version, pour une constitution son système et sa version, pour le contrat d'évolution
+ * sa seule version, l'examinateur, un rôle, son modèle déclaré, son avis ; un corps qui commence par `## Avis`.
+ * `nom` : le nom du fichier, qui dit ce que l'examen vise.
  */
 export function controlerExamen(texte, nom) {
   const lignes = texte.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n');
@@ -1066,9 +1069,14 @@ export function controlerExamen(texte, nom) {
     if (!chaine(entete.version, VERSION)) erreurs.push(`version « ${entete.version} » : la version qui porte le relâchement`);
     const attendu = entete.objet === 'constitution' ? `${entete.version}.md` : `${entete.systeme}-${entete.version}.md`;
     if (erreurs.length === 0 && nom !== attendu) erreurs.push(`nom du fichier : ${attendu}, ${entete.objet === 'constitution' ? 'la version de la constitution' : 'celui de la spécification et de sa version'}`);
+  } else if (entete.objet === 'evolution') {
+    // Le contrat d'évolution, EVOLUTION.md, et la version qui le relâche (D13.INV-5).
+    if (entete.systeme !== undefined) erreurs.push('systeme : absent de l\'examen du contrat d\'évolution, qui ne porte que sa version');
+    if (!chaine(entete.version, VERSION)) erreurs.push(`version « ${entete.version} » : la version du contrat qui le relâche`);
+    if (erreurs.length === 0 && nom !== `evolution-${entete.version}.md`) erreurs.push(`nom du fichier : evolution-${entete.version}.md, la version du contrat`);
   } else if (entete.objet === 'proposition') {
-    if (entete.systeme !== undefined || entete.version !== undefined) erreurs.push('systeme, version : seulement pour l\'examen d\'une spécification ; celui d\'une proposition porte son nom');
-  } else erreurs.push(`objet « ${entete.objet} » : proposition, specification ou constitution`);
+    if (entete.systeme !== undefined || entete.version !== undefined) erreurs.push('systeme, version : seulement pour l\'examen d\'une spécification, d\'une constitution ou du contrat ; celui d\'une proposition porte son nom');
+  } else erreurs.push(`objet « ${entete.objet} » : proposition, specification, constitution ou evolution`);
   if (entete.examinateur !== 'observateur-externe') erreurs.push(`examinateur « ${entete.examinateur} » : le rôle observateur-externe`);
   if (!MODELE.test(entete.modele)) erreurs.push(`modele « ${entete.modele} » : le modèle de l'examinateur, en minuscules, chiffres, points et tirets`);
   if (!AVIS.includes(entete.avis)) erreurs.push(`avis « ${entete.avis} » : favorable, reserve ou defavorable`);
@@ -1128,6 +1136,7 @@ export function verifier({ magasin = magasinParDefaut(), depot = RACINE } = {}) 
 // ---- D13 : le dépôt observé ----
 
 const FUSION_PR = /^Merge pull request #(\d+) from [^/\s]+\/(\S+)$/;
+const COMMIT = /^[0-9a-f]{7,40}$/;
 const CONSIGNATION = /^docs\/ratification-(\d+)$/;
 const RATIFIEES = /^- Décisions ratifiées \(pull request n° (\d+)\) : (.*)$/;
 const NOMBRES = {
@@ -1157,16 +1166,30 @@ export function pointsHorsPlan(texte) {
  * `docs/ratification-<n>`, qui compte pour la n° n et non comme une de plus (D13.INV-2). Une autre fusion, un
  * commit direct ou une fusion sans commit propre ne se comptent pas. Des comptes, médiane et maximum, recalculés à
  * chaque appel ; rien n'est écrit ni proposé (D13.INV-1). Les refus de la CI ne laissent pas de trace dans
- * l'historique : ils se déclarent non mesurés (D13.INV-3).
+ * l'historique : ils se déclarent non mesurés (D13.INV-3). `jusqua`, un commit : l'historique jusqu'à lui, et son
+ * CHANGELOG à lui, tel qu'il était, sans l'arbre de travail : les comptes qu'un plan cite (D13.INV-4).
  */
-export function observerDepot({ depot = RACINE, depuis } = {}) {
+export function observerDepot({ depot = RACINE, depuis, jusqua } = {}) {
   if (depuis !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(depuis)) return { erreurs: [`date « ${depuis} » : AAAA-MM-JJ attendu`] };
+  if (jusqua !== undefined && !COMMIT.test(jusqua)) return { erreurs: [`commit « ${jusqua} » : son empreinte, de 7 à 40 chiffres hexadécimaux`] };
   const git = (...args) => execFileSync('git', args, { cwd: depot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   const avertissements = [];
   let fusions;
+  let tete = 'HEAD';
   try {
     if (git('rev-parse', '--is-shallow-repository').trim() === 'true') avertissements.push('clone superficiel : l\'historique est tronqué, ses comptes aussi');
-    fusions = git('log', '--first-parent', '--merges', '--format=%H%x09%P%x09%cI%x09%s', 'HEAD').split('\n').filter(Boolean).flatMap((ligne) => {
+  } catch {
+    return { erreurs: [`historique Git illisible dans ${depot} : un clone du dépôt est attendu`] };
+  }
+  if (jusqua !== undefined) {
+    try {
+      tete = git('rev-parse', '--verify', '--quiet', `${jusqua}^{commit}`).trim();
+    } catch {
+      return { erreurs: [`commit ${jusqua} introuvable dans l'historique de ${depot}`] };
+    }
+  }
+  try {
+    fusions = git('log', '--first-parent', '--merges', '--format=%H%x09%P%x09%cI%x09%s', tete).split('\n').filter(Boolean).flatMap((ligne) => {
       const [, parents, date, sujet] = ligne.split('\t');
       const m = FUSION_PR.exec(sujet ?? '');
       const [p1, p2] = (parents ?? '').split(' ');
@@ -1179,9 +1202,19 @@ export function observerDepot({ depot = RACINE, depuis } = {}) {
     return { erreurs: [`historique Git illisible dans ${depot} : un clone du dépôt est attendu`] };
   }
   // Les lignes « Décisions ratifiées » : la première d'une pull request compte, le CHANGELOG allant du plus récent au plus ancien.
+  // Jusqu'à un commit, son CHANGELOG à lui, tel qu'il était (D13.INV-4).
   const changelog = join(depot, 'CHANGELOG.md');
+  let texteChangelog = null;
+  if (jusqua === undefined) texteChangelog = existsSync(changelog) ? lire(changelog) : null;
+  else {
+    try {
+      texteChangelog = git('show', `${tete}:CHANGELOG.md`).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+    } catch {
+      texteChangelog = null;
+    }
+  }
   const lignes = new Map();
-  if (existsSync(changelog)) for (const l of lire(changelog).split('\n')) {
+  if (texteChangelog !== null) for (const l of texteChangelog.split('\n')) {
     const m = RATIFIEES.exec(l);
     if (m && !lignes.has(Number(m[1]))) lignes.set(Number(m[1]), m[2]);
   }
@@ -1213,6 +1246,7 @@ export function observerDepot({ depot = RACINE, depuis } = {}) {
     erreurs: [],
     avertissements,
     depuis: depuis ?? null,
+    jusqua: jusqua === undefined ? null : tete.slice(0, 7),
     pullRequests,
     resume: {
       pullRequests: pullRequests.length,
@@ -1230,6 +1264,231 @@ export function observerDepot({ depot = RACINE, depuis } = {}) {
   };
 }
 
+/**
+ * Les comptes du dépôt en une ligne, celle qu'un plan cite au CHANGELOG (D13.INV-4) : pull requests et délai, reprises,
+ * points hors plan et lignes lues, consignations et délai, celles qui attendent leur consignation.
+ */
+export function ligneDesComptes(x) {
+  const h = (s) => (s === null ? '—' : duree(s));
+  return [
+    `${accord(x.pullRequests, 'pull request', 'pull requests')}, délai médian ${h(x.delai.mediane)}, maximum ${h(x.delai.maximum)}`,
+    `${accord(x.reprises.pullRequests, 'reprise', 'reprises')}, ${accord(x.reprises.commits, 'commit de plus', 'commits de plus')}`,
+    `${accord(x.horsPlan.points, 'point hors plan', 'points hors plan')}${x.horsPlan.mediane === null ? '' : `, médiane ${x.horsPlan.mediane}`}, lus sur ${x.horsPlan.lisibles} des ${accord(x.horsPlan.lignes, 'ligne', 'lignes')}`,
+    `${accord(x.consignation.nombre, 'consignation', 'consignations')}, délai médian ${h(x.consignation.mediane)}, maximum ${h(x.consignation.maximum)}`,
+    `en attente : ${x.consignation.enAttente.length > 0 ? x.consignation.enAttente.map((n) => `n° ${n}`).join(', ') : 'aucune'}`,
+  ].join(' ; ');
+}
+
+const SECTION_CHANGELOG = /^### (\d{4}-\d{2}-\d{2}) : /;
+const PLAN_RATIFIE = /^- Décisions ratifiées avant la rédaction \(plan du jalon /;
+const COMPTES_DU_PLAN = /^- Comptes lus avant le plan \(commit `([^`]*)`\) : (.*)$/;
+
+/**
+ * Les comptes lus avant chaque plan (D13.INV-4). Une section du CHANGELOG qui consigne un plan ratifié, « Décisions
+ * ratifiées avant la rédaction (plan du jalon … », cite une fois, « Comptes lus avant le plan (commit `…`) : … », les
+ * comptes du dépôt au commit sur lequel le plan s'appuie, un ancêtre du commit qui écrit la ligne, ou de la branche
+ * courante tant qu'elle n'est pas commitée ; ils se recalculent à l'identique, de l'historique et du CHANGELOG de ce
+ * commit. L'obligation part de la plus ancienne section qui cite
+ * les siens, sans effet rétroactif : elle vaut pour toute section de plan plus récente, par sa date ou, le même jour,
+ * au-dessus d'elle dans son groupe. Sans historique Git, rien ne se recalcule : `verifie` est faux, sans erreur ; un
+ * clone superficiel, qui tronque l'historique, est refusé dès qu'une ligne est à recalculer.
+ */
+export function controlerComptesDesPlans({ depot = RACINE } = {}) {
+  const chemin = join(depot, 'CHANGELOG.md');
+  if (!existsSync(chemin)) return { erreurs: [], lignes: 0, verifie: true };
+  const sections = [];
+  let groupe = 0;
+  let courante = null;
+  for (const [k, l] of lire(chemin).split('\n').entries()) {
+    if (/^## /.test(l)) {
+      groupe++;
+      courante = null;
+      continue;
+    }
+    const s = SECTION_CHANGELOG.exec(l);
+    if (s) {
+      courante = { titre: l.slice(4), date: s[1], groupe, rang: sections.filter((x) => x.groupe === groupe).length, plan: false, comptes: [] };
+      sections.push(courante);
+      continue;
+    }
+    if (!courante) continue;
+    if (PLAN_RATIFIE.test(l)) courante.plan = true;
+    const c = COMPTES_DU_PLAN.exec(l);
+    if (c) courante.comptes.push({ commit: c[1], texte: c[2], numero: k + 1 });
+  }
+  const erreurs = [];
+  const citees = sections.filter((s) => s.comptes.length > 0);
+  if (citees.length === 0) return { erreurs, lignes: 0, verifie: true };
+  // La plus ancienne section qui cite ses comptes : la plus ancienne date ; le même jour, la plus basse de son groupe.
+  const ancre = citees.reduce((a, s) => (s.date < a.date || (s.date === a.date && s.groupe === a.groupe && s.rang > a.rang) ? s : a));
+  const soumise = (s) => s.date > ancre.date || (s.date === ancre.date && s.groupe === ancre.groupe && s.rang <= ancre.rang);
+  for (const s of sections) {
+    const ou = `CHANGELOG, « ${s.titre} »`;
+    if (s.comptes.length > 1) erreurs.push(`${ou} : ${s.comptes.length} lignes « Comptes lus avant le plan », une seule attendue`);
+    if (s.comptes.length > 0 && !s.plan) erreurs.push(`${ou} : des comptes lus avant un plan, sans plan ratifié dans la section`);
+    if (s.plan && s.comptes.length === 0 && soumise(s)) erreurs.push(`${ou} : un plan ratifié sans ses comptes lus avant lui ; « observatoire.mjs depot --jusqua <commit> --ligne » les écrit`);
+  }
+  const git = (...args) => execFileSync('git', args, { cwd: depot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  try {
+    if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+      erreurs.push('clone superficiel : l\'historique est tronqué, les comptes lus avant les plans ne se recalculent pas ; extraire l\'historique entier');
+      return { erreurs, lignes: citees.length, verifie: false };
+    }
+  } catch {
+    return { erreurs, lignes: citees.length, verifie: false };
+  }
+  for (const s of citees) for (const { commit, texte, numero } of s.comptes) {
+    const ou = `CHANGELOG, « ${s.titre} »`;
+    if (!COMMIT.test(commit)) {
+      erreurs.push(`${ou} : commit « ${commit} », son empreinte, de 7 à 40 chiffres hexadécimaux`);
+      continue;
+    }
+    // Le commit qui écrit la ligne, lu par git blame ; une ligne pas encore commitée se rapporte à la branche courante.
+    let auteur = null;
+    try {
+      const b = git('blame', '--porcelain', '-L', `${numero},${numero}`, '--', 'CHANGELOG.md').split(' ')[0];
+      if (/^[0-9a-f]{40}$/.test(b) && !/^0+$/.test(b)) auteur = b;
+    } catch {
+      auteur = null;
+    }
+    try {
+      execFileSync('git', ['merge-base', '--is-ancestor', commit, auteur ?? 'HEAD'], { cwd: depot, stdio: 'ignore' });
+    } catch {
+      const de = auteur === null ? 'de la branche courante' : `du commit qui écrit la ligne, ${auteur.slice(0, 7)}`;
+      erreurs.push(`${ou} : le commit ${commit} n'est pas un ancêtre ${de} : les comptes se lisent avant le plan, sur son historique`);
+      continue;
+    }
+    const r = observerDepot({ depot, jusqua: commit });
+    if (r.erreurs.length > 0) {
+      erreurs.push(...r.erreurs.map((e) => `${ou} : ${e}`));
+      continue;
+    }
+    const attendue = ligneDesComptes(r.resume);
+    if (texte !== attendue) erreurs.push(`${ou} : les comptes cités diffèrent de ceux de l'historique au commit ${commit} ; recalculés : ${attendue}`);
+  }
+  return { erreurs, lignes: citees.length, verifie: true };
+}
+
+const CONTRAT = 'EVOLUTION.md';
+const TITRE_CONTRAT = /^# Principe d'évolution des structures, version (\d+\.\d+\.\d+)$/m;
+const REGLE_CONTRAT = /^(?:\d+\. |- )?\*\*EV(\d+)\*\*( \(sûreté\))? : (.+)$/;
+const JOURNAL_CONTRAT = /^## \d+\. Journal du contrat$/;
+const ENTREE_CONTRAT = /^\*\*(\d+\.\d+\.\d+)\*\* \((\d{4}-\d{2}-\d{2})\) : (.*)$/;
+const DECOMPTE_REGLES = /Règles : (\d+), dont (\d+) de sûreté, empreinte `([0-9a-f]{64})`/;
+const ARCHIVE_CONTRAT = /^EVOLUTION-v(\d+\.\d+\.\d+)\.md$/;
+
+/** L'empreinte des règles du contrat : chacune, par numéro, son identifiant, sa marque de sûreté et son texte. */
+export const empreinteDesRegles = (regles) => sha256(JSON.stringify([...regles].sort((a, b) => a.id - b.id).map((r) => [r.id, r.surete, r.texte])));
+
+/**
+ * Le contrat d'évolution lu dans son texte : sa version, dans son titre ; ses règles, `EVn`, marquées en tête de leur
+ * ligne, de sûreté pour certaines, hors des blocs de code ; les entrées de son journal, section « Journal du contrat ».
+ */
+export function lireContrat(texte) {
+  const version = TITRE_CONTRAT.exec(texte)?.[1] ?? null;
+  const regles = [];
+  const doublons = [];
+  const entrees = new Map();
+  let journal = false;
+  let code = false;
+  for (const l of texte.replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n')) {
+    if (/^```/.test(l)) code = !code;
+    if (code) continue;
+    if (/^## /.test(l)) journal = JOURNAL_CONTRAT.test(l);
+    if (journal) {
+      const e = ENTREE_CONTRAT.exec(l);
+      if (e && !entrees.has(e[1])) entrees.set(e[1], e[3]);
+      continue;
+    }
+    const r = REGLE_CONTRAT.exec(l);
+    if (!r) continue;
+    const id = Number(r[1]);
+    if (regles.some((x) => x.id === id)) doublons.push(id);
+    else regles.push({ id, surete: Boolean(r[2]), texte: r[3].trim() });
+  }
+  regles.sort((a, b) => a.id - b.id);
+  return { version, regles, doublons, entrees, empreinte: empreinteDesRegles(regles) };
+}
+
+/**
+ * Le contrat d'évolution, forme propre du dépôt (D13.INV-5 ; EVOLUTION.md, section 10.7). L'entrée du journal de sa
+ * version dit le nombre de ses règles, dont celles de sûreté, et leur empreinte : une règle ne change donc qu'avec
+ * une version nouvelle, dont l'archive de chaque version précédente, `archives/EVOLUTION-vX.Y.Z.md`, garde le texte,
+ * jamais édité. Contre la dernière archive : une règle ajoutée, ou qui devient de sûreté, renforce le contrat ; une
+ * règle retirée ou reformulée le relâche, et l'entrée cite ses preuves, « Preuves : », et son examen indépendant,
+ * `observatoire/examens/evolution-<version>.md`, d'objet `evolution`, à qui elle répond s'il est défavorable ; tout
+ * changement dit sa migration ; une règle de sûreté ne s'affaiblit jamais, et un identifiant n'est jamais repris.
+ * `examens` : ceux du dépôt, tels que `lireExamens` les rend.
+ */
+export function controlerContrat({ depot = RACINE, examens = lireExamens(depot).examens } = {}) {
+  const erreurs = [];
+  const chemin = join(depot, CONTRAT);
+  if (!existsSync(chemin)) return { erreurs: [`${CONTRAT} absent`], bilan: null };
+  const c = lireContrat(lire(chemin));
+  const erreur = (m) => erreurs.push(`${CONTRAT} : ${m}`);
+  if (c.version === null) erreur('titre « # Principe d\'évolution des structures, version X.Y.Z » attendu');
+  for (const id of c.doublons) erreur(`règle EV${id} marquée deux fois`);
+  if (c.regles.length === 0) erreur('aucune règle EVn');
+  const decompte = (entree) => DECOMPTE_REGLES.exec(entree ?? '');
+  const entree = c.version === null ? undefined : c.entrees.get(c.version);
+  if (c.version !== null && entree === undefined) erreur(`le journal du contrat n'a pas d'entrée pour ${c.version}`);
+  const d = decompte(entree);
+  const surete = c.regles.filter((r) => r.surete).length;
+  if (entree !== undefined) {
+    if (!d) erreur(`l'entrée ${c.version} du journal ne dit pas ses règles, « Règles : N, dont K de sûreté, empreinte \`…\` »`);
+    else if (Number(d[1]) !== c.regles.length || Number(d[2]) !== surete || d[3] !== c.empreinte) erreur(`règles changées sans version nouvelle : l'entrée ${c.version} dit ${d[1]} règles, dont ${d[2]} de sûreté, empreinte ${d[3].slice(0, 12)}…, le texte en a ${c.regles.length}, dont ${surete} de sûreté, empreinte ${c.empreinte.slice(0, 12)}… ; une règle ne change qu'avec une version nouvelle et son entrée`);
+  }
+  // Les archives : chacune intacte, ses règles telles que son entrée les dit ; une par version antérieure du journal.
+  const dossier = join(depot, 'archives');
+  const archives = existsSync(dossier) ? readdirSync(dossier).map((n) => ARCHIVE_CONTRAT.exec(n)).filter(Boolean).map((m) => ({ nom: m[0], version: m[1] })).sort((a, b) => comparerVersions(a.version, b.version)) : [];
+  const lues = [];
+  for (const a of archives) {
+    const x = lireContrat(lire(join(dossier, a.nom)));
+    const dx = decompte(x.entrees.get(a.version));
+    if (x.version !== a.version) erreur(`archives/${a.nom} : sa version, ${x.version ?? 'absente'}, n'est pas celle de son nom`);
+    else if (!dx || Number(dx[1]) !== x.regles.length || dx[3] !== x.empreinte) erreur(`archives/${a.nom} : ses règles ne sont plus celles de son entrée ; une archive n'est jamais éditée`);
+    if (c.version !== null && comparerVersions(a.version, c.version) >= 0) erreur(`archives/${a.nom} : une archive précède la version courante, ${c.version}`);
+    lues.push({ ...a, contrat: x });
+  }
+  if (c.version !== null) for (const v of c.entrees.keys()) if (v !== c.version && !archives.some((a) => a.version === v)) erreur(`version ${v} du journal sans son archive, archives/EVOLUTION-v${v}.md`);
+  const bilan = { version: c.version, regles: c.regles.length, surete, precedente: null, ajoutees: [], relachees: [] };
+  const precedente = lues.filter((a) => c.version === null || comparerVersions(a.version, c.version) < 0).at(-1);
+  if (!precedente || entree === undefined) return { erreurs, bilan };
+  bilan.precedente = precedente.version;
+  const avant = new Map(precedente.contrat.regles.map((r) => [r.id, r]));
+  const apres = new Map(c.regles.map((r) => [r.id, r]));
+  const prises = new Set(lues.flatMap((a) => a.contrat.regles.map((r) => r.id)));
+  let renforce = false;
+  for (const [id, r] of avant) {
+    const n = apres.get(id);
+    if (n && n.texte === r.texte && n.surete === r.surete) continue;
+    if (n && n.texte === r.texte && !r.surete && n.surete) {
+      renforce = true;
+      continue;
+    }
+    if (r.surete) erreur(`règle de sûreté EV${id} ${n ? 'affaiblie' : 'retirée'} depuis ${precedente.version} : une règle de sûreté ne s'affaiblit jamais (section 10.7)`);
+    else bilan.relachees.push(`EV${id} ${n ? 'reformulée' : 'retirée'}`);
+  }
+  for (const id of apres.keys()) if (!avant.has(id)) {
+    if (prises.has(id)) erreur(`EV${id} : identifiant déjà pris par une version antérieure ; une règle nouvelle prend un numéro neuf`);
+    else bilan.ajoutees.push(`EV${id}`);
+  }
+  const exiger = (motif, quoi, raison) => {
+    if (!entree.includes(motif)) erreur(`${raison} : l'entrée ${c.version} du journal ne dit pas ${quoi} (« ${motif} »)`);
+  };
+  if (bilan.ajoutees.length > 0 || bilan.relachees.length > 0 || renforce) exiger('Migration :', 'sa migration', `contrat changé depuis ${precedente.version}`);
+  if (bilan.relachees.length > 0) {
+    const raison = `contrat relâché depuis ${precedente.version} (${bilan.relachees.join(', ')})`;
+    const fichier = `${EXAMENS}/evolution-${c.version}.md`;
+    const examen = examens.find((e) => e.nom === `evolution-${c.version}.md` && e.entete.objet === 'evolution');
+    if (!examen) erreur(`${raison} : examen absent, ${fichier} attendu, d'objet evolution (section 10.7)`);
+    if (!entree.includes(fichier)) erreur(`${raison} : l'entrée ${c.version} du journal ne cite pas son examen, ${fichier}`);
+    exiger('Preuves :', 'ses preuves', raison);
+    if (examen?.entete.avis === 'defavorable') exiger("Réponse à l'examen", "sa réponse à l'avis défavorable", raison);
+  }
+  return { erreurs, bilan };
+}
+
 const USAGE = [
   'Usage, depuis le clone :',
   '  node specs/observatoire/outils/observatoire.mjs inscrire --projet <dossier>',
@@ -1238,11 +1497,11 @@ const USAGE = [
   '  node specs/observatoire/outils/observatoire.mjs confronter [--json]',
   '  node specs/observatoire/outils/observatoire.mjs proposer [--date AAAA-MM-JJ]',
   '  node specs/observatoire/outils/observatoire.mjs suivre [--json]',
-  '  node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--json]',
+  '  node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne]',
   '  node specs/observatoire/outils/observatoire.mjs verifier',
 ].join('\n');
 
-const OPTIONS = { inscrire: ['--projet'], relever: [], etat: ['--json'], confronter: ['--json'], proposer: ['--date'], suivre: ['--json'], depot: ['--depuis', '--json'], verifier: [] };
+const OPTIONS = { inscrire: ['--projet'], relever: [], etat: ['--json'], confronter: ['--json'], proposer: ['--date'], suivre: ['--json'], depot: ['--depuis', '--json', '--jusqua', '--ligne'], verifier: [] };
 /** Une durée en secondes, lisible : secondes, minutes, ou heures à une décimale. */
 const duree = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1).replace('.', ',')} h`);
 const EFFETS = { observe: 'effet observé', 'non-observe': 'effet non observé', indecidable: 'indécidable, moins de vingt enveloppes d\'un côté' };
@@ -1266,7 +1525,7 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
       erreur(USAGE);
       return 2;
     }
-    if (o === '--json') options.json = true;
+    if (o === '--json' || o === '--ligne') options[o.slice(2)] = true;
     else if (reste[k + 1] === undefined) {
       erreur(USAGE);
       return 2;
@@ -1350,13 +1609,23 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
     return rendre(r);
   }
   if (commande === 'depot') {
-    const r = observerDepot({ depot: lieux.depot, depuis: options.depuis });
+    // --ligne : la ligne qu'un plan cite au CHANGELOG, sur tout l'historique jusqu'au commit lu (D13.INV-4).
+    if (options.ligne && (options.json || options.depuis !== undefined)) {
+      erreur(USAGE);
+      return 2;
+    }
+    const r = observerDepot({ depot: lieux.depot, depuis: options.depuis, jusqua: options.jusqua });
     if (r.erreurs.length > 0) return rendre(r);
-    if (options.json) sortie(JSON.stringify(r, null, 2));
+    if (options.ligne) {
+      // Un historique tronqué donnerait des comptes faux : la ligne qu'un plan cite ne s'écrit que sur l'historique entier.
+      if (r.avertissements.length > 0) return rendre({ erreurs: r.avertissements.map((a) => `${a} ; la ligne qu'un plan cite demande l'historique entier`) });
+      const commit = r.jusqua ?? execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: lieux.depot, encoding: 'utf8' }).trim();
+      sortie(`- Comptes lus avant le plan (commit \`${commit}\`) : ${ligneDesComptes(r.resume)}`);
+    } else if (options.json) sortie(JSON.stringify(r, null, 2));
     else {
       const x = r.resume;
       const h = (s) => (s === null ? '—' : duree(s));
-      sortie(`dépôt : ${accord(x.pullRequests, 'pull request fusionnée', 'pull requests fusionnées')}${r.depuis ? ` depuis le ${r.depuis}` : ''}, hors consignations`);
+      sortie(`dépôt : ${accord(x.pullRequests, 'pull request fusionnée', 'pull requests fusionnées')}${r.depuis ? ` depuis le ${r.depuis}` : ''}${r.jusqua ? ` jusqu'au commit ${r.jusqua}` : ''}, hors consignations`);
       sortie(`  délai du premier commit à la fusion : médiane ${h(x.delai.mediane)}, maximum ${h(x.delai.maximum)}`);
       sortie(`  reprises : ${accord(x.reprises.pullRequests, 'pull request reprise', 'pull requests reprises')}, ${accord(x.reprises.commits, 'commit de plus', 'commits de plus')}`);
       sortie(`  points hors plan ratifiés : ${x.horsPlan.points}${x.horsPlan.mediane === null ? '' : `, médiane ${x.horsPlan.mediane}`}, lus sur ${x.horsPlan.lisibles} des ${accord(x.horsPlan.lignes, 'ligne « Décisions ratifiées »', 'lignes « Décisions ratifiées »')}`);

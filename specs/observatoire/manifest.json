@@ -1,9 +1,9 @@
 {
   "name": "observatoire",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "specSchema": 1,
   "language": "fr",
-  "description": "Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux d'enveloppes des projets selon le socle d'observation, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte entre instances, entre systèmes par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle les examens indépendants qui précèdent leur ratification, et suit l'effet des propositions ratifiées ; compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG ; premier et troisième couplages du troisième ordre, deuxième ouvert, le dépôt observé, il propose et n'applique jamais.",
+  "description": "Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux d'enveloppes des projets selon le socle d'observation, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte entre instances, entre systèmes par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle les examens indépendants qui précèdent leur ratification, et suit l'effet des propositions ratifiées ; compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, recalcule les comptes que chaque plan y cite et contrôle le contrat d'évolution, forme propre ; premier et troisième couplages du troisième ordre, deuxième ouvert, le dépôt observé, il propose et n'applique jamais.",
   "entry": "SKILL.md",
   "shared": [
     { "path": "socle-observation/SKILL.md", "from": "specs/socle-observation/SKILL.md", "version": "1.8.0" }
@@ -38,6 +38,7 @@
     { "version": "1.6.0", "file": "archives/SKILL-v1.6.0.md" },
     { "version": "1.7.0", "file": "archives/SKILL-v1.7.0.md" },
     { "version": "1.8.0", "file": "archives/SKILL-v1.8.0.md" },
-    { "version": "1.8.1", "file": "archives/SKILL-v1.8.1.md" }
+    { "version": "1.8.1", "file": "archives/SKILL-v1.8.1.md" },
+    { "version": "1.9.0", "file": "archives/SKILL-v1.9.0.md" }
   ]
 }
