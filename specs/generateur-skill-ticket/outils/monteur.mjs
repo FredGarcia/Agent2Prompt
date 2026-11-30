@@ -41,6 +41,7 @@ export class Monteur {
       ...f.champ(n),
       ...f.champDepot(n),
       ...f.vue(n),
+      ...f.acceptable(n),
       f.methode(n),
       f.invariants(n),
       ...copies.map((c) => c.fichier),

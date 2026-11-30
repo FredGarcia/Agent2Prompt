@@ -8,7 +8,7 @@ Avant de commencer : charger `docs/demandes/ABCDE-3620/ABCDE-3620-2/demo/donnees
 2. Ajouter une ligne à la commande « CMD-1 », depuis un autre poste ou par l'API.
 3. Constater, sans recharger la page : 4 lignes, dernier enregistrement « 02/11/2026 11:00 ».
 
-Capture : `docs/demandes/ABCDE-3620/ABCDE-3620-2/captures/ABCDE-3620-S05.png`.
+Capture : prise sur la démo, après l'application du kit démo.
 
 ## 2. ABCDE-3620-S06 : une mise à jour est annoncée sans déplacer le focus
 
@@ -16,7 +16,7 @@ Capture : `docs/demandes/ABCDE-3620/ABCDE-3620-2/captures/ABCDE-3620-S05.png`.
 2. Modifier une ligne de la commande « CMD-1 ».
 3. Entendre « Lignes de la commande mises à jour » ; le focus reste sur le bouton.
 
-Capture : `docs/demandes/ABCDE-3620/ABCDE-3620-2/captures/ABCDE-3620-S06.png`.
+Capture : prise sur la démo, après l'application du kit démo.
 
 ## 3. ABCDE-3620-S07 : après une coupure, l'écran reprend par l'instantané
 
@@ -24,7 +24,7 @@ Capture : `docs/demandes/ABCDE-3620/ABCDE-3620-2/captures/ABCDE-3620-S06.png`.
 2. Ajouter une ligne à la commande « CMD-1 ».
 3. Rétablir la connexion : 4 lignes, et la date-heure de la ligne ajoutée.
 
-Pas de capture : la coupure se simule.
+Capture : prise sur la démo, après l'application du kit démo ; la coupure, le développeur la fait à la main.
 
 ## Écarts avec l'objectif
 

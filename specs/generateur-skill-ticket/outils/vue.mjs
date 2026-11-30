@@ -70,8 +70,11 @@ const liste = (ns) => ns.join(', ');
 const date = (iso) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 const echapperRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Calque d'un enregistrement : les retours vont au calque humain, les observations à celui de leur ordre. */
-export const calqueDe = (e) => (e.type === 'retour' ? 'humain' : e.type === 'observation' ? `ordre-${e.ordre}` : 'ordre-1');
+/**
+ * Calque d'un enregistrement : les retours vont au calque humain, comme les étapes d'un kit que déclare le
+ * développeur ; les observations à celui de leur ordre ; le reste, refus et remises compris, à l'ordre 1.
+ */
+export const calqueDe = (e) => (e.type === 'retour' || (e.type === 'kit' && e.etape !== 'remis') ? 'humain' : e.type === 'observation' ? `ordre-${e.ordre}` : 'ordre-1');
 
 // ---- Ancres et calques (patron Décorateur) ----
 
@@ -144,9 +147,10 @@ export class VisiteurRangement {
 // ---- Piles : ce qui atteint chaque ancre ----
 
 /**
- * Ancres qu'atteint chaque enregistrement : la sienne pour une action, une observation d'ordre 1 ou un
- * écart ; celles de ce qu'il vise pour une correction ou un choix ; son ancre, s'il en a une, et celles
- * de ce qu'il observe pour une observation d'ordre 2 ou 3 ; son nœud pour une ratification.
+ * Ancres qu'atteint chaque enregistrement : la sienne pour une action, une observation d'ordre 1, un
+ * écart ou un refus ; celles de ce qu'il vise pour une correction, un choix ou une réponse à un refus ; son
+ * ancre, s'il en a une, et celles de ce qu'il observe pour une observation d'ordre 2 ou 3 ; son nœud pour
+ * une ratification ou l'étape d'un kit.
  */
 export function ancresAtteintes(enregistrements, ctx) {
   const memo = new Map();
@@ -154,7 +158,8 @@ export function ancresAtteintes(enregistrements, ctx) {
     if (memo.has(e.n)) return memo.get(e.n);
     memo.set(e.n, []);
     let res = [];
-    if (e.type === 'action' || e.type === 'ecart' || (e.type === 'observation' && e.ordre === 1)) res = [cleAncre(e.ancre, ctx)];
+    if (e.type === 'action' || e.type === 'ecart' || e.type === 'refus' || (e.type === 'observation' && e.ordre === 1)) res = [cleAncre(e.ancre, ctx)];
+    else if (e.type === 'kit') res = [`noeud:${e.noeud}`];
     else if (e.type === 'retour') res = e.nature === 'ratification' ? [`noeud:${e.noeud}`] : de(enregistrements[e.vise - 1]);
     else if (e.type === 'observation') res = [...new Set([...(e.ancre ? [cleAncre(e.ancre, ctx)] : []), ...(e.observe ?? []).flatMap((n) => de(enregistrements[n - 1]))])];
     memo.set(e.n, res);
@@ -414,9 +419,13 @@ export function decrireEnregistrement(e) {
   if (e.type === 'retour') {
     if (e.nature === 'correction') return `correction de n° ${e.vise}, motif ${e.motif}, par ${e.par} : « ${e.contenu} »`;
     if (e.nature === 'ratification') return `ratification de « ${e.objet} » : ${e.decision}, par ${e.par} : « ${e.contenu} »`;
+    if (e.nature === 'derogation') return `dérogation au refus n° ${e.vise}, par ${e.par} : « ${e.contenu} » ; l'action passe une fois`;
+    if (e.nature === 'faux-refus') return `faux refus déclaré sur le n° ${e.vise}, par ${e.par} : « ${e.contenu} » ; l'action reste refusée`;
     return `choix sur n° ${e.vise}${e.decision ? ` : ${e.decision}` : ''}, par ${e.par} : « ${e.contenu} »`;
   }
   if (e.type === 'ecart') return `écart inscrit au registre (${e.invariant}) : ${e.constat} ; décision au développeur`;
+  if (e.type === 'refus') return `refus ${e.garde} : ${e.objet} — ${e.regles.join(', ')} ; l'action ne s'exécute pas`;
+  if (e.type === 'kit') return `kit ${e.environnement === 'demo' ? 'démo' : e.environnement} ${e.etape}${e.par ? `, par ${e.par}` : ''} : ${e.manifeste}, patch ${e.empreinte.slice(0, 12)}…`;
   const cout = decrireCout(e.cout);
   if (e.ordre === 1) return `${e.verdict === 'ecart' ? `écart : ${e.ecart}` : 'conforme'} ; ${decrirePreuve(e.preuve)}${cout}`;
   if (e.ordre === 2) return `${e.verdict === 'proposition' ? `proposition sur le motif ${e.motif} : « ${e.proposition} »` : `conforme sur le motif ${e.motif}`}, observe n° ${liste(e.observe)} ; ${decrirePreuve(e.preuve)}${cout}`;

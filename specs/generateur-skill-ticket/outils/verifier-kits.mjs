@@ -3,11 +3,13 @@
 // (generateur-skill-ticket, D4, critère P9). Le skill racine en livre une copie, outils/verifier-kits.mjs,
 // à côté de verifier-documents.mjs, dont elle lit les US et les scénarios.
 //
-// Usage : node verifier-kits.mjs <dossier de la demande> --rattachement <rattachement.json> [--projet <racine>] [--depot]
+// Usage : node verifier-kits.mjs <dossier de la demande> --rattachement <rattachement.json> [--projet <racine>] [--depot] [--recensements]
 //   <dossier>        docs/demandes/<CLÉ>, dont kits/ contient dev.json, test.json, demo.json et remise-agent2test.json ;
 //   --rattachement   le fichier du skill racine qui décrit l'arbre : nœuds, couches, critères, images de l'objectif ;
 //   --projet         la racine du projet, d'où partent les chemins des kits (par défaut : trois niveaux au-dessus du dossier) ;
-//   --depot          vérifier aussi, dans le dépôt Git du projet, la branche et chaque commit du kit dev.
+//   --depot          vérifier aussi, dans le dépôt Git du projet, la branche et chaque commit du kit dev ;
+//   --recensements   depuis 1.8.0, les recensements et la remise seulement : le contrôle qui précède la remise des
+//                    kits dev et démo au contrat, que le contrôle suivant, sans cette option, vérifie avec eux.
 //
 // Chaque kit est un manifeste fermé : un champ inconnu ou absent est un écart. Chaque fichier qu'il cite
 // existe et a l'empreinte sha256 annoncée ; chaque élément exigé est là ; la remise suit le format fermé
@@ -16,16 +18,37 @@
 // se commitent pas avant la campagne, pour que le commit remis reste la tête de la branche (Agent2Test,
 // module echange, § 4). Rien n'est modifié. Code de sortie 1 au moindre écart. Node 20 ou plus récent,
 // modules natifs, git pour --depot.
+//
+// Depuis 1.8.0 (D10), pour un arbre produit en 1.8.0 ou après, que dit le manifeste du skill racine : le
+// recensement démo cite chaque scénario de son parcours avec son image de l'objectif, capture à null, la capture
+// se prenant sur la démo ; les kits dev et démo au contrat socle-acceptable.kit/1, que produit
+// acceptable.mjs kit, ont leur manifeste fermé et l'empreinte de leur patch ; --recensements ne contrôle que les
+// recensements et la remise, avant la remise de ces kits. Le contrôle du format skill-ticket.demo/1 de la
+// comparaison de la démo, que produit scenario-playwright (D12), est ici ; champ.mjs relever-demo l'applique.
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criteresDeUs, scenariosDeFeature } from './verifier-documents.mjs';
 
+// Le noyau commun de l'acceptable (orchestrateur-c7e 3.11.1) : sa copie voisine dans le skill racine, sa
+// source dans le dépôt.
+const ICI = dirname(fileURLToPath(import.meta.url));
+const NOYAU = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
+
 export const FORMAT_KIT = 'skill-ticket.kit/1';
 export const FORMAT_REMISE = 'agent2test.remise/1';
+export const FORMAT_COMPARAISON = 'skill-ticket.demo/1';
+/** La comparaison de la démo, relative au dossier de la clé. */
+export const COMPARAISON = 'kits/demo/comparaison.json';
+/** Le nettoyage des données de démonstration, relatif au dossier de la clé. */
+export const NETTOYAGE = 'kits/demo/nettoyage.sql';
+/** Version du générateur depuis laquelle un arbre applique le noyau commun (D10). */
+export const ACCEPTABLE_DEPUIS = '1.8.0';
+export const SYSTEME = 'generateur-skill-ticket';
+const JEUX = ['conforme', 'non-conforme', 'bloque'];
 const CHAMPS = {
   dev: ['format', 'kit', 'cle', 'branche', 'commits', 'remises', 'remise_agent2test', 'fichiers'],
   test: ['format', 'kit', 'cle', 'plan', 'demande', 'tests', 'matrice', 'campagne', 'fichiers'],
@@ -40,6 +63,24 @@ const lireTexte = (chemin) => readFileSync(chemin, 'utf8').replace(/^﻿/, '').r
 const empreinte = (chemin) => createHash('sha256').update(readFileSync(chemin)).digest('hex');
 const cheminSur = (rel) => typeof rel === 'string' && rel.length > 0 && !/[\\\0:]/.test(rel) && !rel.startsWith('/') && rel.split('/').every((s) => s !== '' && s !== '.' && s !== '..');
 const estObjet = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const texte = (v) => typeof v === 'string' && v.trim() !== '';
+
+/** Une version x.y.z vaut-elle au moins `depuis` ? */
+export function auMoins(version, depuis) {
+  const x = String(version ?? '').split('.').map(Number);
+  const y = depuis.split('.').map(Number);
+  for (let k = 0; k < 3; k++) if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) > (y[k] || 0);
+  return true;
+}
+
+/** Version du générateur qui a produit l'arbre : celle du manifeste du skill racine, à côté du rattachement. */
+export function versionDeLArbre(cheminRattachement) {
+  try {
+    return JSON.parse(lireTexte(join(dirname(dirname(resolve(cheminRattachement))), 'manifest.json'))).ticket?.genere_par?.version ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /** Champs inconnus ou absents d'un objet fermé. */
 function ferme(objet, champs, nom, ecarts) {
@@ -160,10 +201,112 @@ export const scenariosDemontrables = (scenarios, criteres) =>
     .filter((s) => s.etiquettes.some((x) => criteres.get(x.slice(1))?.statut === 'validé'))
     .map((s) => s.id);
 
+/**
+ * Écarts d'une comparaison de la démo au schéma fermé skill-ticket.demo/1 : chaque scénario du parcours, son jeu,
+ * sa capture et son empreinte, son image de l'objectif ; une capture qui a son image reçoit la description des
+ * écarts par l'IA, puis le jugement du développeur. `demo`, le recensement démo, donne le parcours et les images.
+ */
+export function ecartsDeLaComparaison(c, { cle, projet, demo = null }) {
+  const ecarts = [];
+  const nom = 'comparaison de la démo';
+  if (!ferme(c, ['format', 'cle', 'kit', 'campagne', 'scenarios'], nom, ecarts)) return ecarts;
+  if (c.format !== FORMAT_COMPARAISON) ecarts.push(`${nom} : format ${c.format}, attendu ${FORMAT_COMPARAISON}`);
+  if (c.cle !== cle) ecarts.push(`${nom} : clé ${c.cle}, attendu ${cle}`);
+  const kits = `docs/demandes/${cle}/kits/`;
+  if (ferme(c.kit, ['manifeste', 'empreinte'], `${nom}, kit`, ecarts)) {
+    if (!cheminSur(c.kit.manifeste) || !c.kit.manifeste.startsWith(kits) || !/\/demo-\d{3}\.json$/.test(c.kit.manifeste)) ecarts.push(`${nom} : kit, le manifeste du kit démo appliqué, ${kits}demo-<nnn>.json`);
+    if (!SHA256.test(c.kit.empreinte ?? '')) ecarts.push(`${nom} : kit, l'empreinte de son patch`);
+  }
+  const present = (rel) => cheminSur(rel) && existsSync(join(projet, ...rel.split('/')));
+  if (!present(c.campagne)) ecarts.push(`${nom} : campagne, le rapport de la campagne jouée, absent ou hors du projet (${c.campagne})`);
+  const scenarios = Array.isArray(c.scenarios) ? c.scenarios : [];
+  if (scenarios.length === 0) ecarts.push(`${nom} : aucun scénario`);
+  const vus = new Set();
+  for (const s of scenarios) {
+    if (!ferme(s, ['scenario', 'jeu', 'capture', 'image', 'description', 'jugement'], `${nom}, scénario`, ecarts)) continue;
+    const id = s.scenario;
+    if (!new RegExp(`^${cle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-S\\d{2,}$`).test(id ?? '')) ecarts.push(`${nom} : scénario ${id}, attendu ${cle}-S<nn>`);
+    if (vus.has(id)) ecarts.push(`${nom} : ${id} cité deux fois`);
+    vus.add(id);
+    if (!JEUX.includes(s.jeu)) ecarts.push(`${nom} : ${id}, jeu ${s.jeu} (${JEUX.join(', ')})`);
+    if (s.capture !== null && ferme(s.capture, ['chemin', 'sha256'], `${nom}, ${id}, capture`, ecarts)) {
+      if (!present(s.capture.chemin)) ecarts.push(`${nom} : ${id}, capture absente, ${s.capture.chemin}`);
+      else if (empreinte(join(projet, ...s.capture.chemin.split('/'))) !== s.capture.sha256) ecarts.push(`${nom} : ${id}, capture, empreinte différente de celle de la comparaison`);
+    }
+    if (s.jeu === 'conforme' && s.capture === null) ecarts.push(`${nom} : ${id}, joué conforme, sans capture`);
+    if (s.image !== null && !present(s.image)) ecarts.push(`${nom} : ${id}, image de l'objectif absente, ${s.image}`);
+    const compare = s.image !== null && s.capture !== null;
+    if (s.description !== null) {
+      if (!ferme(s.description, ['texte', 'origine'], `${nom}, ${id}, description`, ecarts)) continue;
+      if (!texte(s.description.texte) || s.description.origine !== 'ia') ecarts.push(`${nom} : ${id}, description { texte, origine: ia }`);
+      if (!compare) ecarts.push(`${nom} : ${id}, une description sans capture ni image à comparer`);
+    }
+    if (s.jugement !== null) {
+      if (!ferme(s.jugement, s.jugement?.verdict === 'ecart' ? ['verdict', 'motif', 'par'] : ['verdict', 'par'], `${nom}, ${id}, jugement`, ecarts)) continue;
+      if (!['conforme', 'ecart'].includes(s.jugement.verdict)) ecarts.push(`${nom} : ${id}, jugement conforme ou ecart`);
+      if (s.jugement.verdict === 'ecart' && !texte(s.jugement.motif)) ecarts.push(`${nom} : ${id}, un écart jugé porte son motif`);
+      if (!texte(s.jugement.par)) ecarts.push(`${nom} : ${id}, le jugement porte le nom du développeur`);
+      if (!compare) ecarts.push(`${nom} : ${id}, un jugement sans capture ni image à comparer`);
+      else if (s.description === null) ecarts.push(`${nom} : ${id}, jugé avant la description des écarts par l'IA`);
+    } else if (compare && s.jeu === 'conforme') ecarts.push(`${nom} : ${id}, capture et image sans jugement du développeur`);
+  }
+  if (demo) {
+    const parcours = Array.isArray(demo.scenarios) ? demo.scenarios : [];
+    if ([...vus].sort().join(',') !== [...parcours].sort().join(',')) ecarts.push(`${nom} : scénarios ${[...vus].join(', ') || 'aucun'}, attendu ceux du parcours, ${parcours.join(', ') || 'aucun'}`);
+    for (const x of Array.isArray(demo.captures) ? demo.captures : []) {
+      const s = scenarios.find((y) => y?.scenario === x?.scenario);
+      if (s && (s.image ?? null) !== (x.image_objectif ?? null)) ecarts.push(`${nom} : ${x.scenario}, image ${s.image}, attendu celle du recensement démo, ${x.image_objectif}`);
+    }
+  }
+  return ecarts;
+}
+
+/** Verdict d'un scénario de la démo, tel que la racine le relève au champ : conforme, ou l'écart et sa cause. */
+export function verdictDuScenario(s) {
+  if (s.jeu !== 'conforme') return { verdict: 'ecart', ecart: `démo : scénario joué ${s.jeu === 'bloque' ? 'bloqué' : 'non conforme'}` };
+  if (s.jugement?.verdict === 'ecart') return { verdict: 'ecart', ecart: `démo : ${s.jugement.motif}, jugé par ${s.jugement.par}` };
+  return { verdict: 'conforme' };
+}
+
+/** Écarts des kits dev et démo au contrat socle-acceptable.kit/1 : le dernier de chacun, son manifeste, son patch. */
+export function ecartsDesKitsAuContrat(dossier) {
+  const ecarts = [];
+  let socle = null;
+  try {
+    socle = NOYAU.lireSocle();
+  } catch (e) {
+    ecarts.push(`socle de l'acceptable illisible : ${e.message}`);
+  }
+  const kits = join(dossier, 'kits');
+  for (const env of ['dev', 'demo']) {
+    const noms = existsSync(kits) ? readdirSync(kits).filter((f) => new RegExp(`^${env}-\\d{3}\\.json$`).test(f)).sort() : [];
+    if (noms.length === 0) {
+      ecarts.push(`kit ${env} au contrat absent : kits/${env}-<nnn>.json, que produit acceptable.mjs kit --${env}`);
+      continue;
+    }
+    const nomKit = noms.at(-1);
+    let m;
+    try {
+      m = JSON.parse(lireTexte(join(kits, nomKit)));
+    } catch (e) {
+      ecarts.push(`kit ${env} ${nomKit} illisible : ${e.message}`);
+      continue;
+    }
+    const e = NOYAU.ecartsDuManifeste(m, { systeme: SYSTEME, environnements: [env] });
+    for (const x of e) ecarts.push(`kit ${env} ${nomKit} : ${x}`);
+    if (e.length > 0) continue;
+    const patch = join(kits, m.patch.chemin);
+    if (!existsSync(patch) || NOYAU.sha256(readFileSync(patch)) !== m.patch.empreinte) ecarts.push(`kit ${env} ${nomKit} : patch absent, ou modifié depuis sa remise`);
+    if (socle && (m.noyau.version !== socle.version || m.noyau.empreinte !== socle.empreinte)) ecarts.push(`kit ${env} ${nomKit} : noyau ${m.noyau.version}, autre que le socle inclus, ${socle.version}`);
+  }
+  return ecarts;
+}
+
 /** Contrôle des trois kits d'une demande. Renvoie { ecarts, bilan }. */
-export function controlerKits(dossier, rattachement, { projet = resolve(dossier, '..', '..', '..'), depot = false } = {}) {
+export function controlerKits(dossier, rattachement, { projet = resolve(dossier, '..', '..', '..'), depot = false, version = null, contrat = true } = {}) {
   const cle = rattachement.cle;
   const ecarts = [];
+  const acceptable = version !== null && auMoins(version, ACCEPTABLE_DEPUIS);
   const lireKit = (nom) => {
     const chemin = join(dossier, 'kits', `${nom}.json`);
     if (!existsSync(chemin)) {
@@ -300,19 +443,26 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     for (const c of captures) {
       if (!ferme(c, ['scenario', 'capture', 'image_objectif'], 'kit démo, capture', ecarts)) continue;
       if (!idsScenarios.has(c.scenario)) ecarts.push(`kit démo : capture pour ${c.scenario}, absent du fichier Gherkin`);
-      exiger(declares, c.capture, 'kit démo', ecarts);
+      // Depuis 1.8.0, la capture se prend sur la démo, après l'application du kit démo (scenario-playwright, D12).
+      if (acceptable && c.capture !== null) ecarts.push(`kit démo : capture de ${c.scenario} à null : depuis ${ACCEPTABLE_DEPUIS}, elle se prend sur la démo`);
+      else if (!acceptable) exiger(declares, c.capture, 'kit démo', ecarts);
       if (c.image_objectif !== null) exiger(declares, c.image_objectif, 'kit démo', ecarts);
     }
+    if (acceptable) for (const s of listes) if (!captures.some((c) => c?.scenario === s)) ecarts.push(`kit démo : ${s} sans son entrée de capture, son image de l'objectif ou null`);
     for (const n of rattachement.noeuds) {
       for (const image of n.images ?? []) {
-        if (!captures.some((c) => c.image_objectif === image)) ecarts.push(`kit démo : aucune capture comparée à l'image de l'objectif ${image} (${n.reference})`);
+        if (!captures.some((c) => c.image_objectif === image)) ecarts.push(acceptable ? `kit démo : l'image de l'objectif ${image} (${n.reference}) n'est à aucun scénario du parcours` : `kit démo : aucune capture comparée à l'image de l'objectif ${image} (${n.reference})`);
       }
     }
   }
 
+  // Depuis 1.8.0 : les kits dev et démo au contrat du socle de l'acceptable.
+  if (acceptable && contrat) ecarts.push(...ecartsDesKitsAuContrat(dossier));
+
+  const auContrat = !acceptable ? '' : contrat ? ' ; kits dev et démo au contrat socle-acceptable.kit/1' : ' ; kits dev et démo au contrat à remettre, puis à contrôler';
   return {
     ecarts,
-    bilan: `${cle} : kits dev, test et démo complets et vérifiés${depot ? ', commits et branche vérifiés dans le dépôt' : ''} ; remise ${FORMAT_REMISE} conforme`,
+    bilan: `${cle} : kits dev, test et démo complets et vérifiés${depot ? ', commits et branche vérifiés dans le dépôt' : ''} ; remise ${FORMAT_REMISE} conforme${auContrat}`,
   };
 }
 
@@ -325,7 +475,7 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
   const dossier = argv[0];
   const cheminRattachement = option('--rattachement');
   if (!dossier || dossier.startsWith('--') || !cheminRattachement) {
-    erreur('Usage : node verifier-kits.mjs <dossier de la demande> --rattachement <rattachement.json> [--projet <racine>] [--depot]');
+    erreur('Usage : node verifier-kits.mjs <dossier de la demande> --rattachement <rattachement.json> [--projet <racine>] [--depot] [--recensements]');
     return 2;
   }
   let rattachement;
@@ -336,7 +486,7 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
     return 2;
   }
   const projet = option('--projet') ? resolve(option('--projet')) : undefined;
-  const { ecarts, bilan } = controlerKits(dossier, rattachement, { ...(projet ? { projet } : {}), depot: argv.includes('--depot') });
+  const { ecarts, bilan } = controlerKits(dossier, rattachement, { ...(projet ? { projet } : {}), depot: argv.includes('--depot'), version: versionDeLArbre(cheminRattachement), contrat: !argv.includes('--recensements') });
   if (ecarts.length > 0) {
     for (const e of ecarts) erreur(`ÉCART  ${e}`);
     erreur(`${ecarts.length} écart${ecarts.length > 1 ? 's' : ''}`);

@@ -107,6 +107,8 @@ test('bout en bout : les contrôles des consignes passent sur la résolution, av
     ['node .gemini/skills/ticket-abcde-3620/outils/verifier-kits.mjs docs/demandes/ABCDE-3620 --rattachement .gemini/skills/ticket-abcde-3620/outils/rattachement.json --depot', /commits et branche vérifiés dans le dépôt/],
     ['node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620', /chaîne et tête intactes/],
     ['node .gemini/skills/ticket-abcde-3620/outils/vue.mjs verifier docs/demandes/ABCDE-3620', /vue de ABCDE-3620 à jour/],
+    // Depuis 1.8.0 : la garde de l'arbre, avec le noyau commun et le socle de l'acceptable que porte le skill racine.
+    ['node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs verifier docs/demandes/ABCDE-3620', /^acceptable de l'arbre ABCDE-3620 conforme : socle-acceptable 1\.2\.0, noyau e815cadf2308…, 0 entrée du projet, 14 lieux de l'arbre\n$/],
   ];
   for (const [commande, attendu] of controles) {
     const r = commandeDesConsignes(projet, texte, commande);
@@ -152,8 +154,8 @@ test('1.7.0 : chaque feuille et chaque agent de couche lisent leurs scénarios p
 test('bout en bout : liste montre chaque nœud clos, le champ et la vue à jour', () => {
   const l = lister(ESPACE.projet);
   assert.deepStrictEqual(l.etats, Object.fromEntries(['ABCDE-3620', 'ABCDE-3620-1', 'ABCDE-3620-1.1', 'ABCDE-3620-1.2', 'ABCDE-3620-2'].map((n) => [n, 'clos'])));
-  assert.equal(l.champ, 'Champ : 12 enregistrements ; critères : 18 prouvés, 0 en écart, 0 menacé ; 0 désaccord ; 0 observation attendue');
-  assert.equal(l.vue, 'Vue : docs/demandes/ABCDE-3620/vue.html, à jour, tirée du champ au n° 12');
+  assert.equal(l.champ, 'Champ : 23 enregistrements ; critères : 18 prouvés, 0 en écart, 0 menacé ; 0 désaccord ; 0 observation attendue');
+  assert.equal(l.vue, 'Vue : docs/demandes/ABCDE-3620/vue.html, à jour, tirée du champ au n° 23');
 });
 
 test('bout en bout : le retrait archive les transmissions, qui se vérifient et se mesurent comme les versionnées', () => {

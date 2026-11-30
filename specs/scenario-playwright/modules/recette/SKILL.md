@@ -1,7 +1,7 @@
 ---
 name: recette
-description: Recette du skill (npm test, scénarios R1 à R43 contre une application de démonstration servie sur 127.0.0.1 sans réseau ni compte, deux origines, WebSocket d'écho, connexion simulée, export CSV, API de lecture, API d'écriture à session et jeton anti-CSRF, réponse lente et réponse volumineuse, secrets qu'aucun rapport ne doit contenir, projet de démonstration front et back pour l'index du code, Jira factice à connexion simulée avec des demandes de Jira Cloud et de Jira Data Center et leurs pages MHTML, Xray et Zephyr Scale factices, Cloud et Data Center, qui notent chaque requête, archives d'export, pages de tests de Xray enregistrées comme le fait Chrome ; projets de tests temporaires où @playwright/test 1.65.1 joue les tests exportés, comparés au skill étape par étape ; campagnes, verdicts, copies d'écran, rapports de conformité et résultats de campagne pour Xray ; profils et résultats temporaires ; navigateur de SCENARIO_PLAYWRIGHT_CANAL ; écran virtuel sous Linux ; bilan attendu ; défauts réintroduits qui font chacun échouer la recette ; recette en intégration continue sous Linux et Windows), sources de tests/application-demo.mjs, tests/projet-demo.mjs et tests/run-tests.mjs.
-dimensions: [D1, D2, D3, D4, D5, D6, D7, D8, D9, D16, D17, D18, D19, D20, D21, D22]
+description: Recette du skill (npm test, scénarios R1 à R44 contre une application de démonstration servie sur 127.0.0.1 sans réseau ni compte, deux origines, WebSocket d'écho, connexion simulée, export CSV, API de lecture, API d'écriture à session et jeton anti-CSRF, réponse lente et réponse volumineuse, secrets qu'aucun rapport ne doit contenir, projet de démonstration front et back pour l'index du code, Jira factice à connexion simulée avec des demandes de Jira Cloud et de Jira Data Center et leurs pages MHTML, Xray et Zephyr Scale factices, Cloud et Data Center, qui notent chaque requête, archives d'export, pages de tests de Xray enregistrées comme le fait Chrome ; projets de tests temporaires où @playwright/test 1.65.1 joue les tests exportés, comparés au skill étape par étape ; campagnes, verdicts, copies d'écran, rapports de conformité et résultats de campagne pour Xray ; arbre de skills de ticket d'épreuve, son kit démo déclaré au champ et sa démo comparée aux images de l'objectif ; profils et résultats temporaires ; navigateur de SCENARIO_PLAYWRIGHT_CANAL ; écran virtuel sous Linux ; bilan attendu ; défauts réintroduits qui font chacun échouer la recette ; recette en intégration continue sous Linux et Windows), sources de tests/application-demo.mjs, tests/projet-demo.mjs et tests/run-tests.mjs.
+dimensions: [D1, D2, D3, D4, D5, D6, D7, D8, D9, D12, D16, D17, D18, D19, D20, D21, D22]
 status: active
 ---
 
@@ -19,7 +19,7 @@ npm test
 - Le navigateur est celui de `SCENARIO_PLAYWRIGHT_CANAL` : Chrome par défaut ; `chromium` après `npx playwright-core install chromium`.
 - La recette travaille sur des profils et des dossiers temporaires : les profils et les résultats du dossier du skill ne sont pas touchés. Elle efface son dossier temporaire si tout passe ; sinon, ou avec `GARDER_TMP=1`, elle le garde et en donne le chemin.
 - Durée : environ cinq minutes. Garde-fou : une recette bloquée s'arrête d'elle-même au bout de quinze minutes, en disant dans quel scénario, son dossier temporaire gardé ; ce dossier est dit dès la première ligne.
-- Bilan attendu : `Bilan : 43 scénarios, 605 contrôles, 605 réussis, 0 en échec, 0 sautés`. Là où un serveur ne peut écouter sur 127.0.0.2, deux contrôles de R8, deux de R34 et deux de R37 sont sautés ; là où un lien symbolique, ou une jonction sous Windows, ne peut se créer, le contrôle de R26 qui le suit est sauté.
+- Bilan attendu : `Bilan : 44 scénarios, 618 contrôles, 618 réussis, 0 en échec, 0 sautés`. Là où un serveur ne peut écouter sur 127.0.0.2, deux contrôles de R8, deux de R34 et deux de R37 sont sautés ; là où un lien symbolique, ou une jonction sous Windows, ne peut se créer, le contrôle de R26 qui le suit est sauté.
 
 ## 2. L'application de démonstration
 
@@ -131,10 +131,11 @@ Le projet de démonstration, `tests/projet-demo.mjs`, s'écrit dans un dossier t
 | R41 | Copies d'écran et verdict : chaque vérification, réussie ou non, chaque échec, l'écran à la fin des étapes ; verdict et cause de chaque jeu et du test ; `rapport.md` et sortie ; règle du verdict : préparation, attente ou étape à la main en échec, bloqué ; nettoyage en échec seul, conforme ; non conforme avant bloqué, bloqué avant conforme ; noms stables des copies d'écran | D22.INV-2, D22.INV-3, D20.INV-4 |
 | R42 | Rapport de conformité de la campagne de R40 : balisage wiki et page HTML sans `--preuves`, aucune copie d'écran ; caractères du wiki et HTML échappés ; avec `--preuves`, chaque copie d'écran dans `captures-jira/`, sous son nom stable, identique à sa capture, citée dans le balisage et incluse dans la page ; même rapport, même texte ; un seul rapport, sous la clé de `--cle` ; trois refus ; ni réseau ni processus | D22.INV-4, D22.INV-2 |
 | R43 | Résultats d'une campagne de quatre tests importés de Xray, par l'API ou par leur page : Xray Cloud, un fichier dans le dossier de la campagne, statut du verdict, exécution de test donnée ; statut et copies d'écran de chaque pas, écran final sur le test ; Xray Data Center, statuts et pièces jointes ; sans `--preuves`, aucune copie ; Zephyr Scale, `Blocked` ; trois refus de `--execution` ; rapport de conformité sous les clés des tests | D21.INV-4, D22.INV-2, D22.INV-3, D22.INV-4 |
+| R44 | Démo d'un arbre de skills de ticket d'épreuve, DEMO-50, contre l'application de démonstration : kit démo remis et validé, pas appliqué, refusé avant toute action ; appliqué, les seuls scénarios du parcours importés du fichier Gherkin, un texte chacun, sur l'adresse de la démo ; `--etiquettes` en comparaison, étiquette introuvable, autre source refusée ; traduction absente, étape `capturer` absente, refusées avant de jouer ; campagne dans l'ordre du parcours, comparaison au format `skill-ticket.demo/1`, chaque capture nommée et son empreinte, chaque image ; jugement avant la description, description sans image, refusés ; description d'origine IA, page autonome, images incluses, texte échappé ; jugement nommé, description figée après lui ; schéma fermé ; rien d'écrit hors de `kits/demo/` ; retour arrière, puis kit plus récent sans étape, refusés | D12.INV-1, D12.INV-2, D17.INV-1, D22.INV-1 |
 
 ## 4. Contrôle de la recette elle-même
 
-Cent quatre-vingt-dix défauts, réintroduits un à un dans le code, font chacun échouer la recette par le scénario attendu (essai du 23 novembre 2026, Node 26.13.0, Chromium 159 : les cent quatre-vingt-dix rejoués en 1.6.1, sur le code publié) :
+Deux cent douze défauts, réintroduits un à un dans le code, font chacun échouer la recette par le scénario attendu. M1 à M190 : essai du 23 novembre 2026, Node 26.13.0, Chromium 159, les cent quatre-vingt-dix rejoués en 1.6.1, sur le code publié, avant R44. M191 à M212, propres à la démo et à `--etiquettes` : essai du 30 novembre 2026, Node 22.23.5, Chrome for Testing 153, chacun réintroduit dans le code de 1.7.0 et rejoué contre R44, seul scénario qui joue ce code :
 
 | ID | Défaut réintroduit | Scénarios en échec | Contrôles en échec |
 |---|---|---|---|
@@ -328,6 +329,28 @@ Cent quatre-vingt-dix défauts, réintroduits un à un dans le code, font chacun
 | M188 | Xray Data Center reçoit les statuts de Xray Cloud | R43 | 1 |
 | M189 | La session ne passe pas d'un scénario à l'autre de la campagne | R11, R32, R33, R40, R42 | 19 |
 | M190 | Une grille aux rôles ARIA n'est pas lue comme un tableau | R39 | 3 |
+| M191 | `preparer` ne vérifie pas le kit démo appliqué | R44 | 2 |
+| M192 | `jouer` ne vérifie pas le kit démo appliqué | R44 | 2 |
+| M193 | Le premier kit démo est lu, pas le dernier | R44 | 1 |
+| M194 | Une étape « appliqué » suffit, même suivie du retour arrière | R44 | 1 |
+| M195 | Le parcours suit l'ordre du recensement, pas celui du parcours | R44 | 3 |
+| M196 | `preparer` importe tout le fichier Gherkin | R44 | 1 |
+| M197 | `jouer` accepte un scénario sans son étape `capturer` | R44 | 1 |
+| M198 | La capture d'un scénario est prise à une autre étape | R44 | 1 |
+| M199 | `decrire` accepte un scénario sans image de l'objectif | R44 | 2 |
+| M200 | Un jugement passe avant la description des écarts | R44 | 1 |
+| M201 | La description se réécrit après le jugement | R44 | 1 |
+| M202 | La page de la comparaison n'échappe pas la description | R44 | 1 |
+| M203 | La page de la comparaison cite les images par leur chemin | R44 | 1 |
+| M204 | Le schéma de la comparaison accepte un champ inconnu | R44 | 1 |
+| M205 | La comparaison s'écrit hors de `kits/demo/` | R44 | 6 |
+| M206 | `jouer` joue les traductions dans l'ordre alphabétique | R44 | 1 |
+| M207 | Un jugement passe sans le nom du développeur | R44 | 1 |
+| M208 | `juger` accepte un scénario sans image de l'objectif | R44 | 1 |
+| M209 | `--etiquettes` est ignoré : tout le fichier s'importe | R44 | 2 |
+| M210 | Sous `--etiquettes`, le texte d'un scénario non retenu est dit disparu | R44 | 1 |
+| M211 | Une étiquette qu'aucun scénario ne porte passe sous silence | R44 | 1 |
+| M212 | `--etiquettes` est accepté pour toute source | R44 | 1 |
 
 Chaque défaut a été retiré après son essai ; la recette du code publié passe en entier. Sous chacun, la recette est allée jusqu'au bout : un contrôle qui ne trouve pas ce qu'il lit échoue, sans arrêter les suivants.
 
@@ -341,7 +364,7 @@ Le workflow `.github/workflows/recette-scenario-playwright.yml` du dépôt Agent
 
 <!-- fichier : tests/application-demo.mjs -->
 ```javascript
-// scenario-playwright 1.6.8 : application de démonstration de la recette, servie sur 127.0.0.1 sans réseau.
+// scenario-playwright 1.7.0 : application de démonstration de la recette, servie sur 127.0.0.1 sans réseau.
 //
 // Deux origines : l'application, et une « autre » origine, que les scénarios ne déclarent pas, pour la
 // garde des origines. Les pages couvrent chaque action du jeu fermé : liste et formulaire de clients,
@@ -974,7 +997,7 @@ export function enZip(fichiers) {
 
 <!-- fichier : tests/projet-demo.mjs -->
 ```javascript
-// scenario-playwright 1.6.8 : projet de démonstration pour la recette de l'index du code (R26, R27).
+// scenario-playwright 1.7.0 : projet de démonstration pour la recette de l'index du code (R26, R27).
 //
 // Un petit projet front et back, écrit dans un dossier temporaire : Angular (routes, gabarits, gabarit en
 // ligne, ngx-translate), Vue (vue-router, vue-i18n), React (React Router, i18next, JSX), Spring en Java et
@@ -1315,7 +1338,7 @@ export function ecrireProjetDemo(dossier) {
 <!-- fichier : tests/run-tests.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.6.8 : recette du skill, scénarios R1 à R43, contre l'application de démonstration
+// scenario-playwright 1.7.0 : recette du skill, scénarios R1 à R44, contre l'application de démonstration
 // locale (tests/application-demo.mjs) et le projet de démonstration (tests/projet-demo.mjs), sans réseau ni compte. Le navigateur s'ouvre, visible, sur des
 // profils temporaires : les profils et les résultats du dossier du skill ne sont pas touchés. Les tests exportés
 // (R35 à R38) sont joués par @playwright/test 1.65.1, dépendance de développement, dans des projets temporaires.
@@ -1335,6 +1358,7 @@ import * as cas from '../scripts/cas.mjs';
 import * as cibles from '../scripts/cibles.mjs';
 import * as code from '../scripts/code.mjs';
 import * as conformite from '../scripts/conformite.mjs';
+import * as demo from '../scripts/demo.mjs';
 import * as exportation from '../scripts/export.mjs';
 import * as lecteurs from '../scripts/lecteurs.mjs';
 import * as jira from '../scripts/jira.mjs';
@@ -1562,7 +1586,7 @@ async function principal() {
   const { base, autre, distante, jira: adresseJira, outils } = app;
   const sorties = [];
   const canal = session.lireReglages(ENV).reglages.canal;
-  console.log(`Recette de scenario-playwright 1.6.8 : Node ${process.versions.node}, navigateur ${canal}, application ${base}`);
+  console.log(`Recette de scenario-playwright 1.7.0 : Node ${process.versions.node}, navigateur ${canal}, application ${base}`);
   console.log(`Dossier temporaire : ${TMP}`);
   try {
     // ------------------------------------------------------------------------------------------
@@ -2466,7 +2490,7 @@ Fonctionnalité: Clients
       let r = await lancer('importer.mjs', [fX, '--adresse', base, '--dossier', d]);
       controle('export de Xray : un texte par test, nommé par la clé du test, code 0', r.code === 0 && JSON.stringify(etatsDe(r.sortie)) === '["écrit DEMO-32","écrit DEMO-33"]' && /^Fichier 1_DEMO-30\.feature : 2 scénarios$/m.test(r.sortie), r.sortie + r.erreurs);
       const t33 = lire(d, 'DEMO-33.scenario');
-      controle('provenance d\'un fichier : lot, scénario, source et son empreinte, contexte reporté (D17.INV-4)', t33.startsWith('# Importé d\'un fichier .feature par importer.mjs (scenario-playwright 1.6.8), sans IA : le scénario est recopié tel qu\'écrit dans le fichier.\n# Lot : fichier ../r22-sources/1_DEMO-30.feature\n# Scénario : @DEMO-33, 1_DEMO-30.feature\n') && t33.includes(`# Source : fichier ../r22-sources/1_DEMO-30.feature (sha256 ${sha(fX)})`) && /# Empreinte de la source : [0-9a-f]{64}\n/.test(t33) && t33.includes('# Contexte reporté en tête des étapes : 1 étape.'), t33);
+      controle('provenance d\'un fichier : lot, scénario, source et son empreinte, contexte reporté (D17.INV-4)', t33.startsWith('# Importé d\'un fichier .feature par importer.mjs (scenario-playwright 1.7.0), sans IA : le scénario est recopié tel qu\'écrit dans le fichier.\n# Lot : fichier ../r22-sources/1_DEMO-30.feature\n# Scénario : @DEMO-33, 1_DEMO-30.feature\n') && t33.includes(`# Source : fichier ../r22-sources/1_DEMO-30.feature (sha256 ${sha(fX)})`) && /# Empreinte de la source : [0-9a-f]{64}\n/.test(t33) && t33.includes('# Contexte reporté en tête des étapes : 1 étape.'), t33);
       const lu33 = texte.analyserTexte(t33);
       controle('scénario recopié : fonctionnalité, étiquettes, contexte en tête des étapes, colonnes d\'exemples adaptées', lu33.erreurs.length === 0 && lu33.scenario.fonctionnalite === 'Gérer les clients' && JSON.stringify(lu33.scenario.etiquettes) === '["DEMO-33","DEMO-30","TEST_DEMO-33","REQ_DEMO-30"]' && lu33.scenario.etapes[0].phrase === 'je suis sur la page des clients' && JSON.stringify(Object.keys(lu33.scenario.jeux?.[0] ?? {})) === '["nom_du_client"]', JSON.stringify(lu33.erreurs));
       const fZ = fichier('zephyr-export.feature', 'Feature: Export\n  @TestCaseKey=DEMO-T7 @export\n  Scenario: Exporter les clients\n    Given I am on the export page\n    When I click the link "Export as CSV"\n    Then the file "clients.csv" is downloaded\n');
@@ -2530,7 +2554,7 @@ Fonctionnalité: Clients
       controle('même clé de test, d\'un autre chemin d\'import : modifié, pas en conflit (D17.INV-4)', /modifié\s+@DEMO-12 .*changé dans Xray depuis l'import ; --remplacer/.test(r.sortie), r.sortie);
       controle('test Generic refusé avec son motif ; test introuvable avec la réponse de Xray (D17.INV-5)', /refusé\s+@DEMO-14\s+Relire les journaux : test Generic : définition en texte libre/.test(r.sortie) && /introuvable @DEMO-15\s+An issue with key 'DEMO-15' does not exist/.test(r.sortie), r.sortie);
       const t13 = lire(d, 'DEMO-13.scenario');
-      controle('test manuel : chaque pas en « Quand <action> », avec ses données, puis « Alors <résultat attendu> », signalé en tête (D17.INV-5)', t13.startsWith('# Importé de Xray par importer.mjs (scenario-playwright 1.6.8), sans IA : chaque pas du test manuel devient « Quand <action> », avec ses données, puis « Alors <résultat attendu> ».\n# Lot : xray DEMO-13\n# Scénario : @DEMO-13, test manuel DEMO-13\n') && t13.includes('\n@DEMO-13\nScénario: Exporter les clients\n') && t13.includes('  Quand Ouvrir la page « Export »\n  Alors La page « Export » s\'affiche\n  Quand Cliquer sur le lien « Exporter en CSV », avec « format CSV ; séparateur ; »\n  Alors Le fichier « clients.csv » est téléchargé\n'), t13);
+      controle('test manuel : chaque pas en « Quand <action> », avec ses données, puis « Alors <résultat attendu> », signalé en tête (D17.INV-5)', t13.startsWith('# Importé de Xray par importer.mjs (scenario-playwright 1.7.0), sans IA : chaque pas du test manuel devient « Quand <action> », avec ses données, puis « Alors <résultat attendu> ».\n# Lot : xray DEMO-13\n# Scénario : @DEMO-13, test manuel DEMO-13\n') && t13.includes('\n@DEMO-13\nScénario: Exporter les clients\n') && t13.includes('  Quand Ouvrir la page « Export »\n  Alors La page « Export » s\'affiche\n  Quand Cliquer sur le lien « Exporter en CSV », avec « format CSV ; séparateur ; »\n  Alors Le fichier « clients.csv » est téléchargé\n'), t13);
       const appel = await lancer('importer.mjs', ['xray:DEMO-17', '--api', outils, '--adresse', base, '--dossier', join(TMP, 'r23-appel')], { env });
       sorties.push(appel.sortie + appel.erreurs);
       controle('pas vide, l\'appel d\'un autre test peut-être : test refusé, rien n\'est deviné (D17.INV-5)', appel.code === 1 && JSON.stringify(etatsDe(appel.sortie)) === '["refusé DEMO-17"]' && /refusé\s+@DEMO-17\s+Exporter, puis rejouer un autre test : pas 2 vide/.test(appel.sortie) && !existsSync(join(TMP, 'r23-appel')), appel.sortie + appel.erreurs);
@@ -2636,7 +2660,7 @@ Fonctionnalité: Clients
       const fichierIndex = join(dossier, 'index', 'code.json');
       controle('index écrit, code 0 : bilan sur une ligne, code.json et code.md', x.code === 0 && /^index du code : 20 fichiers lus ; 13 routes, 27 éléments d'interface, 25 textes, 13 endpoints et appels, 3 classes de corps, 6 contraintes de validation ; 3 fichiers de traduction \(fr\)$/m.test(x.sortie) && existsSync(fichierIndex) && existsSync(join(dossier, 'index', 'code.md')), x.sortie + x.erreurs);
       const ix = existsSync(fichierIndex) ? JSON.parse(readFileSync(fichierIndex, 'utf8')) : { routes: [], elements: [], textes: [], endpoints: [], validations: [], modeles: [], limites: [] };
-      controle('format, version, projet noté relativement au dossier des scénarios, langue, empreinte', ix.format === code.FORMAT_INDEX && ix.version === '1.6.8' && ix.projet === '..' && ix.langue === 'fr' && /^[0-9a-f]{64}$/.test(ix.empreinte) && ix.partiel === false && ix.limites.length === 0, JSON.stringify(ix.limites));
+      controle('format, version, projet noté relativement au dossier des scénarios, langue, empreinte', ix.format === code.FORMAT_INDEX && ix.version === '1.7.0' && ix.projet === '..' && ix.langue === 'fr' && /^[0-9a-f]{64}$/.test(ix.empreinte) && ix.partiel === false && ix.limites.length === 0, JSON.stringify(ix.limites));
       controle('projet seulement lu : rien de créé ni de modifié hors du dossier des scénarios, qui ne reçoit que index/ (D18.INV-1)', arbre(projet, 'scenarios') === avant && JSON.stringify(readdirSync(dossier)) === '["index"]' && JSON.stringify(readdirSync(join(dossier, 'index')).sort()) === '["code.json","code.md"]');
       const routes = ix.routes.map((r) => [r.chemin, r.composant, r.redirection && `→ ${r.redirection}`, r.garde && 'garde'].filter(Boolean).join(' ')).sort();
       const routesAttendues = ['/ Accueil', '/ Accueil', '/ → /clients', '/** PageIntrouvableComponent', '/admin', '/admin AdminComponent', '/admin/utilisateurs UtilisateursComponent', '/clients ClientsComponent', '/clients/nouveau ClientFormComponent garde', '/commandes Commandes', '/commandes/:id Commande', '/factures Factures', '/factures/:id Facture'].sort();
@@ -3485,7 +3509,7 @@ nom = "export"
       controle('export : un test et les aides, dans le dossier désigné seulement ; rien d\'autre n\'est écrit dans le projet (D21.INV-2)', r.code === 0 && JSON.stringify(readdirSync(E).sort()) === '["creer.spec.mjs","scenario-playwright.aides.mjs"]' && arbre(P, 'e2e') === avant && r.sortie.includes('écrit    e2e/creer.spec.mjs : « Créer un client », 17 étapes, 2 jeux, nettoyage 1') && r.sortie.includes('écrit    e2e/scenario-playwright.aides.mjs : aides communes') && r.sortie.includes('Exporté : 1 test en JavaScript dans e2e ; npx playwright test e2e'), r.sortie + r.erreurs);
       controle('notes : origines à faire correspondre pour jouer ailleurs ; test qui modifie des données sauté hors du poste sans autorisation (D21.INV-3)', r.sortie.includes(`note : origines du scénario : ${base} ; pour jouer ailleurs, SCENARIO_ORIGINES="${base}=<origine jouée>,…"`) && r.sortie.includes('note : 1 test modifie des données : hors du poste, il est sauté sans SCENARIO_AUTORISER_MUTATIONS=1 (D21.INV-3)'), r.sortie);
       const lignes = contenu.split('\n');
-      controle('en-tête : test écrit sans IA depuis le scénario ratifié, à ne pas modifier, empreinte de son corps (D21.INV-1)', lignes[0] === '// Test écrit par scenario-playwright 1.6.8 (exporter.mjs), sans IA, depuis le scénario ratifié ../scenarios/creer.toml.' && lignes[1] === '// Ne pas le modifier à la main : exporter.mjs le régénère, et garde à côté un test retouché avant de le remplacer.' && lignes[2] === `// Empreinte : ${createHash('sha256').update(lignes.slice(3).join('\n')).digest('hex')}`, lignes.slice(0, 3).join(' | '));
+      controle('en-tête : test écrit sans IA depuis le scénario ratifié, à ne pas modifier, empreinte de son corps (D21.INV-1)', lignes[0] === '// Test écrit par scenario-playwright 1.7.0 (exporter.mjs), sans IA, depuis le scénario ratifié ../scenarios/creer.toml.' && lignes[1] === '// Ne pas le modifier à la main : exporter.mjs le régénère, et garde à côté un test retouché avant de le remplacer.' && lignes[2] === `// Empreinte : ${createHash('sha256').update(lignes.slice(3).join('\n')).digest('hex')}`, lignes.slice(0, 3).join(' | '));
       controle('traduction : un test par jeu dans test.describe, étiquettes en tags, cibles en localisateurs de Playwright, numéro et ligne de chaque étape (D21.INV-1)', [
         "test.describe('Créer un client', () => {",
         '  for (const [indice, jeu] of JEUX.entries()) {',
@@ -3522,7 +3546,7 @@ nom = "export"
       mkdirSync(join(Q, 'tests', 'e2e'), { recursive: true });
       writeFileSync(join(Q, 'tsconfig.json'), '{}\n');
       const rq = await lancer('exporter.mjs', [creer, '--dossier', join('tests', 'e2e')], { cwd: Q });
-      controle('TypeScript, par --langage ts ou d\'après le tsconfig.json du projet : // @ts-nocheck, imports sans extension ; en JavaScript, modules .mjs ; chemins de la sortie écrits avec des « / » (D21)', r.code === 0 && ts.startsWith('// @ts-nocheck\n// Test écrit par scenario-playwright 1.6.8') && ts.includes("import { ouvrir } from './scenario-playwright.aides';") && existsSync(join(P, 'e2e-ts', 'scenario-playwright.aides.ts')) && contenu.includes("import { ouvrir } from './scenario-playwright.aides.mjs';") && rq.code === 0 && existsSync(join(Q, 'tests', 'e2e', 'creer.spec.ts')) && rq.sortie.includes('écrit    tests/e2e/creer.spec.ts : ') && rq.sortie.includes('Exporté : 1 test en TypeScript dans tests/e2e ; npx playwright test tests/e2e'), r.sortie + rq.sortie);
+      controle('TypeScript, par --langage ts ou d\'après le tsconfig.json du projet : // @ts-nocheck, imports sans extension ; en JavaScript, modules .mjs ; chemins de la sortie écrits avec des « / » (D21)', r.code === 0 && ts.startsWith('// @ts-nocheck\n// Test écrit par scenario-playwright 1.7.0') && ts.includes("import { ouvrir } from './scenario-playwright.aides';") && existsSync(join(P, 'e2e-ts', 'scenario-playwright.aides.ts')) && contenu.includes("import { ouvrir } from './scenario-playwright.aides.mjs';") && rq.code === 0 && existsSync(join(Q, 'tests', 'e2e', 'creer.spec.ts')) && rq.sortie.includes('écrit    tests/e2e/creer.spec.ts : ') && rq.sortie.includes('Exporté : 1 test en TypeScript dans tests/e2e ; npx playwright test tests/e2e'), r.sortie + rq.sortie);
       const autre = ecrire('r35/scenarios', 'autre.toml', ECRAN('r35').replace('titre = "Créer un client"', 'titre = "Autre client"'));
       writeFileSync(join(E, 'autre.spec.mjs'), '// test écrit par l\'équipe\n');
       r = await exp([autre, '--dossier', 'e2e', '--remplacer']);
@@ -3785,7 +3809,7 @@ nom = "export"
       const corps21 = t21.split('\n').filter((l) => /^ {2}(Quand|Alors) /.test(l)).join('\n');
       controle('test manuel en mode formulaire : chaque pas en « Quand <action> », avec ses données, puis « Alors <résultat attendu> » ; numéros, menus, boutons, scripts et éléments masqués écartés (D17.INV-5, D17.INV-7)', corps21 === '  Quand Ouvrir la liste des clients\n  Alors La liste affiche « Dupont »\n  Quand Cliquer sur « Nouveau client », avec « Nom : Durand »\n  Alors Le formulaire « Nouveau client » s\'ouvre'
         && !/leurre|caché|TODO|PASSED|Modifier|Hors du dossier|Jamais lu/.test(t21), t21);
-      controle('provenance : lot et clé du test comme par l\'API, page enregistrée et son empreinte ; préconditions signalées ; cadres distant et hors du dossier non lus (D17.INV-4)', t21.startsWith('# Importé de Xray par importer.mjs (scenario-playwright 1.6.8), sans IA : chaque pas du test manuel devient')
+      controle('provenance : lot et clé du test comme par l\'API, page enregistrée et son empreinte ; préconditions signalées ; cadres distant et hors du dossier non lus (D17.INV-4)', t21.startsWith('# Importé de Xray par importer.mjs (scenario-playwright 1.7.0), sans IA : chaque pas du test manuel devient')
         && t21.includes('# Lot : xray DEMO-21\n# Scénario : @DEMO-21, test manuel DEMO-21\n') && new RegExp(`# Source : page enregistrée \\.\\./pages/\\[DEMO-21\\] Créer un client - Jira\\.html \\(sha256 ${sha(join(pages, '[DEMO-21] Créer un client - Jira.html'))}\\)`).test(t21)
         && t21.includes('# Préconditions affichées dans la page, non reprises') && imp.sortie.includes('LIMITE [DEMO-21] Créer un client - Jira.html : 2 cadres non lus : adresse distante, hors du dossier de la page, absent ou trop gros'), t21 + imp.sortie);
       const t22 = lire(S39, 'DEMO-22.scenario');
@@ -3855,7 +3879,7 @@ nom = "export"
       controle('six scénarios d\'un dossier, dans l\'ordre de leur nom ; avancement et verdict de chacun ; bilan de la campagne ; code 1 (D22.INV-1)', rc.code === 1 && rc.sortie.includes('Campagne : 6 scénarios, profil defaut ;') && rc.sortie.includes('[1/6] Connexion : 1 jeu, 3 étapes (a-connexion.toml)') && rc.sortie.includes('[6/6] Externe non déclaré : 1 jeu, 2 étapes (f-externe.toml)')
         && rc.sortie.includes('Campagne : 6 tests, 4 conformes, 1 non conforme, 1 bloqué') && /^ {2}NON CONFORME {2}Liste \(c-liste\.toml\) : étape 2 : attendu : 2 éléments ; obtenu : 1 élément$/m.test(rc.sortie) && /^ {2}BLOQUÉ {8}Bloqué \(d-bloque\.toml\) : étape 2 : délai de 2 s dépassé/m.test(rc.sortie), rc.sortie + rc.erreurs);
       controle('une seule fenêtre, une seule connexion : le message « À VOUS » une fois, la session éphémère gardée pour le test suivant (D22.INV-1)', (rc.sortie.match(/À VOUS/g) ?? []).length === 1 && rs[1]?.statut === 'reussi' && rs[1]?.jeux[0]?.etapes[1]?.statut === 'reussie', rc.sortie);
-      controle('campagne.json : chaque test, son scénario et son dossier relatifs à la campagne, son statut, son verdict et sa cause ; décompte des verdicts', c?.format === rapport.FORMAT_CAMPAGNE && c.version === '1.6.8' && c.tests.map((t) => `${t.fichier}:${t.verdict}`).join() === 'a-connexion.toml:conforme,b-session.toml:conforme,c-liste.toml:non_conforme,d-bloque.toml:bloque,e-externe.toml:conforme,f-externe.toml:conforme'
+      controle('campagne.json : chaque test, son scénario et son dossier relatifs à la campagne, son statut, son verdict et sa cause ; décompte des verdicts', c?.format === rapport.FORMAT_CAMPAGNE && c.version === '1.7.0' && c.tests.map((t) => `${t.fichier}:${t.verdict}`).join() === 'a-connexion.toml:conforme,b-session.toml:conforme,c-liste.toml:non_conforme,d-bloque.toml:bloque,e-externe.toml:conforme,f-externe.toml:conforme'
         && c.tests[0].scenario === '../../a-connexion.toml' && c.tests.every((t) => existsSync(join(dc, t.dossier, 'rapport.json'))) && c.tests[2].cause?.genre === 'verification' && c.tests[2].cause.numero === 2 && c.tests[3].cause?.genre === 'action'
         && JSON.stringify(c.bilan) === '{"tests":6,"conformes":4,"non_conformes":1,"bloques":1}' && c.verdict === 'non_conforme', JSON.stringify(c));
       const md = dc ? lire(dc, 'campagne.md') : '';
@@ -4001,6 +4025,132 @@ nom = "export"
         const w = lire(dc, 'conformite-jira.txt');
         controle('rapport de conformité de la campagne : clés des tests en titre et dans les noms des copies d\'écran', r.code === 0 && w.includes('\nh3. DEMO-22 : Rechercher un client (x) Non conforme\n') && w.includes('!DEMO-22-04.png|thumbnail!') && existsSync(join(dc, 'captures-jira', 'DEMO-26-fin.png')), r.sortie);
       }
+    }
+    // ------------------------------------------------------------------------------------------
+    scenarioRecette('R44', 'Démo d\'un arbre de skills de ticket : jouée après l\'application déclarée de son kit démo, parcours importé du fichier Gherkin, campagne dans l\'ordre du parcours, captures comparées aux images de l\'objectif, écarts décrits par l\'IA, le développeur seul juge ; rien hors de kits/demo/');
+    {
+      // Arbre d'épreuve : le dossier de la demande DEMO-50 d'un projet, tel que le remet generateur-skill-ticket 1.8.0
+      // à sa clôture, réduit à ce que lit demo.mjs : le fichier Gherkin, le recensement démo et son parcours, le
+      // nettoyage, le manifeste du kit démo et ses étapes au champ d'observation. Le parcours cite S02 avant S01.
+      const projet = join(TMP, 'r44', 'projet');
+      const d44 = join(projet, 'docs', 'demandes', 'DEMO-50');
+      const kit44 = join(d44, 'kits', 'demo');
+      const s44 = join(kit44, 'scenarios');
+      const rel = (chemin) => `docs/demandes/DEMO-50/${chemin}`;
+      mkdirSync(kit44, { recursive: true });
+      writeFileSync(join(d44, 'DEMO-50.feature'), [
+        '# language: fr', '@DEMO-50', 'Fonctionnalité: Démonstration du ticket DEMO-50', '',
+        '  @DEMO-50-S01 @front', '  Scénario: La liste des clients s\'affiche', '    Soit la page des clients', '    Alors je vois le titre « Clients »', '',
+        '  @DEMO-50-S02 @front', '  Scénario: L\'accueil de la démonstration s\'affiche', '    Soit la page d\'accueil', '    Alors je vois le titre « Démonstration »', '',
+        '  @DEMO-50-S03 @back', '  Scénario: L\'API rend les clients', '    Quand je demande la liste des clients à l\'API', '    Alors la réponse contient « Dupont »', '',
+      ].join('\n'));
+      writeFileSync(join(d44, 'objectif-01.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+      writeFileSync(join(d44, 'kits', 'demo.json'), `${JSON.stringify({ format: 'skill-ticket.kit/1', kit: 'demo', cle: 'DEMO-50', parcours: rel('kits/demo/parcours.md'), scenarios: ['DEMO-50-S01', 'DEMO-50-S02'], donnees: [rel('demo/donnees.sql')], commandes: [], captures: [{ scenario: 'DEMO-50-S01', capture: null, image_objectif: rel('objectif-01.png') }, { scenario: 'DEMO-50-S02', capture: null, image_objectif: null }] }, null, 2)}\n`);
+      writeFileSync(join(kit44, 'parcours.md'), '# DEMO-50 : parcours de démonstration\n\n## 1. DEMO-50-S02 : l\'accueil s\'affiche\n\n## 2. DEMO-50-S01 : la liste des clients s\'affiche\n');
+      writeFileSync(join(kit44, 'nettoyage.sql'), 'DELETE FROM client WHERE nom = \'Démo\';\n');
+      const empreinteKit = createHash('sha256').update('patch du kit démo de DEMO-50').digest('hex');
+      const manifeste = (n) => `${JSON.stringify({ format: 'socle-acceptable.kit/1', environnement: 'demo', patch: { chemin: `demo-00${n}.patch`, empreinte: empreinteKit } }, null, 2)}\n`;
+      writeFileSync(join(d44, 'kits', 'demo-001.json'), manifeste(1));
+      let numero = 0;
+      const declarer = (etape) => {
+        numero += 1;
+        const l = { n: numero, date: `2026-11-30T10:0${numero}:00Z`, type: 'kit', noeud: 'DEMO-50', auteur: 'acceptable.mjs', etape, environnement: 'demo', manifeste: rel('kits/demo-001.json'), empreinte: empreinteKit, ...(etape === 'remis' ? {} : { par: 'Développeuse de la recette' }) };
+        writeFileSync(join(d44, 'champ.jsonl'), `${lire(d44, 'champ.jsonl')}${JSON.stringify(l)}\n`);
+      };
+      const fichiersDe = (racine) => {
+        const m = new Map();
+        const visiter = (d) => {
+          for (const f of readdirSync(d, { withFileTypes: true })) {
+            if (f.isDirectory()) visiter(join(d, f.name));
+            else m.set(join(d, f.name).slice(racine.length + 1).split('\\').join('/'), sha(join(d, f.name)));
+          }
+        };
+        visiter(racine);
+        return m;
+      };
+      const demo44 = (args) => lancer('demo.mjs', args, { cwd: projet, delai: 300_000 });
+      const D = 'docs/demandes/DEMO-50';
+      const nonApplique = (n, derniere) => `kit démo non appliqué : la démo ne se joue qu'après son application déclarée (${rel(`kits/demo-00${n}.json`)}, ${derniere})`;
+
+      declarer('remis');
+      declarer('validé');
+      let r = await demo44(['preparer', D, '--adresse', base]);
+      let r2 = await demo44(['jouer', D]);
+      controle('kit démo remis et validé, pas appliqué : preparer et jouer refusent, code 2, sans rien écrire (D12.INV-1)', r.code === 2 && r2.code === 2 && r.erreurs.includes(nonApplique(1, 'dernière étape : validé')) && r2.erreurs.includes(nonApplique(1, 'dernière étape : validé')) && !existsSync(s44), r.erreurs + r2.erreurs);
+
+      declarer('appliqué');
+      const avant = fichiersDe(projet);
+      r = await demo44(['preparer', D, '--adresse', base]);
+      const t44 = lire(s44, 'DEMO-50-S01.scenario');
+      controle('kit démo appliqué : preparer importe du fichier Gherkin de l\'arbre les seuls scénarios du parcours, un texte de départ chacun, sans IA, sur l\'adresse de la démo (D12.INV-2, D17.INV-1)', r.code === 0 && r.sortie.includes('Démo de DEMO-50 : 2 scénarios au parcours, DEMO-50-S02, DEMO-50-S01') && r.sortie.includes('Fichier DEMO-50.feature : 2 scénarios, retenus par leur étiquette sur 3')
+        && JSON.stringify(existsSync(s44) ? readdirSync(s44).sort() : []) === '["DEMO-50-S01.scenario","DEMO-50-S02.scenario"]' && t44.startsWith('# Importé d\'un fichier .feature par importer.mjs (scenario-playwright 1.7.0), sans IA') && t44.includes(`\n  Adresse : ${base}\n`) && r.sortie.includes('une étape capturer nommée par le scénario (demo-50-s02, demo-50-s01)'), r.sortie + r.erreurs);
+      const importer44 = (args) => lancer('importer.mjs', [join(d44, 'DEMO-50.feature'), '--dossier', s44, ...args]);
+      const comparaisons = [await importer44(['--comparer', '--etiquettes', 'DEMO-50-S01']), await importer44(['--comparer', '--etiquettes', '@DEMO-50-S01,DEMO-50-S09']), await lancer('importer.mjs', ['xray:DEMO-1', '--adresse', base, '--etiquettes', 'DEMO-1'])];
+      controle('--etiquettes : la comparaison bornée aux scénarios retenus, aucun texte dit disparu ; une étiquette qu\'aucun scénario ne porte, introuvable, code 1 ; hors d\'un fichier .feature ou d\'une archive, refus, code 2 (D17.INV-1)', comparaisons[0].code === 0 && JSON.stringify(etatsDe(comparaisons[0].sortie)) === '["identique DEMO-50-S01"]' && comparaisons[0].sortie.includes('1 scénario, retenu par son étiquette sur 3')
+        && comparaisons[1].code === 1 && /introuvable @DEMO-50-S09\s+aucun scénario du fichier ne porte cette étiquette/.test(comparaisons[1].sortie) && comparaisons[2].code === 2 && comparaisons[2].erreurs.includes('--etiquettes : pour un fichier .feature ou une archive .zip seulement'), comparaisons.map((x) => x.sortie + x.erreurs).join(' | '));
+
+      // Traduction, comme la ferait l'IA, puis sa ratification : la dernière ligne porte l'étape capturer nommée par le scénario.
+      const traduire44 = (id, etapesToml) => {
+        const t = texte.analyserTexte(lire(s44, `${id}.scenario`)).scenario;
+        const lignes = t ? t.etapes.map((x) => x.ligne) : [];
+        return `format = "scenario-playwright.scenario/1"\ntitre = "${t?.titre}"\netiquettes = [${(t?.etiquettes ?? []).map((e) => `"${e}"`).join(', ')}]\nurl_base = "${base}"\nsource = "${id}.scenario"\nempreinte_source = "${t?.empreinte}"\n${etapesToml.map(([i, c]) => `\n[[etapes]]\nligne = ${lignes[i]}\n${c}\n`).join('')}`;
+      };
+      const etapesS02 = [[0, 'action = "naviguer"\nurl = "/"'], [1, 'action = "verifier"\ncritere = "visible"\ncible = { role = "heading", nom = "Démonstration" }']];
+      r = await demo44(['jouer', D]);
+      controle('jouer refuse, code 2, un scénario du parcours sans traduction, le premier dans l\'ordre du parcours', r.code === 2 && r.erreurs.includes(`DEMO-50-S02 : traduction absente, ${rel('kits/demo/scenarios/DEMO-50-S02.toml')}`), r.erreurs);
+      writeFileSync(join(s44, 'DEMO-50-S01.toml'), traduire44('DEMO-50-S01', [[0, 'action = "naviguer"\nurl = "/clients"'], [1, 'action = "verifier"\ncritere = "visible"\ncible = { role = "heading", nom = "Clients" }'], [1, 'action = "capturer"\nnom = "demo-50-s01"\npleine_page = true']]));
+      writeFileSync(join(s44, 'DEMO-50-S02.toml'), traduire44('DEMO-50-S02', etapesS02));
+      r = await demo44(['jouer', D]);
+      controle('jouer refuse, code 2, avant de jouer, un scénario sans son étape capturer nommée par lui (D12.INV-2)', r.code === 2 && r.erreurs.includes('DEMO-50-S02 : aucune étape capturer nommée demo-50-s02 ; la démo capture chaque scénario du parcours (D12.INV-2)') && !existsSync(join(s44, 'resultats')), r.erreurs);
+      writeFileSync(join(s44, 'DEMO-50-S02.toml'), traduire44('DEMO-50-S02', [...etapesS02, [1, 'action = "capturer"\nnom = "demo-50-s02"\npleine_page = true']]));
+      r = await demo44(['jouer', D]);
+      const c44 = JSON.parse(lire(kit44, 'comparaison.json') || 'null');
+      const campagne44 = typeof c44?.campagne === 'string' ? JSON.parse(lire(projet, c44.campagne) || 'null') : null;
+      const scenario44 = (c, id) => c?.scenarios?.find((x) => x.scenario === id) ?? null;
+      const capture44 = (id) => scenario44(c44, id)?.capture ?? null;
+      controle('jouer : le parcours joué en campagne, dans son ordre ; la comparaison au format skill-ticket.demo/1, le kit appliqué et son empreinte, la campagne, chaque scénario avec son jeu, sa capture nommée par lui et son image (D12.INV-2, D22.INV-1)', r.code === 0 && r.sortie.includes('Campagne : 2 tests, 2 conformes, 0 non conforme, 0 bloqué') && c44?.format === 'skill-ticket.demo/1' && c44.cle === 'DEMO-50' && c44.kit?.manifeste === rel('kits/demo-001.json') && c44.kit.empreinte === empreinteKit
+        && c44.campagne?.startsWith(rel('kits/demo/scenarios/resultats/')) && c44.campagne.endsWith('/campagne.json') && JSON.stringify(campagne44?.tests?.map((t) => t.fichier)) === '["DEMO-50-S02.toml","DEMO-50-S01.toml"]'
+        && JSON.stringify(c44.scenarios?.map((s) => [s.scenario, s.jeu, s.image, s.description, s.jugement])) === JSON.stringify([['DEMO-50-S02', 'conforme', null, null, null], ['DEMO-50-S01', 'conforme', rel('objectif-01.png'), null, null]])
+        && ['DEMO-50-S02', 'DEMO-50-S01'].every((id) => capture44(id)?.chemin?.startsWith(rel('kits/demo/scenarios/resultats/')) && capture44(id).chemin.endsWith(`-${id.toLowerCase()}.png`) && existsSync(join(projet, capture44(id).chemin)) && capture44(id).sha256 === sha(join(projet, capture44(id).chemin)))
+        && r.sortie.includes('à décrire puis à juger, chacun contre son image de l\'objectif : DEMO-50-S01'), r.sortie + r.erreurs + JSON.stringify(c44));
+
+      const avantDescription = lire(kit44, 'comparaison.json');
+      r = await demo44(['juger', D, '--scenario', 'DEMO-50-S01', '--conforme', '--nom', 'Développeuse de la recette']);
+      r2 = await demo44(['decrire', D, '--scenario', 'DEMO-50-S02', '--description', 'Rien à comparer.']);
+      const sansImage = await demo44(['juger', D, '--scenario', 'DEMO-50-S02', '--conforme', '--nom', 'Développeuse de la recette']);
+      controle('jugement avant la description des écarts ; description ou jugement d\'un scénario sans image de l\'objectif, qui se juge par son jeu : refus, code 1, la comparaison inchangée (D12.INV-2)', r.code === 1 && r.erreurs.includes('DEMO-50-S01 : jugé avant la description des écarts ; « demo.mjs decrire » d\'abord') && [r2, sansImage].every((x) => x.code === 1 && x.erreurs.includes('DEMO-50-S02 : aucune image de l\'objectif, rien à comparer ; il se juge par son jeu')) && lire(kit44, 'comparaison.json') === avantDescription, r.erreurs + r2.erreurs + sansImage.erreurs);
+      const description = 'La capture montre le tableau sous le titre ; l\'image de l\'objectif, un point : <b>« écart »</b> & "guillemets".';
+      r = await demo44(['decrire', D, '--scenario', 'DEMO-50-S01', '--description', description]);
+      const decrite = JSON.parse(lire(kit44, 'comparaison.json') || 'null');
+      controle('description des écarts entre une capture et son image : écrite, d\'origine IA, sans jugement (D12.INV-2)', r.code === 0 && JSON.stringify(scenario44(decrite, 'DEMO-50-S01')?.description) === JSON.stringify({ texte: description, origine: 'ia' }) && scenario44(decrite, 'DEMO-50-S01').jugement === null, r.sortie + r.erreurs);
+      r = await demo44(['comparer', D]);
+      const page44 = lire(kit44, 'comparaison.html');
+      const enDonnees = (chemin) => `src="data:image/png;base64,${existsSync(chemin) ? readFileSync(chemin).toString('base64') : 'absente'}"`;
+      controle('page de la comparaison : autonome, en français, chaque capture et son image incluses, la description échappée, sans objet pour un scénario sans image', r.code === 0 && page44.startsWith('<!doctype html>\n<html lang="fr">') && page44.includes(enDonnees(join(projet, capture44('DEMO-50-S01')?.chemin ?? '-'))) && page44.includes(enDonnees(join(d44, 'objectif-01.png')))
+        && page44.includes('&lt;b&gt;« écart »&lt;/b&gt; &amp; &quot;guillemets&quot;') && !page44.includes('<b>') && !/(src|href)="(https?:)?\/\//.test(page44) && page44.includes('sans objet, aucune image à comparer'), r.sortie + page44.slice(0, 800));
+      r = await demo44(['juger', D, '--scenario', 'DEMO-50-S01', '--ecart', 'le titre attendu est « Nos clients »', '--nom', 'Développeuse de la recette']);
+      const jugee = JSON.parse(lire(kit44, 'comparaison.json') || 'null');
+      r2 = await demo44(['decrire', D, '--scenario', 'DEMO-50-S01', '--description', 'Autre description.']);
+      const anonyme = await demo44(['juger', D, '--scenario', 'DEMO-50-S01', '--conforme']);
+      controle('jugement du développeur, nommé, après la description : l\'écart et son motif ; la description ne se réécrit plus après le jugement, code 1 ; un jugement sans le nom du développeur, refusé, code 2 (D12.INV-2)', r.code === 0 && JSON.stringify(scenario44(jugee, 'DEMO-50-S01')?.jugement) === JSON.stringify({ verdict: 'ecart', motif: 'le titre attendu est « Nos clients »', par: 'Développeuse de la recette' }) && scenario44(jugee, 'DEMO-50-S01').description?.texte === description
+        && r2.code === 1 && r2.erreurs.includes('DEMO-50-S01 : déjà jugé par Développeuse de la recette ; la description précède le jugement') && anonyme.code === 2 && anonyme.erreurs.includes('--scenario <id>, --conforme ou --ecart "<motif>", et --nom <nom> attendus') && JSON.stringify(JSON.parse(lire(kit44, 'comparaison.json') || 'null')) === JSON.stringify(jugee), r.sortie + r.erreurs + r2.erreurs + anonyme.erreurs);
+      const ecarts44 = (f) => {
+        if (!jugee) return ['comparaison absente'];
+        const x = JSON.parse(JSON.stringify(jugee));
+        f(x);
+        return demo.ecartsDeLaComparaison(x, demo.arbreDe(d44));
+      };
+      controle('schéma fermé skill-ticket.demo/1 : la comparaison écrite sans écart ; un champ inconnu, une description d\'une autre origine que l\'IA, un jugement sans description, un jeu inconnu, refusés (D12.INV-2)', ecarts44(() => {}).length === 0 && ecarts44((x) => { x.note = 1; }).includes('comparaison : champ inconnu note') && ecarts44((x) => { if (scenario44(x, 'DEMO-50-S01')?.description) scenario44(x, 'DEMO-50-S01').description.origine = 'developpeur'; }).includes('DEMO-50-S01 : description { texte, origine: ia }')
+        && ecarts44((x) => { if (scenario44(x, 'DEMO-50-S01')) scenario44(x, 'DEMO-50-S01').description = null; }).includes('DEMO-50-S01 : jugé avant la description des écarts') && ecarts44((x) => { if (scenario44(x, 'DEMO-50-S02')) scenario44(x, 'DEMO-50-S02').jeu = 'reussi'; }).includes('DEMO-50-S02 : jeu reussi'), JSON.stringify(ecarts44(() => {})));
+      const apres = fichiersDe(projet);
+      const changes = [...new Set([...avant.keys(), ...apres.keys()])].filter((f) => avant.get(f) !== apres.get(f)).sort();
+      controle('rien ne s\'écrit hors de kits/demo/ : textes, traductions, résultats et comparaison seulement ; le parcours, le recensement et le nettoyage du kit intacts (D12.INV-2)', changes.length > 0 && changes.every((f) => f.startsWith(rel('kits/demo/scenarios/')) || f === rel('kits/demo/comparaison.json') || f === rel('kits/demo/comparaison.html')), JSON.stringify(changes.filter((f) => !f.startsWith(rel('kits/demo/scenarios/')))));
+
+      declarer('retour arrière');
+      r = await demo44(['jouer', D]);
+      writeFileSync(join(d44, 'kits', 'demo-002.json'), manifeste(2));
+      r2 = await demo44(['preparer', D, '--adresse', base]);
+      controle('kit démo défait, son retour arrière déclaré, puis un kit démo plus récent sans étape au champ : la démo ne se joue pas, code 2 (D12.INV-1)', r.code === 2 && r.erreurs.includes(nonApplique(1, 'dernière étape : retour arrière')) && r2.code === 2 && r2.erreurs.includes(nonApplique(2, 'aucune étape au champ')), r.erreurs + r2.erreurs);
     }
   } finally {
     await app.arreter();

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Export des registres et des campagnes de l'orchestrateur C7E vers le socle d'observation (orchestrateur-c7e, D12,
-// depuis 3.7.0, les campagnes depuis 3.10.0, les refus et les kits depuis 3.11.0 ; socle-observation 1.7.0). Il se lance depuis le clone du dépôt
+// depuis 3.7.0, les campagnes depuis 3.10.0, les refus et les kits depuis 3.11.0 ; socle-observation 1.8.0). Il se lance depuis le clone du dépôt
 // Agent2Prompt ; l'IA de l'orchestrateur ne l'exécute pas d'elle-même : elle en donne la commande au développeur.
 //
 // L'export ne lit que ce qui est commité dans le projet, sans rien modifier : le registre des concepts,
@@ -33,6 +33,9 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAMPAGNES, FORMAT_EVALUATION, FORMAT_RESULTAT, RESULTAT, campagnes, indicateurs, lireCampagne, mesurer, milliemes, verifier as verifierCampagne } from './campagne.mjs';
+import { ETAPES, REGLE_DU_DEPOT, ecartDOrdre } from './noyau.mjs';
+
+export { ETAPES, REGLE_DU_DEPOT, ecartDOrdre } from './noyau.mjs';
 
 export const SCHEMA = 'socle-observation.enveloppe/1';
 export const JOURNAL = 'docs/c7e/observations-orchestrateur-c7e.jsonl';
@@ -402,9 +405,6 @@ export function lignesDesEcarts(texte) {
 }
 
 const PREFIXE_PAR_DEFAUT = { D: SYSTEME, SC: 'socle-back-front', SO: 'socle-observation', SA: 'socle-acceptable' };
-/** Une règle du dépôt, préfixée ou non : celle d'une spécification, du socle back-front, d'observation ou de l'acceptable. */
-export const REGLE_DU_DEPOT = /(?:([a-z][a-z0-9-]*):)?((D|SC|SO|SA)\d+\.INV-\d+)/;
-
 /** Invariant du dépôt que cite une cellule, préfixé par sa spécification ; null pour un invariant du projet. */
 function invariantCite(cellule, invariants) {
   const m = REGLE_DU_DEPOT.exec(cellule);
@@ -487,9 +487,6 @@ export function traduireEcart(l, { sel, invariants }) {
 
 // ---- Registre des kits (D13.INV-4, depuis 3.11.0 ; socle, section 6.10) ----
 
-/** Étapes d'un kit, dans l'ordre du registre, et leur nature d'enveloppe. */
-export const ETAPES = { remis: 'remis', 'validé': 'validation', 'appliqué': 'applique', 'échec': 'echec', 'retour arrière': 'retour-arriere' };
-
 /** Lignes du registre des kits, numérotées à partir de 1 : date, ticket, kit, empreinte du patch, étape, par. */
 export function lignesDesKits(texte) {
   if (texte === null) return [];
@@ -503,28 +500,6 @@ export function lignesDesKits(texte) {
     if (!/^\|[\s|:-]+\|$/.test(l.trim())) tableau.push(cellules(l));
   }
   return tableau.map((c, i) => ({ n: i + 1, date: c[0] ?? '', ticket: c[1] ?? '', kit: c[2] ?? '', empreinte: c[3] ?? '', etape: c[4] ?? '', par: c[5] ?? '' }));
-}
-
-/**
- * Écarts d'une ligne du registre des kits à l'ordre des étapes d'un même kit : remis, une fois ; validé, après la
- * remise ; appliqué ou échec, après la validation, une fois ; retour arrière, après une application réussie, une
- * fois. `etats` garde, par kit, les étapes déjà lues et l'empreinte de son patch.
- */
-export function ecartDOrdre(l, etats) {
-  if (!Object.hasOwn(ETAPES, l.etape)) return `étape « ${l.etape} » : remis, validé, appliqué, échec ou retour arrière`;
-  if (!JOUR.test(l.date)) return `date « ${l.date} » : AAAA-MM-JJ`;
-  if (!l.ticket || !l.kit) return 'ticket et kit requis';
-  if (!EMPREINTE.test(l.empreinte)) return 'empreinte : celle du patch, SHA-256';
-  const e = etats.get(l.kit);
-  if (l.etape === 'remis') return e ? `le kit ${l.kit} est déjà remis` : null;
-  if (!e) return `${l.etape} sans remise du kit ${l.kit}`;
-  if (e.empreinte !== l.empreinte) return `empreinte du kit ${l.kit} différente de celle de sa remise`;
-  const vu = (x) => e.etapes.includes(x);
-  if (l.etape === 'validé') return vu('validé') ? `le kit ${l.kit} est déjà validé` : null;
-  if (!vu('validé')) return `${l.etape} avant la validation du kit ${l.kit}`;
-  if (l.etape === 'appliqué' || l.etape === 'échec') return vu('appliqué') || vu('échec') ? `l'application du kit ${l.kit} est déjà déclarée` : null;
-  if (!vu('appliqué')) return `retour arrière sans application du kit ${l.kit}`;
-  return vu('retour arrière') ? `le retour arrière du kit ${l.kit} est déjà déclaré` : null;
 }
 
 /** Enveloppe partielle d'une étape d'un kit (socle, section 6.10). */

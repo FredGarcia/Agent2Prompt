@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Export des observations du générateur de skills de ticket vers le socle d'observation
-// (generateur-skill-ticket, D9, depuis 1.3.0 ; socle-observation 1.7.0). Il se lance depuis le clone du
+// (generateur-skill-ticket, D9, depuis 1.3.0 ; socle-observation 1.8.0). Il se lance depuis le clone du
 // dépôt Agent2Prompt : aucun skill de ticket ne le porte.
 //
 // L'export lit, sans les modifier, le champ d'observation de chaque ticket du projet,
 // docs/demandes/<CLÉ>/champ.jsonl, et son registre d'apprentissage, docs/c7e/registre-apprentissage.jsonl.
 // Il traduit chaque enregistrement, sauf les actions, en une enveloppe socle-observation.enveloppe/1, selon
-// les correspondances du socle (SO4), et l'ajoute au journal d'enveloppes du projet,
+// les correspondances du socle (SO4), refus de la garde de l'arbre, réponses du développeur et étapes de ses
+// kits compris depuis 1.8.0 (D10 ; socle, section 6.1), et l'ajoute au journal d'enveloppes du projet,
 // docs/c7e/observations.jsonl : en ajout seul, chaque ligne chaînée à l'empreinte de la précédente, la tête
 // docs/c7e/observations.tete portant le numéro et l'empreinte de la dernière (SO2). Aucun texte libre ne
 // sort, et toute référence du projet sort par son empreinte salée (SO3) : le sel de l'instance, tiré à la
@@ -29,7 +30,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEMANDES, FORMAT_REGISTRE, NATURES as NATURES_RELEVE, REGISTRE, lireRegistre, profondeurDAncre, verifierRegistre } from './apprentissage.mjs';
-import { FICHIER as FICHIER_CHAMP, FORMAT as FORMAT_CHAMP, TETE as TETE_CHAMP, canonique as canoniqueChamp, lireChamp, sha256 } from './champ.mjs';
+import { FICHIER as FICHIER_CHAMP, FORMAT as FORMAT_CHAMP, GARDES, TETE as TETE_CHAMP, canonique as canoniqueChamp, lireChamp, sha256 } from './champ.mjs';
 
 export const SCHEMA = 'socle-observation.enveloppe/1';
 export const JOURNAL = 'docs/c7e/observations.jsonl';
@@ -57,7 +58,7 @@ const LISTES = {
   type: ['observation', 'proposition', 'decision', 'refus', 'derogation', 'ecart'],
   profondeur: ['macro', 'meso-contrats', 'meso-composants', 'micro'],
   cible: ['instance', 'specification'],
-  ancre: ['noeud', 'critere', 'ca', 'scenario', 'fichier', 'commit', 'contrat', 'option', 'ticket', 'concept'],
+  ancre: ['noeud', 'critere', 'ca', 'scenario', 'fichier', 'commit', 'contrat', 'option', 'ticket', 'concept', 'kit'],
   preuve: ['test', 'commande', 'commit', 'fichier', 'enregistrements', 'rapport', 'champ', 'arbre'],
   decision: ['retenue', 'refusee', 'amendee'],
 };
@@ -69,14 +70,16 @@ const NIVEAUX_DE = { OC1: ['N1', 'humain'], OC2: ['N2', 'N3', 'humain'], OC3: []
 const FORMATS = [FORMAT_CHAMP, FORMAT_REGISTRE];
 const NATURES = new Set([
   'conforme', 'ecart', 'proposition', 'fondee', 'infondee', 'veille', 'bilan', 'correction', 'choix', 'ratification', 'desaccord',
-  ...NATURES_RELEVE, 'recurrence', 'decision',
+  ...NATURES_RELEVE, 'recurrence', 'decision', ...GARDES, 'derogation', 'faux-refus', 'remis', 'validation', 'applique', 'echec', 'retour-arriere',
 ]);
+/** Étapes d'un kit de l'arbre et leur nature d'enveloppe (socle, section 6.1). */
+const NATURES_KIT = { remis: 'remis', 'validé': 'validation', 'appliqué': 'applique', 'échec': 'echec', 'retour arrière': 'retour-arriere' };
 
 const MOTIF = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const EMPREINTE = /^[0-9a-f]{64}$/;
 const NUMEROS = /^[1-9]\d*(?:,[1-9]\d*)*$/;
-const INVARIANT = /^[a-z][a-z0-9-]*:(?:D|SC|SO)\d+\.INV-\d+$/;
+const INVARIANT = /^[a-z][a-z0-9-]*:(?:D|SC|SO|SA)\d+\.INV-\d+$/;
 const AGENT = /^agent:[a-z][a-z0-9-]*$/;
 const NOM = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
@@ -225,6 +228,32 @@ export function traduireChamp(e, { parN, journal, sel, numeroDe }) {
   }
   if (e.type === 'retour' && e.nature === 'ratification') {
     return { ...commun, ordre: 'OC1', niveau: 'humain', type: 'decision', motif: e.decision === 'ratifié' ? 'ratifie' : 'non-ratifie', sujet: 'developpeur', nature: 'ratification' };
+  }
+  if (e.type === 'refus') {
+    // La première règle citée, celles du noyau en tête : une règle du dépôt sort préfixée ; une règle du projet reste dans l'instance.
+    const invariant = chaine(e.regles[0], INVARIANT) ? e.regles[0] : null;
+    return {
+      ...commun, ordre: 'OC1', niveau: 'N1', type: 'refus', motif: `refus-${e.garde}`, sujet: SUJET_AGENT, nature: e.garde,
+      cible: invariant ? 'specification' : 'instance', ...(invariant ? { invariant } : {}), ...ancreDe(e.ancre, sel),
+    };
+  }
+  if (e.type === 'retour' && (e.nature === 'derogation' || e.nature === 'faux-refus')) {
+    const refus = traduireChamp(parN.get(e.vise), { parN, journal, sel, numeroDe });
+    return {
+      ...commun, ordre: 'OC1', niveau: 'humain', type: e.nature === 'derogation' ? 'derogation' : 'decision', motif: refus.motif, sujet: 'developpeur', nature: e.nature,
+      cible: refus.cible, ...(refus.invariant ? { invariant: refus.invariant } : {}), ancre: refus.ancre, profondeur: refus.profondeur,
+      decision: { valeur: e.nature === 'derogation' ? 'amendee' : 'refusee', vise: numeroDe(e.vise) },
+    };
+  }
+  if (e.type === 'kit') {
+    const nature = NATURES_KIT[e.etape];
+    const kit = { ...commun, ordre: 'OC1', nature, motif: `kit-${e.environnement}`, ancre: { nature: 'kit', ref: empreinteSalee(sel, e.empreinte) } };
+    if (nature === 'remis') return { ...kit, niveau: 'N1', type: 'observation', sujet: SUJET_AGENT };
+    if (nature === 'validation') {
+      const remise = [...parN.values()].find((x) => x.type === 'kit' && x.etape === 'remis' && x.manifeste === e.manifeste);
+      return { ...kit, niveau: 'humain', type: 'decision', sujet: 'developpeur', decision: { valeur: 'retenue', vise: numeroDe(remise.n) } };
+    }
+    return { ...kit, niveau: 'humain', type: 'observation', sujet: 'developpeur' };
   }
   if (e.type === 'ecart') {
     const desaccord = e.invariant === INVARIANT_DESACCORD;

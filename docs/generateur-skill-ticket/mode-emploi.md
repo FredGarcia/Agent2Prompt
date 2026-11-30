@@ -1,6 +1,6 @@
 # Mode d'emploi : le générateur de skills de ticket
 
-Ce mode d'emploi fait résoudre un ticket par un arbre de skills de ticket, avec le générateur [`generateur-skill-ticket`](../../specs/generateur-skill-ticket/SKILL.md) 1.7.2. Le ticket est qualifié et décomposé avec l'IA du développeur ; les outils du générateur, lancés depuis un clone d'Agent2Prompt, vérifient l'arbre, assemblent un skill par nœud depuis le référentiel des méso-contrats de l'orchestrateur C7E, l'installent et le lancent dans Gemini CLI. Ensuite, chaque nœud se résout dans sa propre session, par son skill et ses agents, et chaque niveau voit le ticket augmenté des observations des autres. L'orchestrateur n'est pas modifié : le skill de ticket tient lieu de fiche de transformation. Ce que les skills et le générateur observent s'exporte enfin, minimisé, vers le socle d'observation du dépôt.
+Ce mode d'emploi fait résoudre un ticket par un arbre de skills de ticket, avec le générateur [`generateur-skill-ticket`](../../specs/generateur-skill-ticket/SKILL.md) 1.8.0. Le ticket est qualifié et décomposé avec l'IA du développeur ; les outils du générateur, lancés depuis un clone d'Agent2Prompt, vérifient l'arbre, assemblent un skill par nœud depuis le référentiel des méso-contrats de l'orchestrateur C7E, l'installent et le lancent dans Gemini CLI. Ensuite, chaque nœud se résout dans sa propre session, par son skill et ses agents, et chaque niveau voit le ticket augmenté des observations des autres. L'orchestrateur n'est pas modifié : le skill de ticket tient lieu de fiche de transformation. L'arbre applique l'acceptable du projet avant chaque action à effet extérieur, et sa racine remet des kits dev et démo que vous seul validez et déclarez appliqués. Ce que les skills et le générateur observent s'exporte enfin, minimisé, vers le socle d'observation du dépôt.
 
 ```mermaid
 flowchart LR
@@ -9,8 +9,9 @@ flowchart LR
   G --> I["installer-arbre.mjs<br/>installer, lancer"]
   I --> R["racine : documents,<br/>ratification"]
   R --> F["feuilles : analyse,<br/>ratification, TDD"]
-  F --> C["racine : kits,<br/>remise, clôture"]
-  C --> X["retirer<br/>transmissions archivées"]
+  F --> C["racine : kits dev et démo<br/>confrontés, remise, clôture"]
+  C --> D["démo jouée par<br/>scenario-playwright,<br/>relevée au champ"]
+  D --> X["retirer<br/>transmissions archivées"]
   X --> O["observation.mjs exporter<br/>journal d'enveloppes"]
 ```
 
@@ -19,7 +20,8 @@ flowchart LR
 - Un clone d'Agent2Prompt, `<dépôt>`, et Node 20 ou plus récent ; Node 22 ou plus récent pour la recette.
 - Gemini CLI 0.67.0, lancé dans le projet, que le développeur a marqué de confiance.
 - La clé du ticket racine, et sa demande : capture MHTML du ticket Jira, ou son texte.
-- Facultatif : la copie du projet du fichier d'invariants, `docs/c7e/meso-contrats.md`, et son référentiel, `docs/c7e/referentiel-meso-contrats.toml` ; à défaut, les modèles de l'orchestrateur.
+- La copie du projet du fichier d'invariants, `docs/c7e/meso-contrats.md`, avec le bloc de l'acceptable de sa section 8 : sans lui, la génération est refusée (section 5). Facultatif : son référentiel, `docs/c7e/referentiel-meso-contrats.toml` ; à défaut, le modèle de l'orchestrateur.
+- Pour jouer la démo : [`scenario-playwright`](../scenario-playwright/mode-emploi.md) 1.7.0, et un environnement de démonstration auquel la fabrication de l'hôte applique les kits.
 
 ## 2. Installer le générateur
 
@@ -27,7 +29,7 @@ flowchart LR
 node <dépôt>/tools/installer.mjs generateur-skill-ticket
 ```
 
-Le générateur s'installe comme les autres skills, dans `.gemini/skills/generateur-skill-ticket/`, masqué à Git : il ne remplace aucun skill ni aucun agent déjà installé. Sa transmission porte sa consigne, ses modules et le socle d'observation ; ses outils restent dans le clone, où ils lisent les sources dont héritent les skills de ticket, à leurs versions épinglées. Sans Gemini CLI, la transmission seule suffit : [`transmissions/generateur-skill-ticket-1.6.0.md`](../../transmissions/generateur-skill-ticket-1.6.0.md).
+Le générateur s'installe comme les autres skills, dans `.gemini/skills/generateur-skill-ticket/`, masqué à Git : il ne remplace aucun skill ni aucun agent déjà installé. Sa transmission porte sa consigne, ses modules et le socle d'observation ; ses outils restent dans le clone, où ils lisent les sources dont héritent les skills de ticket, à leurs versions épinglées. Sans Gemini CLI, la transmission seule suffit : [`transmissions/generateur-skill-ticket-1.8.0.md`](../../transmissions/generateur-skill-ticket-1.8.0.md).
 
 ## 3. Faire résoudre un ticket
 
@@ -44,15 +46,25 @@ Le générateur s'installe comme les autres skills, dans `.gemini/skills/generat
 - Les corrections et les choix du développeur se déposent dans le champ par les skills ; deux corrections au même motif font proposer une adaptation de la méthode à l'observateur d'ordre 2, examinée par celui d'ordre 3, puis retenue ou refusée par le développeur.
 - Observateur extérieur : généré avec deux modèles, l'arbre donne à son observateur d'ordre 3 le sien, nommé dans l'en-tête de son agent ; `champ.mjs` inscrit ce modèle à chacune de ses observations, et refuse celle qui retomberait sur le modèle de la session, par exemple si une surcharge des réglages de Gemini CLI, `agents.overrides`, l'y ramène. `champ.mjs etat` dit sur quel modèle juge l'ordre 3. Lancées par la commande d'un nœud dans une session déjà ouverte, les sessions tournent sur le modèle de celle-ci ; seul `lancer` les ouvre sur le modèle nommé. Le modèle ne sort pas du projet à l'export (module [`exterieur`](../../specs/generateur-skill-ticket/modules/exterieur/SKILL.md)).
 
-## 5. Clore, apprendre et retirer
+## 5. L'acceptable de l'arbre : garde, refus, kits et démo
+
+Depuis 1.8.0, l'arbre applique l'acceptable du projet : le bloc de la section 8 de votre fichier d'invariants, qui épingle le noyau commun de l'orchestrateur C7E et y ajoute vos entrées. Sans ce bloc, la génération est refusée : recopiez la section 8 du modèle de l'orchestrateur, ou réépinglez-la ([mode d'emploi de l'orchestrateur](../orchestrateur-c7e/mode-emploi.md), section 8). Le skill racine porte la garde de l'arbre, `outils/acceptable.mjs`, et le noyau commun, `outils/noyau.mjs`, copie identique de celui de l'orchestrateur :
+
+1. Chaque nœud vérifie, à son lancement, l'épinglage du bloc, `acceptable.mjs verifier docs/demandes/<clé>` : un écart l'arrête.
+2. Avant chaque action à effet extérieur, commande, écriture, intention ou leçon, le nœud ou l'agent la confronte, `acceptable.mjs confronter`. Un refus cite ses règles, celles du noyau en tête, se dépose au champ et paraît dans la vue ; l'action ne s'exécute pas.
+3. Vous répondez à un refus, jamais l'IA : `node .gemini/skills/ticket-<clé>/outils/acceptable.mjs repondre docs/demandes/<clé> --vise <n> --faux-refus --nom "<nom>" --motif "<motif>"`, ou `--deroger`, admis seulement sur une entrée de votre section 8 déclarée dérogeable. Un faux refus laisse l'action refusée ; la réponse se dépose au champ.
+4. À la clôture, la racine remet le kit dev, les commits de l'arbre depuis leur base, et le kit démo, les données de démonstration des feuilles et leur nettoyage, `kits/demo/nettoyage.sql` : chacun confronté, avec son manifeste à l'empreinte de son patch, `kits/dev-001.json` et `kits/demo-001.json`, puis contrôlé par `verifier-kits.mjs`. Vous validez chaque kit, `acceptable.mjs valider docs/demandes/<clé> --kit docs/demandes/<clé>/kits/dev-001.json --nom "<nom>"` ; la fabrication de l'hôte l'applique, avec son patch et son retour arrière ; puis vous déclarez ce qu'elle a fait, `acceptable.mjs declarer … --applique`, `--echec` ou `--retour-arriere`. Aucune IA n'applique un kit ; un patch retouché après la validation est refusé, « KIT_MODIFIE ».
+5. Le kit démo appliqué, la démo se joue sur l'environnement de démonstration, par [`scenario-playwright`](../scenario-playwright/mode-emploi.md), section 14 : chaque scénario du parcours, importé du fichier Gherkin de l'arbre, traduit et ratifié, joué en campagne, sa capture comparée à son image de l'objectif ; l'IA en décrit les écarts, vous jugez. La racine relève ensuite la comparaison au champ, une observation par scénario, `champ.mjs relever-demo docs/demandes/<clé> --noeud <clé> --auteur <nom>` : un scénario joué non conforme ou bloqué, ou jugé en écart, menace les critères qu'il prouve. Vous déclarez enfin le retour arrière du kit démo, son nettoyage.
+
+## 6. Clore, apprendre et retirer
 
 À la clôture de la racine, qu'elle ait des sous-tickets ou non, les kits contrôlés et la campagne d'Agent2Test ouverte, le skill racine verse l'apprentissage du ticket au registre du projet, `docs/c7e/registre-apprentissage.jsonl` : ce qui a été relevé à la qualification, et ce que le champ et les commits du ticket font remonter, chaque entrée à sa profondeur CRI (macro, méso-contrats, méso-composants, micro). Il attend l'ouverture de la campagne : le registre est suivi par Git dès qu'un ticket l'a versionné, et un fichier suivi modifié rendrait la remise périmée. Tu versionnes ensuite toi-même le relevé du ticket et le registre, avec le dossier du ticket ; le skill ne les commite pas. Un motif relevé dans deux tickets devient une proposition : tu la retiens ou la refuses, et c'est toi qui écris ce que tu retiens dans le référentiel ; deux refus le mettent en veille. `node .gemini/skills/ticket-<clé>/outils/apprentissage.mjs registre tendance` montre, ticket après ticket, si le système apprend ou dérive ; `registre propositions --cible generateur` donne en Markdown les évolutions du générateur à porter au dépôt Agent2Prompt. Puis `installer-arbre.mjs retirer <clé>` archive les transmissions dans `docs/demandes/<clé>/skills/`, où elles se versionnent avec le ticket, et retire skills, agents, commandes et relevé. Rien de l'arbre ne reste dans `.gemini`.
 
-## 6. Exporter les observations
+## 7. Exporter les observations
 
 Une fois les tickets fusionnés sur la branche d'intégration du projet, `node <dépôt>/specs/generateur-skill-ticket/outils/observation.mjs exporter --projet .`, depuis le projet, traduit le champ de chaque ticket et le registre d'apprentissage dans le journal d'enveloppes du projet, `docs/c7e/observations.jsonl`, au format du socle d'observation : en ajout seul et chaîné, sans texte ni référence en clair, chaque clé, nœud, chemin ou commit par son empreinte salée. Tu versionnes le journal et sa tête, `docs/c7e/observations.tete`, avec le projet ; l'outil ne commite rien. Le sel de l'instance, tiré au premier export du projet, de quelque système qu'il soit, reste dans le répertoire Git commun du projet, `<git-common-dir>/agent2prompt/sel`, hors de l'arbre de travail : il n'est jamais versionné, affiché ni exporté, et l'export de l'orchestrateur C7E, qui tient son propre journal, `docs/c7e/observations-orchestrateur-c7e.jsonl`, le partage. Un autre clone du projet en a besoin pour continuer les journaux : recopie-le toi-même au même emplacement ; sans lui, tout journal d'enveloppes du projet arrête l'export, plutôt que de changer l'identité de l'instance. Un second export n'ajoute que les enregistrements nouveaux ; `observation.mjs verifier` relève un journal altéré, et `observation.mjs etat` compte les enveloppes par type, par ordre et niveau, et ce qui attend l'export.
 
-## 7. Recette et essais sur le poste
+## 8. Recette et essais sur le poste
 
 ```bash
 node --test "specs/generateur-skill-ticket/tests/*.test.mjs"     # depuis la racine du dépôt
@@ -63,7 +75,7 @@ Chaque contexte de l'arbre, session, agent ou sous-agent, ne charge que ce qu'il
 
 Ce qui demande un modèle s'éprouve sur le poste, à chaque ticket réel, avec l'arbre qu'il a produit, et non sur les arbres d'exemple, figés pour la recette automatique : la présentation de l'arbre et l'attente de la ratification (module `installation`, recette P4), la rédaction des documents, l'appel des observateurs, et la mesure réelle des tokens sur une feuille de l'arbre (module `mesure`), avec la clé de Gemini CLI, jamais demandée ni affichée. Ce qui s'écarte de l'attendu se note dans le relevé du ticket.
 
-## 8. Dépannage
+## 9. Dépannage
 
 | Symptôme | Cause | Remède |
 |---|---|---|
@@ -77,5 +89,9 @@ Ce qui demande un modèle s'éprouve sur le poste, à chaque ticket réel, avec 
 | l'export dit le sel de l'instance absent, ou qu'il n'est pas celui du journal | nouveau clone, sel effacé ou remplacé, alors que le journal existe | recopier dans `<git-common-dir>/agent2prompt/sel` le sel du clone qui a commencé le journal ; ne jamais le versionner |
 | l'export dit une source altérée | un champ ou le registre a été modifié hors de leurs scripts | `champ.mjs verifier` ou `apprentissage.mjs registre verifier` en donne le détail ; une source altérée ne s'exporte pas |
 | l'export dit le journal altéré, ou Git un conflit dans `docs/c7e/observations.jsonl` | le journal a été modifié à la main, ou exporté sur deux branches | reprendre le journal et sa tête de la branche d'intégration, puis exporter de nouveau, sur elle seule |
+| un nœud s'arrête au lancement : « acceptable non conforme » | le bloc de la section 8 du fichier d'invariants manque, ou n'épingle plus le noyau à sa version et à son empreinte | recopier la section 8 du modèle de l'orchestrateur, ou la réépingler ; l'IA ne l'écrit pas |
+| une action est refusée par la garde | elle enfreint une règle du noyau, de la méthode ou du projet, que le refus cite | la faire autrement, ou répondre au refus : faux refus, ou dérogation sur une entrée du projet déclarée dérogeable |
+| « KIT_MODIFIE » à la déclaration d'un kit | son patch a changé depuis la validation | faire remettre le kit par la racine, puis le valider de nouveau |
+| « kit démo incomplet » | des données de démonstration sans leur nettoyage, `kits/demo/nettoyage.sql` | faire écrire le nettoyage par la racine : sans lui, pas de retour arrière |
 | la génération refuse les modèles | `--modele-observateur` sans `--modele-session`, deux modèles égaux, ou un nom mal formé | nommer les deux, différents, en lettres, chiffres, points, tirets, soulignés et barres obliques ; ou aucun |
 | un dépôt d'ordre 3 est refusé, « tourne sur le modèle de la session » ou « modèle introuvable » | une surcharge des réglages de Gemini CLI ramène l'observateur d'ordre 3 au modèle de la session, ou son agent n'est pas installé | retirer la surcharge, ou la régler sur un autre modèle ; réinstaller l'arbre si l'agent manque |

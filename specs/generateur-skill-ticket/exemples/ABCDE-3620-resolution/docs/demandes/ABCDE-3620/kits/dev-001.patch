@@ -1,0 +1,579 @@
+diff --git a/back/src/main/java/fr/exemple/commande/CommandeController.java b/back/src/main/java/fr/exemple/commande/CommandeController.java
+new file mode 100644
+index 0000000..c7ba792
+--- /dev/null
++++ b/back/src/main/java/fr/exemple/commande/CommandeController.java
+@@ -0,0 +1,24 @@
++package fr.exemple.commande;
++
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RequestParam;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++@RequestMapping("/api/v1/commandes")
++class CommandeController {
++
++    private final CommandeService service;
++
++    CommandeController(CommandeService service) {
++        this.service = service;
++    }
++
++    /** Sans paramètre vue : CommandeDto, inchangée. Avec vue=resume : CommandeResumeDto, à la même URI. */
++    @GetMapping("/{id}")
++    Object lire(@PathVariable Long id, @RequestParam(name = "vue", required = false) Vue vue) {
++        return vue == Vue.RESUME ? service.resume(id) : service.lire(id);
++    }
++}
+diff --git a/back/src/main/java/fr/exemple/commande/CommandeResumeDto.java b/back/src/main/java/fr/exemple/commande/CommandeResumeDto.java
+new file mode 100644
+index 0000000..e3ccf3b
+--- /dev/null
++++ b/back/src/main/java/fr/exemple/commande/CommandeResumeDto.java
+@@ -0,0 +1,7 @@
++package fr.exemple.commande;
++
++import java.time.OffsetDateTime;
++
++/** Variante résumée de CommandeDto : sans le champ lignes, avec la date-heure de la dernière ligne, ou null. */
++public record CommandeResumeDto(Long id, String reference, String statut, OffsetDateTime lignesDernierEnregistrement) {
++}
+diff --git a/back/src/main/java/fr/exemple/commande/LigneCommandeRepository.java b/back/src/main/java/fr/exemple/commande/LigneCommandeRepository.java
+new file mode 100644
+index 0000000..a463f9b
+--- /dev/null
++++ b/back/src/main/java/fr/exemple/commande/LigneCommandeRepository.java
+@@ -0,0 +1,14 @@
++package fr.exemple.commande;
++
++import java.time.OffsetDateTime;
++import java.util.Optional;
++import org.springframework.data.jpa.repository.JpaRepository;
++import org.springframework.data.jpa.repository.Query;
++import org.springframework.data.repository.query.Param;
++
++/** Lignes d'une commande. La date-heure de la dernière se lit par agrégat, sans charger les lignes. */
++public interface LigneCommandeRepository extends JpaRepository<LigneCommande, Long> {
++
++    @Query("select max(l.enregistreeLe) from LigneCommande l where l.commande.id = :commandeId")
++    Optional<OffsetDateTime> dernierEnregistrement(@Param("commandeId") Long commandeId);
++}
+diff --git a/back/src/main/java/fr/exemple/commande/LignesCommandeEtag.java b/back/src/main/java/fr/exemple/commande/LignesCommandeEtag.java
+new file mode 100644
+index 0000000..ad9929c
+--- /dev/null
++++ b/back/src/main/java/fr/exemple/commande/LignesCommandeEtag.java
+@@ -0,0 +1,9 @@
++package fr.exemple.commande;
++
++/** ETag de la liste des lignes : la dernière séquence publiée sur le canal des lignes de la commande. */
++record LignesCommandeEtag(long sequence) {
++
++    String valeur() {
++        return "\"" + sequence + "\"";
++    }
++}
+diff --git a/back/src/main/java/fr/exemple/commande/LignesCommandePublieur.java b/back/src/main/java/fr/exemple/commande/LignesCommandePublieur.java
+new file mode 100644
+index 0000000..8549388
+--- /dev/null
++++ b/back/src/main/java/fr/exemple/commande/LignesCommandePublieur.java
+@@ -0,0 +1,25 @@
++package fr.exemple.commande;
++
++import org.springframework.messaging.simp.SimpMessagingTemplate;
++import org.springframework.stereotype.Component;
++import org.springframework.transaction.event.TransactionPhase;
++import org.springframework.transaction.event.TransactionalEventListener;
++
++/** Publie chaque changement des lignes après commit, sur /topic/v1/commandes/{id}/lignes, en CloudEvents. */
++@Component
++class LignesCommandePublieur {
++
++    private final SimpMessagingTemplate stomp;
++    private final LigneCommandeRepository lignes;
++
++    LignesCommandePublieur(SimpMessagingTemplate stomp, LigneCommandeRepository lignes) {
++        this.stomp = stomp;
++        this.lignes = lignes;
++    }
++
++    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
++    void publier(LigneCommandeChangee changement) {
++        var dernier = lignes.dernierEnregistrement(changement.commandeId()).orElse(null);
++        stomp.convertAndSend("/topic/v1/commandes/" + changement.commandeId() + "/lignes", changement.enCloudEvent(dernier));
++    }
++}
+diff --git a/back/src/test/java/fr/exemple/commande/CommandeControllerSansLigneTest.java b/back/src/test/java/fr/exemple/commande/CommandeControllerSansLigneTest.java
+new file mode 100644
+index 0000000..5e254be
+--- /dev/null
++++ b/back/src/test/java/fr/exemple/commande/CommandeControllerSansLigneTest.java
+@@ -0,0 +1,19 @@
++package fr.exemple.commande;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class CommandeControllerSansLigneTest extends BaseControllerTest {
++
++    @Test
++    @Tag("ABCDE-3620-S03")
++    @DisplayName("ABCDE-3620-S03 : avec vue=resume, une commande sans ligne donne lignesDernierEnregistrement à null")
++    void dateHeureNullePourUneCommandeSansLigne() throws Exception {
++        mvc.perform(get("/api/v1/commandes/{id}", CMD_2).param("vue", "resume"))
++            .andExpect(jsonPath("$.lignesDernierEnregistrement").isEmpty());
++    }
++}
+diff --git a/back/src/test/java/fr/exemple/commande/CommandeControllerSansVueTest.java b/back/src/test/java/fr/exemple/commande/CommandeControllerSansVueTest.java
+new file mode 100644
+index 0000000..b15fe77
+--- /dev/null
++++ b/back/src/test/java/fr/exemple/commande/CommandeControllerSansVueTest.java
+@@ -0,0 +1,19 @@
++package fr.exemple.commande;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class CommandeControllerSansVueTest extends BaseControllerTest {
++
++    @Test
++    @Tag("ABCDE-3620-S01")
++    @DisplayName("ABCDE-3620-S01 : sans paramètre, la réponse reste le CommandeDto d'avant le ticket")
++    void reponseInchangeeSansParametre() throws Exception {
++        mvc.perform(get("/api/v1/commandes/{id}", CMD_1))
++            .andExpect(content().json(reponseDeReference("commande-cmd-1.json"), true));
++    }
++}
+diff --git a/back/src/test/java/fr/exemple/commande/CommandeControllerVueResumeTest.java b/back/src/test/java/fr/exemple/commande/CommandeControllerVueResumeTest.java
+new file mode 100644
+index 0000000..7d3649e
+--- /dev/null
++++ b/back/src/test/java/fr/exemple/commande/CommandeControllerVueResumeTest.java
+@@ -0,0 +1,20 @@
++package fr.exemple.commande;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class CommandeControllerVueResumeTest extends BaseControllerTest {
++
++    @Test
++    @Tag("ABCDE-3620-S02")
++    @DisplayName("ABCDE-3620-S02 : avec vue=resume, pas de champ lignes, et la date-heure de la dernière en ISO 8601 avec fuseau")
++    void varianteResumee() throws Exception {
++        mvc.perform(get("/api/v1/commandes/{id}", CMD_1).param("vue", "resume"))
++            .andExpect(jsonPath("$.lignes").doesNotExist())
++            .andExpect(jsonPath("$.lignesDernierEnregistrement").value("2026-11-02T10:15:00+01:00"));
++    }
++}
+diff --git a/back/src/test/java/fr/exemple/commande/LigneCommandeRepositoryAgregatTest.java b/back/src/test/java/fr/exemple/commande/LigneCommandeRepositoryAgregatTest.java
+new file mode 100644
+index 0000000..dc5562b
+--- /dev/null
++++ b/back/src/test/java/fr/exemple/commande/LigneCommandeRepositoryAgregatTest.java
+@@ -0,0 +1,21 @@
++package fr.exemple.commande;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class LigneCommandeRepositoryAgregatTest extends BaseRepositoryTest {
++
++    @Test
++    @Tag("ABCDE-3620-S04")
++    @DisplayName("ABCDE-3620-S04 : la date-heure se lit en une seule requête, sans charger les lignes")
++    void dateHeureLueEnUneSeuleRequete() {
++        var dernier = compterRequetes(() -> lignes.dernierEnregistrement(commandeAvecTroisLignes()));
++
++        assertThat(dernier.valeur()).contains(ENREGISTREE_LE_DERNIERE);
++        assertThat(dernier.requetes()).isEqualTo(1);
++        assertThat(dernier.entitesChargees()).isZero();
++    }
++}
+diff --git a/back/src/test/java/fr/exemple/commande/LigneCommandeRepositorySansLigneTest.java b/back/src/test/java/fr/exemple/commande/LigneCommandeRepositorySansLigneTest.java
+new file mode 100644
+index 0000000..f3288e4
+--- /dev/null
++++ b/back/src/test/java/fr/exemple/commande/LigneCommandeRepositorySansLigneTest.java
+@@ -0,0 +1,17 @@
++package fr.exemple.commande;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class LigneCommandeRepositorySansLigneTest extends BaseRepositoryTest {
++
++    @Test
++    @Tag("ABCDE-3620-S03")
++    @DisplayName("ABCDE-3620-S03 : pour une commande sans ligne, l'agrégat est vide")
++    void agregatVidePourUneCommandeSansLigne() {
++        assertThat(lignes.dernierEnregistrement(commandeSansLigne())).isEmpty();
++    }
++}
+diff --git a/back/src/test/java/fr/exemple/commande/LignesCommandeEtagTest.java b/back/src/test/java/fr/exemple/commande/LignesCommandeEtagTest.java
+new file mode 100644
+index 0000000..7bbe1aa
+--- /dev/null
++++ b/back/src/test/java/fr/exemple/commande/LignesCommandeEtagTest.java
+@@ -0,0 +1,21 @@
++package fr.exemple.commande;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class LignesCommandeEtagTest extends BaseControllerTest {
++
++    @Test
++    @Tag("ABCDE-3620-S07")
++    @DisplayName("ABCDE-3620-S07 : l'instantané des lignes porte l'ETag de la dernière séquence du canal")
++    void instantaneAvecEtag() throws Exception {
++        publierSequences(CMD_1, 4);
++
++        mvc.perform(get("/api/v1/commandes/{id}/lignes", CMD_1))
++            .andExpect(header().string("ETag", "\"4\""));
++    }
++}
+diff --git a/back/src/test/java/fr/exemple/commande/LignesCommandePublieurTest.java b/back/src/test/java/fr/exemple/commande/LignesCommandePublieurTest.java
+new file mode 100644
+index 0000000..380fcb0
+--- /dev/null
++++ b/back/src/test/java/fr/exemple/commande/LignesCommandePublieurTest.java
+@@ -0,0 +1,21 @@
++package fr.exemple.commande;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class LignesCommandePublieurTest extends BaseEvenementsTest {
++
++    @Test
++    @Tag("ABCDE-3620-S05")
++    @DisplayName("ABCDE-3620-S05 : une ligne ajoutée publie, après commit, un événement avec la date-heure recalculée")
++    void ligneAjouteePublieUnEvenement() {
++        ajouterLigne(CMD_1, "2026-11-02T11:00:00+01:00");
++
++        var evenement = recevoir("/topic/v1/commandes/" + CMD_1 + "/lignes");
++        assertThat(evenement.type()).isEqualTo("ligne-commande.creee.v1");
++        assertThat(evenement.donnees().lignesDernierEnregistrement()).isEqualTo("2026-11-02T11:00:00+01:00");
++    }
++}
+diff --git a/docs/demandes/ABCDE-3620/ABCDE-3620.feature b/docs/demandes/ABCDE-3620/ABCDE-3620.feature
+new file mode 100644
+index 0000000..62d070d
+--- /dev/null
++++ b/docs/demandes/ABCDE-3620/ABCDE-3620.feature
+@@ -0,0 +1,64 @@
++# language: fr
++@role-GESTIONNAIRE
++Fonctionnalité: Commande sans ses lignes, résumé de la dernière ligne, lignes en temps réel
++  En tant que gestionnaire de commandes, je consulte une commande sans ses lignes, ou avec la
++  date-heure de sa dernière ligne enregistrée, et je vois ses lignes se mettre à jour à l'écran.
++
++  Contexte:
++    Étant donné que je suis connecté avec le rôle "GESTIONNAIRE"
++    Et que la commande "CMD-1" a 3 lignes, dont la dernière enregistrée le "2026-11-02T10:15:00+01:00"
++
++  # CA : ABCDE-3620-CA01 ; source : EX-01 (ticket racine, intention)
++  @ABCDE-3620-S01 @ABCDE-3620-CA01 @back
++  Scénario: Sans paramètre, la réponse reste celle d'avant le ticket
++    Quand je demande la commande "CMD-1" sans paramètre
++    Alors la réponse est un CommandeDto identique à celui d'avant le ticket
++    Et elle contient les 3 lignes de la commande
++
++  # CA : ABCDE-3620-CA02 ; source : EX-02, EX-03 (ticket racine, critère C2)
++  @ABCDE-3620-S02 @ABCDE-3620-CA02 @back
++  Scénario: La variante résumée remplace les lignes par la date-heure de la dernière
++    Quand je demande la commande "CMD-1" avec la vue "resume"
++    Alors la réponse ne contient pas le champ "lignes"
++    Et le champ "lignesDernierEnregistrement" vaut "2026-11-02T10:15:00+01:00"
++
++  # CA : ABCDE-3620-CA03 ; source : EX-04 (ticket racine, critère C3)
++  @ABCDE-3620-S03 @ABCDE-3620-CA03 @back
++  Scénario: Une commande sans ligne donne une date-heure nulle
++    Étant donné que la commande "CMD-2" n'a aucune ligne
++    Quand je demande la commande "CMD-2" avec la vue "resume"
++    Alors le champ "lignesDernierEnregistrement" vaut null
++
++  # CA : ABCDE-3620-CA04 ; source : EX-05 (ticket racine, demande)
++  @ABCDE-3620-S04 @ABCDE-3620-CA04 @back
++  Scénario: La date-heure se lit en une seule requête
++    Quand je demande la commande "CMD-1" avec la vue "resume"
++    Alors une seule requête lit la date-heure de la dernière ligne
++    Et aucune ligne de la commande n'est chargée
++
++  # CA : ABCDE-3620-CA05 ; source : EX-06 (ticket racine, critère C5)
++  @ABCDE-3620-S05 @ABCDE-3620-CA05 @back @front
++  Scénario: Une ligne ajoutée apparaît à l'écran et met à jour la date-heure
++    Étant donné que l'écran de la commande "CMD-1" est ouvert
++    Quand une ligne est ajoutée à la commande "CMD-1" le "2026-11-02T11:00:00+01:00"
++    Alors la liste des lignes affiche 4 lignes sans rechargement de la page
++    Et la date-heure du dernier enregistrement affichée est "02/11/2026 11:00"
++
++  # CA : ABCDE-3620-CA05 ; source : EX-06 (développeur, question 4)
++  @ABCDE-3620-S06 @ABCDE-3620-CA05 @front
++  Scénario: Une mise à jour est annoncée sans déplacer le focus
++    Étant donné que l'écran de la commande "CMD-1" est ouvert
++    Et que le focus est sur le bouton "Retour à la liste"
++    Quand une ligne de la commande "CMD-1" est modifiée
++    Alors la région d'annonce polie annonce "Lignes de la commande mises à jour"
++    Et le focus reste sur le bouton "Retour à la liste"
++
++  # CA : ABCDE-3620-CA05 ; source : EX-06 (développeur, question 4)
++  @ABCDE-3620-S07 @ABCDE-3620-CA05 @back @front
++  Scénario: Après une coupure, l'écran reprend par l'instantané
++    Étant donné que l'écran de la commande "CMD-1" est ouvert
++    Et que la connexion temps réel est coupée
++    Quand une ligne est ajoutée à la commande "CMD-1" pendant la coupure
++    Et que la connexion temps réel est rétablie
++    Alors la liste des lignes affiche 4 lignes
++    Et la date-heure du dernier enregistrement affichée est celle de la ligne ajoutée
+diff --git a/docs/demandes/ABCDE-3620/demande.json b/docs/demandes/ABCDE-3620/demande.json
+new file mode 100644
+index 0000000..dc0b7c7
+--- /dev/null
++++ b/docs/demandes/ABCDE-3620/demande.json
+@@ -0,0 +1,23 @@
++{
++  "schemaVersion": 1,
++  "source": {
++    "fichier": "ticket.toml",
++    "sha256": "99f8d264ef101abf040d4648830305caa54de9a772ecd8f48eb4f2265ce1d75e",
++    "extraitLe": "2026-11-03T08:30:00.000Z"
++  },
++  "jira": {
++    "variante": null,
++    "cle": "ABCDE-3620",
++    "titrePage": null,
++    "url": null
++  },
++  "resume": "Commande : variante sans les lignes, résumé à la même URI avec la date-heure de la dernière ligne enregistrée, lignes en temps réel",
++  "description": "Dériver de la réponse de GET /api/v1/commandes/{id} une variante sans les lignes et, à la même URI, une variante où les lignes sont remplacées par la date-heure de la dernière ligne enregistrée ; tenir à jour en temps réel la liste des lignes, servie par son URI existante.\nCritères : C1 à C5 du ticket racine.",
++  "commentaires": [],
++  "pieces": [],
++  "limites": [
++    "capture MHTML absente : la demande est reprise du ticket racine (ticket.toml), qualifié avec le développeur",
++    "commentaires Jira non disponibles sans la capture ; les réponses du développeur aux questions de la qualification figurent dans les sources du ticket racine"
++  ],
++  "texteIntegral": "ABCDE-3620. Commande : variante sans les lignes, résumé à la même URI avec la date-heure de la dernière ligne enregistrée, lignes en temps réel.\nIntention : dériver de la réponse de GET /api/v1/commandes/{id} une variante sans les lignes et, à la même URI, une variante où les lignes sont remplacées par la date-heure de la dernière ligne enregistrée ; tenir à jour en temps réel la liste des lignes, servie par son URI existante.\nC1 : Sans paramètre, GET /api/v1/commandes/{id} renvoie CommandeDto, inchangée.\nC2 : Avec vue=resume, la réponse ne contient pas lignes, et contient lignesDernierEnregistrement au format ISO 8601 avec fuseau.\nC3 : Pour une commande sans ligne, lignesDernierEnregistrement vaut null.\nC4 : La date-heure se calcule en une seule requête, sans charger les lignes.\nC5 : La liste des lignes et la date-heure du résumé se mettent à jour en temps réel à l'écran, annoncées sans déplacer le focus."
++}
+diff --git a/docs/demandes/ABCDE-3620/us.md b/docs/demandes/ABCDE-3620/us.md
+new file mode 100644
+index 0000000..2e401fc
+--- /dev/null
++++ b/docs/demandes/ABCDE-3620/us.md
+@@ -0,0 +1,25 @@
++# ABCDE-3620 : US et critères d'acceptation
++
++## ABCDE-3620-US01 : consulter une commande sans ses lignes, ou avec la date-heure de la dernière, tenues à jour en temps réel
++
++En tant que gestionnaire de commandes, je veux obtenir une commande sans ses lignes, ou avec la date-heure de sa dernière ligne enregistrée, et voir ses lignes se mettre à jour à l'écran sans recharger la page, afin de suivre l'activité d'une commande sans charger toutes ses lignes.
++Provenance : ticket racine, intention et critères C1 à C5.
++
++| CA | Énoncé | Origine | Provenance | Statut | Scénarios |
++|---|---|---|---|---|---|
++| ABCDE-3620-CA01 | Sans paramètre, GET /api/v1/commandes/{id} renvoie CommandeDto, inchangée. | repris | ticket racine, critère C1 | validé | S01 |
++| ABCDE-3620-CA02 | Avec vue=resume, la réponse ne contient pas lignes, et contient lignesDernierEnregistrement au format ISO 8601 avec fuseau. | repris | ticket racine, critère C2 | validé | S02 |
++| ABCDE-3620-CA03 | Pour une commande sans ligne, lignesDernierEnregistrement vaut null. | repris | ticket racine, critère C3 | validé | S03 |
++| ABCDE-3620-CA04 | La date-heure se calcule en une seule requête, sans charger les lignes. | repris | ticket racine, critère C4 | validé | S04 |
++| ABCDE-3620-CA05 | La liste des lignes et la date-heure du résumé se mettent à jour en temps réel à l'écran, annoncées sans déplacer le focus. | repris | ticket racine, critère C5 | validé | S05, S06, S07 |
++
++## Exigences
++
++| ID | Exigence | Provenance | CA |
++|---|---|---|---|
++| EX-01 | sans paramètre, la réponse de GET /api/v1/commandes/{id} reste celle d'avant le ticket | ticket racine, intention | ABCDE-3620-CA01 |
++| EX-02 | à la même URI, le paramètre vue=resume donne une variante sans le champ lignes | ticket racine, intention ; développeur, question 1 | ABCDE-3620-CA02 |
++| EX-03 | la variante porte la date-heure de la dernière ligne enregistrée, en ISO 8601 avec fuseau | ticket racine, critère C2 | ABCDE-3620-CA02 |
++| EX-04 | une commande sans ligne donne une date-heure nulle | ticket racine, critère C3 | ABCDE-3620-CA03 |
++| EX-05 | la date-heure se lit par une requête d'agrégat, sans charger les lignes | ticket racine, demande, lecture | ABCDE-3620-CA04 |
++| EX-06 | la liste des lignes et la date-heure se mettent à jour en temps réel, annoncées sans déplacer le focus, et reprennent après une coupure | ticket racine, critère C5 ; développeur, question 4 | ABCDE-3620-CA05 |
+diff --git a/front/src/app/commande/lignes-commande.annonce.spec.ts b/front/src/app/commande/lignes-commande.annonce.spec.ts
+new file mode 100644
+index 0000000..3064b67
+--- /dev/null
++++ b/front/src/app/commande/lignes-commande.annonce.spec.ts
+@@ -0,0 +1,22 @@
++import { TestBed } from '@angular/core/testing';
++import { LignesCommandeComponent } from './lignes-commande.component';
++import { CanalLignesCommandeSimule, configurerCanalSimule } from './testing/canal-simule';
++
++describe('ABCDE-3620-S06 : une mise à jour est annoncée sans déplacer le focus', () => {
++  it('annonce dans la région polie et laisse le focus en place', () => {
++    configurerCanalSimule({ lignes: 3, dernier: '2026-11-02T10:15:00+01:00', etag: 3 });
++    const fixture = TestBed.createComponent(LignesCommandeComponent);
++    fixture.componentRef.setInput('commandeId', 1);
++    fixture.detectChanges();
++    const retour = document.createElement('button');
++    document.body.appendChild(retour);
++    retour.focus();
++
++    TestBed.inject(CanalLignesCommandeSimule).emettre({ sequence: 4, type: 'modifiee', lignesDernierEnregistrement: '2026-11-02T10:15:00+01:00' });
++    fixture.detectChanges();
++
++    const region = fixture.nativeElement.querySelector('[aria-live="polite"]');
++    expect(region.textContent.trim()).toBe('Lignes de la commande mises à jour');
++    expect(document.activeElement).toBe(retour);
++  });
++});
+diff --git a/front/src/app/commande/lignes-commande.component.html b/front/src/app/commande/lignes-commande.component.html
+new file mode 100644
+index 0000000..bfe36d9
+--- /dev/null
++++ b/front/src/app/commande/lignes-commande.component.html
+@@ -0,0 +1,10 @@
++<section aria-labelledby="titre-lignes">
++  <h2 id="titre-lignes">Lignes de la commande</h2>
++  <p>Dernier enregistrement : {{ store.dernierEnregistrement() | date: 'dd/MM/yyyy HH:mm' }}</p>
++  <ul>
++    @for (ligne of store.lignes(); track ligne.id) {
++      <li>{{ ligne.libelle }}, {{ ligne.quantite }}</li>
++    }
++  </ul>
++  <div class="visually-hidden" aria-live="polite">{{ store.annonce() }}</div>
++</section>
+diff --git a/front/src/app/commande/lignes-commande.component.ts b/front/src/app/commande/lignes-commande.component.ts
+new file mode 100644
+index 0000000..bd05f8e
+--- /dev/null
++++ b/front/src/app/commande/lignes-commande.component.ts
+@@ -0,0 +1,19 @@
++import { ChangeDetectionStrategy, Component, OnInit, inject, input } from '@angular/core';
++import { DatePipe } from '@angular/common';
++import { LignesCommandeStore } from './lignes-commande.store';
++
++@Component({
++  selector: 'app-lignes-commande',
++  templateUrl: './lignes-commande.component.html',
++  imports: [DatePipe],
++  providers: [LignesCommandeStore],
++  changeDetection: ChangeDetectionStrategy.OnPush,
++})
++export class LignesCommandeComponent implements OnInit {
++  readonly commandeId = input.required<number>();
++  protected readonly store = inject(LignesCommandeStore);
++
++  ngOnInit(): void {
++    this.store.ouvrir(this.commandeId());
++  }
++}
+diff --git a/front/src/app/commande/lignes-commande.reprise.spec.ts b/front/src/app/commande/lignes-commande.reprise.spec.ts
+new file mode 100644
+index 0000000..9178dc3
+--- /dev/null
++++ b/front/src/app/commande/lignes-commande.reprise.spec.ts
+@@ -0,0 +1,19 @@
++import { TestBed } from '@angular/core/testing';
++import { LignesCommandeStore } from './lignes-commande.store';
++import { CanalLignesCommandeSimule, configurerCanalSimule } from './testing/canal-simule';
++
++describe('ABCDE-3620-S07 : après une coupure, l\'écran reprend par l\'instantané', () => {
++  it('relit l\'instantané et son ETag à la reconnexion', () => {
++    configurerCanalSimule({ lignes: 3, dernier: '2026-11-02T10:15:00+01:00', etag: 3 });
++    const store = TestBed.inject(LignesCommandeStore);
++    store.ouvrir(1);
++    const canal = TestBed.inject(CanalLignesCommandeSimule);
++
++    canal.couper();
++    canal.instantaneSuivant({ lignes: 4, dernier: '2026-11-02T11:00:00+01:00', etag: 4 });
++    canal.retablir();
++
++    expect(store.nombre()).toBe(4);
++    expect(store.dernierEnregistrement()).toBe('2026-11-02T11:00:00+01:00');
++  });
++});
+diff --git a/front/src/app/commande/lignes-commande.store.ts b/front/src/app/commande/lignes-commande.store.ts
+new file mode 100644
+index 0000000..fc313b8
+--- /dev/null
++++ b/front/src/app/commande/lignes-commande.store.ts
+@@ -0,0 +1,38 @@
++import { Injectable, computed, inject, signal } from '@angular/core';
++import { CanalLignesCommande, EvenementLigne, InstantaneLignes } from './canal-lignes-commande';
++import { LigneCommandeDto } from '../api/model/ligne-commande-dto';
++
++/** État de l'écran : abonnement au canal, puis instantané, puis événements dans l'ordre des séquences. */
++@Injectable()
++export class LignesCommandeStore {
++  private readonly canal = inject(CanalLignesCommande);
++  readonly lignes = signal<LigneCommandeDto[]>([]);
++  readonly dernierEnregistrement = signal<string | null>(null);
++  readonly annonce = signal('');
++  readonly etat = signal<'chargement' | 'à jour' | 'reconnexion' | 'erreur'>('chargement');
++  readonly nombre = computed(() => this.lignes().length);
++  private sequence = 0;
++
++  ouvrir(commandeId: number): void {
++    this.canal.abonner(commandeId, (e) => this.appliquer(e), () => this.reprendre(commandeId));
++    this.reprendre(commandeId);
++  }
++
++  private reprendre(commandeId: number): void {
++    this.etat.set('reconnexion');
++    this.canal.instantane(commandeId).subscribe((i: InstantaneLignes) => {
++      this.lignes.set(i.lignes);
++      this.dernierEnregistrement.set(i.lignesDernierEnregistrement);
++      this.sequence = i.etag;
++      this.etat.set('à jour');
++    });
++  }
++
++  private appliquer(e: EvenementLigne): void {
++    if (e.sequence <= this.sequence) return;
++    this.sequence = e.sequence;
++    this.lignes.update((l) => e.appliquer(l));
++    this.dernierEnregistrement.set(e.lignesDernierEnregistrement);
++    this.annonce.set('Lignes de la commande mises à jour');
++  }
++}
+diff --git a/front/src/app/commande/lignes-commande.temps-reel.spec.ts b/front/src/app/commande/lignes-commande.temps-reel.spec.ts
+new file mode 100644
+index 0000000..fe7b4bb
+--- /dev/null
++++ b/front/src/app/commande/lignes-commande.temps-reel.spec.ts
+@@ -0,0 +1,16 @@
++import { TestBed } from '@angular/core/testing';
++import { LignesCommandeStore } from './lignes-commande.store';
++import { CanalLignesCommandeSimule, configurerCanalSimule } from './testing/canal-simule';
++
++describe('ABCDE-3620-S05 : une ligne ajoutée apparaît à l\'écran et met à jour la date-heure', () => {
++  it('ajoute la ligne et met à jour la date-heure sans recharger', () => {
++    configurerCanalSimule({ lignes: 3, dernier: '2026-11-02T10:15:00+01:00', etag: 3 });
++    const store = TestBed.inject(LignesCommandeStore);
++    store.ouvrir(1);
++
++    TestBed.inject(CanalLignesCommandeSimule).emettre({ sequence: 4, type: 'creee', lignesDernierEnregistrement: '2026-11-02T11:00:00+01:00' });
++
++    expect(store.nombre()).toBe(4);
++    expect(store.dernierEnregistrement()).toBe('2026-11-02T11:00:00+01:00');
++  });
++});

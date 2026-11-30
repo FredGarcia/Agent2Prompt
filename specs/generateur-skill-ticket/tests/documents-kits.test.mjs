@@ -8,14 +8,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { relire } from '../../../tools/bundle.mjs';
 import { lireTexte } from '../outils/referentiel.mjs';
 import { controlerDocuments, extraireScenarios, principal as verifierDocuments } from '../outils/verifier-documents.mjs';
-import { controlerKits, motifNonJouable } from '../outils/verifier-kits.mjs';
+import { controlerKits, motifNonJouable, versionDeLArbre } from '../outils/verifier-kits.mjs';
 import { HISTORIQUE, PROJET, construireDepot } from './depot-resolution.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
@@ -26,16 +26,19 @@ const DOSSIER = ['docs', 'demandes', CLE];
 const temporaire = (prefixe) => mkdtempSync(join(tmpdir(), prefixe));
 const attendreEcart = (ecarts, motif) => assert.ok(ecarts.some((e) => motif.test(e)), `écart attendu ${motif} ; reçus :\n${ecarts.join('\n') || '(aucun)'}`);
 
-// Les outils du skill racine, tels que sa transmission les livre.
+// Les outils du skill racine, tels que sa transmission les livre, avec son manifeste, qui dit la version du générateur
+// qui l'a produit, et le socle de l'acceptable que lit le noyau commun (depuis 1.8.0).
 const BOITE = (() => {
   const dossier = temporaire('boite-');
-  for (const f of relire(lireTexte(RACINE)).fichiers.filter((x) => x.rel.startsWith('outils/'))) {
+  for (const f of relire(lireTexte(RACINE)).fichiers.filter((x) => x.rel.startsWith('outils/') || x.rel.startsWith('socle-acceptable/') || x.rel === 'manifest.json')) {
     mkdirSync(join(dossier, dirname(f.rel)), { recursive: true });
     writeFileSync(join(dossier, ...f.rel.split('/')), f.contenu);
   }
   return join(dossier, 'outils');
 })();
 const RATTACHEMENT = JSON.parse(readFileSync(join(BOITE, 'rattachement.json'), 'utf8'));
+// La version du générateur qui a produit l'arbre, que lit le contrôle des kits : depuis 1.8.0, les kits au contrat.
+const VERSION = versionDeLArbre(join(BOITE, 'rattachement.json'));
 const CONTROLEUR = join(BOITE, 'controler-criteres.mjs');
 const outil = (nom, ...args) => spawnSync(process.execPath, [join(BOITE, nom), ...args], { encoding: 'utf8' });
 
@@ -147,7 +150,18 @@ test('P8 : le dossier porte la clé, et les trois documents sont là', () => {
 test('P9 : les kits de l\'exemple sont complets et vérifiés, et la remise est conforme', () => {
   const r = outil('verifier-kits.mjs', join(PROJET, ...DOSSIER), '--rattachement', join(BOITE, 'rattachement.json'));
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.stdout.trim(), 'ABCDE-3620 : kits dev, test et démo complets et vérifiés ; remise agent2test.remise/1 conforme');
+  assert.equal(r.stdout.trim(), 'ABCDE-3620 : kits dev, test et démo complets et vérifiés ; remise agent2test.remise/1 conforme ; kits dev et démo au contrat socle-acceptable.kit/1');
+});
+
+test('P9, depuis 1.8.0 : les recensements et la remise se contrôlent seuls, avant les kits dev et démo au contrat, que le contrôle suivant exige', () => {
+  const { dossier } = copie();
+  for (const f of ['dev-001.json', 'dev-001.patch', 'demo-001.json', 'demo-001.patch']) rmSync(join(dossier, 'kits', f));
+  const avant = outil('verifier-kits.mjs', dossier, '--rattachement', join(BOITE, 'rattachement.json'), '--recensements');
+  assert.equal(avant.status, 0, avant.stderr);
+  assert.equal(avant.stdout.trim(), 'ABCDE-3620 : kits dev, test et démo complets et vérifiés ; remise agent2test.remise/1 conforme ; kits dev et démo au contrat à remettre, puis à contrôler');
+  const apres = outil('verifier-kits.mjs', dossier, '--rattachement', join(BOITE, 'rattachement.json'));
+  assert.equal(apres.status, 1);
+  assert.match(apres.stderr, /ÉCART {2}kit dev au contrat absent : kits\/dev-<nnn>\.json, que produit acceptable\.mjs kit --dev\nÉCART {2}kit demo au contrat absent : kits\/demo-<nnn>\.json, que produit acceptable\.mjs kit --demo\n/);
 });
 
 test('P9 : l\'historique se reconstruit à l\'identique, et le kit dev s\'y vérifie avec --depot', () => {
@@ -161,7 +175,7 @@ test('P9 : l\'historique se reconstruit à l\'identique, et le kit dev s\'y vér
   assert.match(r.stdout, /commits et branche vérifiés dans le dépôt/);
   // Un fichier suivi modifié après le dernier commit rendrait la remise périmée pour Agent2Test.
   writeFileSync(join(projet, 'back', 'src', 'main', 'java', 'fr', 'exemple', 'commande', 'LignesCommandeEtag.java'), '// retouche\n');
-  attendreEcart(controlerKits(dossier, RATTACHEMENT, { depot: true }).ecarts, /fichier suivi modifié depuis le dernier commit, back\/src\/main\/java\/fr\/exemple\/commande\/LignesCommandeEtag\.java/);
+  attendreEcart(controlerKits(dossier, RATTACHEMENT, { depot: true, version: VERSION }).ecarts, /fichier suivi modifié depuis le dernier commit, back\/src\/main\/java\/fr\/exemple\/commande\/LignesCommandeEtag\.java/);
 });
 
 test('P9 : avec --depot, un commit de tâche sans la ligne « Tâche » est relevé', () => {
@@ -173,7 +187,7 @@ test('P9 : avec --depot, un commit de tâche sans la ligne « Tâche » est rele
   writeFileSync(chemin, json((d) => { d.commits.forEach((c, i) => { c.sha = empreintes[i + 1]; }); })(readFileSync(chemin, 'utf8')));
   const remise = join(projet, ...kit('remise-agent2test').split('/'));
   writeFileSync(remise, json((d) => { d.commit = empreintes.at(-1); })(readFileSync(remise, 'utf8')));
-  const { ecarts } = controlerKits(dossier, RATTACHEMENT, { depot: true });
+  const { ecarts } = controlerKits(dossier, RATTACHEMENT, { depot: true, version: VERSION });
   assert.deepStrictEqual(ecarts, [`kit dev : commit ${empreintes.at(-1).slice(0, 7)} sans la ligne « Tâche : ABCDE-3620-2 » (« Sous-ticket : ABCDE-3620-2 » avant la 1.1.0)`]);
 });
 
@@ -194,14 +208,14 @@ test('P9 : avec --depot, la ligne « Tâche » vaut celle d\'avant la 1.1.0, et 
   const tache = (c) => (c.sous_ticket === CLE ? undefined : `Tâche : ${c.sous_ticket}`);
   const avecTache = depotAvecCorps(tache);
   assert.ok(avecTache.historique.commits.some((c) => /^Tâche : ABCDE-3620-/.test(c.corps ?? '')), 'les corps citent la tâche');
-  assert.deepStrictEqual(controlerKits(avecTache.dossier, RATTACHEMENT, { depot: true }).ecarts, []);
+  assert.deepStrictEqual(controlerKits(avecTache.dossier, RATTACHEMENT, { depot: true, version: VERSION }).ecarts, []);
   const k = HISTORIQUE.commits.findIndex((c) => / S\d{2} : /.test(c.titre) && c.sous_ticket !== CLE);
   const s = / (S\d{2}) : /.exec(HISTORIQUE.commits[k].titre)[1];
   const autre = s === 'S01' ? 'S02' : 'S01';
   const faux = depotAvecCorps((c, i) => (i === k ? `${tache(c)}\nScénario : ${CLE}-${autre}\nThème : persistance` : tache(c)));
-  assert.deepStrictEqual(controlerKits(faux.dossier, RATTACHEMENT, { depot: true }).ecarts, [`kit dev : commit ${faux.empreintes[k].slice(0, 7)}, ligne « Scénario : ${CLE}-${autre} » différente du scénario de son titre (${CLE}-${s})`]);
+  assert.deepStrictEqual(controlerKits(faux.dossier, RATTACHEMENT, { depot: true, version: VERSION }).ecarts, [`kit dev : commit ${faux.empreintes[k].slice(0, 7)}, ligne « Scénario : ${CLE}-${autre} » différente du scénario de son titre (${CLE}-${s})`]);
   const juste = depotAvecCorps((c, i) => (i === k ? `${tache(c)}\nScénario : ${CLE}-${s}\nThème : persistance` : tache(c)));
-  assert.deepStrictEqual(controlerKits(juste.dossier, RATTACHEMENT, { depot: true }).ecarts, []);
+  assert.deepStrictEqual(controlerKits(juste.dossier, RATTACHEMENT, { depot: true, version: VERSION }).ecarts, []);
 });
 
 const kitsAlteres = [
@@ -235,19 +249,27 @@ const kitsAlteres = [
     /remise agent2test : docs\/demandes\/ABCDE-3620\/ABCDE-3620\.feature, empreinte différente du fichier/],
   ['remise sans le rôle des scénarios', { [kit('remise-agent2test')]: json((d) => { d.roles = []; }) },
     /remise agent2test : rôles attendus, GESTIONNAIRE \(étiquettes @role-\)/],
+  ['capture de l\'écran livré au recensement démo, depuis 1.8.0', { [kit('demo')]: json((d) => { d.captures[0].capture = d.parcours; }) },
+    /kit démo : capture de ABCDE-3620-S05 à null : depuis 1\.8\.0, elle se prend sur la démo/],
+  ['scénario du parcours sans son entrée au recensement démo', { [kit('demo')]: json((d) => { d.captures = d.captures.filter((c) => c.scenario !== 'ABCDE-3620-S07'); }) },
+    /kit démo : ABCDE-3620-S07 sans son entrée de capture, son image de l'objectif ou null/],
+  ['patch du kit dev modifié depuis sa remise', { [`docs/demandes/${CLE}/kits/dev-001.patch`]: (t) => `${t}\n` },
+    /kit dev dev-001\.json : patch absent, ou modifié depuis sa remise/],
+  ['kit démo au contrat sur un autre noyau que le socle inclus', { [`docs/demandes/${CLE}/kits/demo-001.json`]: json((d) => { d.noyau.version = '1.1.0'; }) },
+    /kit demo demo-001\.json : noyau 1\.1\.0, autre que le socle inclus, 1\.2\.0/],
 ];
 for (const [nom, retouches, motif] of kitsAlteres) {
   test(`P9 : écart relevé, ${nom}`, () => {
     const { dossier } = copie(retouches);
-    attendreEcart(controlerKits(dossier, RATTACHEMENT).ecarts, motif);
+    attendreEcart(controlerKits(dossier, RATTACHEMENT, { version: VERSION }).ecarts, motif);
   });
 }
 
-test('P9 : chaque image de l\'objectif a sa capture de l\'écran livré, comparée', () => {
+test('P9 : chaque image de l\'objectif figure au recensement démo, à un scénario du parcours', () => {
   const image = `docs/demandes/${CLE}/ABCDE-3620-2/objectif-01.png`;
   const avecImage = rattachementAvec((r) => { r.noeuds.find((n) => n.reference === 'ABCDE-3620-2').images = [image]; });
   const { dossier } = copie();
-  attendreEcart(controlerKits(dossier, avecImage).ecarts, /kit démo : aucune capture comparée à l'image de l'objectif docs\/demandes\/ABCDE-3620\/ABCDE-3620-2\/objectif-01\.png \(ABCDE-3620-2\)/);
+  attendreEcart(controlerKits(dossier, avecImage, { version: VERSION }).ecarts, /kit démo : l'image de l'objectif docs\/demandes\/ABCDE-3620\/ABCDE-3620-2\/objectif-01\.png \(ABCDE-3620-2\) n'est à aucun scénario du parcours/);
 });
 
 test('P9 : prévision de jouabilité selon les règles du module plan d\'Agent2Test', () => {

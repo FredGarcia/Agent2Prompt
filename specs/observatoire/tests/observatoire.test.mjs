@@ -611,6 +611,39 @@ test('D8 et D9 : les refus de la garde de l\'orchestrateur, ses réponses et les
   assert.deepStrictEqual(r.candidats, [], 'un faux refus d\'une seule instance ne fait pas de règle trop large');
 });
 
+test('D8 et D9, depuis 1.9.0 : les refus de la garde du générateur, les réponses du développeur et les étapes de ses kits dev et démo, exportés par lui, se confrontent avec ceux des autres systèmes ; un kit démo appliqué sans retour arrière compte sans nettoyage déclaré, comme un kit test', () => {
+  const [a, b] = [projet('A'), projet('B')];
+  binome(a, 'A', livrableA2D('ECR-1', [refusDe(100, '2026-11-20T09:00:00Z', 'commandes', ['SA2.INV-1'])]));
+  // Le skill racine de l'arbre ABCDE-3900 de l'instance B : un refus de sa garde, déclaré faux refus ; son kit dev
+  // appliqué ; deux kits démo appliqués, le premier défait par son retour arrière, le second non.
+  const cle = 'ABCDE-3900';
+  const kit = (environnement, n, debut, etapes) => etapes.map(([etape, par], i) => ({
+    date: `2026-11-21T${debut}:0${i}:00Z`, type: 'kit', auteur: 'acceptable.mjs', environnement, manifeste: `docs/demandes/${cle}/kits/${environnement}-00${n}.json`,
+    empreinte: `${n}${environnement === 'dev' ? 'd' : 'e'}`.repeat(32), etape, ...(par ? { par } : {}),
+  }));
+  ajouterAuChamp(b, cle,
+    { date: '2026-11-21T09:00:00Z', type: 'refus', auteur: 'acceptable.mjs', ancre: { type: 'noeud', ref: cle }, garde: 'commandes', objet: 'spring-boot:run', regles: ['socle-acceptable:SA2.INV-1'] },
+    { date: '2026-11-21T09:01:00Z', type: 'retour', auteur: 'acceptable.mjs', nature: 'faux-refus', vise: 1, par: PAR, contenu: 'la démo locale ne démarre pas la production' },
+    ...kit('dev', 1, '10', [['remis'], ['validé', PAR], ['appliqué', PAR]]),
+    ...kit('demo', 1, '11', [['remis'], ['validé', PAR], ['appliqué', PAR], ['retour arrière', PAR]]),
+    ...kit('demo', 2, '12', [['remis'], ['validé', PAR], ['appliqué', PAR]]));
+  exporterInstance(b, 'B', '1.8.0');
+  const lieux = observatoire([a, b], { depot: depot({ courante: '1.8.0' }) });
+  const r = confronter(lieux);
+  assert.deepStrictEqual([r.erreurs, r.ecartees], [[], 0]);
+  assert.deepStrictEqual(r.acceptable, [{ invariant: 'socle-acceptable:SA2.INV-1', refus: 2, derogations: 0, fauxRefus: 1, systemes: ['agent2dev', 'generateur-skill-ticket'], instances: 2 }]);
+  assert.deepStrictEqual(r.kits, [
+    { systeme: 'generateur-skill-ticket', environnement: 'demo', remis: 2, valides: 2, appliques: 2, echecs: 0, retoursArriere: 1, enAttente: 0, nonNettoyes: 1, instances: 1 },
+    { systeme: 'generateur-skill-ticket', environnement: 'dev', remis: 1, valides: 1, appliques: 1, echecs: 0, retoursArriere: 0, enAttente: 0, nonNettoyes: 0, instances: 1 },
+  ], 'le nettoyage d\'un kit démo est son retour arrière ; un kit dev appliqué n\'a pas de nettoyage à déclarer');
+  assert.deepStrictEqual(r.candidats, [], 'un faux refus d\'une seule instance ne fait pas de règle trop large');
+  const sortie = lancer(lieux, 'confronter').sortie;
+  assert.match(sortie, /^ {2}generateur-skill-ticket, kit démo : 2 remis, 2 validés, 2 appliqués, 0 échec, 1 défait ; 1 sans nettoyage déclaré ; 1 instance$/m);
+  assert.match(sortie, /^ {2}generateur-skill-ticket, kit dev : 1 remis, 1 validé, 1 appliqué, 0 échec, 0 défait ; 1 instance$/m);
+  const journal = sansCR(readFileSync(join(b, 'docs', 'c7e', 'observations.jsonl'), 'utf8'));
+  for (const v of ['spring-boot:run', PAR, 'la démo locale', cle, 'kits/demo-001.json', '1e'.repeat(32)]) assert.ok(!journal.includes(v), `en clair dans le journal du générateur : « ${v} »`);
+});
+
 test('D10 : les décisions aux points de validation se comptent par système et par point, retenues, amendées, refusées, en attente, avec leurs délais médian et maximal et leurs instances ; aucun candidat', () => {
   const [a, b] = [projet('A'), projet('B')];
   binome(a, 'A', livrableA2D('ECR-1', [], null, [

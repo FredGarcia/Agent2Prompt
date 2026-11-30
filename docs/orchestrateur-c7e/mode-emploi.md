@@ -1,6 +1,6 @@
 # Mode d'emploi : lancer l'orchestrateur C7E dans Gemini CLI
 
-Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.11.0 dans un projet et la fait appeler au démarrage de l'IA locale, Gemini CLI. Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
+Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.11.1 dans un projet et la fait appeler au démarrage de l'IA locale, Gemini CLI. Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
 
 | Chargement | Le choix se fait | Au démarrage, le contexte contient |
 |---|---|---|
@@ -17,7 +17,7 @@ Une fois l'orchestrateur choisi, chaque ticket est d'abord **qualifié**, à son
 
 - Gemini CLI, lancé à la racine du projet.
 - Pour le chargement au choix, la prise en charge des skills : la commande `/skills list` doit répondre.
-- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs`. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.11.0.md`](../../transmissions/orchestrateur-c7e-3.11.0.md).
+- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs`. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.11.1.md`](../../transmissions/orchestrateur-c7e-3.11.1.md).
 - Node 20 ou plus récent, pour l'installateur et pour extraire le référentiel, et `sha256sum`, fourni par Git Bash sous Windows, pour vérifier les fichiers.
 
 Deux dépôts interviennent :
@@ -117,7 +117,7 @@ Tous ces fichiers sont versionnés avec le projet, images comprises : une comman
    La ligne des outils donne le chemin de votre clone d'Agent2Prompt : l'IA y lance la garde de l'acceptable et le kit dev (§ 8). Ajoutez-la de même au fichier de démarrage du chargement au choix.
 
 2. Si ce fichier ne s'appelle pas `GEMINI.md`, le déclarer dans `.gemini/settings.json` (voir § 6).
-3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.11.0 ».
+3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.11.1 ».
 
 Les lignes `@` ne sont développées que dans un fichier de contexte. Si le fichier est envoyé comme message, l'IA ne voit que le texte des lignes, sans le contenu des fichiers. Le référentiel n'est pas importé : l'IA le lit à l'analyse de chaque ticket.
 
@@ -244,7 +244,7 @@ Depuis 3.11.0, le noyau commun de l'acceptable s'applique avant chaque action à
 3. Vous répondez à un refus, jamais l'IA : `node ~/dev/Agent2Prompt/specs/orchestrateur-c7e/outils/acceptable.mjs repondre --ligne <n> --faux-refus --nom "<nom>" --motif "<motif>"`, ou `--deroger`, admis seulement sur une entrée de votre section 8 déclarée `derogeable: true`. Un faux refus laisse l'action refusée.
 4. Ce qui ne se fait que dans un kit, déployer, écrire en base, démarrer l'application, passe par le kit dev : l'IA lance `kit.mjs kit --ticket <clé>`, qui confronte le patch des commits du ticket et le remet, avec son manifeste. Vous le validez, `kit.mjs valider --kit docs/demandes/<clé>/kits/dev-001.json --nom "<nom>"`, la fabrication de l'hôte l'applique, puis vous déclarez ce qu'elle a fait, `kit.mjs declarer --kit … --applique`, `--echec` ou `--retour-arriere`. Un patch retouché après la validation est refusé « KIT_MODIFIE ».
 
-Sans le clone, la garde passe à la consigne : l'IA confronte de même, sans vérifier l'empreinte du noyau ni produire de kit, et vous le dit.
+Sans le clone, la garde passe à la consigne : l'IA confronte de même, sans vérifier l'empreinte du noyau ni produire de kit, et vous le dit. Depuis 3.11.1, la lecture et la confrontation du noyau sont dans `outils/noyau.mjs`, que le générateur de skills de ticket copie à l'identique dans le skill racine de chaque arbre : vos arbres appliquent la même section 8, par leur propre garde ([mode d'emploi du générateur](../generateur-skill-ticket/mode-emploi.md), section 5).
 
 ### Exporter les registres vers le socle d'observation
 

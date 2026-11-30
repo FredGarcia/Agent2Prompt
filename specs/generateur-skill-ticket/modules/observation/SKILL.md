@@ -12,7 +12,7 @@ Le champ et l'apprentissage font du générateur un système de second ordre, bo
 ## 1. Ce que l'export lit et écrit
 
 - Il lit, sans les modifier, le champ d'observation de chaque ticket, `docs/demandes/<clé>/champ.jsonl`, et le registre d'apprentissage du projet, `docs/c7e/registre-apprentissage.jsonl`, où chaque relevé est versé à sa clôture. Il vérifie d'abord leur intégrité, numéros, chaîne et têtes : une source altérée arrête l'export.
-- Il traduit chaque enregistrement, sauf les actions du champ, en une enveloppe `socle-observation.enveloppe/1`, selon les correspondances du socle, sections 6.1 et 6.2 : un enregistrement, une enveloppe (D9.INV-1).
+- Il traduit chaque enregistrement, sauf les actions du champ, en une enveloppe `socle-observation.enveloppe/1`, selon les correspondances du socle, sections 6.1 et 6.2 : un enregistrement, une enveloppe (D9.INV-1). Depuis 1.8.0, la section 6.1 étendue traduit aussi les refus de la garde de l'arbre, les réponses du développeur et les étapes des kits (module `acceptable`, section 5) : l'objet d'un refus, le nom et le motif d'une réponse, le chemin d'un kit et l'empreinte de son patch ne sortent pas ; un refus porte l'invariant qu'il cite, préfixé, `cible` `specification`, une règle du projet restant dans l'instance ; une étape de kit s'ancre au kit, l'empreinte salée de l'empreinte de son patch.
 - Il n'écrit dans le projet que le journal d'enveloppes, `docs/c7e/observations.jsonl`, en ajout seul et chaîné, et sa tête, `docs/c7e/observations.tete`, qui porte le numéro et l'empreinte de sa dernière ligne. Le développeur les versionne avec le projet, comme le registre d'apprentissage ; l'outil ne commite rien.
 - Chaque enveloppe porte le générateur et sa version, `systeme`, et l'empreinte du sel de l'instance, `instance`. Aucun texte ne sort, ni résumé, ni contenu de retour, ni constat, ni extrait de preuve (`socle-observation:SO3.INV-1`) ; toute référence du projet, clé, nœud, critère, scénario, chemin ou commit, sort par son empreinte salée ; les numéros d'enregistrements sortent tels quels ; le sujet est un rôle, jamais un nom (`socle-observation:SO3.INV-2`).
 - Un écart aux consignes du générateur, relevé avec la cible `generateur`, sort avec la cible `specification` : c'est ce qui doit remonter jusqu'au dépôt.
@@ -46,13 +46,13 @@ Depuis le projet, avec Node 20 ou plus récent :
 
 | Point | Règle active en 1.3 |
 |---|---|
-| E4 | le champ et le registre d'apprentissage s'exportent selon les correspondances du socle `socle-observation` 1.7.0 ; un nouveau format à exporter attend sa correspondance dans une version du socle ; aucun skill de ticket ne porte l'outil ni le module |
+| E4 | le champ et le registre d'apprentissage s'exportent selon les correspondances du socle `socle-observation` 1.8.0, refus, réponses et étapes des kits compris ; un nouveau format à exporter attend sa correspondance dans une version du socle ; aucun skill de ticket ne porte l'outil ni le module |
 
 ## 6. Recette
 
 | Invariant | Tests |
 |---|---|
-| D9.INV-1 | `tests/observation.test.mjs` : « D9 : l'export lit le champ de chaque ticket et le registre d'apprentissage sans les modifier, et n'écrit que le journal d'enveloppes, sa tête et le sel » ; « D9 : ligne de commande, codes de sortie » ; `tests/specification.test.mjs` : « 1.3.0 : l'export ne passe pas par les skills de ticket : ni l'outil, ni le module, ni le socle n'y entrent » |
+| D9.INV-1 | `tests/observation.test.mjs` : « D9 : l'export lit le champ de chaque ticket et le registre d'apprentissage sans les modifier, et n'écrit que le journal d'enveloppes, sa tête et le sel » ; « D9 : ligne de commande, codes de sortie » ; « D9, depuis 1.8.0 : les refus de la garde, les réponses du développeur et les étapes des kits s'exportent selon la section 6.1 étendue du socle, sans leur objet, leur nom, leur motif, le chemin ni l'empreinte d'un kit » ; `tests/specification.test.mjs` : « 1.3.0 : l'export ne passe pas par les skills de ticket : ni l'outil, ni le module, ni le socle n'y entrent » |
 | D9.INV-2 | `tests/observation.test.mjs` : « D9 : le sel de l'instance est tiré une fois, dans le répertoire Git commun, partagé par les worktrees, jamais versionné, affiché ni exporté » ; « D9 : sans le sel, un journal existant arrête l'export, rien n'est écrit » ; « D9 : le journal d'un autre système du projet compte aussi : sans le sel, il arrête l'export, comme un sel qui n'est pas le sien » ; « SO3 : aucun nom, aucune clé, aucun chemin du projet ne sort en clair, et le sel jamais » |
 | D9.INV-3 | `tests/observation.test.mjs` : « D9 : l'export est incrémental et idempotent : un enregistrement exporté ne l'est pas deux fois, et deux exports sans nouveauté laissent le journal identique, octet pour octet » ; « D9 : un enregistrement arrivé après d'autres, plus récents, prend la date de la dernière enveloppe, et chaque journal source garde son ordre » |
 

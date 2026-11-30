@@ -558,10 +558,11 @@ function parRegle(parInstance, toutes, depot, connus) {
 
 /**
  * Confrontation des kits (D9). Un kit se reconnaît à son ancre de nature `kit`, et son environnement à son motif,
- * `kit-dev` ou `kit-test` (socle, section 6.6) ; ses étapes, d'un même système et d'une même instance, partagent
- * son ancre. Pour chaque système et chaque environnement : les kits remis, validés, appliqués, en échec et défaits,
- * ceux qui, validés, attendent leur application, et les kits test appliqués sans nettoyage déclaré, avec le nombre
- * d'instances. Des comptes seulement : un kit ne cite aucune règle, et ne fait ni retour, ni récurrence, ni candidat.
+ * `kit-dev`, `kit-test` (socle, section 6.6) ou `kit-demo` (section 6.1) ; ses étapes, d'un même système et d'une
+ * même instance, partagent son ancre. Pour chaque système et chaque environnement : les kits remis, validés,
+ * appliqués, en échec et défaits, ceux qui, validés, attendent leur application, et les kits test et, depuis 1.9.0,
+ * démo appliqués sans nettoyage déclaré, leur retour arrière, avec le nombre d'instances. Des comptes seulement : un
+ * kit ne cite aucune règle, et ne fait ni retour, ni récurrence, ni candidat.
  */
 function parKit(parInstance) {
   const kits = new Map();
@@ -585,7 +586,7 @@ function parKit(parInstance) {
     g.echecs += a('echec') ? 1 : 0;
     g.retoursArriere += a('retour-arriere') ? 1 : 0;
     g.enAttente += a('validation') && !a('applique') && !a('echec') ? 1 : 0;
-    g.nonNettoyes += k.environnement === 'test' && a('applique') && !a('retour-arriere') ? 1 : 0;
+    g.nonNettoyes += ['test', 'demo'].includes(k.environnement) && a('applique') && !a('retour-arriere') ? 1 : 0;
     g.instances.add(k.instance);
     groupes.set(cle, g);
   }
@@ -1321,7 +1322,7 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
       if (r.kits.length > 0) sortie('kits : des comptes, sans candidat');
       for (const k of r.kits) {
         const attente = [k.enAttente > 0 ? `${k.enAttente} en attente d'application` : '', k.nonNettoyes > 0 ? `${k.nonNettoyes} sans nettoyage déclaré` : ''].filter(Boolean).join(', ');
-        sortie(`  ${k.systeme}, kit ${k.environnement} : ${k.remis} remis, ${pluriel(k.valides, 'validé')}, ${pluriel(k.appliques, 'appliqué')}, ${pluriel(k.echecs, 'échec')}, ${pluriel(k.retoursArriere, 'défait')}${attente ? ` ; ${attente}` : ''} ; ${pluriel(k.instances, 'instance')}`);
+        sortie(`  ${k.systeme}, kit ${k.environnement === 'demo' ? 'démo' : k.environnement} : ${k.remis} remis, ${pluriel(k.valides, 'validé')}, ${pluriel(k.appliques, 'appliqué')}, ${pluriel(k.echecs, 'échec')}, ${pluriel(k.retoursArriere, 'défait')}${attente ? ` ; ${attente}` : ''} ; ${pluriel(k.instances, 'instance')}`);
       }
       if (r.signaux.length > 0) sortie('signaux des points de validation : des comptes, sans candidat');
       for (const s of r.signaux) {

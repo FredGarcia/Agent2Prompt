@@ -25,9 +25,10 @@ Les scripts se lancent depuis n'importe quel dossier ; un scénario se désigne 
 | `node <skill>/scripts/importer.mjs <page.html \| dossier de pages> --adresse <url> [options]`, ou `--diagnostic` | un texte de départ par page de test de Xray enregistrée en HTML complet, sans jeton ; `--diagnostic` décrit les pages sans aucune de leurs valeurs | `cas-de-test` |
 | `node <skill>/scripts/exporter.mjs <scénario.toml>... --dossier <tests du projet> [--langage ts\|js] [--comparer \| --remplacer]` | un test `@playwright/test` par scénario ratifié, écrit sans IA dans le dossier de tests du projet, avec les aides communes et la souche de connexion | `export` |
 | `node <skill>/scripts/resultats.mjs <dossier de résultats \| dossier de campagne>... --format xray\|xray-dc\|zephyr\|jira [--cle CLÉ] [--execution CLÉ] [--preuves] [--sortie dossier]` | les résultats d'une exécution ou d'une campagne au format d'import de Xray ou de Zephyr Scale, ou le rapport de conformité à coller dans Jira ; rien n'est envoyé | `export`, `conformite` |
+| `node <skill>/scripts/demo.mjs <preparer \| jouer \| decrire \| comparer \| juger> docs/demandes/<CLÉ> [options]`, depuis la racine du projet | démo d'un arbre de skills de ticket, après l'application déclarée de son kit démo : parcours importé et joué en campagne, comparaison de chaque capture à son image de l'objectif, décrite par l'IA, jugée par le développeur | `demo` |
 | `npm test`, depuis le dossier du skill | recette | `recette` |
 
-`package.json` donne aussi `npm run jouer -- <scénario.toml>`, `npm run verifier -- <fichier>`, `npm run traduire -- <texte.scenario>`, `npm run designer -- <adresse>`, `npm run importer -- <page.mhtml> --adresse <url>`, `npm run indexer -- <dossier du projet>`, `npm run exporter -- <scénario.toml> --dossier <tests du projet>` et `npm run resultats -- <dossier de résultats> --format xray`, depuis le dossier du skill.
+`package.json` donne aussi `npm run jouer -- <scénario.toml>`, `npm run verifier -- <fichier>`, `npm run traduire -- <texte.scenario>`, `npm run designer -- <adresse>`, `npm run importer -- <page.mhtml> --adresse <url>`, `npm run indexer -- <dossier du projet>`, `npm run exporter -- <scénario.toml> --dossier <tests du projet>` et `npm run resultats -- <dossier de résultats> --format xray`, depuis le dossier du skill ; `npm run demo`, de même, se lance avec le dossier de la demande en chemin absolu, la démo partant de la racine du projet.
 
 ## 2. Installation
 
@@ -49,6 +50,7 @@ Dans Gemini CLI, depuis un clone du dépôt Agent2Prompt, `node installer.mjs` i
 | `resultats/<horodatage>-<scénario>/`, à côté du scénario | rapport, captures, instantanés ARIA, téléchargements, trace | oui dans le dossier du skill ; ailleurs, `resultats/` s'ajoute au `.gitignore` du projet |
 | `resultats/<horodatage>-campagne/`, à côté du premier scénario | `campagne.json`, `campagne.md`, et le dossier de résultats de chaque test de la campagne (module `conformite`) | comme `resultats/` |
 | `node_modules/`, dans le dossier du skill | `playwright-core` | oui |
+| `docs/demandes/<CLÉ>/kits/demo/`, dans le projet d'un arbre de skills de ticket | textes et traductions du parcours (`scenarios/`), leurs résultats (`scenarios/resultats/`), `comparaison.json` et `comparaison.html` (module `demo`) | au choix du développeur, avec les kits de l'arbre, après la campagne d'Agent2Test |
 | textes importés et `jira/<CLÉ>-<horodatage>.mhtml`, dans le dossier de `--dossier` de `importer.mjs` | textes de départ ; pages Jira enregistrées par l'import par l'adresse (module `jira`) | non : `jira/` s'ajoute au `.gitignore` du projet, une page de Jira ne se versionne pas |
 | `index/code.json` et `index/code.md`, dans le dossier de `--dossier` de `indexer.mjs` | index du code du projet (module `code`) : noms, textes, chemins et contraintes du code, sans aucune valeur de configuration | au choix du développeur : l'index se régénère à tout moment |
 | `<scénario>.spec.ts`, `scenario-playwright.aides.ts` et `scenario-playwright.connexion.ts` (ou `.mjs`), dans le dossier de `--dossier` de `exporter.mjs` | tests exportés, aides communes, connexion de l'équipe (module `export`) : rien d'autre que ce que dit le scénario, aucun identifiant | non : ce sont des tests du projet, que l'équipe versionne ; leurs résultats de Playwright, eux, s'écartent comme ceux de ses autres tests |
@@ -125,55 +127,57 @@ Les options, la sortie et les codes de `indexer.mjs` sont au module `code`, § 2
 
 | Fichier | Module, section | Empreinte sha256 |
 |---|---|---|
-| `package.json` | `execution`, § 10 | `b4dd4cb2bacbad92dd868954a43e7c9f2df81d22474eefaf829759853f3e8090` |
-| `package-lock.json` | `execution`, § 10 | `6b4725e3e9e2c17617c91742424fce375afb1375c4ed4c0a324ff4d207d94b98` |
+| `package.json` | `execution`, § 10 | `2ebd7d52ab6e7ee7975791ae3f9f3ef5e24f36902b4fbffeefd8c849ba1c3fb5` |
+| `package-lock.json` | `execution`, § 10 | `0d760246b03ed0f73cab74ae39ed9886d38cee53a881ba9f8fc75febf0e68ddb` |
 | `.gitignore` | `execution`, § 10 | `03bf7f97f17a0d1abb005b6480ec3b0f06a0b9c29c1d1f83131209b52b888a7e` |
-| `scripts/jouer.mjs` | `execution`, § 11 | `4c842e3ca9a865a009f3d9f6b5b43c410bf0b3e70e2e2d9442149a794ed0e71c` |
-| `scripts/verifier.mjs` | `execution`, § 12 | `af65b5cfd21e77e771305c87d04d66dc36fa4f686db2356c6d376f93007d94a1` |
-| `scripts/traduire.mjs` | `execution`, § 13 | `6c3e14fe3fc29effb8c41e7f0de650cf57cda8b99ea8c84451abaede2066b978` |
-| `scripts/texte.mjs` | `texte`, § 12 | `c94fd0057ab0d7281d8b8778eb5e213c095a447fb458c3e614cdb12e1c3fadc9` |
-| `scripts/jira.mjs` | `jira`, § 9 | `132570e861de56192390385a3b1beeeb71b44cb955637ed9f4450a1a676f3c43` |
-| `scripts/importer.mjs` | `jira`, § 10 | `ca47872f79bf887b995d70cd3ab11d1ab30c1eb2c60ea0bfada01c3fe9406802` |
-| `scripts/cas.mjs` | `cas-de-test`, § 11 | `c1b7b1101f00edb8ebcac3b8a325bbc70c0af89beaee23565285f10f7523e391` |
-| `scripts/pages.mjs` | `cas-de-test`, § 12 | `8b91be4f8b59526c1b0ed49035ed419b031eb5e2ede63c1846b92451a7dde8cb` |
-| `scripts/lecteurs.mjs` | `code`, § 11 | `ac0ff252c60a888f27369706cffe05968e141f52bce35940440d12dcf5bb7070` |
-| `scripts/code.mjs` | `code`, § 12 | `ae4e6016094837547282889d90be453447420ce23a3217d3aa2e46915c9919f2` |
-| `scripts/indexer.mjs` | `code`, § 13 | `54114afe3092bb572e8f5d0ce1a520064bc3c39ee11af798544f0eb8b565130d` |
-| `scripts/toml.mjs` | `scenario`, § 6 | `dab9fb6f3782d0a3a1c23f7474845566fb7156f12b43f914a020eae883726be3` |
-| `scripts/scenario.mjs` | `scenario`, § 7 | `5d50626c7f92690d6ccb2325756976775b86373ac541d3d9c0c60b575b610cfb` |
-| `scripts/cibles.mjs` | `cibles`, § 6 | `c943baa678876ef61e6da7b6f63523d1e89edaa7a5936458d2d96f4a8297bfe1` |
-| `scripts/moteur.mjs` | `actions`, § 9 | `030b6fc63c41246ce5057755b78390a41a9a0373de94ec66d9621f9698e7067c` |
-| `scripts/session.mjs` | `session`, § 7 | `9605bde6933704b56b7131eb47b1c3517aabb69c167f051f3fb1f25148cbd155` |
-| `scripts/rapport.mjs` | `preuves`, § 7 | `fabb0fadadb41d2c0ec7f7c6a54ca47026040af3991a6daa578e8d93d08b77de` |
-| `scripts/designer.mjs` | `designer`, § 5 | `a56b79de4edca7d310abc1afd2a5578b52c533a23e0660ea104e653f995c62ef` |
-| `scripts/export.mjs` | `export`, § 10 | `14093844db7d073230b21c6075dce61854cae0d66435687868cb654c80ea988e` |
-| `scripts/aides-export.mjs` | `export`, § 11 | `8d7a510767fb1cc519d8ebed1e31f35fd5ce58970978b41386b8924e2d8744fc` |
-| `scripts/exporter.mjs` | `export`, § 12 | `d910edd447775f265c3f2c378794fc07605dc5086aac35576d0802034abeb732` |
-| `scripts/resultats.mjs` | `export`, § 13 | `f6af9e4f6c23f009d80f1fb3737c4a2f31e9da52d8ad143ee7c03a93a00b3d34` |
-| `scripts/conformite.mjs` | `conformite`, § 9 | `a5e71de0873932d3d6d0fbd8a32e58b79036322f8e2ed0c55f8d8798b73bc061` |
-| `agent/pilote-scenario.md` | `agent`, § 6 | `5405930bca5a7f9066135bb27d97a94a83cae69ca5dad96c7e1b5bc333cc4ff6` |
-| `commandes/scenario/importer.toml` | `agent`, § 7 | `acdfb77a1b9a97dfd055145fe6ceb3ab1bedf650d44e17b23420ff2123601c92` |
-| `commandes/scenario/indexer.toml` | `agent`, § 7 | `116f47636a63c2f68a5ced2025f091820ff04f20683bc20a8fcf21dd14819af7` |
-| `commandes/scenario/traduire.toml` | `agent`, § 7 | `0d4257efb26701d9dbf2b59b13209b9c8674e5ed2f446b5e43e135bbf26eef9a` |
-| `commandes/scenario/jouer.toml` | `agent`, § 7 | `6b6ff87a327dd1778aafbf5decb404d8b66d9c7cdb92270382a55058aba8cffe` |
-| `commandes/scenario/designer.toml` | `agent`, § 7 | `c8562c5ab4defa957d8800e50d3451a4598ef0ddab5e8ff52104b3ea1cf7237e` |
-| `commandes/scenario/exporter.toml` | `agent`, § 7 | `d9d87c40fe20701a235e3b9f15e58e4d8bb9242ccaf2bd508f7e41857e38919c` |
-| `commandes/scenario/resultats.toml` | `agent`, § 7 | `33896be979d6151b835c877a29b6bd7856124887be9254838733f9977fb0e295` |
-| `tests/application-demo.mjs` | `recette`, § 6 | `454d35734060d58e806b14facf12c7ae617fd1867a73e0529b68e4b0a7940f63` |
-| `tests/projet-demo.mjs` | `recette`, § 6 | `806a706825aca57ccabab46f02ecd438ae08a0308af26bbd1aab87347bf8e407` |
-| `tests/run-tests.mjs` | `recette`, § 6 | `43b9bb5ae8e618793957956ae1b3974e92a6ef26e6f0d8ed732a4c7ce1d6c59e` |
+| `scripts/jouer.mjs` | `execution`, § 11 | `a7d49ec2a80b98e828653f8106a0abd5334f0f0037b07e9f1c770f199e902215` |
+| `scripts/verifier.mjs` | `execution`, § 12 | `4dbc3df05834540d8ea4af1bfe85516ac11cc6477050a9c3a68f83bbbcafeece` |
+| `scripts/traduire.mjs` | `execution`, § 13 | `29f4f45fcfec9ac2a89f384cd8c31e624893a44f04a1324944206638cf0215d7` |
+| `scripts/texte.mjs` | `texte`, § 12 | `0b2de7ee59bf8e3e7ee6bd38c07dffbdb0466e708fcd7710b46ed66099945b1c` |
+| `scripts/jira.mjs` | `jira`, § 9 | `34e7348a2a3c4154871ac95fa411491cbd404a4c8dbb425e0f0d299fd956daa7` |
+| `scripts/importer.mjs` | `jira`, § 10 | `354b390ac509b24c83e372a2e00e42eb07f8b11c6b0e06235cc234a8c12ff9e5` |
+| `scripts/cas.mjs` | `cas-de-test`, § 11 | `1184feac932678c851082349035222017ae6826abafd26f3e9720bed91d2bc32` |
+| `scripts/pages.mjs` | `cas-de-test`, § 12 | `2325a6fe0b19a1750a50fbe0e04355a7e03372cce346663bafda576a6e58ab86` |
+| `scripts/lecteurs.mjs` | `code`, § 11 | `15b73232611b3a68ff5659d1c72b44e4663eff791da611cfbaef263e041e320d` |
+| `scripts/code.mjs` | `code`, § 12 | `070e6d0910d8ae065256c3de887e91bff3da4d930ca71d15f7864366d8300704` |
+| `scripts/indexer.mjs` | `code`, § 13 | `abed3a8fb6fe0272a3f2782d24d3efdef4b7cbda319e45bd7f3ebead8e7b5fb7` |
+| `scripts/toml.mjs` | `scenario`, § 6 | `e2054bbf9cf67bb48bc4245dd570054ba02f112368cf50e0d658e50952d157c4` |
+| `scripts/scenario.mjs` | `scenario`, § 7 | `f26306a23dff9b52421e3a24de4761f0a9141c3b994f5ff04a7d585acc5730c8` |
+| `scripts/cibles.mjs` | `cibles`, § 6 | `c94dd16d6ef497b9f2482552029d9fa544faecc93b212509199acfdc2a3a7a23` |
+| `scripts/moteur.mjs` | `actions`, § 9 | `ebc4a509d59e592232cc0c3b70e7282731f036de740d1ae94a959fd952a7e9a7` |
+| `scripts/session.mjs` | `session`, § 7 | `3e2e5bc66f874a73449500f43339e30b566ed85b63b5b1e980fa940b97b589b1` |
+| `scripts/rapport.mjs` | `preuves`, § 7 | `8b7304b4c1d0d09495261b251ad11ad3abafe6a4b6a3e2bca68e3f4f7c62ee78` |
+| `scripts/designer.mjs` | `designer`, § 5 | `ddd4e9100827aff9403685275cb78d9fb21bf13fab25e8cb541de14594d88d0a` |
+| `scripts/export.mjs` | `export`, § 10 | `2e3060bd718546ac52b8171bcdf42851860981e67dd51d54637220506c7c8f9b` |
+| `scripts/aides-export.mjs` | `export`, § 11 | `9f379343f33ee44a738f800ae3dbac21fa184aec32ba2ffd6f01c838ee477ea7` |
+| `scripts/exporter.mjs` | `export`, § 12 | `95ad455bfb9297df67d6ccb071fa313854485bffc100bda1c381a88c2806e64e` |
+| `scripts/resultats.mjs` | `export`, § 13 | `d3acf3b88d7b6a6cd214a5ec630b279f88e5ce044acc1cc673bfd3b826e12e28` |
+| `scripts/conformite.mjs` | `conformite`, § 9 | `d59ff4726fe622204a9370d363b4620721fb6f085736d972df17710de98228e7` |
+| `scripts/demo.mjs` | `demo`, § 9 | `3f1649895d88237994eebfa3192607d8fc6a911489d6261906bed122cbdb46cc` |
+| `agent/pilote-scenario.md` | `agent`, § 6 | `aee88a0e4babff8e98864c06a003d0cbb54903a280dcf1ad637f47b46de2d673` |
+| `commandes/scenario/importer.toml` | `agent`, § 7 | `784d1e0dba188ecb73aca7a11156f1c04c59ec765134a716ba43c9b5188b46e5` |
+| `commandes/scenario/indexer.toml` | `agent`, § 7 | `50ff49df5870ed8e31fa26d4c8bef3bdbe86e1657fcec513c59bf0e075d30a70` |
+| `commandes/scenario/traduire.toml` | `agent`, § 7 | `c93904e87cca91bb0875175417ef85e15c129e3e2ec05759f6fc6c13a316aa2f` |
+| `commandes/scenario/jouer.toml` | `agent`, § 7 | `f1c5b7a2d6d8586fa1eafc82d5807b6ace1be17260964c76632fca0574a94c9d` |
+| `commandes/scenario/designer.toml` | `agent`, § 7 | `1e54ee1bac060bcf879408413692527c0a1a6c8f03da7b6288b2b6a38e58502c` |
+| `commandes/scenario/exporter.toml` | `agent`, § 7 | `243ac5a8b1a033395356cc748bb37059e2379edad9d74a36458c917523c97ff3` |
+| `commandes/scenario/resultats.toml` | `agent`, § 7 | `6efa84aeaac101caf37a59603de066e3a8d4e63299a9d9c6865a3a1f87df3f82` |
+| `commandes/scenario/demo.toml` | `agent`, § 7 | `164b10270a733e5afc244f8f102b538dead7d9a39ca8d645c41c6edf18106067` |
+| `tests/application-demo.mjs` | `recette`, § 6 | `f78e7f03736e0322e7ac01f85058f7639158c6d4fe582dfe0eb08a5831e4e66e` |
+| `tests/projet-demo.mjs` | `recette`, § 6 | `d3a301352de8108f8d4c547827594efdc06bf662b860107b56ca23e17d92898c` |
+| `tests/run-tests.mjs` | `recette`, § 6 | `d89b3fc5827f2b8b95e4252549e8dff9222cbef3c093e79b79706a8a84a1f167` |
 
-Depuis le dossier du skill, cette commande d'une ligne écrit les trente-sept fichiers, compare leurs empreintes à celles du tableau et sort avec le code 1 au moindre écart. Elle ne contient ni `$`, ni accent grave, ni `!`, ni `%`, ni guillemet intérieur : elle se colle telle quelle dans bash, zsh, CMD ou PowerShell, et dans un fichier `.cmd`. Elle lit aussi des modules aux fins de ligne CRLF.
+Depuis le dossier du skill, cette commande d'une ligne écrit les trente-neuf fichiers, compare leurs empreintes à celles du tableau et sort avec le code 1 au moindre écart. Elle ne contient ni `$`, ni accent grave, ni `!`, ni `%`, ni guillemet intérieur : elle se colle telle quelle dans bash, zsh, CMD ou PowerShell, et dans un fichier `.cmd`. Elle lit aussi des modules aux fins de ligne CRLF.
 
 ```text
-node -e "const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'); const attendu = { 'package.json': 'b4dd4cb2bacbad92dd868954a43e7c9f2df81d22474eefaf829759853f3e8090', 'package-lock.json': '6b4725e3e9e2c17617c91742424fce375afb1375c4ed4c0a324ff4d207d94b98', '.gitignore': '03bf7f97f17a0d1abb005b6480ec3b0f06a0b9c29c1d1f83131209b52b888a7e', 'scripts/jouer.mjs': '4c842e3ca9a865a009f3d9f6b5b43c410bf0b3e70e2e2d9442149a794ed0e71c', 'scripts/verifier.mjs': 'af65b5cfd21e77e771305c87d04d66dc36fa4f686db2356c6d376f93007d94a1', 'scripts/traduire.mjs': '6c3e14fe3fc29effb8c41e7f0de650cf57cda8b99ea8c84451abaede2066b978', 'scripts/texte.mjs': 'c94fd0057ab0d7281d8b8778eb5e213c095a447fb458c3e614cdb12e1c3fadc9', 'scripts/jira.mjs': '132570e861de56192390385a3b1beeeb71b44cb955637ed9f4450a1a676f3c43', 'scripts/importer.mjs': 'ca47872f79bf887b995d70cd3ab11d1ab30c1eb2c60ea0bfada01c3fe9406802', 'scripts/cas.mjs': 'c1b7b1101f00edb8ebcac3b8a325bbc70c0af89beaee23565285f10f7523e391', 'scripts/pages.mjs': '8b91be4f8b59526c1b0ed49035ed419b031eb5e2ede63c1846b92451a7dde8cb', 'scripts/lecteurs.mjs': 'ac0ff252c60a888f27369706cffe05968e141f52bce35940440d12dcf5bb7070', 'scripts/code.mjs': 'ae4e6016094837547282889d90be453447420ce23a3217d3aa2e46915c9919f2', 'scripts/indexer.mjs': '54114afe3092bb572e8f5d0ce1a520064bc3c39ee11af798544f0eb8b565130d', 'scripts/toml.mjs': 'dab9fb6f3782d0a3a1c23f7474845566fb7156f12b43f914a020eae883726be3', 'scripts/scenario.mjs': '5d50626c7f92690d6ccb2325756976775b86373ac541d3d9c0c60b575b610cfb', 'scripts/cibles.mjs': 'c943baa678876ef61e6da7b6f63523d1e89edaa7a5936458d2d96f4a8297bfe1', 'scripts/moteur.mjs': '030b6fc63c41246ce5057755b78390a41a9a0373de94ec66d9621f9698e7067c', 'scripts/session.mjs': '9605bde6933704b56b7131eb47b1c3517aabb69c167f051f3fb1f25148cbd155', 'scripts/rapport.mjs': 'fabb0fadadb41d2c0ec7f7c6a54ca47026040af3991a6daa578e8d93d08b77de', 'scripts/designer.mjs': 'a56b79de4edca7d310abc1afd2a5578b52c533a23e0660ea104e653f995c62ef', 'scripts/export.mjs': '14093844db7d073230b21c6075dce61854cae0d66435687868cb654c80ea988e', 'scripts/aides-export.mjs': '8d7a510767fb1cc519d8ebed1e31f35fd5ce58970978b41386b8924e2d8744fc', 'scripts/exporter.mjs': 'd910edd447775f265c3f2c378794fc07605dc5086aac35576d0802034abeb732', 'scripts/resultats.mjs': 'f6af9e4f6c23f009d80f1fb3737c4a2f31e9da52d8ad143ee7c03a93a00b3d34', 'scripts/conformite.mjs': 'a5e71de0873932d3d6d0fbd8a32e58b79036322f8e2ed0c55f8d8798b73bc061', 'agent/pilote-scenario.md': '5405930bca5a7f9066135bb27d97a94a83cae69ca5dad96c7e1b5bc333cc4ff6', 'commandes/scenario/importer.toml': 'acdfb77a1b9a97dfd055145fe6ceb3ab1bedf650d44e17b23420ff2123601c92', 'commandes/scenario/indexer.toml': '116f47636a63c2f68a5ced2025f091820ff04f20683bc20a8fcf21dd14819af7', 'commandes/scenario/traduire.toml': '0d4257efb26701d9dbf2b59b13209b9c8674e5ed2f446b5e43e135bbf26eef9a', 'commandes/scenario/jouer.toml': '6b6ff87a327dd1778aafbf5decb404d8b66d9c7cdb92270382a55058aba8cffe', 'commandes/scenario/designer.toml': 'c8562c5ab4defa957d8800e50d3451a4598ef0ddab5e8ff52104b3ea1cf7237e', 'commandes/scenario/exporter.toml': 'd9d87c40fe20701a235e3b9f15e58e4d8bb9242ccaf2bd508f7e41857e38919c', 'commandes/scenario/resultats.toml': '33896be979d6151b835c877a29b6bd7856124887be9254838733f9977fb0e295', 'tests/application-demo.mjs': '454d35734060d58e806b14facf12c7ae617fd1867a73e0529b68e4b0a7940f63', 'tests/projet-demo.mjs': '806a706825aca57ccabab46f02ecd438ae08a0308af26bbd1aab87347bf8e407', 'tests/run-tests.mjs': '43b9bb5ae8e618793957956ae1b3974e92a6ef26e6f0d8ed732a4c7ce1d6c59e' }; const vus = new Set(); let ecarts = 0; for (const module of ['modules/execution/SKILL.md', 'modules/texte/SKILL.md', 'modules/jira/SKILL.md', 'modules/cas-de-test/SKILL.md', 'modules/code/SKILL.md', 'modules/scenario/SKILL.md', 'modules/cibles/SKILL.md', 'modules/actions/SKILL.md', 'modules/session/SKILL.md', 'modules/preuves/SKILL.md', 'modules/designer/SKILL.md', 'modules/export/SKILL.md', 'modules/conformite/SKILL.md', 'modules/agent/SKILL.md', 'modules/recette/SKILL.md']) { const texte = fs.readFileSync(module, 'utf8').replace(/\r\n/g, '\n'); for (const m of texte.matchAll(/^<\x21-- fichier : (\S+) -->\n\x60{3}[a-z]*\n([\s\S]*?)\n\x60{3}\n/gm)) { const contenu = m[2] + '\n'; fs.mkdirSync(path.dirname(m[1]), { recursive: true }); fs.writeFileSync(m[1], contenu); vus.add(m[1]); const conforme = crypto.createHash('sha256').update(contenu).digest('hex') === attendu[m[1]]; if (conforme === false) ecarts++; console.log((conforme ? 'conforme  ' : 'ECART     ') + m[1]); } } for (const f of Object.keys(attendu)) if (vus.has(f) === false) { ecarts++; console.log('ABSENT    ' + f); } if (ecarts > 0) process.exitCode = 1;"
+node -e "const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'); const attendu = { 'package.json': '2ebd7d52ab6e7ee7975791ae3f9f3ef5e24f36902b4fbffeefd8c849ba1c3fb5', 'package-lock.json': '0d760246b03ed0f73cab74ae39ed9886d38cee53a881ba9f8fc75febf0e68ddb', '.gitignore': '03bf7f97f17a0d1abb005b6480ec3b0f06a0b9c29c1d1f83131209b52b888a7e', 'scripts/jouer.mjs': 'a7d49ec2a80b98e828653f8106a0abd5334f0f0037b07e9f1c770f199e902215', 'scripts/verifier.mjs': '4dbc3df05834540d8ea4af1bfe85516ac11cc6477050a9c3a68f83bbbcafeece', 'scripts/traduire.mjs': '29f4f45fcfec9ac2a89f384cd8c31e624893a44f04a1324944206638cf0215d7', 'scripts/texte.mjs': '0b2de7ee59bf8e3e7ee6bd38c07dffbdb0466e708fcd7710b46ed66099945b1c', 'scripts/jira.mjs': '34e7348a2a3c4154871ac95fa411491cbd404a4c8dbb425e0f0d299fd956daa7', 'scripts/importer.mjs': '354b390ac509b24c83e372a2e00e42eb07f8b11c6b0e06235cc234a8c12ff9e5', 'scripts/cas.mjs': '1184feac932678c851082349035222017ae6826abafd26f3e9720bed91d2bc32', 'scripts/pages.mjs': '2325a6fe0b19a1750a50fbe0e04355a7e03372cce346663bafda576a6e58ab86', 'scripts/lecteurs.mjs': '15b73232611b3a68ff5659d1c72b44e4663eff791da611cfbaef263e041e320d', 'scripts/code.mjs': '070e6d0910d8ae065256c3de887e91bff3da4d930ca71d15f7864366d8300704', 'scripts/indexer.mjs': 'abed3a8fb6fe0272a3f2782d24d3efdef4b7cbda319e45bd7f3ebead8e7b5fb7', 'scripts/toml.mjs': 'e2054bbf9cf67bb48bc4245dd570054ba02f112368cf50e0d658e50952d157c4', 'scripts/scenario.mjs': 'f26306a23dff9b52421e3a24de4761f0a9141c3b994f5ff04a7d585acc5730c8', 'scripts/cibles.mjs': 'c94dd16d6ef497b9f2482552029d9fa544faecc93b212509199acfdc2a3a7a23', 'scripts/moteur.mjs': 'ebc4a509d59e592232cc0c3b70e7282731f036de740d1ae94a959fd952a7e9a7', 'scripts/session.mjs': '3e2e5bc66f874a73449500f43339e30b566ed85b63b5b1e980fa940b97b589b1', 'scripts/rapport.mjs': '8b7304b4c1d0d09495261b251ad11ad3abafe6a4b6a3e2bca68e3f4f7c62ee78', 'scripts/designer.mjs': 'ddd4e9100827aff9403685275cb78d9fb21bf13fab25e8cb541de14594d88d0a', 'scripts/export.mjs': '2e3060bd718546ac52b8171bcdf42851860981e67dd51d54637220506c7c8f9b', 'scripts/aides-export.mjs': '9f379343f33ee44a738f800ae3dbac21fa184aec32ba2ffd6f01c838ee477ea7', 'scripts/exporter.mjs': '95ad455bfb9297df67d6ccb071fa313854485bffc100bda1c381a88c2806e64e', 'scripts/resultats.mjs': 'd3acf3b88d7b6a6cd214a5ec630b279f88e5ce044acc1cc673bfd3b826e12e28', 'scripts/conformite.mjs': 'd59ff4726fe622204a9370d363b4620721fb6f085736d972df17710de98228e7', 'scripts/demo.mjs': '3f1649895d88237994eebfa3192607d8fc6a911489d6261906bed122cbdb46cc', 'agent/pilote-scenario.md': 'aee88a0e4babff8e98864c06a003d0cbb54903a280dcf1ad637f47b46de2d673', 'commandes/scenario/importer.toml': '784d1e0dba188ecb73aca7a11156f1c04c59ec765134a716ba43c9b5188b46e5', 'commandes/scenario/indexer.toml': '50ff49df5870ed8e31fa26d4c8bef3bdbe86e1657fcec513c59bf0e075d30a70', 'commandes/scenario/traduire.toml': 'c93904e87cca91bb0875175417ef85e15c129e3e2ec05759f6fc6c13a316aa2f', 'commandes/scenario/jouer.toml': 'f1c5b7a2d6d8586fa1eafc82d5807b6ace1be17260964c76632fca0574a94c9d', 'commandes/scenario/designer.toml': '1e54ee1bac060bcf879408413692527c0a1a6c8f03da7b6288b2b6a38e58502c', 'commandes/scenario/exporter.toml': '243ac5a8b1a033395356cc748bb37059e2379edad9d74a36458c917523c97ff3', 'commandes/scenario/resultats.toml': '6efa84aeaac101caf37a59603de066e3a8d4e63299a9d9c6865a3a1f87df3f82', 'commandes/scenario/demo.toml': '164b10270a733e5afc244f8f102b538dead7d9a39ca8d645c41c6edf18106067', 'tests/application-demo.mjs': 'f78e7f03736e0322e7ac01f85058f7639158c6d4fe582dfe0eb08a5831e4e66e', 'tests/projet-demo.mjs': 'd3a301352de8108f8d4c547827594efdc06bf662b860107b56ca23e17d92898c', 'tests/run-tests.mjs': 'd89b3fc5827f2b8b95e4252549e8dff9222cbef3c093e79b79706a8a84a1f167' }; const vus = new Set(); let ecarts = 0; for (const module of ['modules/execution/SKILL.md', 'modules/texte/SKILL.md', 'modules/jira/SKILL.md', 'modules/cas-de-test/SKILL.md', 'modules/code/SKILL.md', 'modules/scenario/SKILL.md', 'modules/cibles/SKILL.md', 'modules/actions/SKILL.md', 'modules/session/SKILL.md', 'modules/preuves/SKILL.md', 'modules/designer/SKILL.md', 'modules/export/SKILL.md', 'modules/conformite/SKILL.md', 'modules/demo/SKILL.md', 'modules/agent/SKILL.md', 'modules/recette/SKILL.md']) { const texte = fs.readFileSync(module, 'utf8').replace(/\r\n/g, '\n'); for (const m of texte.matchAll(/^<\x21-- fichier : (\S+) -->\n\x60{3}[a-z]*\n([\s\S]*?)\n\x60{3}\n/gm)) { const contenu = m[2] + '\n'; fs.mkdirSync(path.dirname(m[1]), { recursive: true }); fs.writeFileSync(m[1], contenu); vus.add(m[1]); const conforme = crypto.createHash('sha256').update(contenu).digest('hex') === attendu[m[1]]; if (conforme === false) ecarts++; console.log((conforme ? 'conforme  ' : 'ECART     ') + m[1]); } } for (const f of Object.keys(attendu)) if (vus.has(f) === false) { ecarts++; console.log('ABSENT    ' + f); } if (ecarts > 0) process.exitCode = 1;"
 ```
 
 Puis, depuis le même dossier : `npm ci`, et la recette, `npm test` (sous Linux sans écran, `xvfb-run -a npm test`).
 
 ## 9. Contrôle de sortie
 
-- La commande du § 8 écrit `conforme` pour chacun des trente-sept fichiers.
+- La commande du § 8 écrit `conforme` pour chacun des trente-neuf fichiers.
 - `npm ci` installe `playwright-core` 1.65.1 et `@playwright/test` 1.65.1.
 - `npm test` rend son bilan sans échec (module `recette`).
 
@@ -185,7 +189,7 @@ Puis, depuis le même dossier : `npm ci`, et la recette, `npm test` (sous Linux 
 ```json
 {
   "name": "scenario-playwright",
-  "version": "1.6.8",
+  "version": "1.7.0",
   "private": true,
   "description": "Scénarios côté utilisateur, joués dans le Chrome du poste par Playwright (skill scenario-playwright)",
   "engines": {
@@ -197,6 +201,7 @@ Puis, depuis le même dossier : `npm ci`, et la recette, `npm test` (sous Linux 
     "traduire": "node scripts/traduire.mjs",
     "designer": "node scripts/designer.mjs",
     "importer": "node scripts/importer.mjs",
+    "demo": "node scripts/demo.mjs",
     "indexer": "node scripts/indexer.mjs",
     "exporter": "node scripts/exporter.mjs",
     "resultats": "node scripts/resultats.mjs",
@@ -215,13 +220,13 @@ Puis, depuis le même dossier : `npm ci`, et la recette, `npm test` (sous Linux 
 ```json
 {
   "name": "scenario-playwright",
-  "version": "1.6.8",
+  "version": "1.7.0",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "scenario-playwright",
-      "version": "1.6.8",
+      "version": "1.7.0",
       "dependencies": {
         "playwright-core": "1.65.1"
       },
@@ -296,7 +301,7 @@ L'exécution : lecture de la ligne de commande et des réglages, scénarios dés
 <!-- fichier : scripts/jouer.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.6.8 : joue un scénario TOML dans le navigateur du poste, comme un utilisateur, ou une
+// scenario-playwright 1.7.0 : joue un scénario TOML dans le navigateur du poste, comme un utilisateur, ou une
 // campagne de plusieurs scénarios, l'un après l'autre, dans la même fenêtre.
 //
 // Usage, depuis n'importe quel dossier :
@@ -543,7 +548,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 <!-- fichier : scripts/verifier.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.6.8 : vérifie des textes de départ et des scénarios TOML, sans ouvrir de navigateur.
+// scenario-playwright 1.7.0 : vérifie des textes de départ et des scénarios TOML, sans ouvrir de navigateur.
 //
 // Usage : node <dossier du skill>/scripts/verifier.mjs <fichier.scenario | fichier.toml | test.spec.ts>... [--plan] [--param nom=valeur]...
 // Un texte : sa structure (D2). Un scénario : sa validité, le contrôle de sa traduction s'il cite un texte,
@@ -650,7 +655,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 <!-- fichier : scripts/traduire.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.6.8 : squelette TOML de la traduction d'un texte de départ, produit sans IA.
+// scenario-playwright 1.7.0 : squelette TOML de la traduction d'un texte de départ, produit sans IA.
 //
 // Usage : node <dossier du skill>/scripts/traduire.mjs <fichier.scenario> [--remplacer]
 // Écrit <fichier>.toml à côté du texte : structure recopiée du texte, empreinte du texte, et un bloc

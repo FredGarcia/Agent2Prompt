@@ -40,13 +40,13 @@ function recette(texte, motif = /^\| (D\d+\.INV-\d+) \| (.+) \|$/gm) {
   return lignes;
 }
 
-test('spécification : version du point d\'entrée, de son titre et du manifeste ; dix dimensions actives et une réservée, un module chacune', () => {
+test('spécification : version du point d\'entrée, de son titre et du manifeste ; onze dimensions actives, un module chacune', () => {
   assert.equal(MANIFESTE.name, 'generateur-skill-ticket');
   assert.match(ENTREE, new RegExp(`^version: ${MANIFESTE.version.replace(/\./g, '\\.')}$`, 'm'));
   assert.match(ENTREE, new RegExp(`^# Générateur de skills de ticket C7E, version ${MANIFESTE.version.replace(/\./g, '\\.')}$`, 'm'));
   assert.deepStrictEqual(MANIFESTE.modules.map((m) => m.dimensions.join()), ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11']);
-  assert.deepStrictEqual(MANIFESTE.modules.filter((m) => m.status !== 'active').map((m) => `${m.id}:${m.status}`), ['acceptable:reserved']);
-  assert.equal(DEFINITIONS.length, 36);
+  assert.deepStrictEqual(MANIFESTE.modules.filter((m) => m.status !== 'active').map((m) => `${m.id}:${m.status}`), []);
+  assert.equal(DEFINITIONS.length, 40);
 });
 
 test('1.3.0 : l\'export ne passe pas par les skills de ticket : ni l\'outil, ni le module, ni le socle n\'y entrent', () => {
@@ -61,8 +61,15 @@ test('1.3.0 : l\'export ne passe pas par les skills de ticket : ni l\'outil, ni 
     const dossier = join(SPEC, 'exemples', `${cle}-skills`, 'transmissions');
     const transmissions = readdirSync(dossier).filter((nom) => nom.endsWith('.md'));
     assert.ok(transmissions.length > 0, `${cle} : transmissions d'exemple`);
+    // Depuis 1.8.0, les copies du noyau commun et du socle de l'acceptable, que porte le skill racine, nomment
+    // l'export de l'orchestrateur et le socle d'observation : elles seules.
     for (const nom of transmissions) {
-      assert.doesNotMatch(readFileSync(join(dossier, nom), 'utf8'), /modules\/observation\/|socle-observation|observation\.mjs/, `${cle}, ${nom} : ni le module, ni le socle, ni l'outil`);
+      const blocs = [...readFileSync(join(dossier, nom), 'utf8').replace(/\r\n/g, '\n').matchAll(/<<<FICHIER ([^>]+)>>>\n([\s\S]*?)\n<<<FIN \1>>>/g)];
+      assert.ok(blocs.length > 0, `${cle}, ${nom} : des fichiers`);
+      for (const [, chemin, contenu] of blocs) {
+        assert.doesNotMatch(chemin, /modules\/observation\/|socle-observation\/|outils\/observation\.mjs/, `${cle}, ${nom} : ni le module, ni le socle, ni l'outil`);
+        if (!['socle-acceptable/SKILL.md', 'outils/noyau.mjs'].includes(chemin)) assert.doesNotMatch(contenu, /modules\/observation\/|socle-observation|observation\.mjs/, `${cle}, ${nom}, ${chemin} : ni le module, ni le socle, ni l'outil`);
+      }
     }
   }
   // La transmission du générateur, elle, porte le module et le socle, à la version épinglée.
@@ -72,28 +79,23 @@ test('1.3.0 : l\'export ne passe pas par les skills de ticket : ni l\'outil, ni 
   assert.equal(fichiers.find((f) => f.rel === partage.path).contenu.replace(/\n$/, ''), resoudre(partage).replace(/\r\n/g, '\n').replace(/\n$/, ''));
 });
 
-test('1.4.0 : D10 réservée, inerte : aucun outil ne lit le socle de l\'acceptable, et aucun skill de ticket ne porte ni le module acceptable ni le socle', () => {
+test('1.8.0 : D10 active : le socle de l\'acceptable inclus, à la version qu\'inclut l\'orchestrateur ; la garde, le noyau commun et le socle dans la boîte du skill racine seul ; les outils de l\'arbre importent le noyau voisin, ou celui de l\'orchestrateur dans le dépôt', () => {
   const acceptable = MANIFESTE.modules.find((m) => m.id === 'acceptable');
-  assert.match(texteDe(acceptable), /^status: reserved$/m);
-  assert.ok(!DEFINITIONS.some((d) => d.dimension === 'D10'), 'une dimension réservée n\'a aucun invariant en vigueur');
-  assert.ok(!MANIFESTE.shared.some((s) => s.from === 'specs/socle-acceptable/SKILL.md'), 'le socle de l\'acceptable est référencé, pas inclus');
-  for (const nom of readdirSync(join(SPEC, 'outils'))) {
-    assert.doesNotMatch(sourceDe(`outils/${nom}`), /socle-acceptable|acceptable\.noyau/, `outils/${nom} : aucun outil ne lit le socle de l'acceptable`);
-  }
-  assert.ok(!BOITE.some((f) => /acceptable/.test(`${f.path} ${f.outil ?? ''}`)), 'la boîte à outils du skill racine ne porte pas l\'acceptable partagé');
+  assert.match(texteDe(acceptable), /^status: active$/m);
+  assert.deepStrictEqual(DEFINITIONS.filter((d) => d.dimension === 'D10').map((d) => d.id), ['D10.INV-1', 'D10.INV-2', 'D10.INV-3', 'D10.INV-4']);
+  const orchestrateur = JSON.parse(readFileSync(join(SPEC, '..', 'orchestrateur-c7e', 'manifest.json'), 'utf8'));
+  const inclus = (m) => m.shared.find((s) => s.from === 'specs/socle-acceptable/SKILL.md');
+  assert.deepStrictEqual(inclus(MANIFESTE), inclus(orchestrateur), 'le socle de l\'acceptable inclus, à la version qu\'inclut l\'orchestrateur');
+  assert.deepStrictEqual(BOITE.filter((f) => /acceptable|noyau/.test(f.path)).map((f) => [f.path, f.depuis]), [['outils/acceptable.mjs', '1.8.0'], ['outils/noyau.mjs', '1.8.0'], ['socle-acceptable/SKILL.md', '1.8.0']]);
+  const NOYAU = /await import\(existsSync\(join\(ICI, 'noyau\.mjs'\)\) \? '\.\/noyau\.mjs' : '\.\.\/\.\.\/orchestrateur-c7e\/outils\/noyau\.mjs'\)/;
+  for (const nom of ['acceptable.mjs', 'champ.mjs', 'verifier-kits.mjs']) assert.match(sourceDe(`outils/${nom}`), NOYAU, `outils/${nom} : le noyau voisin, sinon celui de l'orchestrateur`);
+  const racine = ['modules/acceptable/SKILL.md', 'modules/garde/SKILL.md', 'outils/acceptable.mjs', 'outils/noyau.mjs', 'socle-acceptable/SKILL.md'];
   for (const cle of ['ABCDE-3620', 'ABCDE-3512']) {
     const dossier = join(SPEC, 'exemples', `${cle}-skills`, 'transmissions');
-    const transmissions = readdirSync(dossier).filter((nom) => nom.endsWith('.md'));
-    assert.ok(transmissions.length > 0, `${cle} : transmissions d'exemple`);
-    // Depuis 1.7.2, la copie du fichier d'invariants du projet nomme le socle de l'acceptable, dans sa section 8, celle de
-    // l'orchestrateur, que les skills de ticket n'appliquent pas avant D10 : elle seule le nomme.
-    for (const nom of transmissions) {
-      const blocs = [...readFileSync(join(dossier, nom), 'utf8').replace(/\r\n/g, '\n').matchAll(/<<<FICHIER ([^>]+)>>>\n([\s\S]*?)\n<<<FIN \1>>>/g)];
-      assert.ok(blocs.length > 0, `${cle}, ${nom} : des fichiers`);
-      for (const [, chemin, contenu] of blocs) {
-        assert.doesNotMatch(chemin, /modules\/acceptable\/|socle-acceptable\//, `${cle}, ${nom} : ni le module ni le socle de l'acceptable`);
-        if (chemin !== 'projet/meso-contrats.md') assert.doesNotMatch(contenu, /socle-acceptable/, `${cle}, ${nom}, ${chemin} : ni le module ni le socle de l'acceptable`);
-      }
+    for (const nom of readdirSync(dossier).filter((x) => x.endsWith('.md'))) {
+      const chemins = [...readFileSync(join(dossier, nom), 'utf8').replace(/\r\n/g, '\n').matchAll(/<<<FICHIER ([^>]+)>>>/g)].map((m) => m[1]);
+      const estRacine = nom === `ticket-${cle.toLowerCase()}-1.0.0.md`;
+      for (const c of racine) assert.equal(chemins.includes(c), estRacine, `${cle}, ${nom} : ${c} ${estRacine ? 'sur le skill racine' : 'sur le seul skill racine'}`);
     }
   }
 });
@@ -159,10 +161,13 @@ test('spécification : les skills référencés sont ceux dont héritent les ski
   const orchestrateur = JSON.parse(readFileSync(join(SPEC, '..', 'orchestrateur-c7e', 'manifest.json'), 'utf8'));
   const socleObservation = orchestrateur.references.find((r) => r.name === 'socle-observation');
   assert.ok(socleObservation, 'l\'orchestrateur référence le socle d\'observation');
-  // Le socle de l'acceptable, que réserve la dimension D10, à la version que référence l'orchestrateur (1.4.0).
+  // Le socle de l'acceptable, qu'applique la dimension D10, à la version que référence et qu'inclut l'orchestrateur (1.8.0).
   const socleAcceptable = orchestrateur.references.find((r) => r.name === 'socle-acceptable');
   assert.ok(socleAcceptable, 'l\'orchestrateur référence le socle de l\'acceptable');
-  assert.deepStrictEqual(MANIFESTE.shared, [{ path: 'socle-observation/SKILL.md', from: 'specs/socle-observation/SKILL.md', version: socleObservation.version }]);
+  assert.deepStrictEqual(MANIFESTE.shared, [
+    { path: 'socle-observation/SKILL.md', from: 'specs/socle-observation/SKILL.md', version: socleObservation.version },
+    { path: 'socle-acceptable/SKILL.md', from: 'specs/socle-acceptable/SKILL.md', version: socleAcceptable.version },
+  ]);
   const attendu = {
     'orchestrateur-c7e': S.orchestrateur.version,
     'socle-back-front': S.socle.version,

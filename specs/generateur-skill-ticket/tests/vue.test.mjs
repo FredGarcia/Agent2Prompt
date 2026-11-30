@@ -177,6 +177,27 @@ test('P6 : nœuds et ratifications ; un nœud composé n\'a pas de ratification 
   assert.deepStrictEqual(resolu.ancres.filter((a) => a.type === 'noeud').map((a) => a.etat), ['ratifié', 'sans ratification propre', 'ratifié', 'ratifié', 'ratifié']);
 });
 
+test('1.8.0 : un refus de la garde et sa réponse sur l\'ancre de son nœud, les étapes des kits sur le nœud racine ; la remise et le refus à l\'ordre 1, les étapes du développeur au calque humain', () => {
+  const { vue } = vueDe(DOSSIER_RESOLUTION);
+  const racine = vue.ancres.get(`noeud:${CLE}`);
+  const calques = Object.fromEntries(racine.calques().map((c) => [c.nom, c.enregistrements.map((x) => `${x.n}:${x.type}${x.etape ? `:${x.etape}` : ''}`)]));
+  assert.deepStrictEqual(calques['ordre-1'], ['13:refus', '14:kit:remis', '15:kit:remis']);
+  assert.deepStrictEqual(calques.humain, ['1:retour', '16:kit:validé', '17:kit:validé', '18:kit:appliqué', '19:kit:appliqué', '23:kit:retour arrière']);
+  assert.equal(racine.base().etat, 'ratifié', 'les calques ne changent pas l\'état du nœud');
+  // Les observations de la démo, relevées par la racine, sur l'ancre de chaque scénario du parcours.
+  for (const s of ['S05', 'S06', 'S07']) assert.deepStrictEqual(vue.ancres.get(`scenario:${CLE}-${s}`).calques().map((c) => [c.nom, c.enregistrements.map((x) => x.preuve?.nature)]), [['ordre-1', ['rapport']]], s);
+  // Une réponse à un refus atteint l'ancre du refus.
+  const { dossier } = projetAuMoment(0);
+  for (const f of ['champ.jsonl', 'champ.tete']) rmSync(join(dossier, f), { force: true });
+  const d = (partiel, date) => assert.deepStrictEqual(deposer(dossier, partiel, { contexte: CONTEXTE, date }).erreurs, []);
+  d({ type: 'refus', noeud: `${CLE}-2`, auteur: 'acceptable.mjs', ancre: { type: 'noeud', ref: `${CLE}-2` }, garde: 'commandes', objet: 'spring-boot:run', regles: ['socle-acceptable:SA2.INV-1'] }, '2026-11-06T09:00:00Z');
+  d({ type: 'retour', noeud: `${CLE}-2`, auteur: 'acceptable.mjs', nature: 'faux-refus', vise: 1, par: 'Développeur d\'exemple', contenu: 'la démo locale n\'est pas la production' }, '2026-11-06T09:05:00Z');
+  const { erreurs, vue: v } = construireVue(dossier, { rattachement: RATTACHEMENT });
+  assert.equal(erreurs, undefined);
+  assert.deepStrictEqual(v.ancres.get(`noeud:${CLE}-2`).calques().map((c) => [c.nom, c.enregistrements.map((x) => x.n)]), [['ordre-1', [1]], ['humain', [2]]]);
+  assert.match(contenusVue(v)['vue.md'], /n° 1 · 2026-11-06 09:00 UTC · ABCDE-3620-2 · acceptable\.mjs : refus commandes : spring-boot:run — socle-acceptable:SA2\.INV-1 ; l'action ne s'exécute pas/);
+});
+
 // ---- Patrons : Décorateur et Visiteur ----
 
 test('Décorateur : les calques se posent sur l\'ancre dans l\'ordre des ordres, sans toucher à son état', () => {

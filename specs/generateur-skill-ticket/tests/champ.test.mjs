@@ -237,6 +237,52 @@ for (const [nom, partiel, motif] of refus) {
   });
 }
 
+// Depuis 1.8.0 : les refus de la garde, les réponses du développeur et les étapes des kits (D10).
+const refusGarde = { type: 'refus', noeud: 'ABCDE-3620-2', auteur: 'acceptable.mjs', ancre: { type: 'noeud', ref: 'ABCDE-3620-2' }, garde: 'commandes', objet: 'spring-boot:run', regles: ['socle-acceptable:SA2.INV-1'] };
+const KIT = 'docs/demandes/ABCDE-3620/kits/dev-001.json';
+const etapeKit = (x) => ({ type: 'kit', noeud: 'ABCDE-3620', auteur: 'acceptable.mjs', environnement: 'dev', manifeste: KIT, empreinte: 'cd'.repeat(32), ...x });
+const refus18 = [
+  ['refus qui ne vient pas de la garde', { ...refusGarde, auteur: 'ticket-abcde-3620-2' }, /un refus vient de la garde de l'arbre, acceptable\.mjs, pas de ticket-abcde-3620-2/],
+  ['refus ancré ailleurs qu\'au nœud qui agit', { ...refusGarde, ancre: { type: 'noeud', ref: 'ABCDE-3620' } }, /un refus s'ancre au nœud qui agit, noeud:ABCDE-3620-2/],
+  ['refus sans règle', { ...refusGarde, regles: [] }, /un refus cite ses règles, distinctes/],
+  ['refus d\'une garde inconnue', { ...refusGarde, garde: 'humeur' }, /garde humeur inconnue \(commandes, ecriture, perimetre, lecons\)/],
+  ['réponse qui ne vise pas un refus', { type: 'retour', noeud: 'ABCDE-3620-1.2', auteur: 'acceptable.mjs', nature: 'faux-refus', vise: 3, par: DEV, contenu: 'c' }, /une réponse vise un refus antérieur \(vise 3\)/],
+  ['étape de kit hors du nœud racine', etapeKit({ noeud: 'ABCDE-3620-2', etape: 'remis' }), /une étape de kit se dépose au nœud racine, ABCDE-3620/],
+  ['étape de kit d\'un environnement inconnu', etapeKit({ etape: 'remis', environnement: 'prod', manifeste: 'docs/demandes/ABCDE-3620/kits/prod-001.json' }), /environnement prod inconnu \(dev, demo\)/],
+  ['validation sans remise', etapeKit({ etape: 'validé', par: DEV }), /validé sans remise du kit docs\/demandes\/ABCDE-3620\/kits\/dev-001\.json/],
+  ['étape humaine sans le nom du développeur', etapeKit({ etape: 'appliqué' }), /une étape humaine porte le nom du développeur \(par\)/],
+  ['refus qui cite deux fois la même règle', { ...refusGarde, regles: ['socle-acceptable:SA2.INV-1', 'socle-acceptable:SA2.INV-1'] }, /un refus cite ses règles, distinctes/],
+  ['étape de kit qui ne vient pas de la garde', etapeKit({ etape: 'remis', auteur: 'ticket-abcde-3620' }), /une étape de kit se dépose par la garde de l'arbre, acceptable\.mjs/],
+  ['étape de kit hors du dossier des kits de la clé', etapeKit({ etape: 'remis', manifeste: 'docs/demandes/AUTRE-1/kits/dev-001.json' }), /manifeste docs\/demandes\/AUTRE-1\/kits\/dev-001\.json, attendu docs\/demandes\/ABCDE-3620\/kits\/dev-<nnn>\.json/],
+];
+for (const [nom, partiel, motif] of refus18) {
+  test(`schéma fermé, depuis 1.8.0 : dépôt refusé, ${nom}`, () => {
+    const { dossier } = copieEssai();
+    const avant = readFileSync(join(dossier, 'champ.jsonl'), 'utf8');
+    attendreEcart(deposer(dossier, partiel, { contexte: CONTEXTE, date: '2026-11-06T09:00:00Z' }).erreurs, motif);
+    assert.equal(readFileSync(join(dossier, 'champ.jsonl'), 'utf8'), avant, 'rien n\'est écrit');
+  });
+}
+
+test('schéma fermé, depuis 1.8.0 : une réponse par refus, au nœud du refus ; aucune dérogation à une règle du dépôt ; les étapes d\'un kit dans leur ordre', () => {
+  const { dossier } = copieEssai();
+  const d = (partiel, date) => deposer(dossier, partiel, { contexte: CONTEXTE, date });
+  const n = (r) => r.deposes[0].n;
+  const projet = n(d({ ...refusGarde, garde: 'ecriture', objet: 'deploiement/recette.yml', regles: ['projet:P1'] }, '2026-11-06T09:00:00Z'));
+  const depot = n(d(refusGarde, '2026-11-06T09:01:00Z'));
+  attendreEcart(d({ type: 'retour', noeud: 'ABCDE-3620-2', auteur: 'acceptable.mjs', nature: 'derogation', vise: depot, par: DEV, contenu: 'c' }, '2026-11-06T09:02:00Z').erreurs, new RegExp(`dérogation au refus n° ${depot}, qui cite socle-acceptable:SA2\\.INV-1 : aucune règle du dépôt ne se déroge`));
+  attendreEcart(d({ type: 'retour', noeud: 'ABCDE-3620-1.2', auteur: 'acceptable.mjs', nature: 'faux-refus', vise: depot, par: DEV, contenu: 'c' }, '2026-11-06T09:02:00Z').erreurs, /une réponse se dépose au nœud du refus, ABCDE-3620-2/);
+  attendreEcart(d({ type: 'retour', noeud: 'ABCDE-3620-2', auteur: 'ticket-abcde-3620-2', nature: 'faux-refus', vise: depot, par: DEV, contenu: 'c' }, '2026-11-06T09:02:00Z').erreurs, /une réponse à un refus se dépose par la garde de l'arbre, acceptable\.mjs repondre, lancée par le développeur/);
+  assert.deepStrictEqual(d({ type: 'retour', noeud: 'ABCDE-3620-2', auteur: 'acceptable.mjs', nature: 'derogation', vise: projet, par: DEV, contenu: 'permis en recette' }, '2026-11-06T09:03:00Z').erreurs, []);
+  attendreEcart(d({ type: 'retour', noeud: 'ABCDE-3620-2', auteur: 'acceptable.mjs', nature: 'faux-refus', vise: projet, par: DEV, contenu: 'c' }, '2026-11-06T09:04:00Z').erreurs, new RegExp(`le refus n° ${projet} a déjà sa réponse`));
+  assert.deepStrictEqual(d(etapeKit({ etape: 'remis' }), '2026-11-06T09:10:00Z').erreurs, []);
+  attendreEcart(d(etapeKit({ etape: 'appliqué', par: DEV }), '2026-11-06T09:11:00Z').erreurs, /appliqué avant la validation du kit/);
+  assert.deepStrictEqual(d(etapeKit({ etape: 'validé', par: DEV }), '2026-11-06T09:12:00Z').erreurs, []);
+  assert.deepStrictEqual(d(etapeKit({ etape: 'appliqué', par: DEV }), '2026-11-06T09:13:00Z').erreurs, []);
+  assert.deepStrictEqual(d(etapeKit({ etape: 'retour arrière', par: DEV }), '2026-11-06T09:14:00Z').erreurs, []);
+  assert.deepStrictEqual(verifierChamp(dossier, CONTEXTE), []);
+});
+
 test('schéma fermé : une date antérieure au dernier enregistrement est refusée ; le dossier porte la clé', () => {
   const { dossier, projet } = copieEssai();
   attendreEcart(deposer(dossier, action, { contexte: CONTEXTE, date: '2026-11-01T09:00:00Z' }).erreurs, /antérieure à celle du n° 22/);

@@ -19,7 +19,7 @@ import { RACINE_DEPOT, chargerReferentiel, lireTexte } from '../outils/referenti
 import { chargerArbre } from '../outils/arbre.mjs';
 import { FabriqueJavaAngularPostgreSQL, FabriqueSkillTicket, SECTIONS_METHODE, nomSkill, phraseActivation, preuvesParametrees, sectionsMethode, sha256 } from '../outils/fabrique.mjs';
 import { Monteur, exigeDans, generer, verifierHeritage, verifierTransmission } from '../outils/monteur.mjs';
-import { BOITE, EXTRAITS_DEPUIS, HORS_RESOLUTION, SECTIONS_REFERENTIEL, SECTIONS_SOCLE, blocDeCode, chargerSources, extraireSection, idInvariant, lignesInvariants, resoudre } from '../outils/sources.mjs';
+import { BOITE, EXTRAITS_DEPUIS, HORS_RESOLUTION, SECTIONS_REFERENTIEL, SECTIONS_SOCLE, blocDeCode, chargerBoite, chargerSources, extraireSection, idInvariant, lignesInvariants, resoudre } from '../outils/sources.mjs';
 import { SECTIONS_LUES, citations, texteLu } from '../outils/mesurer-contexte.mjs';
 import { arbreAvecPlan, PLAN, SCENARIOS } from './plan-commits.mjs';
 
@@ -167,13 +167,14 @@ test('1.6.0 : un skill de ticket ne recopie pas les invariants de la campagne de
   attendreEcart(verifierTransmission(retoucher(attendue('ticket-abcde-3620'), incomplet)).erreurs, /invariant omis ou altéré : D9\.INV-1/);
 });
 
-test('1.7.2 : un skill de ticket ne recopie pas les invariants de l\'acceptable de l\'orchestrateur, sa dimension D13, tant que D10 est réservée ; son module des invariants le dit', () => {
+test('1.8.0 : un skill de ticket ne recopie toujours pas les invariants de l\'acceptable de l\'orchestrateur, sa dimension D13 : l\'arbre applique D10 par sa garde, et son module des invariants le dit', () => {
   const acceptable = lignesInvariants(lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md'))).filter((l) => idInvariant(l).startsWith('D13.'));
   assert.equal(acceptable.length, 4, 'D13.INV-1 à D13.INV-4');
   for (const nom of NOMS) {
     const module = fichiersDe(attendue(nom)).get('modules/invariants/SKILL.md');
     for (const l of acceptable) assert.ok(!module.split('\n').includes(l), `${nom} recopie ${idInvariant(l)}`);
-    assert.match(module, /ceux de son acceptable, sa dimension D13, attendent l'acceptable du générateur, sa dimension D10, réservée\./, nom);
+    assert.match(module, /ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ\./, nom);
+    assert.match(module, /- du noyau du socle de l'acceptable 1\.2\.0, inclus en entier dans le skill racine, que seule la garde de l'arbre lit/, nom);
   }
 });
 
@@ -340,16 +341,18 @@ test('commandes : TOML de Gemini CLI, description et invite qui active le skill 
 
 test('cycle de vie : une session par nœud, ratification de l\'arbre vérifiée, états de la racine', () => {
   const consigne = (nom) => fichiersDe(attendue(nom)).get('SKILL.md');
-  assert.match(consigne('ticket-abcde-3620'), /1\. \*\*Documents à rédiger\*\*[^\n]*\n2\. \*\*Arbre non ratifié\*\*[^\n]*\n3\. \*\*Sous-tickets en cours\*\*[^\n]*\n4\. \*\*Tous les sous-tickets clos\*\*/);
+  assert.match(consigne('ticket-abcde-3620'), /1\. \*\*Documents à rédiger\*\*[^\n]*\n2\. \*\*Arbre non ratifié\*\*[^\n]*\n3\. \*\*Sous-tickets en cours\*\*[^\n]*\n4\. \*\*Tous les sous-tickets clos\*\*[^\n]*\n5\. \*\*Démo jouée\*\*, après l'application déclarée du kit démo/);
+  assert.doesNotMatch(consigne('ticket-abcde-3620-1'), /Démo jouée/);
   assert.match(consigne('ticket-abcde-3620'), /2\. \*\*Arbre non ratifié\*\*, documents écrits, sans « arbre ABCDE-3620 : ratifié » dans la vue/);
   assert.doesNotMatch(consigne('ticket-abcde-3620-1'), /Arbre non ratifié/);
   for (const nom of NOMS) {
     const reference = nom.replace(/^ticket-/, '').toUpperCase().replace(/^(ABCDE-3620)-(\d)-(\d)$/, '$1-$2.$3');
-    assert.ok(consigne(nom).includes(`\n3. Lis ta vue augmentée, \`node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ${reference}\` : `), nom);
+    assert.ok(consigne(nom).includes(`\n2. Vérifie l'acceptable de l'arbre, \`node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs verifier docs/demandes/ABCDE-3620\` : `), nom);
+    assert.ok(consigne(nom).includes(`\n4. Lis ta vue augmentée, \`node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ${reference}\` : `), nom);
     assert.match(consigne(nom), /Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit `node \.gemini\/skills\/ticket-abcde-3620\/outils\/champ\.mjs verifier docs\/demandes\/ABCDE-3620`\./, nom);
   }
   for (const nom of NOMS.slice(1)) {
-    assert.match(consigne(nom), /\n4\. Vérifie dans cette vue que l'arbre a été ratifié : « arbre ABCDE-3620 : ratifié »\. Sinon, arrête-toi et renvoie le développeur au skill racine, `\/ticket:abcde-3620`\./, nom);
+    assert.match(consigne(nom), /\n5\. Vérifie dans cette vue que l'arbre a été ratifié : « arbre ABCDE-3620 : ratifié »\. Sinon, arrête-toi et renvoie le développeur au skill racine, `\/ticket:abcde-3620`\./, nom);
   }
   assert.match(consigne('ticket-abcde-3620-1-2'), /Puis renvoie le développeur au skill de ABCDE-3620-1, `\/ticket:abcde-3620-1`, dans une nouvelle session/);
   assert.match(consigne('ticket-abcde-3620-1-2'), /par l'outil `invoke_agent` : `ticket-abcde-3620-1-2-back` \(backend\)/);
@@ -396,7 +399,7 @@ test('options copiées puis paramétrées : instances relues à l\'identique, pr
 test('frontmatters : valeurs YAML simples, nom et description du skill pour Gemini CLI', () => {
   for (const nom of NOMS) {
     for (const [rel, contenu] of fichiersDe(attendue(nom))) {
-      if (!rel.endsWith('.md') || rel.startsWith('socle/') || rel.startsWith('references/') || rel.startsWith('projet/')) continue;
+      if (!rel.endsWith('.md') || rel.startsWith('socle/') || rel.startsWith('socle-acceptable/') || rel.startsWith('references/') || rel.startsWith('projet/')) continue;
       const fm = /^---\n([\s\S]*?)\n---\n/.exec(contenu)?.[1];
       assert.ok(fm, `${nom}/${rel} : frontmatter absent`);
       for (const ligne of fm.split('\n')) {
@@ -540,8 +543,10 @@ test('lot 4 : documents de la clé avant la ratification de l\'arbre, kits à sa
   assert.ok(f.get('modules/documents/SKILL.md').includes('verifier-documents.mjs docs/demandes/ABCDE-3620 --rattachement .gemini/skills/ticket-abcde-3620/outils/rattachement.json\n'));
   assert.ok(f.get('modules/kits/SKILL.md').includes('verifier-kits.mjs docs/demandes/ABCDE-3620 --rattachement .gemini/skills/ticket-abcde-3620/outils/rattachement.json --depot\n'));
   assert.match(f.get('SKILL.md'), /## 6\. Ratification\n\n[^\n]*les documents de la clé, qui se ratifient avec lui/);
-  assert.match(f.get('SKILL.md'), /## 7\. Clôture\n\n[^\n]*\n\n[^\n]*Puis assemble les kits dev, test et démo et la remise à Agent2Test/);
-  assert.match(fichiersDe(attendue('ticket-abcde-3620-2')).get('SKILL.md'), /sous le titre « Contributions aux kits »[^\n]*captures de l'écran livré/);
+  assert.match(f.get('SKILL.md'), /## 7\. Clôture\n\n[^\n]*\n\n[^\n]*Puis assemble les recensements des kits dev, test et démo et la remise à Agent2Test, et contrôle-les sans écart ; remets les kits dev et démo au contrat du socle de l'acceptable/);
+  // Depuis 1.8.0, la feuille front ne capture plus l'écran livré : sa capture se prend sur la démo.
+  assert.match(fichiersDe(attendue('ticket-abcde-3620-2')).get('SKILL.md'), /sous le titre « Contributions aux kits »[^\n]*l'image de l'objectif à laquelle sa capture, prise sur la démo, se comparera/);
+  assert.doesNotMatch(fichiersDe(attendue('ticket-abcde-3620-2')).get('SKILL.md'), /captures de l'écran livré/);
 });
 
 const boiteAlteree = (v) => [
@@ -680,7 +685,7 @@ test('lot 6 : la racine présente la vue à la ratification de l\'arbre et à la
   const skill = f.get('SKILL.md');
   const presentation = 'Génère la vue augmentée de l\'arbre, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620`, et invite le développeur à ouvrir `docs/demandes/ABCDE-3620/vue.html` dans son navigateur : ';
   assert.ok(skill.includes(`${presentation}les critères d'acceptation, ceux qui les soutiennent et les scénarios qui les prouvent, encore sans calque. **Point de ratification**`));
-  assert.ok(skill.includes(`${presentation}chaque critère d'acceptation avec ses preuves, les désaccords et les décisions. Puis assemble les kits`));
+  assert.ok(skill.includes(`${presentation}chaque critère d'acceptation avec ses preuves, les désaccords et les décisions. Puis assemble les recensements des kits`));
   assert.match(skill, /la vue finale, `docs\/demandes\/ABCDE-3620\/vue\.html`, s'y cite par son chemin, à jour \(`node \.gemini\/skills\/ticket-abcde-3620\/outils\/vue\.mjs verifier docs\/demandes\/ABCDE-3620`\)/);
   for (const ordre of [2, 3]) {
     const agent = f.get(`agents/ticket-abcde-3620-observateur-${ordre}.md`);
@@ -782,10 +787,49 @@ test('1.0.1 : le module champ-depot pour les nœuds et les agents de couche, le 
   assert.deepStrictEqual([...new Set(modulesDuSkillRacine(texteLu(fichiersDe(ABCDE_3512()).get('SKILL.md'), SECTIONS_LUES)))].sort(), ['champ', 'vue']);
   for (const nom of NOMS.slice(1)) {
     const f = fichiersDe(attendue(nom));
-    assert.deepStrictEqual([...new Set(modulesDuSkillRacine(texteLu(f.get('SKILL.md'), SECTIONS_LUES)))].sort(), ['champ-depot', 'vue-noeud'], nom);
-    for (const [rel, agent] of [...f].filter(([r]) => r.startsWith('agents/'))) assert.deepStrictEqual(modulesDuSkillRacine(texteLu(agent)), ['champ-depot'], `${nom} : ${rel}`);
+    // Depuis 1.8.0, la garde aussi (module garde).
+    assert.deepStrictEqual([...new Set(modulesDuSkillRacine(texteLu(f.get('SKILL.md'), SECTIONS_LUES)))].sort(), ['champ-depot', 'garde', 'vue-noeud'], nom);
+    for (const [rel, agent] of [...f].filter(([r]) => r.startsWith('agents/'))) assert.deepStrictEqual([...new Set(modulesDuSkillRacine(texteLu(agent)))].sort(), ['champ-depot', 'garde'], `${nom} : ${rel}`);
   }
-  for (const [rel, agent] of [...fichiersDe(ABCDE_3512())].filter(([r]) => /^agents\/.+-(persistance|back|front)\.md$/.test(r))) assert.deepStrictEqual(modulesDuSkillRacine(texteLu(agent)), ['champ-depot'], rel);
+  for (const [rel, agent] of [...fichiersDe(ABCDE_3512())].filter(([r]) => /^agents\/.+-(persistance|back|front)\.md$/.test(r))) assert.deepStrictEqual([...new Set(modulesDuSkillRacine(texteLu(agent)))].sort(), ['champ-depot', 'garde'], rel);
+});
+
+test('1.8.0 : le module garde pour les nœuds et les agents qui agissent, recopié du module acceptable ; le module acceptable entier pour la racine ; la boîte à outils porte la garde, le noyau commun identique à celui de l\'orchestrateur et le socle de l\'acceptable', () => {
+  for (const [texte, prefixe, cle] of [[attendue('ticket-abcde-3620'), 'ticket-abcde-3620', 'ABCDE-3620'], [ABCDE_3512(), 'ticket-abcde-3512', 'ABCDE-3512']]) {
+    const f = fichiersDe(texte);
+    const acceptable = f.get('modules/acceptable/SKILL.md');
+    const garde = f.get('modules/garde/SKILL.md');
+    assert.deepStrictEqual(acceptable.split('\n').filter((l) => l.startsWith('## ')), ['## 1. Vérification, au lancement de chaque nœud', '## 2. Confrontation, avant l\'action', '## 3. Réponses du développeur', '## 4. Kits dev et démo, à la clôture', '## 5. Démo', '## 6. Ce qui ne se fait pas'], prefixe);
+    for (const s of ['1', '2', '3']) assert.ok(garde.includes(extraireSection(acceptable, s)), `${prefixe} : section ${s} du module acceptable recopiée mot pour mot`);
+    assert.deepStrictEqual(garde.split('\n').filter((l) => l.startsWith('## ')), ['## 1. Vérification, au lancement de chaque nœud', '## 2. Confrontation, avant l\'action', '## 3. Réponses du développeur'], prefixe);
+    for (const c of [`node .gemini/skills/${prefixe}/outils/acceptable.mjs verifier docs/demandes/${cle}\n`, `node .gemini/skills/${prefixe}/outils/acceptable.mjs kit docs/demandes/${cle} --dev\n`, `node .gemini/skills/${prefixe}/outils/acceptable.mjs kit docs/demandes/${cle} --demo\n`, `node .gemini/skills/${prefixe}/outils/champ.mjs relever-demo docs/demandes/${cle} --noeud ${cle} --auteur ${prefixe}\n`]) assert.ok(acceptable.includes(c), `${prefixe} : ${c}`);
+    assert.match(acceptable, /Seul le développeur répond à un refus, une fois : il lance lui-même la commande, que l'IA ne lance jamais/);
+    assert.match(acceptable, /Aucune IA n'applique un kit \(generateur-skill-ticket:D10\.INV-4\)/);
+    // La garde et le noyau commun : la copie identique de l'outil du générateur et du noyau de l'orchestrateur.
+    assert.equal(f.get('outils/acceptable.mjs'), lireTexte(join(ICI, '..', 'outils', 'acceptable.mjs')));
+    assert.equal(f.get('outils/noyau.mjs'), lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'outils', 'noyau.mjs')));
+    assert.equal(f.get('socle-acceptable/SKILL.md'), lireTexte(join(RACINE_DEPOT, 'specs', 'socle-acceptable', 'SKILL.md')));
+    const herites = JSON.parse(f.get('manifest.json')).ticket.herites;
+    assert.deepStrictEqual(herites.find((h) => h.path === 'outils/noyau.mjs'), { path: 'outils/noyau.mjs', from: 'specs/orchestrateur-c7e/outils/noyau.mjs', sha256: sha256(f.get('outils/noyau.mjs')) });
+    assert.deepStrictEqual(herites.find((h) => h.path === 'socle-acceptable/SKILL.md'), { path: 'socle-acceptable/SKILL.md', from: 'specs/socle-acceptable/SKILL.md', version: '1.2.0', sha256: sha256(f.get('socle-acceptable/SKILL.md')) });
+    // Aucun contexte ne charge le socle de l'acceptable : ni la consigne, ni un module qu'elle cite, ni un agent.
+    for (const [rel, contenu] of [...f].filter(([r]) => r === 'SKILL.md' || r.startsWith('agents/'))) assert.ok(!citations(texteLu(contenu, rel === 'SKILL.md' ? SECTIONS_LUES : null)).some((c) => c.type === 'chemin' && c.chemin.includes('socle-acceptable/')), `${prefixe}/${rel}`);
+    // Le rédacteur écrit le nettoyage des données de démonstration, sans lequel le kit démo n'est pas complet.
+    assert.ok(f.get(`agents/${prefixe}-redacteur.md`).includes(`Invoqué à la clôture, tu écris \`docs/demandes/${cle}/kits/demo/nettoyage.sql\` :`), `${prefixe} : le rédacteur écrit le nettoyage`);
+  }
+  // Un autre nœud lit le module garde du skill racine, jamais le module acceptable entier.
+  const feuille = fichiersDe(attendue('ticket-abcde-3620-2')).get('SKILL.md');
+  assert.match(feuille, /\(module `garde` du skill racine, section 1\)/);
+  assert.doesNotMatch(feuille, /module `acceptable` du skill racine/);
+});
+
+test('1.8.0 : la boîte à outils suit le socle de l\'acceptable qu\'inclut l\'orchestrateur : un autre épinglage, ou aucun, arrête le chargement des sources', () => {
+  const orchestrateur = JSON.parse(lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'manifest.json')));
+  const autre = { ...orchestrateur, shared: orchestrateur.shared.map((s) => (s.path === 'socle-acceptable/SKILL.md' ? { ...s, version: '1.1.0' } : s)) };
+  assert.throws(() => chargerBoite(autre), /l'orchestrateur inclut socle-acceptable 1\.1\.0, le générateur 1\.2\.0 : la garde de l'arbre suit le noyau de l'orchestrateur/);
+  const sans = { ...orchestrateur, shared: orchestrateur.shared.filter((s) => s.path !== 'socle-acceptable/SKILL.md') };
+  assert.throws(() => chargerBoite(sans), /orchestrateur-c7e n'inclut pas socle-acceptable/);
+  assert.equal(chargerBoite(orchestrateur).versions['socle-acceptable'], '1.2.0');
 });
 
 test('1.0.1 : la racine fait rédiger les documents de la clé par le sous-agent rédacteur, nommé comme son agent', () => {

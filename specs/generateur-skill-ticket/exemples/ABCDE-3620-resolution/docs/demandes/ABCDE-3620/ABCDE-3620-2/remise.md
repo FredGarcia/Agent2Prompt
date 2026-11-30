@@ -38,5 +38,5 @@ Gates : `ng lint`, `ng test` sans navigateur interactif et `ng build` passent.
 - `cf690bed686a533ef351b325c6e18f739c19cef7` : ABCDE-3620 S06 : [É5-UI] test(angular): annonce polie des mises à jour, sans déplacer le focus
 - `3743b46b62b33440edec14c84575e6dab05e6b16` : ABCDE-3620 S07 : [É2-UI] test(angular): reprise par l'instantané et son ETag après une coupure
 - Tests : `front/src/app/commande/lignes-commande.temps-reel.spec.ts` (ABCDE-3620-S05) ; `front/src/app/commande/lignes-commande.annonce.spec.ts` (ABCDE-3620-S06) ; `front/src/app/commande/lignes-commande.reprise.spec.ts` (ABCDE-3620-S07).
-- Captures de l'écran livré : `docs/demandes/ABCDE-3620/ABCDE-3620-2/captures/ABCDE-3620-S05.png` (S05), `docs/demandes/ABCDE-3620/ABCDE-3620-2/captures/ABCDE-3620-S06.png` (S06) ; aucune image de l'objectif à comparer. S07 n'a pas de capture : la coupure se simule.
+- Images de l'objectif : aucune pour S05, S06 et S07 ; leurs captures se prennent sur la démo, après l'application du kit démo.
 - Démonstration : données `docs/demandes/ABCDE-3620/ABCDE-3620-2/demo/donnees.sql` ; commande de lancement du front, `npm --prefix front start`.
