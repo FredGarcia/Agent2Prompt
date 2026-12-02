@@ -56,8 +56,8 @@ test('spécification : version du point d\'entrée, de son titre et du manifeste
     assert.equal(m.status, 'active', m.id);
     assert.deepStrictEqual(m.dimensions.map((d) => r.get(d).module), [m.id]);
   }
-  assert.equal(DEFINITIONS.length, 26);
-  assert.deepStrictEqual(MANIFESTE.previousVersions.map((p) => p.version), ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.8.1'], 'les versions précédentes, archivées');
+  assert.equal(DEFINITIONS.length, 28);
+  assert.deepStrictEqual(MANIFESTE.previousVersions.map((p) => p.version), ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.8.1', '1.9.0'], 'les versions précédentes, archivées');
 });
 
 test('spécification : chaque invariant a sa ligne de recette dans son module, et chaque test cité existe sous ce titre', () => {

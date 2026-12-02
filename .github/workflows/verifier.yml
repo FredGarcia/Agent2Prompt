@@ -16,7 +16,11 @@ jobs:
       matrix:
         node: [20, 24, '26.13.0']
     steps:
+      # L'historique entier : le vérificateur recalcule les comptes que chaque plan cite au CHANGELOG, au commit lu
+      # (observatoire, D13.INV-4) ; un clone superficiel les tronquerait, et il le refuse.
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}

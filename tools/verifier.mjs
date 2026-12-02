@@ -65,12 +65,18 @@
  *   socle de l'acceptable ne perd, ne change ni ne rend permise dans un kit aucune entrée de sa version archivée
  *   précédente, et son changement dit sa migration au journal ; la constitution d'exemple d'une spécification,
  *   comparée à celle de la transmission de sa version précédente, cite au journal, si elle se relâche, son examen,
- *   ses preuves et sa migration, et, si elle change autrement, sa migration ;
+ *   ses preuves et sa migration, et, si elle change autrement, sa migration ; le contrat d'évolution lui-même,
+ *   `EVOLUTION.md`, forme propre depuis J6b : ses règles `EVn` telles que l'entrée de sa version les compte et les
+ *   empreinte, comparées à sa version archivée précédente, `archives/EVOLUTION-vX.Y.Z.md`, une règle ajoutée le
+ *   renforçant, une règle retirée ou reformulée le relâchant, avec sa migration, ses preuves et son examen d'objet
+ *   `evolution`, aucune règle de sûreté affaiblie (`observatoire`, D13.INV-5) ;
+ * - chaque plan ratifié cite au CHANGELOG les comptes du dépôt lus avant lui, au commit lu, qui se recalculent à
+ *   l'identique de l'historique Git, extrait en entier (`observatoire`, D13.INV-4) ;
  * - les noms d'un autre hôte d'IA et de son éditeur ne figurent dans aucun fichier suivi, hors de
  *   l'historique figé que `.geminiignore` cache à Gemini CLI : archives des versions publiées et
  *   anciennes transmissions ; et `.geminiignore` ne cache rien d'autre, aucune version courante.
  *
- * Le contenu des archives (`archives/`) n'est pas vérifié : elles sont figées.
+ * Le contenu des archives des spécifications (`specs/<nom>/archives/`) n'est pas vérifié : elles sont figées.
  * Les fichiers se lisent en fins de ligne Unix : une extraction en CRLF, comme celle de
  * Git sous Windows, donne le même résultat.
  * Code de sortie 1 si une erreur est trouvée. Node 20 ou plus récent, modules natifs.
@@ -83,7 +89,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assembler, relire, sourcePartagee } from './bundle.mjs';
 import { CHEMIN_GLOSSAIRE, genererGlossaire } from './glossaire.mjs';
-import { EXAMENS, PROPOSITIONS, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
+import { EXAMENS, PROPOSITIONS, controlerComptesDesPlans, controlerContrat, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
 
 const racine = dirname(dirname(fileURLToPath(import.meta.url)));
 const dossierSpecs = join(racine, 'specs');
@@ -1051,7 +1057,14 @@ const examensConformes = erreurs.length === avantExamens;
 // Formes propres : révision selon EVOLUTION.md, section 10.7.
 const avantFormes = erreurs.length;
 const formes = verifierFormesPropres(examens.examens);
+const contrat = controlerContrat({ depot: racine, examens: examens.examens });
+erreurs.push(...contrat.erreurs);
 const formesConformes = erreurs.length === avantFormes;
+// Comptes lus avant chaque plan, cités au CHANGELOG : recalculés de l'historique Git (D13.INV-4).
+const avantComptes = erreurs.length;
+const comptes = controlerComptesDesPlans({ depot: racine });
+erreurs.push(...comptes.erreurs);
+const comptesConformes = erreurs.length === avantComptes;
 const avantHistorique = erreurs.length;
 const versionsCourantes = new Map(
   readdirSync(dossierSpecs)
@@ -1079,6 +1092,18 @@ if (examensConformes) console.log(`ok  ${EXAMENS}/ : ${examens.examens.length} e
 if (formesConformes) {
   const relachements = formes.relachements === 0 ? 'aucun relâchement' : `${formes.relachements} relâchement${formes.relachements > 1 ? 's' : ''}, chacun examiné`;
   console.log(`ok  formes propres : noyau de socle-acceptable ${formes.noyau ?? 'sans version précédente'} ; ${formes.constitutions} constitution${formes.constitutions > 1 ? 's' : ''} d'exemple comparée${formes.constitutions > 1 ? 's' : ''} à leur version précédente, ${relachements}`);
+  const b = contrat.bilan;
+  const ajoutees = b.ajoutees.length === 0 ? 'aucune règle ajoutée' : `${b.ajoutees.length} règle${b.ajoutees.length > 1 ? 's' : ''} ajoutée${b.ajoutees.length > 1 ? 's' : ''}`;
+  const relachees = b.relachees.length === 0 ? 'aucun relâchement' : `${b.relachees.length} relâchement${b.relachees.length > 1 ? 's' : ''}, examiné${b.relachees.length > 1 ? 's' : ''}`;
+  const changements = b.precedente === null ? 'première version, sans archive' : `depuis ${b.precedente}, ${ajoutees}, ${relachees}`;
+  console.log(`ok  contrat d'évolution : EVOLUTION.md ${b.version}, ${b.regles} règles, dont ${b.surete} de sûreté, telles que son journal les compte ; ${changements}`);
+}
+if (comptesConformes) {
+  const lignes = `${comptes.lignes} ligne${comptes.lignes > 1 ? 's' : ''} au CHANGELOG`;
+  const e = comptes.lignes > 1 ? 'es' : 'e';
+  if (comptes.lignes === 0) console.log('ok  comptes lus avant les plans : aucune ligne au CHANGELOG à recalculer');
+  else if (!comptes.verifie) console.log(`ATTENTION  comptes lus avant les plans : ${lignes}, chaque plan la sienne, non recalculé${e} faute d'historique Git ; la CI, qui l'extrait en entier, les recalcule`);
+  else console.log(`ok  comptes lus avant les plans : ${lignes}, chaque plan la sienne, recalculé${e} à l'identique de l'historique Git`);
 }
 if (erreurs.length === avantHistorique) console.log(`ok  historique caché à Gemini CLI (${motifsCaches} motifs de .geminiignore), aucun nom d'un autre hôte d'IA ailleurs`);
 const uniques = [...new Set(erreurs)];

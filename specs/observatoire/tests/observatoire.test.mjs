@@ -25,8 +25,9 @@ import { exporter as exporterOrchestrateur } from '../../orchestrateur-c7e/outil
 import { FORMAT_CAMPAGNE, FORMAT_EVALUATION as FORMAT_EVAL, empreinteDuPlan, mesurer, texteDuResultat } from '../../orchestrateur-c7e/outils/campagne.mjs';
 import { exporter as exporterBinome } from '../outils/export-binome.mjs';
 import {
-  EXAMENS, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, canonique, confronter, controlerEnveloppe, controlerExamen, controlerProposition, controlerRatifications, etat,
-  inscrire, lireExamens, lirePropositions, magasinParDefaut, observerDepot, pointsHorsPlan, principal, proposer, relever, repertoireGitCommun, sha256, suivre, verifier,
+  EXAMENS, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, canonique, confronter, controlerComptesDesPlans, controlerContrat, controlerEnveloppe, controlerExamen, controlerProposition,
+  controlerRatifications, empreinteDesRegles, etat, inscrire, ligneDesComptes, lireContrat, lireExamens, lirePropositions, magasinParDefaut, observerDepot, pointsHorsPlan, principal,
+  proposer, relever, repertoireGitCommun, sha256, suivre, verifier,
 } from '../outils/observatoire.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
@@ -799,7 +800,7 @@ test('D11 : un examen suit le format observatoire.examen/1 : en-tête fermé, ob
     [bon.replace('avis: reserve', 'avis: neutre'), /avis « neutre » : favorable, reserve ou defavorable/],
     [bon.replace('examinateur: observateur-externe', 'examinateur: developpeur'), /examinateur « developpeur » : le rôle observateur-externe/],
     [bon.replace('modele: gemini-3-flash-preview', 'modele: Gemini 3, chez le client Dupont'), /modele « Gemini 3, chez le client Dupont »/],
-    [bon.replace('objet: specification', 'objet: version'), /objet « version » : proposition, specification ou constitution/],
+    [bon.replace('objet: specification', 'objet: version'), /objet « version » : proposition, specification, constitution ou evolution/],
     [bon.replace('version: 1.5.0', 'version: 1.5'), /version « 1\.5 » : la version qui porte le relâchement/],
     [bon.replace('date: 2026-11-26', 'date: 26/11/2026'), /date « 26\/11\/2026 »/],
     [bon.replace(/## Avis\n\n- .*\n$/, 'Favorable, sans plus.\n'), /corps : ## Avis, puis les points de l'examinateur/],
@@ -818,6 +819,14 @@ test('D11 : un examen suit le format observatoire.examen/1 : en-tête fermé, ob
   const deProposition = examenDe(EXAMEN_DE_PROPOSITION);
   assert.deepStrictEqual(controlerExamen(deProposition, '2026-11-26-x.md').erreurs, []);
   assert.match(controlerExamen(deProposition.replace('objet: proposition', 'objet: proposition\nsysteme: agent2dev'), '2026-11-26-x.md').erreurs.join(' ; '), /systeme, version : seulement pour l'examen d'une spécification/);
+  // Le contrat d'évolution : sa seule version, sous le nom evolution-<version>.md (D13.INV-5).
+  const deContrat = examenDe('format: observatoire.examen/1\ndate: 2026-11-30\nobjet: evolution\nversion: 1.1.0\nexaminateur: observateur-externe\nmodele: gemini-3-flash-preview\navis: favorable');
+  assert.deepStrictEqual(controlerExamen(deContrat, 'evolution-1.1.0.md'), { entete: { format: 'observatoire.examen/1', date: '2026-11-30', objet: 'evolution', version: '1.1.0', examinateur: 'observateur-externe', modele: 'gemini-3-flash-preview', avis: 'favorable' }, erreurs: [] });
+  assert.match(controlerExamen(deContrat, 'evolution-1.0.0.md').erreurs.join(' ; '), /nom du fichier : evolution-1\.1\.0\.md, la version du contrat/);
+  assert.match(controlerExamen(deContrat, 'agent2dev-1.1.0.md').erreurs.join(' ; '), /nom du fichier : evolution-1\.1\.0\.md/);
+  assert.match(controlerExamen(deContrat.replace('objet: evolution', 'objet: evolution\nsysteme: agent2dev'), 'evolution-1.1.0.md').erreurs.join(' ; '), /systeme : absent de l'examen du contrat d'évolution, qui ne porte que sa version/);
+  assert.match(controlerExamen(deContrat.replace('version: 1.1.0\n', ''), 'evolution-1.1.0.md').erreurs.join(' ; '), /version « undefined » : la version du contrat qui le relâche/);
+  assert.match(controlerExamen(deContrat.replace('version: 1.1.0', 'version: 1.1'), 'evolution-1.1.md').erreurs.join(' ; '), /version « 1\.1 » : la version du contrat qui le relâche/);
 });
 
 test('D11 : une proposition ne se ratifie qu\'avec son examen, du même nom, qui la vise ; contre un avis défavorable, elle lui répond ; un refus n\'en demande pas', () => {
@@ -1034,6 +1043,205 @@ test('D13 : la commande depot rend ses comptes en six lignes, ou en JSON, sur l\
   const s = lancer({ ...contexte, depot: superficiel }, 'depot');
   assert.equal(s.code, 0);
   assert.equal(s.erreur, 'ATTENTION  clone superficiel : l\'historique est tronqué, ses comptes aussi');
+});
+
+test('D13 : jusqu\'à un commit, les comptes sont ceux de son historique et de son CHANGELOG, et --ligne les écrit en une ligne, celle qu\'un plan cite', () => {
+  const d = historique();
+  const c3 = git(d, 'rev-parse', 'principale~2').slice(0, 7);
+  const r = observerDepot({ depot: d, jusqua: c3 });
+  assert.deepStrictEqual([r.erreurs, r.jusqua, r.pullRequests.map((x) => x.pr)], [[], c3, [1, 3]], 'les fusions jusqu\'à celle de #3 ; #4, qui la consigne, vient après');
+  assert.deepStrictEqual(r.resume, {
+    pullRequests: 2,
+    delai: { mediane: 4500, maximum: 7200 },
+    reprises: { pullRequests: 1, commits: 1 },
+    horsPlan: { points: 3, mediane: 3, lisibles: 1, lignes: 1 },
+    consignation: { nombre: 1, mediane: 9000, maximum: 9000, enAttente: [3] },
+    refusCi: 'non mesurés',
+  }, 'le CHANGELOG du commit, sans la ligne que #4 ajoute ensuite');
+  const ligne = '2 pull requests, délai médian 1,3 h, maximum 2,0 h ; 1 reprise, 1 commit de plus ; 3 points hors plan, médiane 3, lus sur 1 des 1 ligne ; 1 consignation, délai médian 2,5 h, maximum 2,5 h ; en attente : n° 3';
+  assert.equal(ligneDesComptes(r.resume), ligne);
+  assert.equal(ligneDesComptes(observerDepot({ depot: d, jusqua: c3, depuis: '2026-11-06' }).resume), '0 pull request, délai médian —, maximum — ; 0 reprise, 0 commit de plus ; 0 point hors plan, lus sur 0 des 0 ligne ; 0 consignation, délai médian —, maximum — ; en attente : aucune');
+  // L'arbre de travail ne change rien aux comptes d'un commit ; son empreinte entière les donne aussi.
+  writeFileSync(join(d, 'CHANGELOG.md'), `${ratifiees(3, 'les deux points au-delà du plan')}\n${readFileSync(join(d, 'CHANGELOG.md'), 'utf8')}`);
+  assert.deepStrictEqual(observerDepot({ depot: d, jusqua: c3 }).resume, r.resume);
+  git(d, 'checkout', '-q', '--', 'CHANGELOG.md');
+  assert.deepStrictEqual(observerDepot({ depot: d, jusqua: git(d, 'rev-parse', 'principale~2') }).resume, r.resume);
+  const contexte = { magasin: join(temporaire('magasin'), MAGASIN), depot: d };
+  assert.deepStrictEqual(lancer(contexte, 'depot', '--jusqua', c3, '--ligne'), { code: 0, sortie: `- Comptes lus avant le plan (commit \`${c3}\`) : ${ligne}`, erreur: '' });
+  assert.match(lancer(contexte, 'depot', '--jusqua', c3).sortie, new RegExp(`^dépôt : 2 pull requests fusionnées jusqu'au commit ${c3}, hors consignations\n`));
+  const tete = git(d, 'rev-parse', 'HEAD').slice(0, 7);
+  assert.match(lancer(contexte, 'depot', '--ligne').sortie, new RegExp(`^- Comptes lus avant le plan \\(commit \`${tete}\`\\) : 3 pull requests, `), 'sans --jusqua, à la tête');
+  for (const args of [['--ligne', '--json'], ['--ligne', '--depuis', '2026-11-04'], ['--jusqua']]) assert.equal(lancer(contexte, 'depot', ...args).code, 2, args.join(' '));
+  assert.deepStrictEqual(lancer(contexte, 'depot', '--jusqua', 'principale'), { code: 1, sortie: '', erreur: 'REFUS  commit « principale » : son empreinte, de 7 à 40 chiffres hexadécimaux' });
+  assert.deepStrictEqual(lancer(contexte, 'depot', '--jusqua', 'abcdef1'), { code: 1, sortie: '', erreur: `REFUS  commit abcdef1 introuvable dans l'historique de ${d}` });
+  // Un clone superficiel donnerait des comptes faux : la ligne ne s'y écrit pas.
+  const superficiel = join(temporaire('superficiel'), 'clone');
+  execFileSync('git', ['clone', '-q', '--depth', '1', pathToFileURL(d).href, superficiel], { stdio: 'ignore' });
+  const s = lancer({ ...contexte, depot: superficiel }, 'depot', '--ligne');
+  assert.deepStrictEqual([s.code, s.sortie], [1, '']);
+  assert.match(s.erreur, /^REFUS {2}clone superficiel : .* ; la ligne qu'un plan cite demande l'historique entier$/);
+  assert.ok(!existsSync(contexte.magasin), 'le magasin n\'est pas créé');
+});
+
+/** Un CHANGELOG à sections, de la plus récente à la plus ancienne : chacune, son titre daté, puis ses lignes. */
+const journalDesPlans = (...sections) => `# Journal des modifications\n\n## Passage au troisième ordre\n\n${sections.map(([titre, ...lignes]) => `### ${titre}\n\n${lignes.join('\n')}\n`).join('\n')}`;
+const planDuJalon = (j) => `- Décisions ratifiées avant la rédaction (plan du jalon ${j}) : ${j}1, (a).`;
+const comptesLus = (commit, texte) => `- Comptes lus avant le plan (commit \`${commit}\`) : ${texte}`;
+/** Récrit le CHANGELOG et le commite, à la date dite ; un autre fichier, s'il est nommé. */
+const recrire = (d, iso, message, texte, fichier = 'CHANGELOG.md') => {
+  writeFileSync(join(d, fichier), texte);
+  git(d, 'add', fichier);
+  execFileSync('git', ['commit', '-q', '-m', message], { cwd: d, env: datee(iso), stdio: 'ignore' });
+};
+
+test('D13 : chaque plan cite les comptes lus avant lui, recalculés à l\'identique au commit cité, un ancêtre de la ligne ; sans effet rétroactif ; sans historique, rien ne se recalcule', () => {
+  const d = historique();
+  const c = git(d, 'rev-parse', 'HEAD').slice(0, 7);
+  const ligne = ligneDesComptes(observerDepot({ depot: d, jusqua: c }).resume);
+  const ancien = ['2026-11-05 : plan du jalon A', planDuJalon('A')];
+  const avecComptes = journalDesPlans(['2026-11-06 : plan du jalon B', planDuJalon('B'), comptesLus(c, ligne)], ancien);
+  const chemin = join(d, 'CHANGELOG.md');
+  // Sans aucune ligne de comptes, rien n'est exigé : le plan A, d'avant la règle, n'en a pas.
+  writeFileSync(chemin, journalDesPlans(ancien));
+  assert.deepStrictEqual(controlerComptesDesPlans({ depot: d }), { erreurs: [], lignes: 0, verifie: true });
+  // Pas encore commitée, la ligne se rapporte à la branche courante ; commitée, au commit qui l'écrit.
+  writeFileSync(chemin, avecComptes);
+  assert.deepStrictEqual(controlerComptesDesPlans({ depot: d }), { erreurs: [], lignes: 1, verifie: true }, 'le plan A, plus ancien que la première ligne, n\'est pas soumis');
+  git(d, 'checkout', '-q', '-b', 'spec/plan-b');
+  recrire(d, '2026-11-06T09:00:00', 'spec(b): plan B', avecComptes);
+  git(d, 'checkout', '-q', 'principale');
+  execFileSync('git', ['merge', '-q', '--no-ff', '-m', 'Merge pull request #6 from Epreuve/spec/plan-b', 'spec/plan-b'], { cwd: d, env: datee('2026-11-06T10:00:00'), stdio: 'ignore' });
+  assert.deepStrictEqual(controlerComptesDesPlans({ depot: d }), { erreurs: [], lignes: 1, verifie: true });
+  const erreursDe = (texte) => {
+    writeFileSync(chemin, texte);
+    const r = controlerComptesDesPlans({ depot: d });
+    git(d, 'checkout', '-q', '--', 'CHANGELOG.md');
+    return r.erreurs;
+  };
+  // Des comptes altérés : la ligne recalculée est rendue.
+  const alteres = erreursDe(avecComptes.replace(ligne, ligne.replace('3 pull requests', '4 pull requests')));
+  assert.deepStrictEqual(alteres.length, 1);
+  assert.match(alteres[0], new RegExp(`^CHANGELOG, « 2026-11-06 : plan du jalon B » : les comptes cités diffèrent de ceux de l'historique au commit ${c} ; recalculés : 3 pull requests, `));
+  // Un commit d'une autre branche, jamais fusionnée, n'est pas un ancêtre.
+  git(d, 'checkout', '-q', '-b', 'ailleurs', 'principale~1');
+  recrire(d, '2026-11-07T08:00:00', 'ailleurs', 'autre\n', 'autre.txt');
+  const etranger = git(d, 'rev-parse', 'HEAD').slice(0, 7);
+  git(d, 'checkout', '-q', 'principale');
+  assert.deepStrictEqual(erreursDe(avecComptes.replace(`commit \`${c}\``, `commit \`${etranger}\``)), [`CHANGELOG, « 2026-11-06 : plan du jalon B » : le commit ${etranger} n'est pas un ancêtre de la branche courante : les comptes se lisent avant le plan, sur son historique`]);
+  assert.deepStrictEqual(erreursDe(avecComptes.replace(`commit \`${c}\``, 'commit `principale`')), ['CHANGELOG, « 2026-11-06 : plan du jalon B » : commit « principale », son empreinte, de 7 à 40 chiffres hexadécimaux']);
+  // Fusionné après la ligne qui le cite, un commit est un ancêtre de la branche, pas de la ligne : les comptes n'ont pas été lus avant elle.
+  const apres = journalDesPlans(['2026-11-07 : plan du jalon C', planDuJalon('C'), comptesLus(etranger, ligne)], ['2026-11-06 : plan du jalon B', planDuJalon('B'), comptesLus(c, ligne)], ancien);
+  recrire(d, '2026-11-07T09:00:00', 'spec(c): plan C', apres);
+  const auteur = git(d, 'rev-parse', 'HEAD').slice(0, 7);
+  execFileSync('git', ['merge', '-q', '--no-ff', '-m', 'Merge branch \'ailleurs\'', 'ailleurs'], { cwd: d, env: datee('2026-11-07T09:30:00'), stdio: 'ignore' });
+  assert.deepStrictEqual(controlerComptesDesPlans({ depot: d }).erreurs, [`CHANGELOG, « 2026-11-07 : plan du jalon C » : le commit ${etranger} n'est pas un ancêtre du commit qui écrit la ligne, ${auteur} : les comptes se lisent avant le plan, sur son historique`]);
+  recrire(d, '2026-11-07T10:00:00', 'retour', avecComptes);
+  // Après la première ligne, chaque plan a la sienne, une seule ; une ligne de comptes demande son plan.
+  const sansComptes = erreursDe(journalDesPlans(['2026-11-07 : plan du jalon C', planDuJalon('C')], ['2026-11-06 : plan du jalon B2', planDuJalon('B2')], ['2026-11-06 : plan du jalon B', planDuJalon('B'), comptesLus(c, ligne)], ['2026-11-06 : plan du jalon B0', planDuJalon('B0')], ancien));
+  assert.deepStrictEqual(sansComptes, [
+    'CHANGELOG, « 2026-11-07 : plan du jalon C » : un plan ratifié sans ses comptes lus avant lui ; « observatoire.mjs depot --jusqua <commit> --ligne » les écrit',
+    'CHANGELOG, « 2026-11-06 : plan du jalon B2 » : un plan ratifié sans ses comptes lus avant lui ; « observatoire.mjs depot --jusqua <commit> --ligne » les écrit',
+  ], 'le même jour, la section au-dessus de la première ligne est soumise, celle d\'en dessous ne l\'est pas');
+  assert.deepStrictEqual(erreursDe(journalDesPlans(['2026-11-06 : plan du jalon B', planDuJalon('B'), comptesLus(c, ligne), comptesLus(c, ligne)], ancien)), ['CHANGELOG, « 2026-11-06 : plan du jalon B » : 2 lignes « Comptes lus avant le plan », une seule attendue']);
+  assert.deepStrictEqual(erreursDe(journalDesPlans(['2026-11-06 : correctif', comptesLus(c, ligne)], ancien)), ['CHANGELOG, « 2026-11-06 : correctif » : des comptes lus avant un plan, sans plan ratifié dans la section']);
+  // Sans historique Git, rien ne se recalcule, sans erreur ; un clone superficiel est refusé.
+  const copie = temporaire('sans-historique');
+  writeFileSync(join(copie, 'CHANGELOG.md'), avecComptes.replace(ligne, 'des comptes faux'));
+  assert.deepStrictEqual(controlerComptesDesPlans({ depot: copie }), { erreurs: [], lignes: 1, verifie: false });
+  assert.deepStrictEqual(controlerComptesDesPlans({ depot: temporaire('sans-changelog') }), { erreurs: [], lignes: 0, verifie: true });
+  const superficiel = join(temporaire('superficiel'), 'clone');
+  execFileSync('git', ['clone', '-q', '--depth', '1', pathToFileURL(d).href, superficiel], { stdio: 'ignore' });
+  assert.deepStrictEqual(controlerComptesDesPlans({ depot: superficiel }), { erreurs: ['clone superficiel : l\'historique est tronqué, les comptes lus avant les plans ne se recalculent pas ; extraire l\'historique entier'], lignes: 1, verifie: false });
+});
+
+/** Un contrat d'évolution d'épreuve : sa version, ses règles, une règle factice dans un bloc de code, son journal. */
+const contratDEpreuve = (version, regles, ...entrees) => `# Principe d'évolution des structures, version ${version}\n\n## 1. Règles\n\n${regles.join('\n')}\n\n\`\`\`\n**EV99** : dans un bloc de code, ce n'est pas une règle.\n\`\`\`\n\nLa prose autour des règles.\n\n## 2. Journal du contrat\n\n${entrees.join('\n\n')}\n`;
+const REGLES_1 = ['- **EV1** : une règle ajoutée renforce le contrat.', '- **EV2** (sûreté) : une règle de sûreté ne s\'affaiblit jamais.', '1. **EV3** : un relâchement cite son examen.'];
+/** L'entrée d'une version, qui compte et empreinte ses règles, telles que `lireContrat` les lit ; et ce qu'elle dit de plus. */
+const entreeDuContrat = (version, regles, plus = '') => {
+  const lu = lireContrat(contratDEpreuve(version, regles));
+  return `**${version}** (2026-11-30) : ${plus}Règles : ${lu.regles.length}, dont ${lu.regles.filter((r) => r.surete).length} de sûreté, empreinte \`${lu.empreinte}\`.`;
+};
+/** Un dépôt d'épreuve : le contrat courant, ses archives, et ses examens. */
+function depotDuContrat({ courant, archives = [], examens = [] }) {
+  const d = temporaire('contrat');
+  writeFileSync(join(d, 'EVOLUTION.md'), courant);
+  if (archives.length > 0) mkdirSync(join(d, 'archives'));
+  for (const [version, texte] of archives) writeFileSync(join(d, 'archives', `EVOLUTION-v${version}.md`), texte);
+  if (examens.length > 0) mkdirSync(join(d, EXAMENS), { recursive: true });
+  for (const [nom, texte] of examens) writeFileSync(join(d, EXAMENS, nom), texte);
+  return d;
+}
+
+test('D13 : le contrat d\'évolution se lit dans son texte, version, règles et journal, et ses règles ne changent qu\'avec une version nouvelle', () => {
+  const texte = contratDEpreuve('1.0.0', REGLES_1, entreeDuContrat('1.0.0', REGLES_1, 'première version. '));
+  const lu = lireContrat(texte);
+  assert.deepStrictEqual([lu.version, lu.regles, lu.doublons, [...lu.entrees.keys()]], ['1.0.0', [
+    { id: 1, surete: false, texte: 'une règle ajoutée renforce le contrat.' },
+    { id: 2, surete: true, texte: 'une règle de sûreté ne s\'affaiblit jamais.' },
+    { id: 3, surete: false, texte: 'un relâchement cite son examen.' },
+  ], [], ['1.0.0']], 'une liste, numérotée ou non, hors des blocs de code ; la prose n\'est pas une règle');
+  assert.equal(lu.empreinte, empreinteDesRegles([...lu.regles].reverse()), 'l\'empreinte ne dépend que des règles, par numéro');
+  assert.equal(lireContrat(texte.replace(/\n/g, '\r\n')).empreinte, lu.empreinte, 'en fins de ligne Windows, les mêmes règles');
+  assert.deepStrictEqual(controlerContrat({ depot: depotDuContrat({ courant: texte }) }), { erreurs: [], bilan: { version: '1.0.0', regles: 3, surete: 1, precedente: null, ajoutees: [], relachees: [] } });
+  const erreursDe = (courant) => controlerContrat({ depot: depotDuContrat({ courant }) }).erreurs;
+  // Une règle changée sans version nouvelle : l'entrée ne la compte plus.
+  assert.match(erreursDe(texte.replace('un relâchement cite son examen.', 'un relâchement cite ses preuves.')).join(' ; '), /^EVOLUTION\.md : règles changées sans version nouvelle : l'entrée 1\.0\.0 dit 3 règles, dont 1 de sûreté, empreinte [0-9a-f]{12}…, le texte en a 3, dont 1 de sûreté, empreinte [0-9a-f]{12}… ; une règle ne change qu'avec une version nouvelle et son entrée$/);
+  assert.match(erreursDe(texte.replace('- **EV1** :', '- **EV1** (sûreté) :')).join(' ; '), /règles changées sans version nouvelle : l'entrée 1\.0\.0 dit 3 règles, dont 1 de sûreté, .* le texte en a 3, dont 2 de sûreté/);
+  assert.deepStrictEqual(erreursDe(texte.replace('La prose autour des règles.', 'Une prose récrite, librement.')), [], 'la prose change sans version');
+  assert.deepStrictEqual(erreursDe(texte.replace('version 1.0.0', 'version 1.0')), ['EVOLUTION.md : titre « # Principe d\'évolution des structures, version X.Y.Z » attendu']);
+  assert.deepStrictEqual(erreursDe(texte.replace('version 1.0.0', 'version 1.0.1')), ['EVOLUTION.md : le journal du contrat n\'a pas d\'entrée pour 1.0.1', 'EVOLUTION.md : version 1.0.0 du journal sans son archive, archives/EVOLUTION-v1.0.0.md']);
+  assert.ok(erreursDe(texte.replace('1. **EV3** :', '1. **EV2** :')).includes('EVOLUTION.md : règle EV2 marquée deux fois'));
+  assert.ok(erreursDe(contratDEpreuve('1.0.0', [], entreeDuContrat('1.0.0', []))).includes('EVOLUTION.md : aucune règle EVn'));
+  assert.deepStrictEqual(erreursDe(contratDEpreuve('1.0.0', REGLES_1, '**1.0.0** (2026-11-30) : première version, sans ses règles.')), ['EVOLUTION.md : l\'entrée 1.0.0 du journal ne dit pas ses règles, « Règles : N, dont K de sûreté, empreinte `…` »']);
+  assert.deepStrictEqual(controlerContrat({ depot: temporaire('sans-contrat') }), { erreurs: ['EVOLUTION.md absent'], bilan: null });
+});
+
+test('D13 : contre son archive, une règle ajoutée renforce le contrat, une règle retirée ou reformulée le relâche, avec son examen d\'objet evolution ; une règle de sûreté ne s\'affaiblit jamais, un numéro ne se reprend pas', () => {
+  const entree1 = entreeDuContrat('1.0.0', REGLES_1, 'première version. ');
+  const archive1 = ['1.0.0', contratDEpreuve('1.0.0', REGLES_1, entree1)];
+  /** La version 1.1.0, ses règles, ce que dit son entrée, et ses examens. */
+  const v11 = (regles, plus, examens = []) => controlerContrat({ depot: depotDuContrat({ courant: contratDEpreuve('1.1.0', regles, entreeDuContrat('1.1.0', regles, plus), entree1), archives: [archive1], examens }) });
+  // Renforcements : une règle ajoutée ; une règle qui devient de sûreté. Chacun dit sa migration.
+  const ajout = [...REGLES_1, '- **EV4** : une règle nouvelle prend un numéro neuf.'];
+  assert.deepStrictEqual(v11(ajout, 'Migration : rien pour les instances. '), { erreurs: [], bilan: { version: '1.1.0', regles: 4, surete: 1, precedente: '1.0.0', ajoutees: ['EV4'], relachees: [] } });
+  assert.deepStrictEqual(v11(ajout, '').erreurs, ['EVOLUTION.md : contrat changé depuis 1.0.0 : l\'entrée 1.1.0 du journal ne dit pas sa migration (« Migration : »)']);
+  const surete = REGLES_1.map((r) => r.replace('1. **EV3** :', '1. **EV3** (sûreté) :'));
+  assert.deepStrictEqual(v11(surete, 'Migration : rien. '), { erreurs: [], bilan: { version: '1.1.0', regles: 3, surete: 2, precedente: '1.0.0', ajoutees: [], relachees: [] } });
+  assert.equal(v11(surete, '').erreurs.length, 1);
+  assert.deepStrictEqual(v11(REGLES_1, 'prose seule. ').erreurs, [], 'une version sans règle changée ne demande rien');
+  // Relâchements : une règle retirée, une règle reformulée ; l'examen, cité, ses preuves et sa migration.
+  const retrait = REGLES_1.slice(0, 2);
+  const examen = (avis) => ['evolution-1.1.0.md', examenDe(`format: observatoire.examen/1\ndate: 2026-11-30\nobjet: evolution\nversion: 1.1.0\nexaminateur: observateur-externe\nmodele: gemini-3-flash-preview\navis: ${avis}`)];
+  const cite = `Examen : ${EXAMENS}/evolution-1.1.0.md. Preuves : deux instances. Migration : rien. `;
+  assert.deepStrictEqual(v11(retrait, cite, [examen('favorable')]), { erreurs: [], bilan: { version: '1.1.0', regles: 2, surete: 1, precedente: '1.0.0', ajoutees: [], relachees: ['EV3 retirée'] } });
+  assert.deepStrictEqual(v11(retrait, 'Migration : rien. ').erreurs, [
+    `EVOLUTION.md : contrat relâché depuis 1.0.0 (EV3 retirée) : examen absent, ${EXAMENS}/evolution-1.1.0.md attendu, d'objet evolution (section 10.7)`,
+    `EVOLUTION.md : contrat relâché depuis 1.0.0 (EV3 retirée) : l'entrée 1.1.0 du journal ne cite pas son examen, ${EXAMENS}/evolution-1.1.0.md`,
+    'EVOLUTION.md : contrat relâché depuis 1.0.0 (EV3 retirée) : l\'entrée 1.1.0 du journal ne dit pas ses preuves (« Preuves : »)',
+  ]);
+  const reformulee = REGLES_1.map((r) => r.replace('une règle ajoutée renforce le contrat.', 'une règle ajoutée renforce le contrat, sans examen.'));
+  assert.deepStrictEqual(v11(reformulee, cite, [examen('reserve')]).bilan.relachees, ['EV1 reformulée'], 'une règle reformulée relâche, même si elle renforce');
+  assert.deepStrictEqual(v11(reformulee, cite, [examen('defavorable')]).erreurs, ['EVOLUTION.md : contrat relâché depuis 1.0.0 (EV1 reformulée) : l\'entrée 1.1.0 du journal ne dit pas sa réponse à l\'avis défavorable (« Réponse à l\'examen »)']);
+  assert.deepStrictEqual(v11(reformulee, `${cite}Réponse à l'examen : la règle reste entière. `, [examen('defavorable')]).erreurs, []);
+  // Une règle de sûreté ne se retire, ne se reformule ni ne perd sa marque.
+  const garde = /règle de sûreté EV2 (retirée|affaiblie) depuis 1\.0\.0 : une règle de sûreté ne s'affaiblit jamais \(section 10\.7\)/;
+  for (const regles of [[REGLES_1[0], REGLES_1[2]], REGLES_1.map((r) => r.replace('ne s\'affaiblit jamais.', 'ne s\'affaiblit pas.')), REGLES_1.map((r) => r.replace(' (sûreté)', ''))]) {
+    const r = v11(regles, cite, [examen('favorable')]);
+    assert.ok(r.erreurs.some((e) => garde.test(e)), r.erreurs.join(' ; '));
+  }
+  // Un numéro se prend une fois : EV3, retirée en 1.1.0, ne revient pas en 1.2.0 sous un autre texte.
+  const entree11 = entreeDuContrat('1.1.0', retrait, cite);
+  const archive11 = ['1.1.0', contratDEpreuve('1.1.0', retrait, entree11, entree1)];
+  const repris = [...retrait, '1. **EV3** : un autre texte, sous un numéro déjà pris.'];
+  const v12 = (regles, archives = [archive1, archive11]) => controlerContrat({ depot: depotDuContrat({ courant: contratDEpreuve('1.2.0', regles, entreeDuContrat('1.2.0', regles, 'Migration : rien. '), entree11, entree1), archives }) });
+  assert.deepStrictEqual(v12(repris).erreurs, ['EVOLUTION.md : EV3 : identifiant déjà pris par une version antérieure ; une règle nouvelle prend un numéro neuf']);
+  assert.deepStrictEqual(v12([...retrait, '- **EV4** : un numéro neuf.']), { erreurs: [], bilan: { version: '1.2.0', regles: 3, surete: 1, precedente: '1.1.0', ajoutees: ['EV4'], relachees: [] } });
+  // Les archives : intactes, chacune avant la version courante, une par version du journal.
+  assert.ok(v12(retrait, [archive1]).erreurs.includes('EVOLUTION.md : version 1.1.0 du journal sans son archive, archives/EVOLUTION-v1.1.0.md'), 'et la comparaison se fait à la dernière archive qui reste');
+  assert.ok(v12(retrait, [[archive1[0], archive1[1].replace('un relâchement cite son examen.', 'un relâchement se décide seul.')], archive11]).erreurs.includes('EVOLUTION.md : archives/EVOLUTION-v1.0.0.md : ses règles ne sont plus celles de son entrée ; une archive n\'est jamais éditée'));
+  assert.ok(v12(retrait, [[archive1[0], archive1[1].replace('version 1.0.0', 'version 1.0.1')], archive11]).erreurs.includes('EVOLUTION.md : archives/EVOLUTION-v1.0.0.md : sa version, 1.0.1, n\'est pas celle de son nom'));
+  assert.ok(v12(retrait, [archive1, archive11, ['1.2.0', archive11[1].replace('version 1.1.0', 'version 1.2.0')]]).erreurs.includes('EVOLUTION.md : archives/EVOLUTION-v1.2.0.md : une archive précède la version courante, 1.2.0'));
 });
 
 // ---- Ligne de commande ----
