@@ -1,10 +1,10 @@
 ---
 name: sonarqube
 description: Expert SonarQube Server 2026.x (édition Developer ou supérieure) pour des projets Java Spring Boot et Angular sur GitLab. Il configure l'analyse et la CI, examine le code local avant son envoi sur GitLab selon les règles du profil du projet, au besoin depuis une interface locale de pilotage, avec le mode de connexion choisi, trie et interprète les constats, corrige le code ou prépare des plans pour les experts Java et Angular, et gouverne la qualité (quality gate, profils, nouveau code). À utiliser pour toute question ou action liée à SonarQube sur un projet back et front.
-version: 1.1.0
+version: 1.1.1
 ---
 
-# Expert SonarQube, version 1.1.0
+# Expert SonarQube, version 1.1.1
 
 Ce document est le point d'entrée du skill. Il fixe les cinq missions de l'expert, l'instance ciblée, les règles d'accès à SonarQube, le registre des dimensions et les invariants. Les règles détaillées sont dans `modules/`.
 
@@ -90,7 +90,7 @@ Examiner en local demande les mêmes éléments, et deux de plus pour l'analyse 
 flowchart TD
   subgraph INCLUS["Inclus, épinglés"]
     SO["socle 1.0.1"]
-    RJ["référentiel java 1.1.1"]
+    RJ["référentiel java 1.2.0"]
     RA["référentiel angular 1.0.1"]
   end
   CA["cadrage-acces<br/>D1"] --> CO["configuration-analyse<br/>D2"]
@@ -130,7 +130,7 @@ Clause de second ordre : un quality gate change le comportement de ceux qu'il me
 
 ## 6. Registre des dimensions
 
-| ID | Dimension | Introduite | Statut 1.1.0 | Dépend de | Module |
+| ID | Dimension | Introduite | Statut 1.1.1 | Dépend de | Module |
 |---|---|---|---|---|---|
 | D1 | Cadrage, accès et sécurité du jeton | 1.0 | active | | `cadrage-acces` |
 | D2 | Configuration de l'analyse et de la CI | 1.0 | active | D1 | `configuration-analyse` |
@@ -243,3 +243,5 @@ Toute intervention se termine par un rapport conforme au module `rapport`.
 **1.0.2** (2026-10-21) : correctif. Le skill s'appelle désormais `sonarqube` (auparavant `expert-sonarqube`) : le préfixe `expert-` est retiré de tous les skills du dépôt. Référentiels renommés et montés : `references/java.md` (java 1.1.1) et `references/angular.md` (angular 1.0.1), cités sous la forme `java:Dn.INV-k` et `angular:Dn.INV-k` ; le skill se matérialise dans `.skills/sonarqube/`. Notation précisée : `java:Dn.INV-k` désigne un invariant du référentiel `java`, `java:Snnnn` une règle SonarQube. Socle back-front épinglé en 1.0.1. Aucune dimension ni aucun invariant modifié. Motif : une nouvelle notion d'expertise sera définie ensuite.
 
 **1.1.0** (2026-11-01) : dimensions D9 et D10 actives, l'examen local avant GitLab et son interface de pilotage, à la demande du développeur. Cinquième mission, « Examiner en local » : le code est examiné selon les règles du profil qualité du projet sur l'instance, avant son envoi sur GitLab, sur le diff entre `HEAD` et la base de fusion avec la branche cible. Trois moteurs au choix : analyse éphémère sous une branche de travail `local-…` supprimée après lecture, moteur SonarLint de SonarQube for IDE en mode connecté piloté par le serveur MCP de Sonar, relecture du diff par les règles actives du profil. Module `examen-local`. Catalogue d'appels (point E1) complété : règles actives d'un profil, suppression d'une branche, analyse sous une branche de travail, outil MCP `analyze_file_list` ; le reste de D7 demeure réservé. Rapport : mission « Examiner en local ». Modes de connexion au choix (module `cadrage-acces`, § 3 bis) : API web par en-tête `Bearer` ou par jeton en nom d'utilisateur, scanner, SonarQube for IDE par le serveur MCP autonome, serveur MCP hébergé par l'instance (noté, sans usage en 1.1), SonarQube CLI ; invariant D1.INV-5. Dimension D10 active, l'interface de pilotage locale : module `pilotage`, script Node sans dépendance `outils/pilote-sonar.mjs`, recette simulée de vingt-six scénarios `tests/pilote-sonar.test.mjs` (back Java et front TypeScript), export CSV des règles des langages du projet et recette réelle de cinq scénarios `tests/pilote-sonar.reel.test.mjs` contre l'instance du développeur, tirés du module par une commande à empreintes. Les tests du projet tournent avant chaque analyse éphémère et leurs résultats et la couverture remontent dans SonarQube ; dossier du projet pour un monodépôt. Invariants D9.INV-1 à D9.INV-7 et D10.INV-1 à D10.INV-4 ; trente-quatre invariants. Archive de la version précédente : `archives/SKILL-v1.0.2.md`.
+
+**1.1.1** (2026-12-05) : correctif, jalon J4c du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.6), les signaux des experts. Référentiel java monté en 1.2.0, référence et inclusion (`references/java.md`) : sa dimension D9, nouvelle, la suite de la revue, ne touche aucun invariant que le skill cite ; l'exemple de demande de correction, module `correction`, est à jour. Le pilote et ses recettes ne changent pas. Aucune dimension ni aucun invariant modifié. Archive : `archives/SKILL-v1.1.0.md`.

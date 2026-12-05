@@ -1,6 +1,6 @@
 # Mode d'emploi : l'analyse de projet
 
-Ce mode d'emploi fait travailler l'IA du développeur comme l'analyste [`analyse-projet`](../../specs/analyse-projet/SKILL.md) 1.0.2 : comprendre, auditer ou préparer l'évolution d'un projet Java Spring Boot, PostgreSQL et Angular, **en lecture seule**. Vous choisissez le livrable ; l'analyste ne le choisit jamais à votre place.
+Ce mode d'emploi fait travailler l'IA du développeur comme l'analyste [`analyse-projet`](../../specs/analyse-projet/SKILL.md) 1.1.0 : comprendre, auditer ou préparer l'évolution d'un projet Java Spring Boot, PostgreSQL et Angular, **en lecture seule**. Vous choisissez le livrable ; l'analyste ne le choisit jamais à votre place.
 
 | Livrable | Contient | Ne contient pas | Usage typique |
 |---|---|---|---|
@@ -14,13 +14,14 @@ flowchart LR
   F --> CAR["Cartographie"]
   CAR --> EVA["Évaluation<br/>dix axes"] --> RAP["Rapport et<br/>feuille de route"]
   RAP --> PLA["Plans d'action<br/>pour java et angular"]
+  RAP -.->|"analyse suivante"| DEL["Delta<br/>résolus, nouveaux, persistants ;<br/>recommandations retenues ou écartées"]
 ```
 
 ## 1. Prérequis
 
 - Une IA qui lit les sources : Gemini CLI ou équivalent.
 - Les dépôts du back et du front, en lecture.
-- Pour l'installation automatique : un clone d'Agent2Prompt et Node 20 ou plus récent. À défaut, la transmission seule : [`transmissions/analyse-projet-1.0.2.md`](../../transmissions/analyse-projet-1.0.2.md).
+- Pour l'installation automatique : un clone d'Agent2Prompt et Node 20 ou plus récent. À défaut, la transmission seule : [`transmissions/analyse-projet-1.1.0.md`](../../transmissions/analyse-projet-1.1.0.md).
 
 ## 2. Installer
 
@@ -46,6 +47,7 @@ L'analyste pose ses questions en une seule fois, puis reformule les réponses da
 | Profondeur | `survol` (échantillonnage déclaré) ou `complète` | `complète` pour une fonctionnalité, `survol` sinon |
 | Destinataires | développeurs, responsable technique, direction | développeurs |
 | Contraintes | échéance, budget, gel de version, RGAA | aucune |
+| Analyse précédente (rapport, plans) | son annexe `analyse.json`, et votre décision sur chacune de ses recommandations : retenue, écartée ou reportée, avec votre raison pour les deux dernières | aucune : première analyse |
 
 Si un build ou une installation de dépendances est nécessaire, l'analyste demande votre accord explicite et le fait dans une copie des dépôts.
 
@@ -56,6 +58,20 @@ Les dix axes de l'évaluation couvrent : le socle back-front, les architectures 
 - **Cartographie** : la carte du projet, sans jugement.
 - **Rapport** : une synthèse, des constats chacun avec sa preuve (fichier, ligne, extrait ou commande), des recommandations, une feuille de route par phases, les limites de l'analyse, et l'annexe `analyse.json`, lisible par programme, aux identifiants stables d'une analyse à l'autre.
 - **Plans** : un plan par chantier (`PLAN-01`, `PLAN-02`…), destiné à l'expert Java ou Angular, avec ses invariants visés, ses étapes, ses critères d'acceptation, ses risques et son retour arrière ; un changement de contrat produit des plans liés, dans un ordre de livraison compatible. Pour l'exécuter, confiez-le à l'expert concerné ([Java](../java/mode-emploi.md), [Angular](../angular/mode-emploi.md)).
+
+### Le delta de deux analyses
+
+Quand une analyse en suit une autre, l'annexe de la nouvelle porte vos décisions dans son bloc `suite` (schéma 2), et le delta compare les deux annexes. L'outil est dans le clone d'Agent2Prompt ; l'analyste applique les mêmes règles à la main, ou vous donne la commande :
+
+```bash
+node <Agent2Prompt>/specs/analyse-projet/outils/delta.mjs analyses/2026-10-20/analyse.json analyses/2026-12-01/analyse.json
+```
+
+Il écrit `delta.json` et `delta.md`, le rapport d'évolution, à côté de la nouvelle annexe, jamais dans le projet ; `--sortie <dossier>` les écrit ailleurs, `--json` sur la sortie standard.
+
+- **Constats** : résolus, nouveaux, persistants, par identifiant stable ; un constat dont le skill a changé de version entre les deux analyses (l'analyste, le socle, `java`, `angular`) et qui a disparu est dit **de règle changée**, pas résolu ; un constat déplacé, même règle, autre fichier, est signalé sans être rapproché.
+- **Axes** : l'état de chacun avant et après.
+- **Recommandations précédentes** : votre décision et le sort de leurs constats, suivie, en cours, écartée, reportée, ou sans décision si vous ne l'avez pas donnée. L'outil ne décide jamais à votre place.
 
 ## 5. Ce qui ne se négocie pas
 
@@ -79,5 +95,5 @@ Les dix axes de l'évaluation couvrent : le socle back-front, les architectures 
 | Le rapport annonce beaucoup de limites | profondeur `survol`, ou sources inaccessibles | passer en `complète` sur un périmètre réduit, ou donner l'accès manquant |
 | Des constats restent « hypothèse » | preuve impossible sans exécuter | autoriser un build dans une copie, ou accepter l'hypothèse |
 | Deux analyses ne se comparent pas | périmètre ou axes différents | reprendre la même fiche de cadrage ; les identifiants de l'annexe sont stables à cadrage égal |
-
-La comparaison automatique entre deux analyses successives est une dimension réservée (`delta`) : elle n'est pas appliquée en 1.x.
+| Le delta refuse « deux analyses de projets différents » | aucun dépôt de même nom dans les deux annexes | comparer deux analyses du même projet |
+| Toutes les recommandations sont « sans décision » | l'annexe courante n'a pas de bloc `suite` | donner vos décisions au cadrage de l'analyse suivante |

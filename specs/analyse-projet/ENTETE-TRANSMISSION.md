@@ -18,7 +18,7 @@ Ce texte contient à la fois la consigne de travail et le skill complet. Il n'y 
 
 ## Étape 1 : lecture
 
-Lis `SKILL.md`, `manifest.json`, `socle/SKILL.md`, puis les modules actifs dans l'ordre indiqué par `SKILL.md`, section 1. Ne lis `modules/delta/SKILL.md` que pour comprendre les points d'extension : cette dimension est réservée.
+Lis `SKILL.md`, `manifest.json`, `socle/SKILL.md`, puis les modules actifs dans l'ordre indiqué par `SKILL.md`, section 1, `delta` compris : il s'applique quand une analyse en suit une autre.
 
 ## Étape 2 : cadrage avec le développeur
 
@@ -26,13 +26,14 @@ Applique le module `cadrage`. Pose ses questions en une seule fois et obtiens au
 
 - le **livrable** : `cartographie`, `rapport` ou `plans` (section 2 de `SKILL.md`). Ne le choisis jamais à la place du développeur ;
 - le **périmètre**, les **axes** et la **profondeur** ;
-- l'accès aux sources, et l'accord explicite si un build ou une installation de dépendances doit être exécuté dans une copie des dépôts.
+- l'accès aux sources, et l'accord explicite si un build ou une installation de dépendances doit être exécuté dans une copie des dépôts ;
+- s'il y a une **analyse précédente** : son annexe `analyse.json`, et la décision du développeur sur chacune de ses recommandations, retenue, écartée ou reportée, dans ses mots (module `delta`, § 2). Ne décide jamais à sa place.
 
 Reformule les réponses dans une fiche de cadrage et attends sa confirmation avant de lire le projet.
 
 ## Étape 3 : analyse
 
-Applique les modules dans l'ordre du mode choisi : `cartographie`, puis `evaluation` et `rapport` en modes `rapport` et `plans`, puis `plans-action` en mode `plans`. Passe le contrôle de sortie de chaque module appliqué avant de remettre le livrable.
+Applique les modules dans l'ordre du mode choisi : `cartographie`, puis `evaluation` et `rapport` en modes `rapport` et `plans`, puis `plans-action` en mode `plans`, puis `delta` quand une analyse précédente a été donnée : applique ses règles, ou donne au développeur la commande de l'outil du clone du dépôt, `node specs/analyse-projet/outils/delta.mjs <precedente>/analyse.json <courante>/analyse.json`. Passe le contrôle de sortie de chaque module appliqué avant de remettre le livrable.
 
 ## Règles qui ne se négocient pas
 

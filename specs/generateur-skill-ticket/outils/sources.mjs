@@ -162,7 +162,7 @@ export function chargerProjet(chemin) {
  * Une nouvelle version de l'un d'eux arrête la génération, jusqu'à ce que le générateur la reprenne ici,
  * dans une version à lui (références de son manifeste).
  */
-export const EPINGLES_PROTOTYPE = { 'analyse-projet': '1.0.2', sonarqube: '1.1.0' };
+export const EPINGLES_PROTOTYPE = { 'analyse-projet': '1.1.0', sonarqube: '1.1.1' };
 
 /** Scripts du générateur livrés dans le skill racine, tels quels, sous `outils/`. */
 /** Dossier du générateur dans le dépôt : son manifeste donne le nom et la version inscrits dans chaque skill. */

@@ -1,0 +1,40 @@
+name: Recette de l'analyse de projet
+
+# analyse-projet : le delta de deux analyses du même projet (D6). Ce workflow joue sa recette sous Linux et
+# sous Windows, sur des annexes d'épreuve : comparaison par identifiant stable, constats résolus, nouveaux,
+# persistants ou de règle changée, décisions du développeur sur les recommandations précédentes et sort de
+# leurs constats, déplacements probables, rapport d'évolution et delta.json cohérents, ligne de commande qui
+# n'écrit qu'où on le lui dit, refus ; et la lecture de l'annexe d'exemple du module rapport. La structure de
+# la spécification est vérifiée, avec toutes les autres, par tools/verifier.mjs.
+
+on:
+  pull_request:
+    paths:
+      - 'specs/analyse-projet/**'
+      - '.github/workflows/recette-analyse-projet.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'specs/analyse-projet/**'
+      - '.github/workflows/recette-analyse-projet.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  recette:
+    name: recette (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Recette de l'analyse de projet
+        run: node --test "specs/analyse-projet/tests/*.test.mjs"

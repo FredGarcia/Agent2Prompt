@@ -209,12 +209,12 @@ test('manifestes de kit : un système hors du dépôt, ou qui n’inclut pas le 
 test('catalogue des signaux : une ligne par clause de second ordre ; nature de la liste ; signal, statut, lieu et lecture pour un effet sur des personnes, aucun signal sinon', () => {
   const resultat = alterer({
     'EVOLUTION.md': remplacer(
-      ['| `java` | effet sur des personnes | constats et préférences contestés en revue | non mesuré | — | les constats acceptés |\n', ''],
+      ['| `java` | effet sur des personnes | constats et préférences contestés en revue | mesuré | `java:D9.INV-3` | les constats acceptés |\n', ''],
       ['| `angular` | précaution d\'observateur |', '| `angular` | effet esthétique |'],
       ['| faux positifs, acceptations, suppressions et exclusions | mesuré |', '| faux positifs, acceptations, suppressions et exclusions | estimé |'],
       ['`tension-dashboard-gitlab-agent:D5.INV-1`', '`tension-dashboard-gitlab-agent:D5.INV-9`'],
       ['| disponible | `capture-sprint-jira:D11.INV-2` | les tickets classés |', '| disponible | `capture-sprint-jira:D11.INV-2` | — |'],
-      ['| recommandations retenues ou écartées | non mesuré | — |', '| recommandations retenues ou écartées | non mesuré | `specs/analyse-projet/SKILL.md` |'],
+      ['| recommandations retenues ou écartées | mesuré | `analyse-projet:D6.INV-2` |', '| recommandations retenues ou écartées | non mesuré | `analyse-projet:D6.INV-2` |'],
       ['| `agent2dev` | structure du second ordre | — |', '| `agent2dev` | structure du second ordre | leçons ratifiées |'],
       ['| décisions en attente et délai de décision aux points de validation d\'Agent2Dev | exporté | `observatoire:D10.INV-1` |', '| décisions en attente et délai de décision aux points de validation d\'Agent2Dev | exporté | `specs/agents-paralleles-gitlab/absent.md` |'],
       ['| `skill4appli` | effet sur l\'observateur | — | — | — | — |\n', '| `skill4appli` | effet sur l\'observateur | — | — | — | — |\n| `socle-observation` | structure du second ordre | — | — | — | — |\n| `skill4appli` | effet sur l\'observateur | — | — | — | — |\n'],
@@ -329,7 +329,9 @@ test('formes propres : une constitution d\'exemple relâchée cite son examen, s
   // d'exemple, changée ici sans se relâcher, sa version seule, ne doit que sa migration.
   const sansMigration = (version) => (texte) => texte.replace(new RegExp(`^(\\*\\*${motif(version)}\\*\\* .*)Migration : `, 'm'), '$1Ensuite : ');
   const versionSeule = (texte) => texte.replace(/^( {2}"version": ")(\d+\.\d+\.)(\d+)(",)$/m, (_, a, b, c, d) => `${a}${b}${Number(c) + 1}${d}`);
-  const r1 = alterer({ 'specs/agent2dev/modules/noyau/SKILL.md': relacher, 'specs/agent2dev/SKILL.md': sansMigration(VD), 'specs/agent2test/modules/noyau/SKILL.md': versionSeule, 'specs/agent2test/SKILL.md': sansMigration(VT) });
+  // Le journal de la version courante d'Agent2Test ne dit une migration que si sa constitution d'exemple a changé.
+  const aMigration = (nom, version) => new RegExp(`^\\*\\*${motif(version)}\\*\\* .*Migration : `, 'm').test(lf(readFileSync(join(copie, 'specs', nom, 'SKILL.md'), 'utf8')));
+  const r1 = alterer({ 'specs/agent2dev/modules/noyau/SKILL.md': relacher, 'specs/agent2dev/SKILL.md': sansMigration(VD), 'specs/agent2test/modules/noyau/SKILL.md': versionSeule, ...(aMigration('agent2test', VT) ? { 'specs/agent2test/SKILL.md': sansMigration(VT) } : {}) });
   attendreErreurs(r1, [
     `${raison} : examen absent, ${EXAMEN} attendu (EVOLUTION.md, section 10.7)`,
     `${raison} : le journal de ${VD} ne cite pas son examen, ${EXAMEN}`,
@@ -354,9 +356,12 @@ test('la copie, hors de Git, ne recalcule pas les comptes cités par les plans, 
   const r = verifier();
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^ATTENTION {2}comptes lus avant les plans : \d+ lignes? au CHANGELOG, chaque plan la sienne, non recalculées? faute d'historique Git ; la CI, qui l'extrait en entier, les recalcule$/m);
-  const ligne = lf(readFileSync(join(copie, 'CHANGELOG.md'), 'utf8')).split('\n').find((l) => l.startsWith('- Comptes lus avant le plan (commit `'));
+  // La section du jalon J6b, la première à citer ses comptes : sa ligne de plan, puis sa ligne de comptes.
+  const lignes = lf(readFileSync(join(copie, 'CHANGELOG.md'), 'utf8')).split('\n');
+  const k = lignes.findIndex((l) => l.startsWith('- Décisions ratifiées avant la rédaction (plan du jalon J6b)'));
+  const [plan, ligne] = [lignes[k], lignes[k + 1]];
+  assert.ok(ligne.startsWith('- Comptes lus avant le plan (commit `'), ligne);
   attendreErreurs(alterer({ 'CHANGELOG.md': remplacer([`${ligne}\n`, `${ligne}\n${ligne}\n`]) }), ['CHANGELOG, « 2026-11-30 : observatoire 1.10.0, EVOLUTION.md 1.0.0 » : 2 lignes « Comptes lus avant le plan », une seule attendue']);
-  const plan = lf(readFileSync(join(copie, 'CHANGELOG.md'), 'utf8')).split('\n').find((l) => l.startsWith('- Décisions ratifiées avant la rédaction (plan du jalon J6b)'));
   attendreErreurs(alterer({ 'CHANGELOG.md': remplacer([`${plan}\n`, '']) }), ['CHANGELOG, « 2026-11-30 : observatoire 1.10.0, EVOLUTION.md 1.0.0 » : des comptes lus avant un plan, sans plan ratifié dans la section']);
 });
 

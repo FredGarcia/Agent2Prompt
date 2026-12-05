@@ -1,6 +1,6 @@
 # Règles et tests SonarQube : Java, JavaScript et TypeScript
 
-Ce dossier accompagne le skill [`sonarqube`](../../specs/sonarqube/SKILL.md) 1.1.0, dont le [mode d'emploi](mode-emploi.md) explique l'installation et les missions. Il énumère les règles que SonarQube applique au code Java et au code JavaScript / TypeScript, et les scénarios qui vérifient l'interface de pilotage de l'expert.
+Ce dossier accompagne le skill [`sonarqube`](../../specs/sonarqube/SKILL.md) 1.1.1, dont le [mode d'emploi](mode-emploi.md) explique l'installation et les missions. Il énumère les règles que SonarQube applique au code Java et au code JavaScript / TypeScript, et les scénarios qui vérifient l'interface de pilotage de l'expert.
 
 | Fichier | Contenu | Lignes |
 |---|---|---|

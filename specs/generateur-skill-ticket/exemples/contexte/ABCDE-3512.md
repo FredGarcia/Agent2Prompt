@@ -8,11 +8,11 @@ Mesure statique et déterministe (generateur-skill-ticket, critère P7), produit
 
 | Borne | Taille |
 |---|---|
-| à l'activation | 126 561 car., 31 641 tokens |
-| au plus | 298 943 car., 74 736 tokens |
+| à l'activation | 127 041 car., 31 761 tokens |
+| au plus | 302 159 car., 75 540 tokens |
 
 - `orchestrateur-c7e : nom et description` : 1 501 car., chargés au démarrage de Gemini CLI
-- `orchestrateur-c7e/SKILL.md` : 125 060 car., corps du skill, à son activation
+- `orchestrateur-c7e/SKILL.md` : 125 540 car., corps du skill, à son activation
 - `projet/docs/c7e/meso-contrats.md` : 17 714 car., copie du projet du fichier d'invariants, lue au démarrage
 - `orchestrateur-c7e/modules/acceptable/SKILL.md` : 14 017 car., lu au premier lancement, et avant une action qu'un refus pourrait arrêter
 - `orchestrateur-c7e/modules/qualification/SKILL.md` : 19 330 car., lu à l'ouverture et à l'analyse de chaque ticket
@@ -20,14 +20,14 @@ Mesure statique et déterministe (generateur-skill-ticket, critère P7), produit
 - `projet/docs/c7e/referentiel-meso-contrats.toml` : 24 852 car., référentiel du projet, écrit à l'identique du modèle à l'installation
 - `projet/docs/demandes/ABCDE-3512/ticket.toml` : 4 718 car., le ticket, une instance du référentiel
 - `orchestrateur-c7e/socle/SKILL.md` : 18 589 car., socle, quand le ticket touche son domaine
-- `orchestrateur-c7e/references/java.md` : 13 731 car., référentiel d'une couche que le ticket touche
+- `orchestrateur-c7e/references/java.md` : 16 467 car., référentiel d'une couche que le ticket touche
 - `orchestrateur-c7e/references/angular.md` : 13 915 car., référentiel d'une couche que le ticket touche
 
 ## Feuilles
 
 | Feuille | Session, activation | Session, au plus | Plus grand contexte | Somme des contextes |
 |---|---|---|---|---|
-| ABCDE-3512 | 7 823 tokens, 25 % | 33 608 tokens, 45 % | 33 608 tokens, 45 % | 118 184 tokens, 158 % |
+| ABCDE-3512 | 7 823 tokens, 25 % | 33 608 tokens, 45 % | 33 608 tokens, 45 % | 119 488 tokens, 158 % |
 
 Les pourcentages rapportent chaque taille à celle du point d'entrée de l'orchestrateur, à la même borne pour l'activation, au plus pour le reste. La somme réunit les contextes qui travaillent pour la feuille : sa session, ses agents de couche, ses sous-agents de rôle.
 
@@ -36,13 +36,13 @@ Les pourcentages rapportent chaque taille à celle du point d'entrée de l'orche
 | Mesure | Au plus |
 |---|---|
 | plus grand contexte de l'arbre, session du skill ticket-abcde-3512 | 33 608 tokens, 45 % |
-| somme des 10 contextes du nœud et des observateurs | 136 005 tokens, 182 % |
+| somme des 10 contextes du nœud et des observateurs | 137 308 tokens, 182 % |
 
 Aucun contexte de l'arbre ne charge plus que le pourcentage du plus grand ; la somme dit ce que l'arbre lit en tout, quand chaque contexte relit ce qu'il lui faut, au plus.
 
 ## Lectures répétées
 
-Sur la somme des contextes de l'arbre, 48 086 tokens (35 %) viennent de fichiers lus dans plusieurs contextes, chacun séparé des autres ; lus une seule fois chacun, les fichiers de l'arbre feraient 87 919 tokens, 118 % du point d'entrée de l'orchestrateur. Une lecture répétée n'est pas une relecture du travail : c'est le même fichier chargé dans un autre contexte.
+Sur la somme des contextes de l'arbre, 48 630 tokens (35 %) viennent de fichiers lus dans plusieurs contextes, chacun séparé des autres ; lus une seule fois chacun, les fichiers de l'arbre feraient 88 678 tokens, 117 % du point d'entrée de l'orchestrateur. Une lecture répétée n'est pas une relecture du travail : c'est le même fichier chargé dans un autre contexte.
 
 | Fichier | Contextes qui le lisent | Lu de nouveau, au plus |
 |---|---|---|
@@ -51,10 +51,10 @@ Sur la somme des contextes de l'arbre, 48 086 tokens (35 %) viennent de fichiers
 | `ticket-abcde-3512/ticket.toml` | 6 | 5 898 tokens |
 | `ticket-abcde-3512/modules/champ/SKILL.md` | 3 | 5 186 tokens |
 | `ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md` | 3 | 3 680 tokens |
+| `ticket-abcde-3512/references/java/cibles-invariants.md` | 3 | 3 115 tokens |
 | `ticket-abcde-3512/modules/garde/SKILL.md` | 4 | 2 904 tokens |
 | `ticket-abcde-3512/modules/vue/SKILL.md` | 3 | 2 762 tokens |
 | `ticket-abcde-3512/modules/champ-depot/SKILL.md` | 3 | 2 603 tokens |
-| `ticket-abcde-3512/references/java/cibles-invariants.md` | 3 | 2 571 tokens |
 | `ticket-abcde-3512/modules/documents/SKILL.md` | 2 | 1 819 tokens |
 | `ticket-abcde-3512/references/angular/cibles-invariants.md` | 2 | 1 514 tokens |
 | `ticket-abcde-3512/modules/meso-contrats/SKILL.md` | 4 | 1 307 tokens |
@@ -76,12 +76,12 @@ Invoqués par le skill d'un nœud quand le champ attend une observation d'ordre 
 | Contexte | À l'activation | Au plus |
 |---|---|---|
 | session du skill ticket-abcde-3512 | 31 292 car., 7 823 tokens | 134 429 car., 33 608 tokens |
-| agent ticket-abcde-3512-persistance | 5 625 car., 1 407 tokens | 59 311 car., 14 828 tokens |
-| agent ticket-abcde-3512-back | 5 758 car., 1 440 tokens | 74 303 car., 18 576 tokens |
+| agent ticket-abcde-3512-persistance | 5 625 car., 1 407 tokens | 60 400 car., 15 100 tokens |
+| agent ticket-abcde-3512-back | 5 758 car., 1 440 tokens | 75 392 car., 18 848 tokens |
 | agent ticket-abcde-3512-front | 6 127 car., 1 532 tokens | 77 157 car., 19 290 tokens |
 | sous-agent ticket-abcde-3512-redacteur | 3 810 car., 953 tokens | 61 225 car., 15 307 tokens |
-| sous-agent ticket-abcde-3512-analyste | 1 908 car., 477 tokens | 16 339 car., 4 085 tokens |
-| sous-agent ticket-abcde-3512-relecteur | 1 819 car., 455 tokens | 22 078 car., 5 520 tokens |
+| sous-agent ticket-abcde-3512-analyste | 1 908 car., 477 tokens | 17 485 car., 4 372 tokens |
+| sous-agent ticket-abcde-3512-relecteur | 2 072 car., 518 tokens | 23 968 car., 5 992 tokens |
 | sous-agent ticket-abcde-3512-qualite | 1 862 car., 466 tokens | 27 894 car., 6 974 tokens |
 
 Lu par session du skill ticket-abcde-3512 :
@@ -114,7 +114,7 @@ Lu par agent ticket-abcde-3512-persistance :
 - `ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md` : 7 359 car., `.gemini/skills/ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md`
 - `ticket-abcde-3512/modules/invariants/SKILL.md` : 12 559 car., `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md`
 - `ticket-abcde-3512/socle/couche-persistance.md` : 2 836 car., `.gemini/skills/ticket-abcde-3512/socle/couche-persistance.md`
-- `ticket-abcde-3512/references/java/cibles-invariants.md` : 5 141 car., `.gemini/skills/ticket-abcde-3512/references/java/cibles-invariants.md`
+- `ticket-abcde-3512/references/java/cibles-invariants.md` : 6 230 car., `.gemini/skills/ticket-abcde-3512/references/java/cibles-invariants.md`
 - `projet/docs/c7e/meso-contrats.md, § 1, § 5, § 6` : 7 989 car., invariants.mjs sections --couche persistance
 
 Lu par agent ticket-abcde-3512-back :
@@ -130,7 +130,7 @@ Lu par agent ticket-abcde-3512-back :
 - `ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md` : 7 359 car., `.gemini/skills/ticket-abcde-3512/references/agent-tdd-jira/cycle-tdd.md`
 - `ticket-abcde-3512/modules/invariants/SKILL.md` : 12 559 car., `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md`
 - `ticket-abcde-3512/socle/couche-backend.md` : 15 672 car., `.gemini/skills/ticket-abcde-3512/socle/couche-backend.md`
-- `ticket-abcde-3512/references/java/cibles-invariants.md` : 5 141 car., `.gemini/skills/ticket-abcde-3512/references/java/cibles-invariants.md`
+- `ticket-abcde-3512/references/java/cibles-invariants.md` : 6 230 car., `.gemini/skills/ticket-abcde-3512/references/java/cibles-invariants.md`
 - `projet/docs/c7e/meso-contrats.md, § 2, § 3, § 5, § 6` : 9 685 car., invariants.mjs sections --couche backend
 
 Lu par agent ticket-abcde-3512-front :
@@ -163,16 +163,16 @@ Lu par sous-agent ticket-abcde-3512-redacteur :
 Lu par sous-agent ticket-abcde-3512-analyste :
 
 - `ticket-abcde-3512/agents/ticket-abcde-3512-analyste.md` : 1 908 car., corps de l'agent, à son invocation
-- `ticket-abcde-3512/references/analyse-projet/regles-invariants.md` : 3 155 car., `.gemini/skills/ticket-abcde-3512/references/analyse-projet/regles-invariants.md`
+- `ticket-abcde-3512/references/analyse-projet/regles-invariants.md` : 4 301 car., `.gemini/skills/ticket-abcde-3512/references/analyse-projet/regles-invariants.md`
 - `ticket-abcde-3512/references/analyse-projet/cartographie.md` : 6 558 car., `.gemini/skills/ticket-abcde-3512/references/analyse-projet/cartographie.md`
 - `ticket-abcde-3512/ticket.toml` : 4 718 car., `ticket.toml`
 
 Lu par sous-agent ticket-abcde-3512-relecteur :
 
-- `ticket-abcde-3512/agents/ticket-abcde-3512-relecteur.md` : 1 819 car., corps de l'agent, à son invocation
-- `ticket-abcde-3512/references/java/cibles-invariants.md` : 5 141 car., `references/java/cibles-invariants.md`
+- `ticket-abcde-3512/agents/ticket-abcde-3512-relecteur.md` : 2 072 car., corps de l'agent, à son invocation
+- `ticket-abcde-3512/references/java/cibles-invariants.md` : 6 230 car., `references/java/cibles-invariants.md`
 - `ticket-abcde-3512/references/angular/cibles-invariants.md` : 6 054 car., `references/angular/cibles-invariants.md`
-- `ticket-abcde-3512/references/java/revue.md` : 5 033 car., `.gemini/skills/ticket-abcde-3512/references/<référentiel de la couche>/revue.md`
+- `ticket-abcde-3512/references/java/revue.md` : 5 581 car., `.gemini/skills/ticket-abcde-3512/references/<référentiel de la couche>/revue.md`
 - `ticket-abcde-3512/references/angular/revue.md` : 4 031 car., `.gemini/skills/ticket-abcde-3512/references/<référentiel de la couche>/revue.md`
 
 Lu par sous-agent ticket-abcde-3512-qualite :

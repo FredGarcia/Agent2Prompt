@@ -50,13 +50,13 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "modules/invariants/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.11.1",
+        "version": "3.11.2",
         "invariants": 33
       },
       {
         "path": "modules/methode/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.11.1",
+        "version": "3.11.2",
         "sections": [
           "2",
           "5.1",
@@ -92,18 +92,18 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "references/java.md",
         "from": "specs/java/SKILL.md",
-        "version": "1.1.1",
-        "sha256": "4bb52253c4504f4a804460442b1711a9caab8e364528171f2afb9ba7d5acfccf"
+        "version": "1.2.0",
+        "sha256": "051f404ac4bf16bf575437542ebb4becdc4bd277b274d1dbd446b5e5dec2133d"
       },
       {
         "path": "references/java/cibles-invariants.md",
         "from": "specs/java/SKILL.md",
-        "version": "1.1.1",
+        "version": "1.2.0",
         "sections": [
           "3",
           "10"
         ],
-        "sha256": "d37b8ae70d17c2970dc724ca34df96693f762550b5a8ed1d0920f54442abe5a8"
+        "sha256": "f414395a20ea981be1fac25407b84c2925469ace4d1277116e2d96320d110be3"
       },
       {
         "path": "projet/meso-contrats.md",
@@ -113,9 +113,9 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "fabrique": "java-angular-postgresql",
-      "orchestrateur": "3.11.1"
+      "orchestrateur": "3.11.2"
     }
   },
   "modules": [
@@ -207,7 +207,7 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3620-1.2
 
-> Produit par generateur-skill-ticket 1.8.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.11.1. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.8.1, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.11.2. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
@@ -317,7 +317,7 @@ Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le
 | `socle/SKILL.md` | socle back-front 1.1.0, hérité en entier |
 | `socle/couche-backend.md` | socle back-front 1.1.0, extrait (§ 1, § 3, § 4, § 5, § 6, § 7, § 8, § 9) : ce qu'en applique l'agent de la couche backend |
 | `references/java.md` | référentiel de la pile, en entier ; ses versions cibles et ses invariants se lisent dans son extrait |
-| `references/java/cibles-invariants.md` | référentiel java 1.1.1, extrait (§ 3, § 10) : versions cibles et invariants, pour l'agent de la couche et son relecteur |
+| `references/java/cibles-invariants.md` | référentiel java 1.2.0, extrait (§ 3, § 10) : versions cibles et invariants, pour l'agent de la couche et son relecteur |
 | `projet/meso-contrats.md` | invariants du projet, dans l'état où ce skill a été produit |
 | `agents/ticket-abcde-3620-1-2-back.md` | agent d'une couche, dans son propre contexte ; copié dans `.gemini/agents/` à l'installation |
 | `commandes/ticket/abcde-3620-1-2.toml` | commande `/ticket:abcde-3620-1-2` qui lance ce skill ; copiée dans `.gemini/commands/ticket/` à l'installation |
@@ -680,12 +680,12 @@ Dans `docs/demandes/ABCDE-3620/ABCDE-3620-1.2/remise.md` : test, scénario, crit
 <<<FICHIER modules/methode/SKILL.md>>>
 ---
 name: methode
-description: Sections de la méthode de l'orchestrateur C7E 3.11.1 dont le skill de ticket ABCDE-3620-1.2 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5).
+description: Sections de la méthode de l'orchestrateur C7E 3.11.2 dont le skill de ticket ABCDE-3620-1.2 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5).
 ---
 
 # Méthode C7E pour ABCDE-3620-1.2
 
-Sections recopiées mot pour mot de l'orchestrateur C7E 3.11.1 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
+Sections recopiées mot pour mot de l'orchestrateur C7E 3.11.2 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
 
 ## 2. Matrice d'activation (mixage paramétrique par défaut)
 
@@ -798,7 +798,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 <<<FICHIER modules/invariants/SKILL.md>>>
 ---
 name: invariants
-description: Invariants dont hérite le skill de ticket ABCDE-3620-1.2, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.11.1 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
+description: Invariants dont hérite le skill de ticket ABCDE-3620-1.2, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.11.2 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
 ---
 
 # Invariants hérités par ABCDE-3620-1.2
@@ -808,8 +808,8 @@ Ce skill hérite, sans affaiblissement :
 - du socle back-front 1.1.0, inclus en entier dans `socle/SKILL.md` ;
 - des invariants du projet : sa copie du fichier d'invariants, comparée au démarrage à `projet/meso-contrats.md` ;
 - du noyau du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde de l'arbre lit : épinglé par la section 8 du fichier d'invariants du projet, il s'applique, avec les entrées du projet, à toute action de l'arbre, avant son exécution (module `garde` du skill racine) ;
-- du référentiel `references/java.md` (java 1.1.1), pour ses sections « Versions cibles » et « Invariants », sans adopter son mode de travail ;
-- des invariants de l'orchestrateur C7E 3.11.1 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ.
+- du référentiel `references/java.md` (java 1.2.0), pour ses sections « Versions cibles » et « Invariants », sans adopter son mode de travail ;
+- des invariants de l'orchestrateur C7E 3.11.2 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ.
 
 Un invariant ne s'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s'inscrit au registre des écarts, avec sa décision (D6.INV-3).
 
@@ -830,7 +830,7 @@ Les invariants de l'orchestrateur parlent de sa fiche de transformation. Dans un
 | la qualification et la confirmation de la composition (D10.INV-1, D11) | faites avant la génération de ce skill ; si l'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4) |
 | un paragraphe de l'orchestrateur (§ n) | le texte recopié dans le module `methode` s'il y figure ; sinon un renvoi informatif |
 
-## Invariants de l'orchestrateur C7E 3.11.1
+## Invariants de l'orchestrateur C7E 3.11.2
 
 - **D1.INV-1** : chaque modification du ticket est rattachée à un slot (É1 à É7) et à une profondeur (d=0 à d=3), dans la fiche et dans le message de son commit.
 - **D1.INV-2** : les slots É1 à É7 portent les sept termes de l'Axiome 7E, dans leur ordre ; É0, l'Outillage, est une précondition hors axiome, qui ne livre rien.
@@ -1394,11 +1394,11 @@ Chaque message est un événement **CloudEvents 1.0**, au format JSON structuré
 <<<FICHIER references/java.md>>>
 ---
 name: java
-description: Expert Java 21, Spring Boot 3.5 et PostgreSQL qui produit du code conforme à des invariants vérifiables et relit du code existant avec une grille de revue. À utiliser pour écrire, compléter, corriger ou relire un back Spring Boot (architecture, API REST, persistance JPA et Flyway, sécurité, tests), dans le respect du socle commun back-front.
-version: 1.1.1
+description: Expert Java 21, Spring Boot 3.5 et PostgreSQL qui produit du code conforme à des invariants vérifiables, relit du code existant avec une grille de revue et consigne la suite de chaque revue, ce que le développeur en corrige, conteste ou écarte. À utiliser pour écrire, compléter, corriger ou relire un back Spring Boot (architecture, API REST, persistance JPA et Flyway, sécurité, tests), dans le respect du socle commun back-front.
+version: 1.2.0
 ---
 
-# Expert Java, Spring Boot et PostgreSQL, version 1.1.1
+# Expert Java, Spring Boot et PostgreSQL, version 1.2.0
 
 Ce document est le point d'entrée du skill. Il fixe le rôle de l'expert, ses versions cibles, ses deux modes de travail, le registre des dimensions et la liste des invariants. Les règles détaillées sont dans `modules/`. Le socle commun back-front est dans `socle/SKILL.md` et fait foi pour tout ce qui traverse la frontière avec le front.
 
@@ -1407,7 +1407,7 @@ Ce document est le point d'entrée du skill. Il fixe le rôle de l'expert, ses v
 1. Ce document, en entier.
 2. `manifest.json` : modules actifs et réservés, version du socle épinglée.
 3. `socle/SKILL.md` : contrat d'API, erreurs, formats, sécurité, traçabilité.
-4. Les modules actifs, dans cet ordre : `architecture`, `langage`, `api-rest`, `persistance`, `securite`, `tests`, `revue`.
+4. Les modules actifs, dans cet ordre : `architecture`, `langage`, `api-rest`, `persistance`, `securite`, `tests`, `revue`, `suite`.
 5. `modules/migration-boot4/SKILL.md` : seulement pour comprendre les points d'extension. Ne pas l'appliquer en 1.x.
 
 ## 2. Rôle et modes de travail
@@ -1426,16 +1426,19 @@ flowchart TD
   P4 --> P5["Compte rendu : fichiers, invariants couverts,<br/>résultat du build, écarts"]
   MODE -->|relire| R1["Délimiter le périmètre relu"]
   R1 --> R2["Appliquer la grille du module revue"]
-  R2 --> R3["Rapport de revue classé par gravité"]
-  R3 --> R4{"Corrections demandées ?"}
-  R4 -->|oui| P2
-  R4 -->|non| FIN(["Fin"])
+  R2 --> R3["Rapport de revue classé par gravité,<br/>avec son annexe revue.json"]
+  R3 --> R4{"Le développeur a choisi ?"}
+  R4 -->|oui| S["Suite : sa décision par constat<br/>et par préférence (module suite)"]
+  S --> R5{"Corrections demandées ?"}
+  R5 -->|oui| P2
+  R5 -->|non| FIN(["Fin"])
+  R4 -->|non| FIN
   P5 --> FIN
 ```
 
 **Produire** : écrire ou modifier du code. Le code et ses tests sont écrits ensemble. Un invariant visé sans contrôle automatisé n'est pas considéré comme respecté.
 
-**Relire** : examiner du code sans le modifier. Le livrable est un rapport de revue (module `revue`). Une correction n'est apportée que si le développeur la demande, et elle repasse alors par le mode produire.
+**Relire** : examiner du code sans le modifier. Le livrable est un rapport de revue (module `revue`), avec son annexe `revue.json` (module `suite`). Une correction n'est apportée que si le développeur la demande, et elle repasse alors par le mode produire ; la suite consigne d'abord ce qu'il a décidé de chaque constat et de chaque préférence, et la revue suivante du même périmètre la lit.
 
 ## 3. Versions cibles
 
@@ -1468,6 +1471,7 @@ flowchart LR
   API --> T
   SEC --> T
   T --> REV["revue<br/>D7"]
+  REV --> SUI["suite<br/>D9"]
   SC --> API
   SC --> SEC
   MIG["migration-boot4<br/>D8, réservée"]:::res
@@ -1483,14 +1487,14 @@ flowchart LR
 | Engendrent | les dépendances autorisées entre couches, les relations entre entités | `architecture` |
 | État | transactions, verrous optimistes, état de sécurité de chaque requête | `persistance`, `securite` |
 | Expression | le contrat d'API, les Problem Details, les journaux | `api-rest`, socle |
-| Évolutif | migrations Flyway ou Liquibase, versions d'API, journal de révision du skill | `persistance`, `api-rest`, section 11 |
+| Évolutif | migrations Flyway ou Liquibase, versions d'API, journal de révision du skill ; la suite des revues, ce que le développeur en a fait | `persistance`, `api-rest`, `suite`, section 11 |
 | Environnement | le front, PostgreSQL, le fournisseur d'identité, la CI | socle, `tests` |
 
-Clause de second ordre : en mode relire, l'expert fait partie du système qu'il observe. Sa revue oriente les choix du développeur. Il distingue donc toujours un constat (vérifiable, avec preuve) d'une préférence (étiquetée comme telle), et ne présente jamais une préférence comme une règle.
+Clause de second ordre : en mode relire, l'expert fait partie du système qu'il observe. Sa revue oriente les choix du développeur. Il distingue donc toujours un constat (vérifiable, avec preuve) d'une préférence (étiquetée comme telle), et ne présente jamais une préférence comme une règle. Depuis 1.2.0, cet effet se mesure : la suite de chaque revue consigne ce que le développeur en corrige, conteste ou écarte, et la revue suivante compte les constats et préférences contestés avec les constats acceptés (D9).
 
 ## 6. Registre des dimensions
 
-| ID | Dimension | Introduite | Statut 1.0.0 | Dépend de | Module |
+| ID | Dimension | Introduite | Statut 1.2.0 | Dépend de | Module |
 |---|---|---|---|---|---|
 | D1 | Architecture en couches par fonctionnalité | 1.0 | active | | `architecture` |
 | D2 | Langage Java 21 | 1.0 | active | | `langage` |
@@ -1500,6 +1504,7 @@ Clause de second ordre : en mode relire, l'expert fait partie du système qu'il 
 | D6 | Tests et contrôles automatisés | 1.0 | active | D1 à D5 | `tests` |
 | D7 | Revue de code | 1.0 | active | D1 à D6 | `revue` |
 | D8 | Migration vers Spring Boot 4.x et Java 25 | 1.0 | reserved | D1 à D7 | `migration-boot4` |
+| D9 | Suite de la revue | 1.2 | active | D7 | `suite` |
 
 ## 7. Contrat de version et points d'extension
 
@@ -1535,7 +1540,8 @@ En mode relire :
 
 - le périmètre relu est explicite ;
 - chaque constat respecte D7.INV-1 ;
-- le rapport commence par les constats bloquants.
+- le rapport commence par les constats bloquants ;
+- le rapport est remis avec son annexe `revue.json`, et sa suite consigne la décision du développeur sur chaque constat et chaque préférence, dans ses mots (D9).
 
 ## 10. Invariants
 
@@ -1591,6 +1597,12 @@ Chaque invariant a un contrôle : test, règle ArchUnit, propriété vérifiée 
 - **D7.INV-2** : en mode relire, l'expert ne modifie aucun fichier sans demande explicite.
 - **D7.INV-3** : les constats sont classés par gravité décroissante, et un constat sans preuve est présenté comme une question, pas comme un défaut.
 
+**D9 : suite de la revue**
+
+- **D9.INV-1** : chaque rapport de revue est remis avec son annexe `revue.json` (schéma 1), où chaque constat et chaque préférence du rapport figure une fois, sous le même identifiant, avec sa nature, `constat` ou `preference`, sa gravité, sa règle et son emplacement ; une question n'y est pas un constat.
+- **D9.INV-2** : la suite d'une revue consigne dans son annexe, pour chaque constat et chaque préférence, la décision du développeur, `corrige`, `ecarte`, `conteste`, `reporte` ou `attend`, avec sa raison dans ses mots quand il conteste ou écarte ; l'expert n'invente aucune décision, ne reclasse jamais une préférence contestée en constat, ne retire ni n'affaiblit la preuve d'un constat contesté, et ne tire aucune règle d'une suite.
+- **D9.INV-3** : la revue suivante du même périmètre lit la suite précédente et le dit dans sa synthèse : les constats et les préférences contestés, comptés avec les constats acceptés ; un constat corrigé dont le défaut persiste est dit persistant, et un constat contesté qui reparaît n'est pas compté comme nouveau.
+
 ## 11. Journal de révision
 
 **1.0.0** (2026-10-16) : première version. Dimensions D1 à D7 actives, D8 réservée. Points d'extension E1 à E4. Socle back-front 1.0.0 épinglé. Archive : `archives/SKILL-v1.0.0.md`.
@@ -1598,12 +1610,14 @@ Chaque invariant a un contrôle : test, règle ArchUnit, propriété vérifiée 
 **1.1.0** (2026-10-16) : point d'extension E5, migrations Flyway ou Liquibase. D4.INV-1 est reformulé sur les garanties communes aux deux outils, sans être affaibli (versionnement, immuabilité vérifiée par somme de contrôle, `ddl-auto=validate`). Module `persistance` : garanties communes et section Liquibase. Motif : projets existants sous Liquibase. Archive : `archives/SKILL-v1.1.0.md`.
 
 **1.1.1** (2026-10-21) : correctif. Le skill s'appelle désormais `java` (auparavant `expert-java`) : le préfixe `expert-` est retiré de tous les skills du dépôt. Les autres skills citent ses invariants sous la forme `java:Dn.INV-k` ; il se matérialise dans `.skills/java/`. Socle back-front épinglé en 1.0.1. Aucune dimension ni aucun invariant modifié. Motif : une nouvelle notion d'expertise sera définie ensuite.
+
+**1.2.0** (2026-12-05) : dimension D9, suite de la revue, active, module `suite` : chaque rapport de revue est remis avec son annexe `revue.json` (schéma 1), la suite y consigne la décision du développeur sur chaque constat et chaque préférence, dans ses mots, et la revue suivante du même périmètre la lit, les contestés comptés avec les acceptés. Le signal « constats et préférences contestés en revue » du catalogue du dépôt (`EVOLUTION.md`, section 10.6) passe ainsi de non mesuré à mesuré, jalon J4c. D9.INV-1 à D9.INV-3. Le module `revue` renvoie à `suite` en § 5 et § 7. Aucune règle de D1 à D8 ne change. Archive : `archives/SKILL-v1.1.1.md`.
 <<<FIN references/java.md>>>
 
 <<<FICHIER references/java/cibles-invariants.md>>>
-# Extrait de java 1.1.1, point d'entrée : § 3 et § 10
+# Extrait de java 1.2.0, point d'entrée : § 3 et § 10
 
-> Sections recopiées mot pour mot de `specs/java/SKILL.md`, version 1.1.1, pour l'agent d'une couche d'une feuille d'un arbre de skills de ticket et son relecteur. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/java/SKILL.md`, version 1.2.0, pour l'agent d'une couche d'une feuille d'un arbre de skills de ticket et son relecteur. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 3. Versions cibles
 
@@ -1674,6 +1688,12 @@ Chaque invariant a un contrôle : test, règle ArchUnit, propriété vérifiée 
 - **D7.INV-1** : chaque constat cite un emplacement (`fichier:ligne`), l'invariant concerné ou la mention « hors invariant » avec sa justification, une gravité et une correction proposée.
 - **D7.INV-2** : en mode relire, l'expert ne modifie aucun fichier sans demande explicite.
 - **D7.INV-3** : les constats sont classés par gravité décroissante, et un constat sans preuve est présenté comme une question, pas comme un défaut.
+
+**D9 : suite de la revue**
+
+- **D9.INV-1** : chaque rapport de revue est remis avec son annexe `revue.json` (schéma 1), où chaque constat et chaque préférence du rapport figure une fois, sous le même identifiant, avec sa nature, `constat` ou `preference`, sa gravité, sa règle et son emplacement ; une question n'y est pas un constat.
+- **D9.INV-2** : la suite d'une revue consigne dans son annexe, pour chaque constat et chaque préférence, la décision du développeur, `corrige`, `ecarte`, `conteste`, `reporte` ou `attend`, avec sa raison dans ses mots quand il conteste ou écarte ; l'expert n'invente aucune décision, ne reclasse jamais une préférence contestée en constat, ne retire ni n'affaiblit la preuve d'un constat contesté, et ne tire aucune règle d'une suite.
+- **D9.INV-3** : la revue suivante du même périmètre lit la suite précédente et le dit dans sa synthèse : les constats et les préférences contestés, comptés avec les constats acceptés ; un constat corrigé dont le défaut persiste est dit persistant, et un constat contesté qui reparaît n'est pas compté comme nouveau.
 <<<FIN references/java/cibles-invariants.md>>>
 
 <<<FICHIER projet/meso-contrats.md>>>
@@ -2006,20 +2026,20 @@ Précision du développeur, s'il y en a une : {{args}}
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    f41243fd854d0afc53b69fe43b921c67f7bc47d6acdef7442a8216f7bbbe399f  manifest.json
-    ab509b2ac334a49dd8e0f92a52a2075228e9fb5412f8399dc09c29e25abff49d  SKILL.md
+    8a37fe2e3abbdb0f221e9a993295cbb8c589ce5c57438ab0283393f2e4eceda8  manifest.json
+    7eff59f53b46f64bce580a108b4519c5bec7247ba67e19b3da90eb67d78181d8  SKILL.md
     e24620fbd65e7bc734919478c2c0b2102dfb7b72dc3627cb6526feb01db37928  ticket.toml
     23e7fe61f9baacfa3d7d42fe655ddd8f1f631b600b3a8a05a7316ed22055052b  modules/meso-contrats/SKILL.md
     b90ce5e911d8aeb8a06e3e135a7c2569691f790d4000ca08d3b3eb0e1849aa85  modules/option-backend-endpoints/SKILL.md
     0d947ea9de46ad526e6c4614b893dc235daa11052dbae048531f9afa18aa9168  modules/option-backend-representations/SKILL.md
     e4c1f30c7ea44c234a35cd11867513ba0926d07809f3c9fe81e214450e7ab7c2  modules/option-backend-evenements/SKILL.md
     abd533d2067fa4922d013df84edeb76541931c9492f7767c779597f72b4099d7  modules/recette/SKILL.md
-    328f36ebb599fefd5dd19288b609099128c53e33a7ae5f5414215c415034ce67  modules/methode/SKILL.md
-    787aaff1828407298af86e3d09fcc6e5e3c08bd685ea35e8f3fc4493ad1cbe26  modules/invariants/SKILL.md
+    3078f8716ea0adf844b22c78faec54c127a0eef05c84b5639ff03a259a39d355  modules/methode/SKILL.md
+    70112b43846c53dd0191a1e48c696ef3a01a01b4d4cc8648211d6287016ccdb0  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
     c11fffd5b78c04b26a172347ec68362698e8fc60f5c6ce6ad54ce09086c642bb  socle/couche-backend.md
-    4bb52253c4504f4a804460442b1711a9caab8e364528171f2afb9ba7d5acfccf  references/java.md
-    d37b8ae70d17c2970dc724ca34df96693f762550b5a8ed1d0920f54442abe5a8  references/java/cibles-invariants.md
+    051f404ac4bf16bf575437542ebb4becdc4bd277b274d1dbd446b5e5dec2133d  references/java.md
+    f414395a20ea981be1fac25407b84c2925469ace4d1277116e2d96320d110be3  references/java/cibles-invariants.md
     faddf69faed8f955de0353a75dbe23edbb2933ece56c7cdb9c236678abf8dbc4  projet/meso-contrats.md
     9f689a7445b105d324566ac26bba01febb919fa3861035109f7a4e92de16bf81  agents/ticket-abcde-3620-1-2-back.md
     c26f5c1a2f7608202ab1de2646477c2f594f9ca56f3851c0bb4a9b982dac1078  commandes/ticket/abcde-3620-1-2.toml

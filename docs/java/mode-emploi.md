@@ -1,18 +1,19 @@
 # Mode d'emploi : l'expert Java
 
-Ce mode d'emploi fait travailler l'IA du développeur comme l'expert [`java`](../../specs/java/SKILL.md) 1.1.1 : produire ou relire un back Java 21, Spring Boot 3.5 et PostgreSQL, selon des invariants vérifiables et le socle commun back-front.
+Ce mode d'emploi fait travailler l'IA du développeur comme l'expert [`java`](../../specs/java/SKILL.md) 1.2.0 : produire ou relire un back Java 21, Spring Boot 3.5 et PostgreSQL, selon des invariants vérifiables et le socle commun back-front.
 
 | Mode | L'expert | Il remet |
 |---|---|---|
 | **produire** | écrit ou modifie le code et ses tests ensemble, après validation d'un plan | le code, les tests, le résultat du build, un compte rendu |
-| **relire** | examine le code sans le modifier | un rapport de revue classé par gravité |
+| **relire** | examine le code sans le modifier | un rapport de revue classé par gravité, et son annexe `revue.json` |
 
 ```mermaid
 flowchart LR
   I["Installer<br/>ou coller la transmission"] --> C["Cadrage<br/>mode, périmètre, versions"]
   C -->|produire| P["Plan validé"] --> E["Code et tests<br/>build vert"] --> R1["Compte rendu"]
   C -->|relire| G["Grille de revue"] --> R2["Rapport<br/>bloquants en tête"]
-  R2 -. "corrections demandées" .-> P
+  R2 --> S["Suite<br/>vos décisions, dans vos mots"]
+  S -. "corrections demandées" .-> P
 ```
 
 ## 1. Prérequis
@@ -20,7 +21,7 @@ flowchart LR
 - Une IA locale qui lit et écrit les fichiers du projet : Gemini CLI ou équivalent.
 - Le dépôt du back, avec son wrapper Maven ou Gradle.
 - Docker sur le poste : les tests d'intégration s'appuient sur Testcontainers et PostgreSQL.
-- Pour l'installation automatique : un clone d'Agent2Prompt et Node 20 ou plus récent. À défaut, la transmission seule : [`transmissions/java-1.1.1.md`](../../transmissions/java-1.1.1.md).
+- Pour l'installation automatique : un clone d'Agent2Prompt et Node 20 ou plus récent. À défaut, la transmission seule : [`transmissions/java-1.2.0.md`](../../transmissions/java-1.2.0.md).
 
 ## 2. Installer
 
@@ -76,6 +77,20 @@ L'expert délimite le périmètre, applique la grille du module `revue`, puis re
 
 L'expert ne corrige rien de lui-même. Si vous demandez une correction, elle repasse par le mode produire, plan compris.
 
+### La suite de la revue
+
+Avec le rapport, l'expert remet une annexe, `revue.json`, à côté de lui : chaque constat et chaque préférence, avec sa gravité. Quand vous avez choisi, dites-lui ce que vous faites de chacun ; il l'écrit dans l'annexe avant toute correction, dans vos mots :
+
+| Décision | Quand |
+|---|---|
+| `corrige` | vous demandez la correction |
+| `ecarte` | vous n'en voulez pas, sans contester le constat ; dites pourquoi |
+| `conteste` | vous le tenez pour faux ou inapplicable, ou refusez la préférence comme règle ; dites pourquoi |
+| `reporte` | plus tard |
+| `attend` | vous ne vous êtes pas prononcé |
+
+Une préférence contestée reste une suggestion, et un constat contesté garde sa preuve : l'expert ne la retire pas, il peut dire une fois pourquoi il la maintient, puis votre décision tient. À la revue suivante du même périmètre, donnez-lui l'annexe précédente : il dit en tête du rapport les constats et préférences contestés, comptés avec les constats acceptés, et les constats corrigés qui persistent. Rien ne sort du projet (module `suite`).
+
 ## 6. Ce qui ne se négocie pas
 
 - Le socle l'emporte pour tout ce qui traverse la frontière back-front : contrat OpenAPI, erreurs RFC 9457, formats, sécurité, traçabilité.
@@ -96,6 +111,7 @@ L'expert ne corrige rien de lui-même. Si vous demandez une correction, elle rep
 | Les tests d'intégration échouent au démarrage | Docker absent ou arrêté | démarrer Docker ; Testcontainers en a besoin |
 | L'expert annonce un écart de versions | le projet n'est pas en Java 21 ou Spring Boot 3.5 | dire comment procéder : adapter au projet, ou planifier la montée |
 | Seul `SKILL.md` est lu, pas les modules | skill exclu de Git sans négation dans `.geminiignore` | réinstaller avec l'installateur, ou ajouter les négations à la main |
-| L'expert modifie du code en mode relire | mode mal posé au cadrage | rappeler le mode : en relire, aucun fichier ne change |
+| L'expert modifie du code en mode relire | mode mal posé au cadrage | rappeler le mode : en relire, aucun fichier ne change, sauf l'annexe `revue.json` à côté du rapport |
+| La revue suivante ne dit rien de la précédente | annexe précédente non donnée | lui donner `revue.json` de la revue précédente du même périmètre |
 
 Le même skill sert de référentiel à [`sonarqube`](../sonarqube/mode-emploi.md) et à [`orchestrateur-c7e`](../orchestrateur-c7e/mode-emploi.md) : leurs corrections respectent les invariants `java:Dn.INV-k`.

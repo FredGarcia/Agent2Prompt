@@ -1,6 +1,6 @@
 {
   "name": "agent-tdd-jira",
-  "version": "1.3.11",
+  "version": "1.3.12",
   "specSchema": 1,
   "language": "fr",
   "description": "Agent de développement TDD : demande Jira en MHTML, analyse avec commentaires, US et critères d'acceptation numérotés, scénarios Gherkin par critère, variantes back Java et front Angular, cycle rouge, vert, remanié scénario par scénario, traçabilité ; binôme avec Agent2Test, verdict d'acceptation par critère ; mode parallèle dans un worktree géré par agents-paralleles-gitlab.",
@@ -14,15 +14,15 @@
   },
   "shared": [
     { "path": "socle/SKILL.md", "from": "specs/socle-back-front/SKILL.md", "version": "1.0.1" },
-    { "path": "references/java.md", "from": "specs/java/SKILL.md", "version": "1.1.1" },
+    { "path": "references/java.md", "from": "specs/java/SKILL.md", "version": "1.2.0" },
     { "path": "references/angular.md", "from": "specs/angular/SKILL.md", "version": "1.0.1" },
     { "path": "references/agents-paralleles-gitlab.md", "from": "specs/agents-paralleles-gitlab/SKILL.md", "version": "1.0.1" }
   ],
   "references": [
-    { "name": "java", "version": "1.1.1" },
+    { "name": "java", "version": "1.2.0" },
     { "name": "angular", "version": "1.0.1" },
     { "name": "agents-paralleles-gitlab", "version": "1.0.1" },
-    { "name": "agent2test", "version": "1.7.0" }
+    { "name": "agent2test", "version": "1.7.1" }
   ],
   "modules": [
     { "id": "ingestion-jira", "path": "modules/ingestion-jira/SKILL.md", "dimensions": ["D1"], "status": "active" },
@@ -53,6 +53,7 @@
     { "version": "1.3.7", "file": "archives/SKILL-v1.3.7.md" },
     { "version": "1.3.8", "file": "archives/SKILL-v1.3.8.md" },
     { "version": "1.3.9", "file": "archives/SKILL-v1.3.9.md" },
-    { "version": "1.3.10", "file": "archives/SKILL-v1.3.10.md" }
+    { "version": "1.3.10", "file": "archives/SKILL-v1.3.10.md" },
+    { "version": "1.3.11", "file": "archives/SKILL-v1.3.11.md" }
   ]
 }

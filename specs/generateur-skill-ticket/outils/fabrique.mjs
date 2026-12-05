@@ -1550,6 +1550,7 @@ export class FabriqueSkillTicket {
         lectureSeule,
         '- Chaque constat cite son fichier et sa ligne, sa gravité (revue, § 2) et l\'invariant qu\'il touche, avec le nom de son skill (`java:D3.INV-3`, `angular:D2.INV-1`).',
         '- Tu ne corriges rien : la correction d\'un constat (revue, § 5) revient à l\'agent de la couche, après la décision du développeur, dans un commit de rétroaction qui cite la revue (D6.INV-1). Un constat bloquant arrête la remise de la feuille jusqu\'à sa correction.',
+        '- Le module `suite` de java, auquel renvoie son mode revue (§ 5 et § 7), n\'est pas dans l\'arbre : tu ne remets pas d\'annexe `revue.json`, et la suite de la revue ne s\'y consigne pas ; une correction décidée passe par le commit de rétroaction ci-dessus.',
         '',
         '## Rapport',
         '',

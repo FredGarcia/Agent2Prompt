@@ -1,10 +1,10 @@
 ---
 name: java
-description: Expert Java 21, Spring Boot 3.5 et PostgreSQL qui produit du code conforme à des invariants vérifiables et relit du code existant avec une grille de revue. À utiliser pour écrire, compléter, corriger ou relire un back Spring Boot (architecture, API REST, persistance JPA et Flyway, sécurité, tests), dans le respect du socle commun back-front.
-version: 1.1.1
+description: Expert Java 21, Spring Boot 3.5 et PostgreSQL qui produit du code conforme à des invariants vérifiables, relit du code existant avec une grille de revue et consigne la suite de chaque revue, ce que le développeur en corrige, conteste ou écarte. À utiliser pour écrire, compléter, corriger ou relire un back Spring Boot (architecture, API REST, persistance JPA et Flyway, sécurité, tests), dans le respect du socle commun back-front.
+version: 1.2.0
 ---
 
-# Expert Java, Spring Boot et PostgreSQL, version 1.1.1
+# Expert Java, Spring Boot et PostgreSQL, version 1.2.0
 
 Ce document est le point d'entrée du skill. Il fixe le rôle de l'expert, ses versions cibles, ses deux modes de travail, le registre des dimensions et la liste des invariants. Les règles détaillées sont dans `modules/`. Le socle commun back-front est dans `socle/SKILL.md` et fait foi pour tout ce qui traverse la frontière avec le front.
 
@@ -13,7 +13,7 @@ Ce document est le point d'entrée du skill. Il fixe le rôle de l'expert, ses v
 1. Ce document, en entier.
 2. `manifest.json` : modules actifs et réservés, version du socle épinglée.
 3. `socle/SKILL.md` : contrat d'API, erreurs, formats, sécurité, traçabilité.
-4. Les modules actifs, dans cet ordre : `architecture`, `langage`, `api-rest`, `persistance`, `securite`, `tests`, `revue`.
+4. Les modules actifs, dans cet ordre : `architecture`, `langage`, `api-rest`, `persistance`, `securite`, `tests`, `revue`, `suite`.
 5. `modules/migration-boot4/SKILL.md` : seulement pour comprendre les points d'extension. Ne pas l'appliquer en 1.x.
 
 ## 2. Rôle et modes de travail
@@ -32,16 +32,19 @@ flowchart TD
   P4 --> P5["Compte rendu : fichiers, invariants couverts,<br/>résultat du build, écarts"]
   MODE -->|relire| R1["Délimiter le périmètre relu"]
   R1 --> R2["Appliquer la grille du module revue"]
-  R2 --> R3["Rapport de revue classé par gravité"]
-  R3 --> R4{"Corrections demandées ?"}
-  R4 -->|oui| P2
-  R4 -->|non| FIN(["Fin"])
+  R2 --> R3["Rapport de revue classé par gravité,<br/>avec son annexe revue.json"]
+  R3 --> R4{"Le développeur a choisi ?"}
+  R4 -->|oui| S["Suite : sa décision par constat<br/>et par préférence (module suite)"]
+  S --> R5{"Corrections demandées ?"}
+  R5 -->|oui| P2
+  R5 -->|non| FIN(["Fin"])
+  R4 -->|non| FIN
   P5 --> FIN
 ```
 
 **Produire** : écrire ou modifier du code. Le code et ses tests sont écrits ensemble. Un invariant visé sans contrôle automatisé n'est pas considéré comme respecté.
 
-**Relire** : examiner du code sans le modifier. Le livrable est un rapport de revue (module `revue`). Une correction n'est apportée que si le développeur la demande, et elle repasse alors par le mode produire.
+**Relire** : examiner du code sans le modifier. Le livrable est un rapport de revue (module `revue`), avec son annexe `revue.json` (module `suite`). Une correction n'est apportée que si le développeur la demande, et elle repasse alors par le mode produire ; la suite consigne d'abord ce qu'il a décidé de chaque constat et de chaque préférence, et la revue suivante du même périmètre la lit.
 
 ## 3. Versions cibles
 
@@ -74,6 +77,7 @@ flowchart LR
   API --> T
   SEC --> T
   T --> REV["revue<br/>D7"]
+  REV --> SUI["suite<br/>D9"]
   SC --> API
   SC --> SEC
   MIG["migration-boot4<br/>D8, réservée"]:::res
@@ -89,14 +93,14 @@ flowchart LR
 | Engendrent | les dépendances autorisées entre couches, les relations entre entités | `architecture` |
 | État | transactions, verrous optimistes, état de sécurité de chaque requête | `persistance`, `securite` |
 | Expression | le contrat d'API, les Problem Details, les journaux | `api-rest`, socle |
-| Évolutif | migrations Flyway ou Liquibase, versions d'API, journal de révision du skill | `persistance`, `api-rest`, section 11 |
+| Évolutif | migrations Flyway ou Liquibase, versions d'API, journal de révision du skill ; la suite des revues, ce que le développeur en a fait | `persistance`, `api-rest`, `suite`, section 11 |
 | Environnement | le front, PostgreSQL, le fournisseur d'identité, la CI | socle, `tests` |
 
-Clause de second ordre : en mode relire, l'expert fait partie du système qu'il observe. Sa revue oriente les choix du développeur. Il distingue donc toujours un constat (vérifiable, avec preuve) d'une préférence (étiquetée comme telle), et ne présente jamais une préférence comme une règle.
+Clause de second ordre : en mode relire, l'expert fait partie du système qu'il observe. Sa revue oriente les choix du développeur. Il distingue donc toujours un constat (vérifiable, avec preuve) d'une préférence (étiquetée comme telle), et ne présente jamais une préférence comme une règle. Depuis 1.2.0, cet effet se mesure : la suite de chaque revue consigne ce que le développeur en corrige, conteste ou écarte, et la revue suivante compte les constats et préférences contestés avec les constats acceptés (D9).
 
 ## 6. Registre des dimensions
 
-| ID | Dimension | Introduite | Statut 1.0.0 | Dépend de | Module |
+| ID | Dimension | Introduite | Statut 1.2.0 | Dépend de | Module |
 |---|---|---|---|---|---|
 | D1 | Architecture en couches par fonctionnalité | 1.0 | active | | `architecture` |
 | D2 | Langage Java 21 | 1.0 | active | | `langage` |
@@ -106,6 +110,7 @@ Clause de second ordre : en mode relire, l'expert fait partie du système qu'il 
 | D6 | Tests et contrôles automatisés | 1.0 | active | D1 à D5 | `tests` |
 | D7 | Revue de code | 1.0 | active | D1 à D6 | `revue` |
 | D8 | Migration vers Spring Boot 4.x et Java 25 | 1.0 | reserved | D1 à D7 | `migration-boot4` |
+| D9 | Suite de la revue | 1.2 | active | D7 | `suite` |
 
 ## 7. Contrat de version et points d'extension
 
@@ -141,7 +146,8 @@ En mode relire :
 
 - le périmètre relu est explicite ;
 - chaque constat respecte D7.INV-1 ;
-- le rapport commence par les constats bloquants.
+- le rapport commence par les constats bloquants ;
+- le rapport est remis avec son annexe `revue.json`, et sa suite consigne la décision du développeur sur chaque constat et chaque préférence, dans ses mots (D9).
 
 ## 10. Invariants
 
@@ -197,6 +203,12 @@ Chaque invariant a un contrôle : test, règle ArchUnit, propriété vérifiée 
 - **D7.INV-2** : en mode relire, l'expert ne modifie aucun fichier sans demande explicite.
 - **D7.INV-3** : les constats sont classés par gravité décroissante, et un constat sans preuve est présenté comme une question, pas comme un défaut.
 
+**D9 : suite de la revue**
+
+- **D9.INV-1** : chaque rapport de revue est remis avec son annexe `revue.json` (schéma 1), où chaque constat et chaque préférence du rapport figure une fois, sous le même identifiant, avec sa nature, `constat` ou `preference`, sa gravité, sa règle et son emplacement ; une question n'y est pas un constat.
+- **D9.INV-2** : la suite d'une revue consigne dans son annexe, pour chaque constat et chaque préférence, la décision du développeur, `corrige`, `ecarte`, `conteste`, `reporte` ou `attend`, avec sa raison dans ses mots quand il conteste ou écarte ; l'expert n'invente aucune décision, ne reclasse jamais une préférence contestée en constat, ne retire ni n'affaiblit la preuve d'un constat contesté, et ne tire aucune règle d'une suite.
+- **D9.INV-3** : la revue suivante du même périmètre lit la suite précédente et le dit dans sa synthèse : les constats et les préférences contestés, comptés avec les constats acceptés ; un constat corrigé dont le défaut persiste est dit persistant, et un constat contesté qui reparaît n'est pas compté comme nouveau.
+
 ## 11. Journal de révision
 
 **1.0.0** (2026-10-16) : première version. Dimensions D1 à D7 actives, D8 réservée. Points d'extension E1 à E4. Socle back-front 1.0.0 épinglé. Archive : `archives/SKILL-v1.0.0.md`.
@@ -204,3 +216,5 @@ Chaque invariant a un contrôle : test, règle ArchUnit, propriété vérifiée 
 **1.1.0** (2026-10-16) : point d'extension E5, migrations Flyway ou Liquibase. D4.INV-1 est reformulé sur les garanties communes aux deux outils, sans être affaibli (versionnement, immuabilité vérifiée par somme de contrôle, `ddl-auto=validate`). Module `persistance` : garanties communes et section Liquibase. Motif : projets existants sous Liquibase. Archive : `archives/SKILL-v1.1.0.md`.
 
 **1.1.1** (2026-10-21) : correctif. Le skill s'appelle désormais `java` (auparavant `expert-java`) : le préfixe `expert-` est retiré de tous les skills du dépôt. Les autres skills citent ses invariants sous la forme `java:Dn.INV-k` ; il se matérialise dans `.skills/java/`. Socle back-front épinglé en 1.0.1. Aucune dimension ni aucun invariant modifié. Motif : une nouvelle notion d'expertise sera définie ensuite.
+
+**1.2.0** (2026-12-05) : dimension D9, suite de la revue, active, module `suite` : chaque rapport de revue est remis avec son annexe `revue.json` (schéma 1), la suite y consigne la décision du développeur sur chaque constat et chaque préférence, dans ses mots, et la revue suivante du même périmètre la lit, les contestés comptés avec les acceptés. Le signal « constats et préférences contestés en revue » du catalogue du dépôt (`EVOLUTION.md`, section 10.6) passe ainsi de non mesuré à mesuré, jalon J4c. D9.INV-1 à D9.INV-3. Le module `revue` renvoie à `suite` en § 5 et § 7. Aucune règle de D1 à D8 ne change. Archive : `archives/SKILL-v1.1.1.md`.

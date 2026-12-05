@@ -51,13 +51,13 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "modules/invariants/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.11.1",
+        "version": "3.11.2",
         "invariants": 33
       },
       {
         "path": "modules/methode/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.11.1",
+        "version": "3.11.2",
         "sections": [
           "6",
           "7.2",
@@ -78,30 +78,30 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "references/agent-tdd-jira.md",
         "from": "specs/agent-tdd-jira/SKILL.md",
-        "version": "1.3.11",
-        "sha256": "a4d7b3aaac1681018b9c1b4f8abe2192df73fab068bf9011ea2b11f2d18548ee"
+        "version": "1.3.12",
+        "sha256": "7787320aad906dd959e44337f03cdb26b06152fb4d06a56d41a400fd011303a7"
       },
       {
         "path": "references/agent-tdd-jira/parcours-regles-invariants.md",
         "from": "specs/agent-tdd-jira/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sections": [
           "2",
           "7",
           "9"
         ],
-        "sha256": "19cb9a586ebcfb7b69d81d057edca268c5a213039a611a4bda6be4fcca599750"
+        "sha256": "c6e03ab8d547f474502904d71aa206fd51a8191f24c11bb02df3dfef6a7cd4ae"
       },
       {
         "path": "references/agent-tdd-jira/ingestion-jira.md",
         "from": "specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sha256": "0f764ee60e5818cb50f4b076ca2528d46f893b553957b023b1fac7f13386be6a"
       },
       {
         "path": "references/agent-tdd-jira/ingestion-jira-etapes.md",
         "from": "specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sections": [
           "2",
           "3",
@@ -109,18 +109,18 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
           "5",
           "6"
         ],
-        "sha256": "5eceb52697d7a09066ff77c614e5b95812dd015ef1e3fa5d5e2a0a2bb1009da5"
+        "sha256": "a76144f4a73a631229b9f4ac800be814ab52f409f32da4a08829c918ae6c1687"
       },
       {
         "path": "references/agent-tdd-jira/us-criteres.md",
         "from": "specs/agent-tdd-jira/modules/us-criteres/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sha256": "ed5a9c72063718929b12f68130ce5e477a0624a1f14bcb96df065d633f496acd"
       },
       {
         "path": "references/agent-tdd-jira/us-criteres-etapes.md",
         "from": "specs/agent-tdd-jira/modules/us-criteres/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sections": [
           "1",
           "2",
@@ -129,18 +129,18 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
           "5",
           "6"
         ],
-        "sha256": "326c97b7f3bc3d9ac79ca335040a21557416dd0d3d2da6630a50eb82ce56f287"
+        "sha256": "de1230511fa77bde762c5006f02a84841d9ee54e71f49067db0937930f87bac7"
       },
       {
         "path": "references/agent-tdd-jira/analyse-demande.md",
         "from": "specs/agent-tdd-jira/modules/analyse-demande/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sha256": "2b68bd4b7f3d2f27cdb218ac73c75e4628e5a7985c0dcfb0633e084cfc65b32a"
       },
       {
         "path": "references/agent-tdd-jira/analyse-demande-etapes.md",
         "from": "specs/agent-tdd-jira/modules/analyse-demande/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sections": [
           "2",
           "3",
@@ -148,75 +148,75 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
           "5",
           "6"
         ],
-        "sha256": "c9df3ac0e88e07e59016639bc65a2c89cea2933d23b15fb9c051c34acb87a8e9"
+        "sha256": "512c24f7a5706cd6a3faf023bc05f6759e880827deea313bdcda71b5eea01ed6"
       },
       {
         "path": "references/agent-tdd-jira/cycle-tdd.md",
         "from": "specs/agent-tdd-jira/modules/cycle-tdd/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sha256": "a5ba1475936065ca1fb846506af998343ce55690e4aa798d39c5321d44ef1fcb"
       },
       {
         "path": "references/agent-tdd-jira/tracabilite.md",
         "from": "specs/agent-tdd-jira/modules/tracabilite/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sha256": "2657a6d1187c1b58011abac95b19365a6316629318770cff4006d2b1c9551492"
       },
       {
         "path": "references/agent-tdd-jira/binome-agent2test.md",
         "from": "specs/agent-tdd-jira/modules/binome-agent2test/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "sections": [
           "3",
           "4"
         ],
-        "sha256": "35a2b118cf0c1bc70ea5dfcbf8e2b53a000fbf6b7f3f3f298c7cc9baf6aacde7"
+        "sha256": "ec671af327662bf240f0351ec5c20d9f179b7be5ef85dad2a3ff7f7ac86534e4"
       },
       {
         "path": "references/agent2test/plan.md",
         "from": "specs/agent2test/modules/plan/SKILL.md",
-        "version": "1.7.0",
+        "version": "1.7.1",
         "sections": [
           "2"
         ],
-        "sha256": "b809b23529d7b423ccaf641553af33c0ce3d231d2d4fea0026a297b08609c0d0"
+        "sha256": "b34cd1328f75d59c9aba1a8fb58b46ad14bb8cfd0d93baf3c386dffceb52ce9a"
       },
       {
         "path": "references/agent2test/remise.md",
         "from": "specs/agent2test/modules/echange/SKILL.md",
-        "version": "1.7.0",
+        "version": "1.7.1",
         "sections": [
           "3"
         ],
-        "sha256": "a88154ddc6345a4a49c41a40820562729e43bf4bcfa6a2b91a183e1d289ccd88"
+        "sha256": "61f2c0d2cbe06f5dd08ccf7dde2d1f2103ad4d4295c14e5a45ea07f1f913a0c1"
       },
       {
         "path": "references/analyse-projet.md",
         "from": "specs/analyse-projet/SKILL.md",
-        "version": "1.0.2",
-        "sha256": "abf876a7111f2b8c2bfe3153fb11379cb9132cc9d67f28f13df0032821c6142c"
+        "version": "1.1.0",
+        "sha256": "426a4e0b84a27ad6e1b5c9a1aa5e4f6162a60c8d984e0ec2a31c216f66a7a0ef"
       },
       {
         "path": "references/analyse-projet/regles-invariants.md",
         "from": "specs/analyse-projet/SKILL.md",
-        "version": "1.0.2",
+        "version": "1.1.0",
         "sections": [
           "7",
           "9"
         ],
-        "sha256": "e33afad5c8d064a7856a4570c3634848e7615c648ef6aeb9788041b6729b8589"
+        "sha256": "5481f97d5e2771e2ea692133825311e899e51c1d9f3aa387f09c8fb6f45b7560"
       },
       {
         "path": "references/analyse-projet/cartographie.md",
         "from": "specs/analyse-projet/modules/cartographie/SKILL.md",
-        "version": "1.0.2",
+        "version": "1.1.0",
         "sha256": "d69f912a83018be9da1b48a10f2d241c458d22728bf6af04933e4d29dfb71831"
       },
       {
         "path": "references/java/revue.md",
         "from": "specs/java/modules/revue/SKILL.md",
-        "version": "1.1.1",
-        "sha256": "5d93dc76abbd88d55061b30e098bf0b31f50bfe7cf79cb83a55770dde448d532"
+        "version": "1.2.0",
+        "sha256": "43054111c39f8fe8f8ed59613f6dc1b21d9f8e00d6f5bcc16bf436bd6b317f19"
       },
       {
         "path": "references/angular/revue.md",
@@ -227,30 +227,30 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "references/sonarqube.md",
         "from": "specs/sonarqube/SKILL.md",
-        "version": "1.1.0",
-        "sha256": "44c1a98fded8a59fa9596ad46ad1c131b063705c3cbda1a2421f95229cf7f67e"
+        "version": "1.1.1",
+        "sha256": "651be31fa44d7c986984694a8eb28887c2a40c19114afe6aa49e91c148cd8abe"
       },
       {
         "path": "references/sonarqube/instance-regles-invariants.md",
         "from": "specs/sonarqube/SKILL.md",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "sections": [
           "3",
           "8",
           "10"
         ],
-        "sha256": "172dc1a3dd34713b974c7d0a591486a539ae7eb1b731c8a401fa45e4ebe0a23d"
+        "sha256": "4f0d9a02ef856dd796227d1b0de2e76ae6aad426109fd3e405fbb839f3561daa"
       },
       {
         "path": "references/sonarqube/examen-local.md",
         "from": "specs/sonarqube/modules/examen-local/SKILL.md",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "sha256": "996465b1319a0fe5e1096bd354077af8d3d358a4d75dddb73e6350c5c9c027b7"
       },
       {
         "path": "outils/extraire-jira.mjs",
         "from": "specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "bloc": {
           "section": "3",
           "langage": "js"
@@ -260,7 +260,7 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "outils/controler-criteres.mjs",
         "from": "specs/agent-tdd-jira/modules/us-criteres/SKILL.md",
-        "version": "1.3.11",
+        "version": "1.3.12",
         "bloc": {
           "section": "7",
           "langage": "js"
@@ -316,9 +316,9 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "fabrique": "java-angular-postgresql",
-      "orchestrateur": "3.11.1"
+      "orchestrateur": "3.11.2"
     }
   },
   "modules": [
@@ -615,7 +615,7 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3620
 
-> Produit par generateur-skill-ticket 1.8.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.11.1. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.8.1, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.11.2. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
@@ -716,29 +716,29 @@ Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le
 | `modules/invariants/SKILL.md` | invariants hérités, correspondances, invariants de l'orchestrateur mot pour mot |
 | `socle/SKILL.md` | socle back-front 1.1.0, hérité en entier |
 | `projet/meso-contrats.md` | invariants du projet, dans l'état où ce skill a été produit |
-| `references/agent-tdd-jira.md` | agent-tdd-jira 1.3.11 : point d'entrée en entier, pour qui en a besoin ; le rédacteur en lit l'extrait |
-| `references/agent-tdd-jira/parcours-regles-invariants.md` | agent-tdd-jira 1.3.11, extrait (§ 2, § 7, § 9) : parcours et points de validation, règles globales et invariants, pour le rédacteur |
-| `references/agent-tdd-jira/ingestion-jira.md` | agent-tdd-jira 1.3.11 : module en entier, pour qui en a besoin ; le rédacteur en lit les étapes |
-| `references/agent-tdd-jira/ingestion-jira-etapes.md` | agent-tdd-jira 1.3.11, extrait (§ 2, § 3, § 4, § 5, § 6) : demande.json au schéma version 1, pour le rédacteur |
-| `references/agent-tdd-jira/us-criteres.md` | agent-tdd-jira 1.3.11 : module en entier, avec le script de contrôle, pour qui en a besoin ; le rédacteur en lit les étapes |
-| `references/agent-tdd-jira/us-criteres-etapes.md` | agent-tdd-jira 1.3.11, extrait (§ 1, § 2, § 3, § 4, § 5, § 6) : US et critères d'acceptation numérotés, us.md, pour le rédacteur |
-| `references/agent-tdd-jira/analyse-demande.md` | agent-tdd-jira 1.3.11 : module en entier, pour qui en a besoin ; le rédacteur en lit les étapes |
-| `references/agent-tdd-jira/analyse-demande-etapes.md` | agent-tdd-jira 1.3.11, extrait (§ 2, § 3, § 4, § 5, § 6) : exigences, questions et scénarios Gherkin, pour le rédacteur |
-| `references/agent-tdd-jira/cycle-tdd.md` | agent-tdd-jira 1.3.11 : cycle rouge, vert, remanié, pour les agents de couche des feuilles |
-| `references/agent-tdd-jira/tracabilite.md` | agent-tdd-jira 1.3.11 : matrice de traçabilité, pour le kit test |
-| `references/agent-tdd-jira/binome-agent2test.md` | agent-tdd-jira 1.3.11, extrait (§ 3, § 4) : étiquettes du binôme et remise du plan, pour le rédacteur et la remise à Agent2Test |
-| `references/agent2test/plan.md` | agent2test 1.7.0, extrait (§ 2) : jouabilité des scénarios selon Agent2Test, pour la remise |
-| `references/agent2test/remise.md` | agent2test 1.7.0, extrait (§ 3) : format agent2test.remise/1, pour la remise |
-| `references/analyse-projet.md` | analyse-projet 1.0.2 : point d'entrée en entier, pour qui en a besoin ; l'analyste en lit l'extrait |
-| `references/analyse-projet/regles-invariants.md` | analyse-projet 1.0.2, extrait (§ 7, § 9) : règles globales et invariants, pour l'analyste |
-| `references/analyse-projet/cartographie.md` | analyse-projet 1.0.2 : cartographie du projet, pour l'analyste |
-| `references/java/revue.md` | java 1.1.1 : mode revue du référentiel Java, pour le relecteur d'une couche persistance ou back |
+| `references/agent-tdd-jira.md` | agent-tdd-jira 1.3.12 : point d'entrée en entier, pour qui en a besoin ; le rédacteur en lit l'extrait |
+| `references/agent-tdd-jira/parcours-regles-invariants.md` | agent-tdd-jira 1.3.12, extrait (§ 2, § 7, § 9) : parcours et points de validation, règles globales et invariants, pour le rédacteur |
+| `references/agent-tdd-jira/ingestion-jira.md` | agent-tdd-jira 1.3.12 : module en entier, pour qui en a besoin ; le rédacteur en lit les étapes |
+| `references/agent-tdd-jira/ingestion-jira-etapes.md` | agent-tdd-jira 1.3.12, extrait (§ 2, § 3, § 4, § 5, § 6) : demande.json au schéma version 1, pour le rédacteur |
+| `references/agent-tdd-jira/us-criteres.md` | agent-tdd-jira 1.3.12 : module en entier, avec le script de contrôle, pour qui en a besoin ; le rédacteur en lit les étapes |
+| `references/agent-tdd-jira/us-criteres-etapes.md` | agent-tdd-jira 1.3.12, extrait (§ 1, § 2, § 3, § 4, § 5, § 6) : US et critères d'acceptation numérotés, us.md, pour le rédacteur |
+| `references/agent-tdd-jira/analyse-demande.md` | agent-tdd-jira 1.3.12 : module en entier, pour qui en a besoin ; le rédacteur en lit les étapes |
+| `references/agent-tdd-jira/analyse-demande-etapes.md` | agent-tdd-jira 1.3.12, extrait (§ 2, § 3, § 4, § 5, § 6) : exigences, questions et scénarios Gherkin, pour le rédacteur |
+| `references/agent-tdd-jira/cycle-tdd.md` | agent-tdd-jira 1.3.12 : cycle rouge, vert, remanié, pour les agents de couche des feuilles |
+| `references/agent-tdd-jira/tracabilite.md` | agent-tdd-jira 1.3.12 : matrice de traçabilité, pour le kit test |
+| `references/agent-tdd-jira/binome-agent2test.md` | agent-tdd-jira 1.3.12, extrait (§ 3, § 4) : étiquettes du binôme et remise du plan, pour le rédacteur et la remise à Agent2Test |
+| `references/agent2test/plan.md` | agent2test 1.7.1, extrait (§ 2) : jouabilité des scénarios selon Agent2Test, pour la remise |
+| `references/agent2test/remise.md` | agent2test 1.7.1, extrait (§ 3) : format agent2test.remise/1, pour la remise |
+| `references/analyse-projet.md` | analyse-projet 1.1.0 : point d'entrée en entier, pour qui en a besoin ; l'analyste en lit l'extrait |
+| `references/analyse-projet/regles-invariants.md` | analyse-projet 1.1.0, extrait (§ 7, § 9) : règles globales et invariants, pour l'analyste |
+| `references/analyse-projet/cartographie.md` | analyse-projet 1.1.0 : cartographie du projet, pour l'analyste |
+| `references/java/revue.md` | java 1.2.0 : mode revue du référentiel Java, pour le relecteur d'une couche persistance ou back |
 | `references/angular/revue.md` | angular 1.0.1 : mode revue du référentiel Angular, pour le relecteur d'une couche front |
-| `references/sonarqube.md` | sonarqube 1.1.0 : point d'entrée en entier, pour qui en a besoin ; l'agent qualité en lit l'extrait |
-| `references/sonarqube/instance-regles-invariants.md` | sonarqube 1.1.0, extrait (§ 3, § 8, § 10) : instance ciblée, règles globales, jeton compris, et invariants, pour l'agent qualité |
-| `references/sonarqube/examen-local.md` | sonarqube 1.1.0 : examen local de la qualité, pour l'agent qualité |
-| `outils/extraire-jira.mjs` | agent-tdd-jira 1.3.11, bloc de code du § 3 : script d'extraction d'une capture MHTML de Jira, pour le rédacteur |
-| `outils/controler-criteres.mjs` | agent-tdd-jira 1.3.11, bloc de code du § 7 : script de contrôle des US, des critères et des scénarios |
+| `references/sonarqube.md` | sonarqube 1.1.1 : point d'entrée en entier, pour qui en a besoin ; l'agent qualité en lit l'extrait |
+| `references/sonarqube/instance-regles-invariants.md` | sonarqube 1.1.1, extrait (§ 3, § 8, § 10) : instance ciblée, règles globales, jeton compris, et invariants, pour l'agent qualité |
+| `references/sonarqube/examen-local.md` | sonarqube 1.1.1 : examen local de la qualité, pour l'agent qualité |
+| `outils/extraire-jira.mjs` | agent-tdd-jira 1.3.12, bloc de code du § 3 : script d'extraction d'une capture MHTML de Jira, pour le rédacteur |
+| `outils/controler-criteres.mjs` | agent-tdd-jira 1.3.12, bloc de code du § 7 : script de contrôle des US, des critères et des scénarios |
 | `outils/verifier-documents.mjs` | generateur-skill-ticket : script de contrôle des documents de la clé contre le rattachement de l'arbre, et des scénarios d'un nœud, par la commande scenarios |
 | `outils/verifier-kits.mjs` | generateur-skill-ticket : script de contrôle des kits dev, test et démo et de la remise à Agent2Test |
 | `outils/champ.mjs` | generateur-skill-ticket : script du champ d'observation : dépôt, vérification et état |
@@ -916,12 +916,12 @@ ABCDE-3620 · M04 · 5 critères
 <<<FICHIER modules/documents/SKILL.md>>>
 ---
 name: documents
-description: Documents de la clé Jira ABCDE-3620 selon agent-tdd-jira 1.3.11, demande.json, us.md et ABCDE-3620.feature, rédigés par le sous-agent rédacteur avant la ratification de l'arbre, avec le rattachement des critères des sous-tickets et les contrôles par script.
+description: Documents de la clé Jira ABCDE-3620 selon agent-tdd-jira 1.3.12, demande.json, us.md et ABCDE-3620.feature, rédigés par le sous-agent rédacteur avant la ratification de l'arbre, avec le rattachement des critères des sous-tickets et les contrôles par script.
 ---
 
 # Documents de la clé ABCDE-3620
 
-Avant la ratification de l'arbre, les documents de la clé Jira se rédigent dans `docs/demandes/ABCDE-3620/`, avec la méthode d'agent-tdd-jira 1.3.11, incluse dans ce skill (`references/agent-tdd-jira/` ; son parcours, ses règles globales et ses invariants dans `references/agent-tdd-jira/parcours-regles-invariants.md`). Ils sont le plan commun de l'arbre : chaque sous-ticket prouve ses critères par leurs scénarios, et Agent2Test les reçoit tels quels à la remise. Ils se ratifient avec l'arbre, ce qui tient lieu de la validation V2 d'agent-tdd-jira.
+Avant la ratification de l'arbre, les documents de la clé Jira se rédigent dans `docs/demandes/ABCDE-3620/`, avec la méthode d'agent-tdd-jira 1.3.12, incluse dans ce skill (`references/agent-tdd-jira/` ; son parcours, ses règles globales et ses invariants dans `references/agent-tdd-jira/parcours-regles-invariants.md`). Ils sont le plan commun de l'arbre : chaque sous-ticket prouve ses critères par leurs scénarios, et Agent2Test les reçoit tels quels à la remise. Ils se ratifient avec l'arbre, ce qui tient lieu de la validation V2 d'agent-tdd-jira.
 
 ## 1. Les trois documents
 
@@ -1642,7 +1642,7 @@ description: Acceptable de l'arbre ABCDE-3620, l'épinglage du noyau vérifié a
 
 # Acceptable de l'arbre ABCDE-3620
 
-L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` de la section 8 de son fichier d'invariants, `docs/c7e/meso-contrats.md`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde lit. La garde, `outils/acceptable.mjs`, confronte avec le noyau commun de l'orchestrateur C7E 3.11.1, `outils/noyau.mjs`, copie identique, et dépose au champ de l'arbre par `champ.mjs`. Ses commandes se lancent depuis la racine du projet ; elles sortent en code 1 sur un refus ou un écart.
+L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` de la section 8 de son fichier d'invariants, `docs/c7e/meso-contrats.md`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde lit. La garde, `outils/acceptable.mjs`, confronte avec le noyau commun de l'orchestrateur C7E 3.11.2, `outils/noyau.mjs`, copie identique, et dépose au champ de l'arbre par `champ.mjs`. Ses commandes se lancent depuis la racine du projet ; elles sortent en code 1 sur un refus ou un écart.
 
 ## 1. Vérification, au lancement de chaque nœud
 
@@ -1773,12 +1773,12 @@ Seul le développeur répond à un refus, une fois : il lance lui-même la comma
 <<<FICHIER modules/methode/SKILL.md>>>
 ---
 name: methode
-description: Sections de la méthode de l'orchestrateur C7E 3.11.1 dont le skill de ticket ABCDE-3620 a besoin, recopiées mot pour mot (§ 6, § 7.2, § 11.5).
+description: Sections de la méthode de l'orchestrateur C7E 3.11.2 dont le skill de ticket ABCDE-3620 a besoin, recopiées mot pour mot (§ 6, § 7.2, § 11.5).
 ---
 
 # Méthode C7E pour ABCDE-3620
 
-Sections recopiées mot pour mot de l'orchestrateur C7E 3.11.1 : § 6, § 7.2, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
+Sections recopiées mot pour mot de l'orchestrateur C7E 3.11.2 : § 6, § 7.2, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
 
 ## 6. Boucle cybernétique de second ordre
 
@@ -1881,7 +1881,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 <<<FICHIER modules/invariants/SKILL.md>>>
 ---
 name: invariants
-description: Invariants dont hérite le skill de ticket ABCDE-3620, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.11.1 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
+description: Invariants dont hérite le skill de ticket ABCDE-3620, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.11.2 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
 ---
 
 # Invariants hérités par ABCDE-3620
@@ -1891,8 +1891,8 @@ Ce skill hérite, sans affaiblissement :
 - du socle back-front 1.1.0, inclus en entier dans `socle/SKILL.md` ;
 - des invariants du projet : sa copie du fichier d'invariants, comparée au démarrage à `projet/meso-contrats.md` ;
 - du noyau du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde de l'arbre lit : épinglé par la section 8 du fichier d'invariants du projet, il s'applique, avec les entrées du projet, à toute action de l'arbre, avant son exécution (module `acceptable`) ;
-- des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans `references/` et `outils/` à leur version épinglée (agent-tdd-jira 1.3.11, agent2test 1.7.0, java 1.1.1, angular 1.0.1, analyse-projet 1.0.2, sonarqube 1.1.0) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (`agent-tdd-jira:D10.INV-1`) ;
-- des invariants de l'orchestrateur C7E 3.11.1 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ.
+- des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans `references/` et `outils/` à leur version épinglée (agent-tdd-jira 1.3.12, agent2test 1.7.1, java 1.2.0, angular 1.0.1, analyse-projet 1.1.0, sonarqube 1.1.1) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (`agent-tdd-jira:D10.INV-1`) ;
+- des invariants de l'orchestrateur C7E 3.11.2 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ.
 
 Un invariant ne s'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s'inscrit au registre des écarts, avec sa décision (D6.INV-3).
 
@@ -1913,7 +1913,7 @@ Les invariants de l'orchestrateur parlent de sa fiche de transformation. Dans un
 | la qualification et la confirmation de la composition (D10.INV-1, D11) | faites avant la génération de ce skill ; si l'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4) |
 | un paragraphe de l'orchestrateur (§ n) | le texte recopié dans le module `methode` s'il y figure ; sinon un renvoi informatif |
 
-## Invariants de l'orchestrateur C7E 3.11.1
+## Invariants de l'orchestrateur C7E 3.11.2
 
 - **D1.INV-1** : chaque modification du ticket est rattachée à un slot (É1 à É7) et à une profondeur (d=0 à d=3), dans la fiche et dans le message de son commit.
 - **D1.INV-2** : les slots É1 à É7 portent les sept termes de l'Axiome 7E, dans leur ordre ; É0, l'Outillage, est une précondition hors axiome, qui ne livre rien.
@@ -2486,10 +2486,10 @@ La garde inscrit ses refus au registre des écarts, décision « refus », et le
 ---
 name: agent-tdd-jira
 description: Agent de développement TDD qui part d'une demande Jira enregistrée en MHTML, l'analyse avec ses commentaires, établit les US et leurs critères d'acceptation numérotés, décline chaque critère en scénarios Gherkin, propose au développeur des variantes de réalisation back Java et front Angular pour chaque scénario, puis réalise les scénarios choisis un par un en cycle rouge, vert, remanié, avec traçabilité de la demande jusqu'aux commits ; en binôme avec Agent2Test, il reçoit un verdict d'acceptation par critère et corrige en TDD les défauts applicatifs confirmés ; en mode parallèle, il travaille dans un worktree géré par le kit agents-paralleles-gitlab.
-version: 1.3.11
+version: 1.3.12
 ---
 
-# Agent de développement TDD à partir d'une demande Jira, version 1.3.11
+# Agent de développement TDD à partir d'une demande Jira, version 1.3.12
 
 Ce document est le point d'entrée du skill. Il fixe le parcours de l'agent, ses points de validation, le registre des dimensions et les invariants. Les règles détaillées sont dans `modules/`.
 
@@ -2544,7 +2544,7 @@ flowchart TD
 
 ## 3. Cibles techniques
 
-Les versions cibles sont celles des référentiels : Java 21, Spring Boot 3.5, PostgreSQL avec migrations Flyway ou Liquibase (référentiel java 1.1.1), Angular 20 (référentiel angular 1.0.1). Avant d'écrire du code, l'agent relève les versions réelles du projet ; si elles diffèrent, il le signale et demande comment procéder.
+Les versions cibles sont celles des référentiels : Java 21, Spring Boot 3.5, PostgreSQL avec migrations Flyway ou Liquibase (référentiel java 1.2.0), Angular 20 (référentiel angular 1.0.1). Avant d'écrire du code, l'agent relève les versions réelles du projet ; si elles diffèrent, il le signale et demande comment procéder.
 
 | Couche | Tests écrits par l'agent | Outils |
 |---|---|---|
@@ -2572,7 +2572,7 @@ Clause de second ordre : l'agent interprète une demande écrite par d'autres. S
 
 ## 5. Registre des dimensions
 
-| ID | Dimension | Introduite | Statut 1.3.11 | Dépend de | Module |
+| ID | Dimension | Introduite | Statut 1.3.12 | Dépend de | Module |
 |---|---|---|---|---|---|
 | D1 | Ingestion d'une demande Jira en MHTML | 1.0 | active | | `ingestion-jira` |
 | D2 | Analyse et scénarios Gherkin | 1.0 | active | D1, D10 | `analyse-demande` |
@@ -2728,12 +2728,14 @@ Point d'extension ajouté en 1.2.0 :
 **1.3.10** (2026-11-26) : correctif, jalon J5a du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10), la révision des formes propres. Référence à agent2test 1.6.2, qui inclut le socle de l'acceptable 1.2.0 et dont la constitution d'exemple passe en 2.1.1 ; le format `agent2test.journal-de-tests/1` ne change pas, et `lire-acceptation.mjs` le lit comme avant. Le module `binome-agent2test` cite la 1.6.2. Aucune dimension ni aucun invariant modifié ; `lire-acceptation.mjs` inchangé. Archive : `archives/SKILL-v1.3.9.md`.
 
 **1.3.11** (2026-11-26) : correctif, jalon J5b du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.7), la révision dans l'instance. Référence à agent2test 1.7.0, dont la constitution se révise désormais dans l'instance, examinée et prouvée quand elle se relâche (D28), et dont le journal de tests porte une rubrique facultative `revisions` ; le format `agent2test.journal-de-tests/1` garde son nom, et `lire-acceptation.mjs` le lit comme avant. Le module `binome-agent2test` cite la 1.7.0. Aucune dimension ni aucun invariant modifié ; `lire-acceptation.mjs` inchangé. Archive : `archives/SKILL-v1.3.10.md`.
+
+**1.3.12** (2026-12-05) : correctif, jalon J4c du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.6), les signaux des experts. Référentiel java monté en 1.2.0, référence et inclusion (`references/java.md`) : sa dimension D9, nouvelle, la suite de la revue, ne touche aucun invariant que le skill cite. Référence à agent2test 1.7.1, même correctif ; le module `binome-agent2test` cite la 1.7.1. Aucune dimension ni aucun invariant modifié ; `lire-acceptation.mjs` inchangé. Archive : `archives/SKILL-v1.3.11.md`.
 <<<FIN references/agent-tdd-jira.md>>>
 
 <<<FICHIER references/agent-tdd-jira/parcours-regles-invariants.md>>>
-# Extrait de agent-tdd-jira 1.3.11, point d'entrée : § 2, § 7 et § 9
+# Extrait de agent-tdd-jira 1.3.12, point d'entrée : § 2, § 7 et § 9
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/SKILL.md`, version 1.3.11, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 2. Parcours et points de validation
 
@@ -3176,9 +3178,9 @@ Cette extraction est-elle complète et fidèle à la demande ?
 <<<FIN references/agent-tdd-jira/ingestion-jira.md>>>
 
 <<<FICHIER references/agent-tdd-jira/ingestion-jira-etapes.md>>>
-# Extrait de agent-tdd-jira 1.3.11, module `ingestion-jira` : § 2, § 3, § 4, § 5 et § 6
+# Extrait de agent-tdd-jira 1.3.12, module `ingestion-jira` : § 2, § 3, § 4, § 5 et § 6
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md`, version 1.3.11, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 2. Enregistrer la page (consigne pour le développeur)
 
@@ -3870,9 +3872,9 @@ Ce que contrôle le script :
 <<<FIN references/agent-tdd-jira/us-criteres.md>>>
 
 <<<FICHIER references/agent-tdd-jira/us-criteres-etapes.md>>>
-# Extrait de agent-tdd-jira 1.3.11, module `us-criteres` : § 1, § 2, § 3, § 4, § 5 et § 6
+# Extrait de agent-tdd-jira 1.3.12, module `us-criteres` : § 1, § 2, § 3, § 4, § 5 et § 6
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/us-criteres/SKILL.md`, version 1.3.11, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/us-criteres/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 1. Trouver les US et les CA dans la demande
 
@@ -4139,9 +4141,9 @@ L'agent présente : les US et les critères d'acceptation (`us.md`, module `us-c
 <<<FIN references/agent-tdd-jira/analyse-demande.md>>>
 
 <<<FICHIER references/agent-tdd-jira/analyse-demande-etapes.md>>>
-# Extrait de agent-tdd-jira 1.3.11, module `analyse-demande` : § 2, § 3, § 4, § 5 et § 6
+# Extrait de agent-tdd-jira 1.3.12, module `analyse-demande` : § 2, § 3, § 4, § 5 et § 6
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/analyse-demande/SKILL.md`, version 1.3.11, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/analyse-demande/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 2. Exigences (D2.INV-1)
 
@@ -4510,9 +4512,9 @@ Tests : back et front verts. Commits : a1b2c3d, d4e5f6a, b7c8d9e, f0a1b2c.
 <<<FIN references/agent-tdd-jira/tracabilite.md>>>
 
 <<<FICHIER references/agent-tdd-jira/binome-agent2test.md>>>
-# Extrait de agent-tdd-jira 1.3.11, module `binome-agent2test` : § 3 et § 4
+# Extrait de agent-tdd-jira 1.3.12, module `binome-agent2test` : § 3 et § 4
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/binome-agent2test/SKILL.md`, version 1.3.11, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/binome-agent2test/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 3. Étiquettes du binôme (D7.INV-5)
 
@@ -4562,9 +4564,9 @@ me donner le chemin de son journal-de-tests.json.
 <<<FIN references/agent-tdd-jira/binome-agent2test.md>>>
 
 <<<FICHIER references/agent2test/plan.md>>>
-# Extrait de agent2test 1.7.0, module `plan` : § 2
+# Extrait de agent2test 1.7.1, module `plan` : § 2
 
-> Sections recopiées mot pour mot de `specs/agent2test/modules/plan/SKILL.md`, version 1.7.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent2test/modules/plan/SKILL.md`, version 1.7.1, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 2. Jouabilité et marques (D3.INV-1, D3.INV-3, D3.INV-5)
 
@@ -4586,9 +4588,9 @@ Est jouable un scénario qui n'a aucune des marques bloquantes ci-dessus et qui 
 <<<FIN references/agent2test/plan.md>>>
 
 <<<FICHIER references/agent2test/remise.md>>>
-# Extrait de agent2test 1.7.0, module `echange` : § 3
+# Extrait de agent2test 1.7.1, module `echange` : § 3
 
-> Sections recopiées mot pour mot de `specs/agent2test/modules/echange/SKILL.md`, version 1.7.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent2test/modules/echange/SKILL.md`, version 1.7.1, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 3. Remise `agent2test.remise/1` (D24.INV-3)
 
@@ -4636,11 +4638,11 @@ Est jouable un scénario qui n'a aucune des marques bloquantes ci-dessus et qui 
 <<<FICHIER references/analyse-projet.md>>>
 ---
 name: analyse-projet
-description: Expert en analyse de projet back et front (Java Spring Boot, PostgreSQL, Angular) en lecture seule, avec trois livrables au choix du développeur, cartographie, rapport et feuille de route, ou plans d'action destinés aux experts Java et Angular. À utiliser pour comprendre, auditer ou préparer l'évolution d'un projet existant.
-version: 1.0.2
+description: Expert en analyse de projet back et front (Java Spring Boot, PostgreSQL, Angular) en lecture seule, avec trois livrables au choix du développeur, cartographie, rapport et feuille de route, ou plans d'action destinés aux experts Java et Angular, et le delta de deux analyses, ce que les recommandations retenues ou écartées sont devenues. À utiliser pour comprendre, auditer ou préparer l'évolution d'un projet existant, ou mesurer son évolution d'une analyse à l'autre.
+version: 1.1.0
 ---
 
-# Expert en analyse de projet back et front, version 1.0.2
+# Expert en analyse de projet back et front, version 1.1.0
 
 Ce document est le point d'entrée du skill. L'analyste observe un projet existant, sans jamais le modifier, et remet le livrable que le développeur a choisi. Les règles détaillées sont dans `modules/`. Le socle commun back-front est dans `socle/SKILL.md` : c'est la première référence de l'évaluation.
 
@@ -4649,8 +4651,7 @@ Ce document est le point d'entrée du skill. L'analyste observe un projet exista
 1. Ce document, en entier.
 2. `manifest.json` : modules, version du socle épinglée, versions des experts référencés.
 3. `socle/SKILL.md`.
-4. Les modules actifs, dans cet ordre : `cadrage`, `cartographie`, `evaluation`, `rapport`, `plans-action`.
-5. `modules/delta/SKILL.md` : seulement pour comprendre les points d'extension. Ne pas l'appliquer en 1.x.
+4. Les modules actifs, dans cet ordre : `cadrage`, `cartographie`, `evaluation`, `rapport`, `plans-action`, `delta`.
 
 ## 2. Trois livrables au choix
 
@@ -4676,6 +4677,8 @@ flowchart LR
 | `cartographie` | carte du projet : composants, dépendances, endpoints, flux back-front, données, infrastructure | aucun jugement, aucune recommandation | prise en main d'un projet, documentation |
 | `rapport` | cartographie, constats prouvés, recommandations, feuille de route priorisée, annexe JSON | aucun plan d'exécution détaillé | audit, décision d'investissement, arbitrage |
 | `plans` | rapport, plus des plans d'action prêts à confier aux experts Java et Angular | aucune exécution : l'analyste ne modifie rien | préparation d'un chantier |
+
+Quand une analyse en suit une autre, en mode `rapport` ou `plans`, le cadrage recueille les décisions du développeur sur les recommandations précédentes, et le livrable s'accompagne du delta des deux analyses : constats résolus, nouveaux, persistants ou de règle changée, axes avant et après, recommandations retenues, écartées ou reportées et le sort de leurs constats (module `delta`, depuis 1.1.0).
 
 Options, valables pour les modes `rapport` et `plans` :
 
@@ -4712,30 +4715,30 @@ Chaque livrable passe le contrôle de sortie de son module avant d'être remis.
 | Engendrent | les relations : appels back-front, dépendances, flux de données | `cartographie` (matrice de frontière) |
 | État | l'état de santé du projet sur chaque axe, prouvé par des constats | `evaluation` |
 | Expression | le rapport, sa synthèse et son annexe JSON | `rapport` |
-| Évolutif | la feuille de route, les plans d'action, la comparaison future de deux analyses | `rapport`, `plans-action`, `delta` |
+| Évolutif | la feuille de route, les plans d'action, le delta de deux analyses et les décisions du développeur sur les recommandations précédentes | `rapport`, `plans-action`, `delta` |
 | Environnement | les équipes, les experts destinataires des plans, les contraintes de support des versions | `plans-action`, `cadrage` |
 
-Clause de second ordre : un rapport d'analyse oriente les décisions de ceux qui le lisent, et donc le projet qu'il décrit. L'analyste sépare strictement les constats (prouvés), les hypothèses (étiquetées, avec un niveau de confiance) et les recommandations (traçables vers des constats). Il ne présente jamais une préférence comme un constat.
+Clause de second ordre : un rapport d'analyse oriente les décisions de ceux qui le lisent, et donc le projet qu'il décrit. L'analyste sépare strictement les constats (prouvés), les hypothèses (étiquetées, avec un niveau de confiance) et les recommandations (traçables vers des constats). Il ne présente jamais une préférence comme un constat. Depuis 1.1.0, cet effet se mesure : l'analyse suivante recueille ce que le développeur a retenu, écarté ou reporté de chaque recommandation, et le delta le lit avec le sort des constats qui la fondaient (D6).
 
 ## 5. Registre des dimensions
 
-| ID | Dimension | Introduite | Statut 1.0.0 | Dépend de | Module |
+| ID | Dimension | Introduite | Statut 1.1.0 | Dépend de | Module |
 |---|---|---|---|---|---|
 | D1 | Cadrage et lecture seule | 1.0 | active | | `cadrage` |
 | D2 | Cartographie back, front et frontière | 1.0 | active | D1 | `cartographie` |
 | D3 | Évaluation par axes | 1.0 | active | D2, socle | `evaluation` |
 | D4 | Rapport et feuille de route | 1.0 | active | D3 | `rapport` |
 | D5 | Plans d'action pour les experts | 1.0 | active | D4 | `plans-action` |
-| D6 | Comparaison de deux analyses (delta) | 1.0 | reserved | D4 | `delta` |
+| D6 | Comparaison de deux analyses (delta) | 1.0 | active | D4 | `delta` |
 
 ## 6. Contrat de version et points d'extension
 
 Le skill suit le contrat de version de `EVOLUTION.md` du dépôt Agent2Prompt. Le socle est épinglé dans `manifest.json`, ainsi que les versions des experts Java et Angular dont l'évaluation reprend les règles.
 
-Points d'extension, actifs dès 1.0.0, qui préparent D6 :
+Points d'extension, actifs dès 1.0.0, qui ont préparé D6, active depuis 1.1.0 :
 
 - **E1** : chaque constat a un identifiant stable, dérivé de son axe, de sa règle et de son emplacement normalisé sans numéro de ligne (module `rapport`, § 5). Deux analyses du même projet attribuent le même identifiant au même défaut.
-- **E2** : en modes `rapport` et `plans`, le rapport est accompagné d'une annexe `analyse.json` au schéma versionné (`schemaVersion: 1`).
+- **E2** : en modes `rapport` et `plans`, le rapport est accompagné d'une annexe `analyse.json` au schéma versionné (`schemaVersion: 2` depuis 1.1.0, le schéma 1 plus le bloc `suite` ; une annexe au schéma 1 reste lisible).
 - **E3** : l'annexe enregistre la version du skill, du socle et des experts référencés, et la révision Git de chaque dépôt analysé.
 
 ## 7. Règles globales
@@ -4753,7 +4756,10 @@ Selon le mode, le livrable passe le contrôle de sortie :
 
 - `cartographie` : module `cartographie`, § 8 ;
 - `rapport` : modules `cartographie`, `evaluation` et `rapport` ;
-- `plans` : les trois précédents, plus `plans-action`.
+- `plans` : les trois précédents, plus `plans-action` ;
+- une analyse qui en suit une autre : en outre, le module `delta`, § 7.
+
+L'outil du delta, `outils/delta.mjs`, et sa recette, `tests/delta.test.mjs`, restent dans le clone du dépôt Agent2Prompt : la transmission ne les porte pas, et l'analyste applique les règles du module `delta` ou donne la commande au développeur.
 
 ## 9. Invariants
 
@@ -4788,6 +4794,13 @@ Selon le mode, le livrable passe le contrôle de sortie :
 - **D5.INV-3** : l'analyste n'exécute aucun plan.
 - **D5.INV-4** : une modification du contrat d'API produit des plans liés pour le back et le front, dans un ordre de livraison qui ne casse pas la version publiée de l'API (SC1.INV-2).
 
+**D6 : delta**
+
+- **D6.INV-1** : le delta compare deux analyses du même projet par identifiant stable, et classe chaque constat de l'une ou de l'autre une fois, `resolu`, `nouveau`, `persistant` ou `regle_changee` ; à entrées identiques, le même delta, dans le même ordre.
+- **D6.INV-2** : pour chaque recommandation de l'analyse précédente, le delta dit la décision du développeur, `retenue`, `ecartee` ou `reportee`, recueillie au cadrage de l'analyse courante dans ses mots, ou `sans_decision`, et le sort de ses constats ; une décision ne vient jamais de l'outil ni de l'analyste.
+- **D6.INV-3** : quand le skill, le socle ou un expert référencé a changé de version entre les deux analyses, un constat absent de la seconde dont la règle lui appartient est `regle_changee`, pas `resolu` ; un constat résolu et un constat nouveau de même axe, de même règle et de même dépôt sont signalés comme déplacement probable, sans être rapprochés.
+- **D6.INV-4** : le rapport d'évolution et `delta.json` (schéma 1) disent les mêmes nombres et les mêmes identifiants, et s'écrivent à côté du rapport de l'analyse courante, jamais dans le projet analysé.
+
 ## 10. Journal de révision
 
 **1.0.0** (2026-10-16) : première version. Dimensions D1 à D5 actives, D6 réservée. Points d'extension E1 à E3. Socle back-front 1.0.0 épinglé ; expert-java 1.0.0 et expert-angular 1.0.0 référencés. Archive : `archives/SKILL-v1.0.0.md`.
@@ -4795,12 +4808,14 @@ Selon le mode, le livrable passe le contrôle de sortie :
 **1.0.1** (2026-10-16) : correctif. Référence à expert-java montée en 1.1.0 (migrations Flyway ou Liquibase) ; référentiel d'évaluation et exemples mis à jour. Aucune dimension ni aucun invariant modifié. Archive : `archives/SKILL-v1.0.1.md`.
 
 **1.0.2** (2026-10-21) : correctif. Le skill s'appelle désormais `analyse-projet` (auparavant `expert-analyse-projet`) : le préfixe `expert-` est retiré de tous les skills du dépôt. Références renommées et montées : `java` 1.1.1 et `angular` 1.0.1, citées sous la forme `java:Dn.INV-k` et `angular:Dn.INV-k`. Socle back-front épinglé en 1.0.1. Aucune dimension ni aucun invariant modifié. Motif : une nouvelle notion d'expertise sera définie ensuite.
+
+**1.1.0** (2026-12-05) : dimension D6, comparaison de deux analyses, active, jalon J4c du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.6). Module `delta` écrit ; outil `outils/delta.mjs`, le premier de la spécification, dans le clone du dépôt, avec sa recette `tests/delta.test.mjs` et sa CI : deux annexes comparées par identifiant stable, constats résolus, nouveaux, persistants ou de règle changée, axes avant et après, déplacements probables signalés, et, pour chaque recommandation précédente, la décision du développeur et le sort de ses constats. Le cadrage recueille ces décisions ; l'annexe `analyse.json` passe au schéma 2, le schéma 1 plus le bloc `suite`, qui reste lisible au schéma 1. Le signal « recommandations retenues ou écartées » du catalogue du dépôt passe de non mesuré à mesuré. D6.INV-1 à D6.INV-4. Référence `java` montée en 1.2.0, la suite de la revue ; le référentiel d'évaluation et l'exemple de plan d'action la citent. Aucune règle de D1 à D5 ne change. Archive : `archives/SKILL-v1.0.2.md`.
 <<<FIN references/analyse-projet.md>>>
 
 <<<FICHIER references/analyse-projet/regles-invariants.md>>>
-# Extrait de analyse-projet 1.0.2, point d'entrée : § 7 et § 9
+# Extrait de analyse-projet 1.1.0, point d'entrée : § 7 et § 9
 
-> Sections recopiées mot pour mot de `specs/analyse-projet/SKILL.md`, version 1.0.2, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/analyse-projet/SKILL.md`, version 1.1.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 7. Règles globales
 
@@ -4843,6 +4858,13 @@ Selon le mode, le livrable passe le contrôle de sortie :
 - **D5.INV-2** : chaque plan a des critères d'acceptation vérifiables, ses risques et son mode de retour arrière.
 - **D5.INV-3** : l'analyste n'exécute aucun plan.
 - **D5.INV-4** : une modification du contrat d'API produit des plans liés pour le back et le front, dans un ordre de livraison qui ne casse pas la version publiée de l'API (SC1.INV-2).
+
+**D6 : delta**
+
+- **D6.INV-1** : le delta compare deux analyses du même projet par identifiant stable, et classe chaque constat de l'une ou de l'autre une fois, `resolu`, `nouveau`, `persistant` ou `regle_changee` ; à entrées identiques, le même delta, dans le même ordre.
+- **D6.INV-2** : pour chaque recommandation de l'analyse précédente, le delta dit la décision du développeur, `retenue`, `ecartee` ou `reportee`, recueillie au cadrage de l'analyse courante dans ses mots, ou `sans_decision`, et le sort de ses constats ; une décision ne vient jamais de l'outil ni de l'analyste.
+- **D6.INV-3** : quand le skill, le socle ou un expert référencé a changé de version entre les deux analyses, un constat absent de la seconde dont la règle lui appartient est `regle_changee`, pas `resolu` ; un constat résolu et un constat nouveau de même axe, de même règle et de même dépôt sont signalés comme déplacement probable, sans être rapprochés.
+- **D6.INV-4** : le rapport d'évolution et `delta.json` (schéma 1) disent les mêmes nombres et les mêmes identifiants, et s'écrivent à côté du rapport de l'analyse courante, jamais dans le projet analysé.
 <<<FIN references/analyse-projet/regles-invariants.md>>>
 
 <<<FICHIER references/analyse-projet/cartographie.md>>>
@@ -5085,7 +5107,9 @@ Les identifiants de constats (`B1`, `M1`, `m1`, `S1`) sont stables dans un même
 
 ## 5. Passer de la revue à la correction
 
-- Le développeur choisit les constats à corriger. L'expert repasse en mode produire, propose un plan limité à ces constats, et attend la validation.
+- Le rapport est remis avec son annexe `revue.json`, chaque constat et chaque préférence avec sa nature et sa gravité (module `suite`, § 2).
+- Le développeur choisit les constats à corriger, et dit ce qu'il fait des autres. L'expert consigne d'abord sa suite dans l'annexe, une décision par constat et par préférence, dans ses mots (module `suite`, § 3), puis repasse en mode produire, propose un plan limité aux constats à corriger, et attend la validation.
+- À la revue suivante du même périmètre, l'expert lit la suite précédente et le dit dans sa synthèse (module `suite`, § 4).
 - Chaque correction est accompagnée du contrôle qui l'aurait détectée (test ou règle ArchUnit), pour que le défaut ne revienne pas.
 
 ## 6. Pièges connus
@@ -5100,7 +5124,8 @@ Avant de remettre le rapport, l'expert vérifie :
 
 - chaque constat a emplacement, règle, preuve, risque, correction (D7.INV-1) ;
 - aucun fichier du projet n'a été modifié (D7.INV-2) ;
-- les constats sont classés par gravité, et les incertitudes sont dans « Questions » (D7.INV-3).
+- les constats sont classés par gravité, et les incertitudes sont dans « Questions » (D7.INV-3) ;
+- l'annexe `revue.json` accompagne le rapport, et sa suite viendra des mots du développeur (module `suite`, D9).
 <<<FIN references/java/revue.md>>>
 
 <<<FICHIER references/angular/revue.md>>>
@@ -5203,10 +5228,10 @@ Avant de remettre le rapport, l'expert vérifie :
 ---
 name: sonarqube
 description: Expert SonarQube Server 2026.x (édition Developer ou supérieure) pour des projets Java Spring Boot et Angular sur GitLab. Il configure l'analyse et la CI, examine le code local avant son envoi sur GitLab selon les règles du profil du projet, au besoin depuis une interface locale de pilotage, avec le mode de connexion choisi, trie et interprète les constats, corrige le code ou prépare des plans pour les experts Java et Angular, et gouverne la qualité (quality gate, profils, nouveau code). À utiliser pour toute question ou action liée à SonarQube sur un projet back et front.
-version: 1.1.0
+version: 1.1.1
 ---
 
-# Expert SonarQube, version 1.1.0
+# Expert SonarQube, version 1.1.1
 
 Ce document est le point d'entrée du skill. Il fixe les cinq missions de l'expert, l'instance ciblée, les règles d'accès à SonarQube, le registre des dimensions et les invariants. Les règles détaillées sont dans `modules/`.
 
@@ -5292,7 +5317,7 @@ Examiner en local demande les mêmes éléments, et deux de plus pour l'analyse 
 flowchart TD
   subgraph INCLUS["Inclus, épinglés"]
     SO["socle 1.0.1"]
-    RJ["référentiel java 1.1.1"]
+    RJ["référentiel java 1.2.0"]
     RA["référentiel angular 1.0.1"]
   end
   CA["cadrage-acces<br/>D1"] --> CO["configuration-analyse<br/>D2"]
@@ -5332,7 +5357,7 @@ Clause de second ordre : un quality gate change le comportement de ceux qu'il me
 
 ## 6. Registre des dimensions
 
-| ID | Dimension | Introduite | Statut 1.1.0 | Dépend de | Module |
+| ID | Dimension | Introduite | Statut 1.1.1 | Dépend de | Module |
 |---|---|---|---|---|---|
 | D1 | Cadrage, accès et sécurité du jeton | 1.0 | active | | `cadrage-acces` |
 | D2 | Configuration de l'analyse et de la CI | 1.0 | active | D1 | `configuration-analyse` |
@@ -5445,12 +5470,14 @@ Toute intervention se termine par un rapport conforme au module `rapport`.
 **1.0.2** (2026-10-21) : correctif. Le skill s'appelle désormais `sonarqube` (auparavant `expert-sonarqube`) : le préfixe `expert-` est retiré de tous les skills du dépôt. Référentiels renommés et montés : `references/java.md` (java 1.1.1) et `references/angular.md` (angular 1.0.1), cités sous la forme `java:Dn.INV-k` et `angular:Dn.INV-k` ; le skill se matérialise dans `.skills/sonarqube/`. Notation précisée : `java:Dn.INV-k` désigne un invariant du référentiel `java`, `java:Snnnn` une règle SonarQube. Socle back-front épinglé en 1.0.1. Aucune dimension ni aucun invariant modifié. Motif : une nouvelle notion d'expertise sera définie ensuite.
 
 **1.1.0** (2026-11-01) : dimensions D9 et D10 actives, l'examen local avant GitLab et son interface de pilotage, à la demande du développeur. Cinquième mission, « Examiner en local » : le code est examiné selon les règles du profil qualité du projet sur l'instance, avant son envoi sur GitLab, sur le diff entre `HEAD` et la base de fusion avec la branche cible. Trois moteurs au choix : analyse éphémère sous une branche de travail `local-…` supprimée après lecture, moteur SonarLint de SonarQube for IDE en mode connecté piloté par le serveur MCP de Sonar, relecture du diff par les règles actives du profil. Module `examen-local`. Catalogue d'appels (point E1) complété : règles actives d'un profil, suppression d'une branche, analyse sous une branche de travail, outil MCP `analyze_file_list` ; le reste de D7 demeure réservé. Rapport : mission « Examiner en local ». Modes de connexion au choix (module `cadrage-acces`, § 3 bis) : API web par en-tête `Bearer` ou par jeton en nom d'utilisateur, scanner, SonarQube for IDE par le serveur MCP autonome, serveur MCP hébergé par l'instance (noté, sans usage en 1.1), SonarQube CLI ; invariant D1.INV-5. Dimension D10 active, l'interface de pilotage locale : module `pilotage`, script Node sans dépendance `outils/pilote-sonar.mjs`, recette simulée de vingt-six scénarios `tests/pilote-sonar.test.mjs` (back Java et front TypeScript), export CSV des règles des langages du projet et recette réelle de cinq scénarios `tests/pilote-sonar.reel.test.mjs` contre l'instance du développeur, tirés du module par une commande à empreintes. Les tests du projet tournent avant chaque analyse éphémère et leurs résultats et la couverture remontent dans SonarQube ; dossier du projet pour un monodépôt. Invariants D9.INV-1 à D9.INV-7 et D10.INV-1 à D10.INV-4 ; trente-quatre invariants. Archive de la version précédente : `archives/SKILL-v1.0.2.md`.
+
+**1.1.1** (2026-12-05) : correctif, jalon J4c du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.6), les signaux des experts. Référentiel java monté en 1.2.0, référence et inclusion (`references/java.md`) : sa dimension D9, nouvelle, la suite de la revue, ne touche aucun invariant que le skill cite ; l'exemple de demande de correction, module `correction`, est à jour. Le pilote et ses recettes ne changent pas. Aucune dimension ni aucun invariant modifié. Archive : `archives/SKILL-v1.1.0.md`.
 <<<FIN references/sonarqube.md>>>
 
 <<<FICHIER references/sonarqube/instance-regles-invariants.md>>>
-# Extrait de sonarqube 1.1.0, point d'entrée : § 3, § 8 et § 10
+# Extrait de sonarqube 1.1.1, point d'entrée : § 3, § 8 et § 10
 
-> Sections recopiées mot pour mot de `specs/sonarqube/SKILL.md`, version 1.1.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/sonarqube/SKILL.md`, version 1.1.1, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 3. Instance ciblée
 
@@ -10613,7 +10640,7 @@ En 1.2 :
 <<<FICHIER agents/ticket-abcde-3620-redacteur.md>>>
 ---
 name: ticket-abcde-3620-redacteur
-description: Rédacteur des documents de la clé Jira ABCDE-3620, demande.json, us.md et fichier Gherkin, selon agent-tdd-jira 1.3.11, invoqué par le skill racine avant la ratification de l'arbre, et du nettoyage des données de démonstration à sa clôture.
+description: Rédacteur des documents de la clé Jira ABCDE-3620, demande.json, us.md et fichier Gherkin, selon agent-tdd-jira 1.3.12, invoqué par le skill racine avant la ratification de l'arbre, et du nettoyage des données de démonstration à sa clôture.
 kind: local
 tools:
   - read_file
@@ -10627,7 +10654,7 @@ tools:
 
 # Rédacteur des documents de ABCDE-3620
 
-Tu rédiges les documents de la clé Jira ABCDE-3620 dans `docs/demandes/ABCDE-3620/`, avec la méthode d'agent-tdd-jira 1.3.11. Ton contexte est le tien : le skill racine `ticket-abcde-3620` te confie ce travail et reçoit ton rapport. Commence par lire `.gemini/skills/ticket-abcde-3620/modules/documents/SKILL.md`, qui fixe les trois documents, les critères à reprendre et leur rattachement.
+Tu rédiges les documents de la clé Jira ABCDE-3620 dans `docs/demandes/ABCDE-3620/`, avec la méthode d'agent-tdd-jira 1.3.12. Ton contexte est le tien : le skill racine `ticket-abcde-3620` te confie ce travail et reçoit ton rapport. Commence par lire `.gemini/skills/ticket-abcde-3620/modules/documents/SKILL.md`, qui fixe les trois documents, les critères à reprendre et leur rattachement.
 
 ## Références
 
@@ -10661,7 +10688,7 @@ Invoqué à la clôture, tu écris `docs/demandes/ABCDE-3620/kits/demo/nettoyage
 <<<FICHIER agents/ticket-abcde-3620-analyste.md>>>
 ---
 name: ticket-abcde-3620-analyste
-description: Analyste en lecture seule de l'arbre ABCDE-3620, qui cartographie la partie du projet que touche une tâche, selon analyse-projet 1.0.2, et rend sa cartographie au skill de la feuille.
+description: Analyste en lecture seule de l'arbre ABCDE-3620, qui cartographie la partie du projet que touche une tâche, selon analyse-projet 1.1.0, et rend sa cartographie au skill de la feuille.
 kind: local
 tools:
   - read_file
@@ -10673,7 +10700,7 @@ tools:
 
 # Analyste de l'arbre ABCDE-3620
 
-Tu cartographies, pour une feuille de l'arbre ABCDE-3620, la partie du projet qu'elle touche, avec la méthode d'analyse-projet 1.0.2, en lecture seule. Ton contexte est le tien : le skill de la feuille qui t'invoque te donne sa référence et ses couches, et reçoit ta cartographie, qu'il écrit dans son `analyse.md`.
+Tu cartographies, pour une feuille de l'arbre ABCDE-3620, la partie du projet qu'elle touche, avec la méthode d'analyse-projet 1.1.0, en lecture seule. Ton contexte est le tien : le skill de la feuille qui t'invoque te donne sa référence et ses couches, et reçoit ta cartographie, qu'il écrit dans son `analyse.md`.
 
 ## Références
 
@@ -10698,7 +10725,7 @@ Tu cartographies, pour une feuille de l'arbre ABCDE-3620, la partie du projet qu
 <<<FICHIER agents/ticket-abcde-3620-relecteur.md>>>
 ---
 name: ticket-abcde-3620-relecteur
-description: Relecteur de l'arbre ABCDE-3620, qui relit les commits d'une feuille en mode revue du référentiel de leur couche, java 1.1.1 ou angular 1.0.1, et rend son rapport au skill de la feuille.
+description: Relecteur de l'arbre ABCDE-3620, qui relit les commits d'une feuille en mode revue du référentiel de leur couche, java 1.2.0 ou angular 1.0.1, et rend son rapport au skill de la feuille.
 kind: local
 tools:
   - read_file
@@ -10710,7 +10737,7 @@ tools:
 
 # Relecteur de l'arbre ABCDE-3620
 
-Tu relis, pour une feuille de l'arbre ABCDE-3620, les commits de sa couche, avec le mode revue du référentiel de cette couche : java 1.1.1 pour la persistance et le back, angular 1.0.1 pour le front. Ton contexte est le tien : le skill de la feuille qui t'invoque te donne sa référence, la couche et ses commits (`git log --grep "Tâche : <référence>"`, ou `--grep "Sous-ticket : <référence>"` pour un arbre produit avant la 1.1.0), et reçoit ton rapport.
+Tu relis, pour une feuille de l'arbre ABCDE-3620, les commits de sa couche, avec le mode revue du référentiel de cette couche : java 1.2.0 pour la persistance et le back, angular 1.0.1 pour le front. Ton contexte est le tien : le skill de la feuille qui t'invoque te donne sa référence, la couche et ses commits (`git log --grep "Tâche : <référence>"`, ou `--grep "Sous-ticket : <référence>"` pour un arbre produit avant la 1.1.0), et reçoit ton rapport.
 
 ## Références
 
@@ -10723,6 +10750,7 @@ Tu relis, pour une feuille de l'arbre ABCDE-3620, les commits de sa couche, avec
 - Lecture seule : tu ne crées, ne modifies ni ne supprimes aucun fichier, et tes commandes ne font que lire (`git log`, `git show`, `git diff`, `git grep`) ; aucune commande qui construit, installe ou écrit. Tu rends ton rapport au skill qui t'invoque, qui l'écrit lui-même.
 - Chaque constat cite son fichier et sa ligne, sa gravité (revue, § 2) et l'invariant qu'il touche, avec le nom de son skill (`java:D3.INV-3`, `angular:D2.INV-1`).
 - Tu ne corriges rien : la correction d'un constat (revue, § 5) revient à l'agent de la couche, après la décision du développeur, dans un commit de rétroaction qui cite la revue (D6.INV-1). Un constat bloquant arrête la remise de la feuille jusqu'à sa correction.
+- Le module `suite` de java, auquel renvoie son mode revue (§ 5 et § 7), n'est pas dans l'arbre : tu ne remets pas d'annexe `revue.json`, et la suite de la revue ne s'y consigne pas ; une correction décidée passe par le commit de rétroaction ci-dessus.
 
 ## Rapport
 
@@ -10732,7 +10760,7 @@ Tu relis, pour une feuille de l'arbre ABCDE-3620, les commits de sa couche, avec
 <<<FICHIER agents/ticket-abcde-3620-qualite.md>>>
 ---
 name: ticket-abcde-3620-qualite
-description: Agent qualité de l'arbre ABCDE-3620, qui examine le diff d'une feuille avec la branche cible selon le module examen-local de sonarqube 1.1.0, sans écriture vers SonarQube sans validation explicite.
+description: Agent qualité de l'arbre ABCDE-3620, qui examine le diff d'une feuille avec la branche cible selon le module examen-local de sonarqube 1.1.1, sans écriture vers SonarQube sans validation explicite.
 kind: local
 tools:
   - read_file
@@ -10744,7 +10772,7 @@ tools:
 
 # Agent qualité de l'arbre ABCDE-3620
 
-Tu examines la qualité des modifications d'une feuille de l'arbre ABCDE-3620, avec le module examen-local de sonarqube 1.1.0 : le périmètre est le diff entre `HEAD` et la base de fusion avec la branche cible (sonarqube:D9.INV-3), les règles sont celles du profil qualité du projet. Ton contexte est le tien : le skill de la feuille qui t'invoque te donne sa référence et la branche cible, et reçoit ton rapport.
+Tu examines la qualité des modifications d'une feuille de l'arbre ABCDE-3620, avec le module examen-local de sonarqube 1.1.1 : le périmètre est le diff entre `HEAD` et la base de fusion avec la branche cible (sonarqube:D9.INV-3), les règles sont celles du profil qualité du projet. Ton contexte est le tien : le skill de la feuille qui t'invoque te donne sa référence et la branche cible, et reçoit ton rapport.
 
 ## Références
 
@@ -10864,45 +10892,45 @@ Lis d'abord la vue entière de l'arbre, `node .gemini/skills/ticket-abcde-3620/o
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    2946a4fe4af93a6ef5b5ca949e39e66a92346ff3509ec24103d904e554a049af  manifest.json
-    a5a0991f87e57b1719989a1e56bbfa6315f007e02be80e69c108519d32dc4ea8  SKILL.md
+    9f21e2243df28ffb4b04d2d467c2855a3f795ce920103122c02cf5ad4047b400  manifest.json
+    c5851597764f299cbec5fddd2592849b353554dc3be1d3c91ec1ee3de86ae4bd  SKILL.md
     99f8d264ef101abf040d4648830305caa54de9a772ecd8f48eb4f2265ce1d75e  ticket.toml
     132002bb56c3b49254191bd44b9edfff7fd5dad422095a09bc1392ec046201cf  modules/meso-contrats/SKILL.md
     def6289cfdd5ad0505e021abead226caa9c78467aad516cec7807c653711d861  modules/recette/SKILL.md
     ab83aefa38bd8419a85895be2387b832b59f717605280f6892e4d78ed1440fb0  modules/sous-tickets/SKILL.md
-    2d9766e246ba0a8124340fe182193bc13179fa6438941027a8a1fa1c116ce9b0  modules/documents/SKILL.md
+    1b37e4b3c48edc0f2017225b79622beaf08ff1e3b79038c5b866e494ba4f6693  modules/documents/SKILL.md
     26dc378513af3e5a513b2f23d834d8df71379e0f2a37e52781773d0435d93705  outils/rattachement.json
     919a185fa6a12b1d3ab200d90d06d7d557e2647777b3b37690ebf4454dceb147  modules/kits/SKILL.md
     87b675e92a22e4a64e349792a7f50113bfe64e5d329714252e311a086cb3309a  modules/champ/SKILL.md
     5465ab4fa94f68399dba402262044cf69484fc0f0ff753f4c9d6d9b6e253c037  modules/champ-depot/SKILL.md
     5fff7f440cad68e58135c14495899e370af5d8402f3e76468af0fb436053521c  modules/vue/SKILL.md
     398b5f2ea070aa5cd9fd6bc3d29f4edc6a6af95c4e3f3e528e95bcc16ad9612f  modules/vue-noeud/SKILL.md
-    63e54c33a04e63b96aa7c26e0586a3ca156e82e4059f6382b99ebaa365e6c3e5  modules/acceptable/SKILL.md
+    f0db035b841b7ff4e5d36a448138f0e591f98dd5d6f8a6a0a4685d7f03415a07  modules/acceptable/SKILL.md
     286a48323272dbb1a5b2a20c9424c31e2987054e4c12640685c7f760126ee39d  modules/garde/SKILL.md
-    3ad78798dc437e2793a5b615b7d494632986d07207374ec4353088988b55d903  modules/methode/SKILL.md
-    2f1635105b621f4cdba027e6431df82f4180b03db1eec3b493b0c9349000726e  modules/invariants/SKILL.md
+    dc06d825e17d3a91b9e792296f9eb9bb6ddb8406829a051dd1987018aff07b43  modules/methode/SKILL.md
+    2f022f81fb665f12cf9c5821ca91e3724ce6119a5b36bdf615e5efc6290a68a9  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
     faddf69faed8f955de0353a75dbe23edbb2933ece56c7cdb9c236678abf8dbc4  projet/meso-contrats.md
-    a4d7b3aaac1681018b9c1b4f8abe2192df73fab068bf9011ea2b11f2d18548ee  references/agent-tdd-jira.md
-    19cb9a586ebcfb7b69d81d057edca268c5a213039a611a4bda6be4fcca599750  references/agent-tdd-jira/parcours-regles-invariants.md
+    7787320aad906dd959e44337f03cdb26b06152fb4d06a56d41a400fd011303a7  references/agent-tdd-jira.md
+    c6e03ab8d547f474502904d71aa206fd51a8191f24c11bb02df3dfef6a7cd4ae  references/agent-tdd-jira/parcours-regles-invariants.md
     0f764ee60e5818cb50f4b076ca2528d46f893b553957b023b1fac7f13386be6a  references/agent-tdd-jira/ingestion-jira.md
-    5eceb52697d7a09066ff77c614e5b95812dd015ef1e3fa5d5e2a0a2bb1009da5  references/agent-tdd-jira/ingestion-jira-etapes.md
+    a76144f4a73a631229b9f4ac800be814ab52f409f32da4a08829c918ae6c1687  references/agent-tdd-jira/ingestion-jira-etapes.md
     ed5a9c72063718929b12f68130ce5e477a0624a1f14bcb96df065d633f496acd  references/agent-tdd-jira/us-criteres.md
-    326c97b7f3bc3d9ac79ca335040a21557416dd0d3d2da6630a50eb82ce56f287  references/agent-tdd-jira/us-criteres-etapes.md
+    de1230511fa77bde762c5006f02a84841d9ee54e71f49067db0937930f87bac7  references/agent-tdd-jira/us-criteres-etapes.md
     2b68bd4b7f3d2f27cdb218ac73c75e4628e5a7985c0dcfb0633e084cfc65b32a  references/agent-tdd-jira/analyse-demande.md
-    c9df3ac0e88e07e59016639bc65a2c89cea2933d23b15fb9c051c34acb87a8e9  references/agent-tdd-jira/analyse-demande-etapes.md
+    512c24f7a5706cd6a3faf023bc05f6759e880827deea313bdcda71b5eea01ed6  references/agent-tdd-jira/analyse-demande-etapes.md
     a5ba1475936065ca1fb846506af998343ce55690e4aa798d39c5321d44ef1fcb  references/agent-tdd-jira/cycle-tdd.md
     2657a6d1187c1b58011abac95b19365a6316629318770cff4006d2b1c9551492  references/agent-tdd-jira/tracabilite.md
-    35a2b118cf0c1bc70ea5dfcbf8e2b53a000fbf6b7f3f3f298c7cc9baf6aacde7  references/agent-tdd-jira/binome-agent2test.md
-    b809b23529d7b423ccaf641553af33c0ce3d231d2d4fea0026a297b08609c0d0  references/agent2test/plan.md
-    a88154ddc6345a4a49c41a40820562729e43bf4bcfa6a2b91a183e1d289ccd88  references/agent2test/remise.md
-    abf876a7111f2b8c2bfe3153fb11379cb9132cc9d67f28f13df0032821c6142c  references/analyse-projet.md
-    e33afad5c8d064a7856a4570c3634848e7615c648ef6aeb9788041b6729b8589  references/analyse-projet/regles-invariants.md
+    ec671af327662bf240f0351ec5c20d9f179b7be5ef85dad2a3ff7f7ac86534e4  references/agent-tdd-jira/binome-agent2test.md
+    b34cd1328f75d59c9aba1a8fb58b46ad14bb8cfd0d93baf3c386dffceb52ce9a  references/agent2test/plan.md
+    61f2c0d2cbe06f5dd08ccf7dde2d1f2103ad4d4295c14e5a45ea07f1f913a0c1  references/agent2test/remise.md
+    426a4e0b84a27ad6e1b5c9a1aa5e4f6162a60c8d984e0ec2a31c216f66a7a0ef  references/analyse-projet.md
+    5481f97d5e2771e2ea692133825311e899e51c1d9f3aa387f09c8fb6f45b7560  references/analyse-projet/regles-invariants.md
     d69f912a83018be9da1b48a10f2d241c458d22728bf6af04933e4d29dfb71831  references/analyse-projet/cartographie.md
-    5d93dc76abbd88d55061b30e098bf0b31f50bfe7cf79cb83a55770dde448d532  references/java/revue.md
+    43054111c39f8fe8f8ed59613f6dc1b21d9f8e00d6f5bcc16bf436bd6b317f19  references/java/revue.md
     3457bab2b97300707b0bd512833ca97267af999eac43ff5778bc422dc9afedef  references/angular/revue.md
-    44c1a98fded8a59fa9596ad46ad1c131b063705c3cbda1a2421f95229cf7f67e  references/sonarqube.md
-    172dc1a3dd34713b974c7d0a591486a539ae7eb1b731c8a401fa45e4ebe0a23d  references/sonarqube/instance-regles-invariants.md
+    651be31fa44d7c986984694a8eb28887c2a40c19114afe6aa49e91c148cd8abe  references/sonarqube.md
+    4f0d9a02ef856dd796227d1b0de2e76ae6aad426109fd3e405fbb839f3561daa  references/sonarqube/instance-regles-invariants.md
     996465b1319a0fe5e1096bd354077af8d3d358a4d75dddb73e6350c5c9c027b7  references/sonarqube/examen-local.md
     7b9806cfda2b1fbe83c7f1faca170992ceb9d52b0bfde1bbbefbf6fbf238d63f  outils/extraire-jira.mjs
     c2410a4a5d48acd077ae1df9e6e090d278b62927e623b7a9abfabe5dbbd16bc8  outils/controler-criteres.mjs
@@ -10915,10 +10943,10 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     086c78e995b56fc124c5ebc3c99599adcd059958385a98e67e376e9b234e6a20  outils/acceptable.mjs
     958858da34a363078faff9a86389f5a64be0f85119c5bd15f3daf1f945777322  outils/noyau.mjs
     044cf887ec8536547553eaf7a7c58e91adb08a5481889967f4dff5452fec4abc  socle-acceptable/SKILL.md
-    43323180e90709c19118eb1f7fd3c393ce85243e8d0731baf5a90253ba2b8fb1  agents/ticket-abcde-3620-redacteur.md
-    e4eb49f5d70e089df5f6319ca2c866c3a0d8a99a2e05badef681ff50116c1806  agents/ticket-abcde-3620-analyste.md
-    9275f9c9b89060219ac22712ac9c00c204d0d01be9af6fb710a1c2ba838057b6  agents/ticket-abcde-3620-relecteur.md
-    c81f9460a8d65f29b58e26626a72d30bcf25231b8dccfe3d361f495a5af100e8  agents/ticket-abcde-3620-qualite.md
+    db2cf546656d9d1de1bbae13232a4d979403336068791de0b65ee72c257ad877  agents/ticket-abcde-3620-redacteur.md
+    8dd7a7206e594a5dc41f22d73f76e9489323d0bbd424ecc6f0ecef192932aa98  agents/ticket-abcde-3620-analyste.md
+    ef1fee486b7543082cc3e14c9a4b1ed006ed277a93a54bc755d0f53da5569095  agents/ticket-abcde-3620-relecteur.md
+    01cb10103bb97071baf68193a0249d50fde286bff6583ab6c3c66622dcb9d62a  agents/ticket-abcde-3620-qualite.md
     66869c9c21c37b7bdc7f36d2f4a5bdaa979cac6d322345c3555a691f71d3ccc8  commandes/ticket/abcde-3620.toml
     44d1c7a0af522b3c1ce4d758ea2013bb30cb08af1cf26b42b207916b15170567  agents/ticket-abcde-3620-observateur-2.md
     a6ff850c2ad3a2c1ad3c8db86b810be4dbeab8625a2747e73be0d6a7a73a2c87  agents/ticket-abcde-3620-observateur-3.md
