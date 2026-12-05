@@ -24,27 +24,27 @@ La colonne « Repris dans » cite les modules de la spécification qui reprennen
 
 | Spécification | Version | Dimensions actives | Dimensions réservées | Invariants |
 |---|---|---|---|---|
-| [`agent-tdd-jira`](#agent-tdd-jira-1311) | 1.3.11 | 9 | 1 | 43 |
-| [`agent2dev`](#agent2dev-150) | 1.5.0 | 24 | 2 | 106 |
-| [`agent2test`](#agent2test-170) | 1.7.0 | 23 | 2 | 126 |
+| [`agent-tdd-jira`](#agent-tdd-jira-1312) | 1.3.12 | 9 | 1 | 43 |
+| [`agent2dev`](#agent2dev-151) | 1.5.1 | 24 | 2 | 106 |
+| [`agent2test`](#agent2test-171) | 1.7.1 | 23 | 2 | 126 |
 | [`agents-paralleles-gitlab`](#agents-paralleles-gitlab-101) | 1.0.1 | 5 | 2 | 20 |
-| [`analyse-projet`](#analyse-projet-102) | 1.0.2 | 5 | 1 | 16 |
+| [`analyse-projet`](#analyse-projet-110) | 1.1.0 | 6 | 0 | 20 |
 | [`angular`](#angular-101) | 1.0.1 | 8 | 2 | 30 |
 | [`capture-sprint-jira`](#capture-sprint-jira-122) | 1.2.2 | 9 | 2 | 39 |
 | [`explication-hote-ia`](#explication-hote-ia-110) | 1.1.0 | 10 | 2 | 37 |
-| [`generateur-skill-ticket`](#generateur-skill-ticket-180) | 1.8.0 | 11 | 0 | 40 |
-| [`java`](#java-111) | 1.1.1 | 7 | 1 | 29 |
+| [`generateur-skill-ticket`](#generateur-skill-ticket-181) | 1.8.1 | 11 | 0 | 40 |
+| [`java`](#java-120) | 1.2.0 | 8 | 1 | 32 |
 | [`observatoire`](#observatoire-1100) | 1.10.0 | 14 | 0 | 28 |
-| [`orchestrateur-c7e`](#orchestrateur-c7e-3111) | 3.11.1 | 13 | 0 | 45 |
-| [`scenario-playwright`](#scenario-playwright-170) | 1.7.0 | 18 | 4 | 79 |
+| [`orchestrateur-c7e`](#orchestrateur-c7e-3112) | 3.11.2 | 13 | 0 | 45 |
+| [`scenario-playwright`](#scenario-playwright-171) | 1.7.1 | 18 | 4 | 79 |
 | [`skill4appli`](#skill4appli-111) | 1.1.1 | 9 | 3 | 34 |
 | [`socle-acceptable`](#socle-acceptable-120) | 1.2.0 | 8 | 0 | 14 |
 | [`socle-back-front`](#socle-back-front-110) | 1.1.0 | 7 | 0 | 21 |
 | [`socle-observation`](#socle-observation-180) | 1.8.0 | 4 | 0 | 7 |
-| [`sonarqube`](#sonarqube-110) | 1.1.0 | 8 | 2 | 34 |
+| [`sonarqube`](#sonarqube-111) | 1.1.1 | 8 | 2 | 34 |
 | [`tension-dashboard-gitlab-agent`](#tension-dashboard-gitlab-agent-220) | 2.2.0 | 7 | 3 | 17 |
 
-## agent-tdd-jira 1.3.11
+## agent-tdd-jira 1.3.12
 
 Agent de développement TDD : demande Jira en MHTML, analyse avec commentaires, US et critères d'acceptation numérotés, scénarios Gherkin par critère, variantes back Java et front Angular, cycle rouge, vert, remanié scénario par scénario, traçabilité ; binôme avec Agent2Test, verdict d'acceptation par critère ; mode parallèle dans un worktree géré par agents-paralleles-gitlab. Point d'entrée : [`specs/agent-tdd-jira/SKILL.md`](specs/agent-tdd-jira/SKILL.md).
 
@@ -140,7 +140,7 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D10.INV-6** | un critère d'acceptation n'entre en réalisation (choix des variantes V3, cycle TDD V4) que s'il est validé, décliné en scénarios validés, et qu'aucune question ouverte ne le concerne. | `us-criteres`, `variantes`, `agent2dev/cadrage` |
 | **D10.INV-7** | la matrice de traçabilité relie chaque US à ses critères d'acceptation, et chaque critère à ses scénarios, tests et commits, ou à un statut « non réalisé » avec sa raison ; le rapport final donne l'état de chaque critère. | `us-criteres`, `tracabilite`, `agent2dev`, `agent2dev/tracabilite` |
 
-## agent2dev 1.5.0
+## agent2dev 1.5.1
 
 Agent2Dev : système multi-agents de développement qui applique le skill agent-tdd-jira comme méthode, de la demande Jira en MHTML jusqu'au rapport, en cycle TDD scénario par scénario et en binôme avec Agent2Test ; le moteur rédige, des agents déterministes écrivent et exécutent, le développeur valide à chaque point ; journal chaîné, apprentissage sous gouvernance, constitution qui ne se relâche qu'examinée et prouvée, un fichier SQLite unique ouvert par un agent médiateur, binôme à la main ou par un échange par dossiers facultatif, exécution locale. Point d'entrée : [`specs/agent2dev/SKILL.md`](specs/agent2dev/SKILL.md).
 
@@ -388,7 +388,7 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D28.INV-2** | un relâchement ne se publie qu'avec l'examen de sa version, `constitution/examens/<version>.md`, au format `observatoire.examen/1`, d'objet `constitution`, d'un observateur sur un autre modèle, une réponse si l'avis est défavorable, et ses preuves : pour chaque entrée relâchée d'une liste, deux faux refus vérifiés, qui répondent à des refus de cette entrée, ou un incident déclaré, et un incident pour tout autre relâchement ; une entrée du noyau ne se relâche jamais ; à défaut, la publication est refusée, dit ce qui manque et n'écrit rien ; l'examen et la publication s'inscrivent ensemble au grand livre, `constitution.examinee` puis `constitution.publiee`. | `revision` |
 | **D28.INV-3** | le livrable porte la rubrique `revisions` dès que le grand livre porte une publication classée : chaque entrée `constitution.examinee` et `constitution.publiee`, avec son numéro et sa date au grand livre, la version et l'empreinte de la constitution, le sens et les relâchements et renforcements comptés d'une publication, l'avis d'un examen ; ni la constitution, ni l'examen, ni la réponse, ni les preuves. | `revision` |
 
-## agent2test 1.7.0
+## agent2test 1.7.1
 
 Agent2Test : système multi-agents qui choisit, prépare, exécute et journalise les tests essentiels d'une application Angular pour une demande, en pilotant Playwright comme une bibliothèque depuis Node, dans un projet séparé de l'application ; plan importé d'agent-tdd-jira, verdict par critère d'acceptation, navigateur qui regarde comme une personne et rend compte de ce qu'il voit et ne voit pas, points de contrôle humains, cybernétique de premier et de second ordre, constitution qui ne se relâche qu'examinée et prouvée, un fichier SQLite unique ouvert par un agent médiateur, remise d'Agent2Dev en fichier ou par un échange par dossiers facultatif, exécution locale. Point d'entrée : [`specs/agent2test/SKILL.md`](specs/agent2test/SKILL.md).
 
@@ -713,16 +713,16 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 
 Dimension réservée : aucun invariant en vigueur dans cette version.
 
-## analyse-projet 1.0.2
+## analyse-projet 1.1.0
 
-Expert en analyse de projet back et front, en lecture seule : cartographie, rapport et feuille de route, ou plans d'action pour les experts Java et Angular. Point d'entrée : [`specs/analyse-projet/SKILL.md`](specs/analyse-projet/SKILL.md).
+Expert en analyse de projet back et front, en lecture seule : cartographie, rapport et feuille de route, ou plans d'action pour les experts Java et Angular ; le delta de deux analyses, avec les décisions du développeur sur les recommandations précédentes. Point d'entrée : [`specs/analyse-projet/SKILL.md`](specs/analyse-projet/SKILL.md).
 
 ### D1 : Cadrage et lecture seule (active)
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D1.INV-1** | le mode (`cartographie`, `rapport` ou `plans`), le périmètre et les options sont explicites et confirmés par le développeur avant toute analyse. | `cadrage` |
-| **D1.INV-2** | l'analyste ne modifie aucun fichier du projet, aucune configuration, aucun historique Git, et n'exécute aucune commande qui écrit vers un système externe. | `cadrage` |
+| **D1.INV-2** | l'analyste ne modifie aucun fichier du projet, aucune configuration, aucun historique Git, et n'exécute aucune commande qui écrit vers un système externe. | `cadrage`, `delta` |
 | **D1.INV-3** | toute source inaccessible ou non lue est déclarée comme limite dans le livrable. | `cadrage` |
 
 ### D2 : Cartographie back, front et frontière (active)
@@ -746,7 +746,7 @@ Expert en analyse de projet back et front, en lecture seule : cartographie, rapp
 |---|---|---|
 | **D4.INV-1** | chaque recommandation renvoie à au moins un constat. | `rapport` |
 | **D4.INV-2** | la feuille de route est ordonnée selon des critères écrits (gravité, impact, effort, dépendances) et présentée comme une proposition. | `rapport` |
-| **D4.INV-3** | à entrées identiques, le rapport attribue les mêmes identifiants et le même ordre aux constats. | `rapport`, `delta` |
+| **D4.INV-3** | à entrées identiques, le rapport attribue les mêmes identifiants et le même ordre aux constats. | `rapport` |
 | **D4.INV-4** | l'annexe `analyse.json` respecte le schéma version 1. | `rapport` |
 
 ### D5 : Plans d'action pour les experts (active)
@@ -758,9 +758,14 @@ Expert en analyse de projet back et front, en lecture seule : cartographie, rapp
 | **D5.INV-3** | l'analyste n'exécute aucun plan. | `plans-action` |
 | **D5.INV-4** | une modification du contrat d'API produit des plans liés pour le back et le front, dans un ordre de livraison qui ne casse pas la version publiée de l'API (SC1.INV-2). | `plans-action` |
 
-### D6 : Comparaison de deux analyses (delta) (reserved)
+### D6 : Comparaison de deux analyses (delta) (active)
 
-Dimension réservée : aucun invariant en vigueur dans cette version.
+| Invariant | Énoncé | Repris dans |
+|---|---|---|
+| **D6.INV-1** | le delta compare deux analyses du même projet par identifiant stable, et classe chaque constat de l'une ou de l'autre une fois, `resolu`, `nouveau`, `persistant` ou `regle_changee` ; à entrées identiques, le même delta, dans le même ordre. | `delta` |
+| **D6.INV-2** | pour chaque recommandation de l'analyse précédente, le delta dit la décision du développeur, `retenue`, `ecartee` ou `reportee`, recueillie au cadrage de l'analyse courante dans ses mots, ou `sans_decision`, et le sort de ses constats ; une décision ne vient jamais de l'outil ni de l'analyste. | `cadrage`, `rapport`, `delta` |
+| **D6.INV-3** | quand le skill, le socle ou un expert référencé a changé de version entre les deux analyses, un constat absent de la seconde dont la règle lui appartient est `regle_changee`, pas `resolu` ; un constat résolu et un constat nouveau de même axe, de même règle et de même dépôt sont signalés comme déplacement probable, sans être rapprochés. | `delta` |
+| **D6.INV-4** | le rapport d'évolution et `delta.json` (schéma 1) disent les mêmes nombres et les mêmes identifiants, et s'écrivent à côté du rapport de l'analyse courante, jamais dans le projet analysé. | `delta` |
 
 ## angular 1.0.1
 
@@ -1044,7 +1049,7 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D12.INV-4** | hors du dossier du skill, rien ne s'écrit sans la demande du développeur : le sous-agent et les commandes s'installent par une commande qu'il lance ou qu'il approuve, une commande de retrait les supprime, et, avec `gemini skills uninstall`, rien ne reste. | `agent`, `diffusion` |
 | **D12.INV-5** | le dépôt où le skill est maintenu se nomme comme son origine et le lieu de sa vérification, jamais comme une étape ; le contrat de version, les règles et la recette du skill sont écrits dans le skill. | `recette`, `diffusion` |
 
-## generateur-skill-ticket 1.8.0
+## generateur-skill-ticket 1.8.1
 
 Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tickets, produit pour chaque nœud un skill assemblé depuis le référentiel des méso-contrats, l'installe et le lance dans Gemini CLI ; chaque skill s'observe dans un champ partagé, et chaque niveau voit le ticket augmenté ; l'observateur d'ordre 3 peut juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt. Point d'entrée : [`specs/generateur-skill-ticket/SKILL.md`](specs/generateur-skill-ticket/SKILL.md).
 
@@ -1143,9 +1148,9 @@ Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tic
 | **D11.INV-2** | dans un arbre qui nomme deux modèles, `champ.mjs` inscrit à chaque observation d'ordre 3 le modèle effectif de son observateur, l'en-tête de son agent installé ou sa surcharge dans les réglages de Gemini CLI, que le déposant ne donne jamais, et refuse l'observation si ce modèle est introuvable ou retombe sur celui de la session ; un modèle ne se porte qu'à l'ordre 3 ; le champ garde son format, et l'export ne change pas. | `exterieur` |
 | **D11.INV-3** | `lancer` ouvre la session d'un nœud sur le modèle de la session que nomme le manifeste de son skill, un nom de modèle, sinon il refuse ; sans modèle nommé, sur les réglages du développeur. | `installation`, `exterieur` |
 
-## java 1.1.1
+## java 1.2.0
 
-Expert Java 21, Spring Boot 3.5 et PostgreSQL : produire et relire du code conforme à des invariants vérifiables. Point d'entrée : [`specs/java/SKILL.md`](specs/java/SKILL.md).
+Expert Java 21, Spring Boot 3.5 et PostgreSQL : produire et relire du code conforme à des invariants vérifiables, et consigner la suite de chaque revue. Point d'entrée : [`specs/java/SKILL.md`](specs/java/SKILL.md).
 
 ### D1 : Architecture en couches par fonctionnalité (active)
 
@@ -1179,11 +1184,11 @@ Expert Java 21, Spring Boot 3.5 et PostgreSQL : produire et relire du code confo
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D4.INV-1** | le schéma n'évolue que par migrations versionnées (Flyway ou Liquibase) ; `spring.jpa.hibernate.ddl-auto=validate` ; une migration appliquée n'est jamais modifiée. | `persistance`, `tests`, `revue`, `analyse-projet/evaluation`, `orchestrateur-c7e`, `orchestrateur-c7e/meso-contrats`, `orchestrateur-c7e/observation` |
-| **D4.INV-2** | `spring.jpa.open-in-view=false`. | `architecture`, `persistance`, `tests`, `analyse-projet/evaluation`, `analyse-projet/rapport`, `analyse-projet/plans-action`, `orchestrateur-c7e/meso-contrats` |
+| **D4.INV-2** | `spring.jpa.open-in-view=false`. | `architecture`, `persistance`, `tests`, `suite`, `analyse-projet/evaluation`, `analyse-projet/rapport`, `analyse-projet/plans-action`, `analyse-projet/delta`, `orchestrateur-c7e/meso-contrats` |
 | **D4.INV-3** | les frontières transactionnelles sont déclarées dans la couche `application`, et les lectures sont en `readOnly = true`. | `persistance`, `tests`, `agent-tdd-jira/variantes`, `agent-tdd-jira/cycle-tdd`, `analyse-projet/evaluation`, `analyse-projet/plans-action`, `orchestrateur-c7e/meso-contrats` |
-| **D4.INV-4** | aucune requête SQL ou JPQL n'est construite par concaténation avec une donnée d'entrée. | `persistance`, `tests`, `revue`, `analyse-projet/evaluation`, `orchestrateur-c7e/meso-contrats`, `sonarqube`, `sonarqube/triage`, `sonarqube/correction`, `sonarqube/rapport` |
+| **D4.INV-4** | aucune requête SQL ou JPQL n'est construite par concaténation avec une donnée d'entrée. | `persistance`, `tests`, `revue`, `suite`, `analyse-projet/evaluation`, `orchestrateur-c7e/meso-contrats`, `sonarqube`, `sonarqube/triage`, `sonarqube/correction`, `sonarqube/rapport` |
 | **D4.INV-5** | les tests de persistance s'exécutent sur PostgreSQL (Testcontainers), jamais sur une base en mémoire. | `persistance`, `tests`, `analyse-projet/evaluation`, `orchestrateur-c7e` |
-| **D4.INV-6** | toute entité modifiable de façon concurrente porte un attribut `@Version`. | `persistance`, `tests`, `revue`, `analyse-projet/evaluation` |
+| **D4.INV-6** | toute entité modifiable de façon concurrente porte un attribut `@Version`. | `persistance`, `tests`, `revue`, `analyse-projet/evaluation`, `analyse-projet/delta` |
 
 ### D5 : Sécurité Spring Security (active)
 
@@ -1207,13 +1212,21 @@ Expert Java 21, Spring Boot 3.5 et PostgreSQL : produire et relire du code confo
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D7.INV-1** | chaque constat cite un emplacement (`fichier:ligne`), l'invariant concerné ou la mention « hors invariant » avec sa justification, une gravité et une correction proposée. | `revue` |
+| **D7.INV-1** | chaque constat cite un emplacement (`fichier:ligne`), l'invariant concerné ou la mention « hors invariant » avec sa justification, une gravité et une correction proposée. | `revue`, `suite` |
 | **D7.INV-2** | en mode relire, l'expert ne modifie aucun fichier sans demande explicite. | `revue` |
-| **D7.INV-3** | les constats sont classés par gravité décroissante, et un constat sans preuve est présenté comme une question, pas comme un défaut. | `revue` |
+| **D7.INV-3** | les constats sont classés par gravité décroissante, et un constat sans preuve est présenté comme une question, pas comme un défaut. | `revue`, `suite` |
 
 ### D8 : Migration vers Spring Boot 4.x et Java 25 (reserved)
 
 Dimension réservée : aucun invariant en vigueur dans cette version.
+
+### D9 : Suite de la revue (active)
+
+| Invariant | Énoncé | Repris dans |
+|---|---|---|
+| **D9.INV-1** | chaque rapport de revue est remis avec son annexe `revue.json` (schéma 1), où chaque constat et chaque préférence du rapport figure une fois, sous le même identifiant, avec sa nature, `constat` ou `preference`, sa gravité, sa règle et son emplacement ; une question n'y est pas un constat. | `suite` |
+| **D9.INV-2** | la suite d'une revue consigne dans son annexe, pour chaque constat et chaque préférence, la décision du développeur, `corrige`, `ecarte`, `conteste`, `reporte` ou `attend`, avec sa raison dans ses mots quand il conteste ou écarte ; l'expert n'invente aucune décision, ne reclasse jamais une préférence contestée en constat, ne retire ni n'affaiblit la preuve d'un constat contesté, et ne tire aucune règle d'une suite. | `suite` |
+| **D9.INV-3** | la revue suivante du même périmètre lit la suite précédente et le dit dans sa synthèse : les constats et les préférences contestés, comptés avec les constats acceptés ; un constat corrigé dont le défaut persiste est dit persistant, et un constat contesté qui reparaît n'est pas compté comme nouveau. | `suite` |
 
 ## observatoire 1.10.0
 
@@ -1317,7 +1330,7 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 |---|---|---|
 | **D14.INV-1** | une campagne se confronte par les enveloppes de l'orchestrateur ancrées à elle : la version de la méthode évaluée, les tickets évalués, le verdict et les paires évaluées de chaque indicateur ; un verdict non observé ou contraire fait un candidat « valeur », un par indicateur, à l'orchestrateur, dès une instance, sans profondeur ni invariant, et un verdict observé ou indécidable n'en fait pas ; une proposition « valeur » refusée ne revient qu'avec une campagne nouvelle, absente de ses références. | `propositions`, `campagnes` |
 
-## orchestrateur-c7e 3.11.1
+## orchestrateur-c7e 3.11.2
 
 Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur, une campagne de mesure de la valeur sur un plan préenregistré, avec un évaluateur indépendant et un verdict par le test du signe, le noyau commun de l'acceptable appliqué avant chaque action à effet extérieur par un outil de garde, refus au registre des écarts, et un kit dev remis à la fabrication de l'hôte ; activé au démarrage de l'IA locale, sur choix du développeur. Point d'entrée : [`specs/orchestrateur-c7e/SKILL.md`](specs/orchestrateur-c7e/SKILL.md).
 
@@ -1431,7 +1444,7 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 | **D13.INV-3** | seul un humain répond à un refus, par une ligne qui le cite ; une dérogation n'est admise que sur des entrées du projet déclarées dérogeables, l'action passant une fois ; un faux refus laisse l'action refusée ; aucune règle du noyau ni de la méthode ne se déroge. | `acceptable` |
 | **D13.INV-4** | un kit dev n'est remis qu'après sa confrontation, avec son manifeste `socle-acceptable.kit/1` à l'empreinte de son patch ; seul le développeur le valide à cette empreinte et déclare son application, son échec ou son retour arrière, consignés au registre des kits ; un patch modifié après sa validation n'est plus le kit validé ; aucune IA n'applique un kit. | `acceptable` |
 
-## scenario-playwright 1.7.0
+## scenario-playwright 1.7.1
 
 Scénarios côté utilisateur joués dans le Chrome du poste par Playwright : texte de départ inspiré de Gherkin, en français ou en anglais, écrit par le développeur ou importé sans IA d'une demande Jira (page enregistrée en MHTML ou adresse ouverte dans le navigateur du poste, connexion à la main ; Jira Cloud et Data Center ; description et champs de texte, commentaires sur demande), d'un fichier .feature ou d'une archive .zip d'un export, des tests de Xray et de Zephyr Scale lus par leur API REST, Cloud et Data Center, en lecture seule, jeton par variable d'environnement seulement, ou des pages de tests de Xray enregistrées par Chrome en HTML complet, lues sans rien exécuter, cadres compris, pas reconnus à leurs libellés en mode formulaire ou en tableau, diagnostic sans aucune valeur (test Cucumber ou BDD recopié, test manuel converti pas à pas en Quand puis Alors, clé du test pour identité ; provenance, étiquettes, comparaison et remplacement sur demande au réimport) ; traduction en scénario TOML exécutable par l'IA, sur un squelette produit sans IA, ratifiée par le développeur et contrôlée sans IA (empreinte, structure, lignes, marques, variables) ; jeu fermé de treize actions commun avec le navigateur d'Agent2Test, cibles par rôle et nom accessible, aucun code exécuté dans la page, attentes bornées, aucune étape rejouée ; origines gardées, mutations hors du poste sur autorisation explicite, connexion à la main dans un profil dédié ; rapport JSON et Markdown avec captures, instantanés ARIA et erreurs relevées ; index sans IA du code front et back du projet, sans rien exécuter (routes d'Angular, de Vue Router et de React Router, éléments d'interface et leurs noms accessibles possibles, identifiants de test, libellés traduits, endpoints de Spring et d'OpenAPI et appels du front, classes de leurs corps et leurs champs, contraintes de validation et leurs messages, chacun avec sa source ; lecture seule, empreinte et index périmé, bornes), lu par l'IA à la traduction, propositions en commentaire dans le squelette et notes du contrôle ; vérifications hors de l'écran : requêtes de la page (méthode, chemin, statut, champs JSON du corps et de la réponse), API en GET sur une origine déclarée avec la session du navigateur, sans redirection suivie, fichiers téléchargés (texte, lignes, colonne CSV), sans en-tête, cookie ni jeton relevé ; préparation et nettoyage des données depuis des lignes marquées du texte, hors du jeu d'actions : appels d'écriture vers une origine déclarée avec la session du navigateur et le jeton anti-CSRF recopié de son cookie, une fois, sans redirection suivie, valeurs gardées de la réponse et ${unique}, ou scénario ratifié joué dans le même onglet ; préparation à sa place, nettoyage même après un échec, garde des mutations ; export du scénario ratifié en test @playwright/test du projet, sans IA, dans le seul dossier de tests désigné, sans identifiant (un test par jeu, une étape par test.step avec son numéro et sa ligne, cibles en localisateurs de Playwright, étiquettes en tags, aides communes qui reprennent la sémantique du moteur, connexion laissée à l'équipe, garde des origines et des mutations là où le test joue, SCENARIO_ORIGINES, test périmé ou retouché, TypeScript ou JavaScript) ; campagne de plusieurs scénarios, contrôlés avant la première action, dans une seule fenêtre avec une seule connexion, un test en échec n'arrêtant pas les suivants ; copie d'écran à chaque vérification, à chaque échec et à la fin de chaque test ; verdict de chaque test, conforme, non conforme ou bloqué, avec sa cause ; rapport de conformité à coller dans Jira, en balisage wiki de Data Center et en page HTML pour Cloud, copies d'écran sous un nom stable sur demande ; résultats d'une exécution ou d'une campagne au format d'import de Xray Cloud ou Data Center (statut du verdict, statut et copies d'écran par pas d'un test manuel converti, exemples des jeux, exécution de test existante) ou de Zephyr Scale (format custom, JSON et archive .zip), sous la clé retenue à l'import, sans rien envoyer ; démo d'un arbre de skills de ticket de generateur-skill-ticket, jouée sur l'environnement de démonstration après l'application déclarée de son kit démo (parcours importé sans IA du fichier Gherkin de l'arbre, joué en campagne dans son ordre, chaque capture comparée à son image de l'objectif, écarts décrits par l'IA, jugement du développeur seul, comparaison au format skill-ticket.demo/1, rien d'écrit hors du dossier de la démo) ; désignation d'une cible à la souris ; agent pilote-scenario et commandes /scenario:importer, /scenario:indexer, /scenario:traduire, /scenario:jouer, /scenario:designer, /scenario:exporter, /scenario:resultats et /scenario:demo. Point d'entrée : [`specs/scenario-playwright/SKILL.md`](specs/scenario-playwright/SKILL.md).
 
@@ -1807,7 +1820,7 @@ Socle commun back-front : contrat OpenAPI, erreurs RFC 9457, formats de données
 |---|---|---|
 | **SC4.INV-1** | aucun secret ni jeton dans le code du front, dans une URL ou dans un journal. Contrôle : recherche de motifs de secrets et revue de la configuration de journalisation. | `agent-tdd-jira/variantes`, `angular`, `angular/donnees-http`, `angular/routage-securite`, `java`, `java/securite`, `orchestrateur-c7e/meso-contrats`, `socle-acceptable`, `sonarqube/triage`, `sonarqube/correction` |
 | **SC4.INV-2** | chaque endpoint non public est protégé par une règle d'autorisation côté back. Contrôle : test d'accès anonyme refusé sur chaque endpoint protégé. | `agent-tdd-jira/variantes`, `angular/routage-securite`, `java/securite`, `orchestrateur-c7e` |
-| **SC4.INV-3** | CORS n'autorise jamais `*` avec identifiants. Contrôle : revue de la configuration CORS par environnement. | `analyse-projet/rapport`, `java/securite`, `sonarqube/triage` |
+| **SC4.INV-3** | CORS n'autorise jamais `*` avec identifiants. Contrôle : revue de la configuration CORS par environnement. | `analyse-projet/rapport`, `analyse-projet/delta`, `java/securite`, `sonarqube/triage` |
 
 ### SC5 : Traçabilité (active)
 
@@ -1864,7 +1877,7 @@ Socle d'observation : l'enveloppe commune des observations, propositions, décis
 | **SO4.INV-1** | une correspondance traduit un format source sans le modifier : il garde ses champs, sa version et son emplacement, et chaque enveloppe désigne sans ambiguïté l'enregistrement dont elle provient, par son format, son numéro et, pour un format qui tient plusieurs journaux dans une instance, son journal. Contrôle : test de l'export, qui compare les sources avant et après, sur une instance à deux journaux du même format. | `generateur-skill-ticket/observation`, `orchestrateur-c7e/observation` |
 | **SO4.INV-2** | la même entrée source, avec le même sel d'instance, donne la même enveloppe, octet pour octet. Contrôle : test de l'export rejoué deux fois sur les exemples du système. | `generateur-skill-ticket/observation`, `orchestrateur-c7e/observation` |
 
-## sonarqube 1.1.0
+## sonarqube 1.1.1
 
 Expert SonarQube Server 2026.x : configurer l'analyse et la CI, examiner le code local avant GitLab selon les règles du profil, trier, corriger ou planifier, gouverner la qualité, pour des projets Java et Angular sur GitLab. Point d'entrée : [`specs/sonarqube/SKILL.md`](specs/sonarqube/SKILL.md).
 

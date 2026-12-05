@@ -101,12 +101,14 @@ Identifiant d'affichage (`F01`, `F02`…) : attribué après tri des constats pa
 
 ## 6. Annexe `analyse.json` (D4.INV-4, points E2 et E3)
 
+Schéma version 2 depuis la version 1.1.0 du skill : le schéma 1 plus le bloc `suite`, facultatif, les décisions du développeur sur les recommandations de l'analyse précédente (module `delta`, § 2). Une annexe au schéma 1 reste lisible : sans `suite`.
+
 ```json
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-10-16T14:00:00Z",
-  "skill": { "name": "analyse-projet", "version": "1.0.2" },
-  "references": { "socle-back-front": "1.0.1", "java": "1.1.1", "angular": "1.0.1" },
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T09:00:00Z",
+  "skill": { "name": "analyse-projet", "version": "1.1.0" },
+  "references": { "socle-back-front": "1.0.1", "java": "1.2.0", "angular": "1.0.1" },
   "cadrage": {
     "mode": "rapport",
     "perimetre": "projet",
@@ -129,6 +131,15 @@ Identifiant d'affichage (`F01`, `F02`…) : attribué après tri des constats pa
       "gravite": "majeur",
       "preuve": { "source": "S1", "emplacement": "src/main/resources/application.yml", "extrait": "propriété absente" },
       "impact": "Connexions JDBC conservées pendant le rendu ; requêtes paresseuses cachées."
+    },
+    {
+      "id": "F12",
+      "stableId": "AX7.java:D4.INV-2@back:src/main/java/com/acme/order/application/OrderQueries.java#listOrders",
+      "axe": "AX7",
+      "regle": "java:D4.INV-2",
+      "gravite": "majeur",
+      "preuve": { "source": "S1", "emplacement": "src/main/java/com/acme/order/application/OrderQueries.java:41", "extrait": "order.getLines().size()" },
+      "impact": "Chargement paresseux hors transaction, qui ne tient que par open-in-view."
     }
   ],
   "hypotheses": [
@@ -137,11 +148,18 @@ Identifiant d'affichage (`F01`, `F02`…) : attribué après tri des constats pa
   "recommandations": [
     { "id": "R03", "constats": ["F07", "F12"], "effort": "M", "dependDe": ["R01"], "phase": 1 }
   ],
-  "plans": []
+  "plans": [],
+  "suite": {
+    "precedente": { "generatedAt": "2026-10-20T09:00:00Z", "sources": [{ "nom": "acme-api", "revision": "9f2c1e7" }, { "nom": "acme-web", "revision": "41ab0d3" }] },
+    "decisions": [
+      { "id": "R01", "decision": "retenue" },
+      { "id": "R03", "decision": "ecartee", "raison": "open-in-view est posé dans le profil prod, on ne touche pas au back avant la migration" }
+    ]
+  }
 }
 ```
 
-Valeurs fermées : `gravite` ∈ `bloquant`, `majeur`, `mineur`, `info` ; `etat` ∈ `critique`, `a_risque`, `a_surveiller`, `satisfaisant`, `non_evalue`, `echantillonne` ; `lecture` ∈ `complete`, `echantillon`, `non_lue` ; `effort` ∈ `S`, `M`, `L`, `XL`. Le champ `plans` est rempli en mode `plans` (module `plans-action`). Les extraits ne contiennent jamais de secret.
+Valeurs fermées : `gravite` ∈ `bloquant`, `majeur`, `mineur`, `info` ; `etat` ∈ `critique`, `a_risque`, `a_surveiller`, `satisfaisant`, `non_evalue`, `echantillonne` ; `lecture` ∈ `complete`, `echantillon`, `non_lue` ; `effort` ∈ `S`, `M`, `L`, `XL` ; `decision` ∈ `retenue`, `ecartee`, `reportee`, avec `raison` obligatoire pour `ecartee` et `reportee`, dans les mots du développeur. Le champ `plans` est rempli en mode `plans` (module `plans-action`). Le bloc `suite` vaut `null`, ou est absent, pour une première analyse ; les identifiants de ses décisions sont ceux des recommandations de l'analyse précédente, dont il porte la date et les révisions. Les extraits ne contiennent jamais de secret.
 
 ## 7. Limites
 
@@ -152,5 +170,5 @@ Section obligatoire : sources non lues, axes non évalués, échantillons, comma
 - Chaque recommandation renvoie à au moins un constat (D4.INV-1).
 - La feuille de route expose ses critères et se présente comme une proposition (D4.INV-2).
 - Les identifiants suivent le § 5 ; un second tri des constats ne change rien (D4.INV-3).
-- L'annexe est un JSON valide, conforme au § 6, cohérent avec le rapport (mêmes identifiants, mêmes nombres) (D4.INV-4).
+- L'annexe est un JSON valide, conforme au § 6, cohérent avec le rapport (mêmes identifiants, mêmes nombres) (D4.INV-4) ; son bloc `suite` porte les décisions que le développeur a dites au cadrage, et elles seules (D6.INV-2).
 - Aucun secret n'apparaît dans le rapport ni l'annexe.

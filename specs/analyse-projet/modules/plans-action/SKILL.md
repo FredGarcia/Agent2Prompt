@@ -31,7 +31,7 @@ Le plan ne remplace pas l'étape « proposer le plan, attendre la validation » 
 
 ```markdown
 ### PLAN-03 : Désactiver open-in-view et charger explicitement les relations
-- **Destinataire** : java 1.1.1, mode produire
+- **Destinataire** : java 1.2.0, mode produire
 - **Recommandation** : R03 ; **constats** : F07, F12
 - **Invariants visés** : `java:D4.INV-2`, `java:D4.INV-3`
 - **Dépend de** : PLAN-01 (tests de persistance sur PostgreSQL)

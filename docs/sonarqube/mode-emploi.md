@@ -1,6 +1,6 @@
 # Mode d'emploi : l'expert SonarQube
 
-Ce mode d'emploi fait travailler l'IA du développeur comme l'expert [`sonarqube`](../../specs/sonarqube/SKILL.md) 1.1.0, sur SonarQube Server 2026.1 LTA ou 2026.5 LTA, édition Developer ou supérieure, pour des projets Java Spring Boot et Angular sur GitLab. Vous choisissez une ou plusieurs missions :
+Ce mode d'emploi fait travailler l'IA du développeur comme l'expert [`sonarqube`](../../specs/sonarqube/SKILL.md) 1.1.1, sur SonarQube Server 2026.1 LTA ou 2026.5 LTA, édition Developer ou supérieure, pour des projets Java Spring Boot et Angular sur GitLab. Vous choisissez une ou plusieurs missions :
 
 | Mission | L'expert | Il écrit |
 |---|---|---|
@@ -32,7 +32,7 @@ flowchart LR
 - Pour l'analyse éphémère : le scanner du projet (Maven pour le back, `@sonar/scan` avec Node.js 22 pour le front) et les permissions Execute Analysis et Administer sur le projet.
 - Pour le moteur SonarLint : SonarQube for IDE en mode connecté, et Docker pour le serveur MCP de Sonar.
 - Pour l'interface de pilotage : Node 20 ou plus récent.
-- Pour l'installation automatique : un clone d'Agent2Prompt. À défaut, la transmission seule : [`transmissions/sonarqube-1.1.0.md`](../../transmissions/sonarqube-1.1.0.md).
+- Pour l'installation automatique : un clone d'Agent2Prompt. À défaut, la transmission seule : [`transmissions/sonarqube-1.1.1.md`](../../transmissions/sonarqube-1.1.1.md).
 
 ## 2. Installer
 

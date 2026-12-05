@@ -27,7 +27,7 @@ flowchart TD
 #### F07 : open-in-view actif
 - **Identifiant stable** : AX7.java:D4.INV-2@back:src/main/resources/application.yml
 - **Axe** : AX7 performance
-- **Règle** : `java:D4.INV-2` (java 1.1.1)
+- **Règle** : `java:D4.INV-2` (java 1.2.0)
 - **Gravité** : majeur
 - **Preuve** : `application.yml` ne définit pas `spring.jpa.open-in-view` ; la valeur par défaut est `true`,
   et le journal de démarrage fourni (S4, ligne 37) contient l'avertissement correspondant.
@@ -86,7 +86,7 @@ Aucune note chiffrée globale : une moyenne masquerait un constat bloquant derri
 
 Extrait des skills référencés dans `manifest.json`. Les identifiants sont préfixés par le nom du skill (`java:D4.INV-2`), comme dans les identifiants stables et l'annexe JSON, pour ne pas les confondre avec les invariants de l'analyste. En cas de doute sur la formulation exacte, la version du skill de l'expert fait foi.
 
-**java 1.1.1**
+**java 1.2.0**
 
 | ID | Règle |
 |---|---|

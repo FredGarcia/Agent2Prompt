@@ -77,7 +77,7 @@ La projection `agent2dev.livrable/1` porte une rubrique `revisions`, présente d
 ```json
 { "revisions": [
     { "n": 12, "date": "2026-11-26T09:00:00Z", "type": "constitution.publiee", "version": "2.1.1", "empreinte": "<sha256>", "sens": "premiere", "relachements": 0, "renforcements": 0 },
-    { "n": 13, "date": "2026-11-26T09:05:00Z", "type": "constitution.publiee", "version": "2.1.2", "empreinte": "<sha256>", "sens": "neutre", "relachements": 0, "renforcements": 0 },
+    { "n": 13, "date": "2026-11-26T09:05:00Z", "type": "constitution.publiee", "version": "2.1.3", "empreinte": "<sha256>", "sens": "neutre", "relachements": 0, "renforcements": 0 },
     { "n": 14, "date": "2026-11-26T09:30:00Z", "type": "constitution.publiee", "version": "2.2.0", "empreinte": "<sha256>", "sens": "renforcement", "relachements": 0, "renforcements": 1 },
     { "n": 15, "date": "2026-11-26T10:00:00Z", "type": "constitution.examinee", "version": "2.3.0", "empreinte": "<sha256>", "avis": "reserve" },
     { "n": 16, "date": "2026-11-26T10:00:00Z", "type": "constitution.publiee", "version": "2.3.0", "empreinte": "<sha256>", "sens": "relachement", "relachements": 1, "renforcements": 0 }
@@ -99,11 +99,11 @@ Chaque entrée porte le numéro `n` et la date de son entrée au grand livre, à
 | Scénario | Vérifie | Cas |
 |---|---|---|
 | RV1 | D28.INV-1 | une instance 1.4.3 republie sa constitution en vigueur, telle quelle : `constitution.publiee` de sens `premiere`, la constitution entière en JSON canonique ; une candidate changée, avant cette republication, est refusée ; le démarrage accepte la constitution republiée |
-| RV2 | D28.INV-1 | la version 2.1.2, qui épingle agent-tdd-jira 1.3.11, se publie seule, de sens `neutre` ; republiée telle quelle, « rien à publier », aucune entrée |
-| RV3 | D28.INV-1 | l'argument `--hard` ajouté aux arguments interdits, version 2.2.0 : sens `renforcement`, un renforcement, publié sans examen ni preuve ; la même constitution, sous la version 2.1.2, est refusée, version non nouvelle |
+| RV2 | D28.INV-1 | la version 2.1.3, qui épingle agent-tdd-jira 1.3.12, se publie seule, de sens `neutre` ; republiée telle quelle, « rien à publier », aucune entrée |
+| RV3 | D28.INV-1 | l'argument `--hard` ajouté aux arguments interdits, version 2.2.0 : sens `renforcement`, un renforcement, publié sans examen ni preuve ; la même constitution, sous la version 2.1.3, est refusée, version non nouvelle |
 | RV4 | D28.INV-2 | l'intention `batch` retirée, version 2.3.0, sans examen ni preuve : refus, qui nomme l'examen attendu, `constitution/examens/2.3.0.md`, et les preuves de l'entrée `batch (D1.INV-5)` ; rien n'est inscrit, et le démarrage refuse la constitution non publiée |
 | RV5 | D28.INV-2 | le même retrait, avec un examen `reserve` et deux faux refus de demandes refusées par l'entrée `batch` : `constitution.examinee`, puis `constitution.publiee`, de sens `relachement`, un relâchement, les deux numéros cités ; le démarrage accepte la nouvelle empreinte |
-| RV6 | D28.INV-2 | un examen `defavorable` sans `--reponse` est refusé, puis accepté avec la réponse, inscrite ; un examen de la version 2.1.2, d'objet `proposition`, ou avec une clé inconnue, est refusé |
+| RV6 | D28.INV-2 | un examen `defavorable` sans `--reponse` est refusé, puis accepté avec la réponse, inscrite ; un examen de la version 2.1.3, d'objet `proposition`, ou avec une clé inconnue, est refusé |
 | RV7 | D28.INV-2 | des faux refus de l'entrée `demarrer`, ou un seul faux refus de `batch`, ne prouvent pas le retrait de `batch` ; les bornes de `budget.tentativesSortie` élargies à 4 exigent un incident, et passent avec lui ; l'entrée du noyau `docker` retirée est refusée, même examinée et prouvée |
 | RV8 | D28.INV-3 | le livrable porte la rubrique `revisions`, les entrées inscrites de RV1 à RV5, dans l'ordre du grand livre, sans la constitution, l'examen, la réponse ni les preuves ; l'outil d'export de l'observatoire la traduit sans erreur, une enveloppe par entrée |
 

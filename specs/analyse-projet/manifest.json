@@ -1,16 +1,16 @@
 {
   "name": "analyse-projet",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "specSchema": 1,
   "language": "fr",
-  "description": "Expert en analyse de projet back et front, en lecture seule : cartographie, rapport et feuille de route, ou plans d'action pour les experts Java et Angular.",
+  "description": "Expert en analyse de projet back et front, en lecture seule : cartographie, rapport et feuille de route, ou plans d'action pour les experts Java et Angular ; le delta de deux analyses, avec les décisions du développeur sur les recommandations précédentes.",
   "entry": "SKILL.md",
   "modes": ["cartographie", "rapport", "plans"],
   "shared": [
     { "path": "socle/SKILL.md", "from": "specs/socle-back-front/SKILL.md", "version": "1.0.1" }
   ],
   "references": [
-    { "name": "java", "version": "1.1.1" },
+    { "name": "java", "version": "1.2.0" },
     { "name": "angular", "version": "1.0.1" }
   ],
   "modules": [
@@ -19,11 +19,12 @@
     { "id": "evaluation", "path": "modules/evaluation/SKILL.md", "dimensions": ["D3"], "status": "active" },
     { "id": "rapport", "path": "modules/rapport/SKILL.md", "dimensions": ["D4"], "status": "active" },
     { "id": "plans-action", "path": "modules/plans-action/SKILL.md", "dimensions": ["D5"], "status": "active" },
-    { "id": "delta", "path": "modules/delta/SKILL.md", "dimensions": ["D6"], "status": "reserved" }
+    { "id": "delta", "path": "modules/delta/SKILL.md", "dimensions": ["D6"], "status": "active" }
   ],
   "extensionPoints": ["E1", "E2", "E3"],
   "previousVersions": [
     { "version": "1.0.0", "file": "archives/SKILL-v1.0.0.md" },
-    { "version": "1.0.1", "file": "archives/SKILL-v1.0.1.md" }
+    { "version": "1.0.1", "file": "archives/SKILL-v1.0.1.md" },
+    { "version": "1.0.2", "file": "archives/SKILL-v1.0.2.md" }
   ]
 }

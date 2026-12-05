@@ -21,6 +21,7 @@ L'analyste pose ces questions, en une seule fois, et reformule les réponses dan
 | Quelle profondeur ? | `survol`, `complète` | `complète` si le périmètre est une fonctionnalité, `survol` sinon |
 | Pour qui ? | développeurs, responsable technique, direction | développeurs |
 | Contraintes connues ? | échéance, budget, gel de version, réglementation (RGAA) | aucune |
+| Une analyse précédente ? (modes `rapport`, `plans`) | son annexe `analyse.json`, et la décision du développeur sur chacune de ses recommandations : `retenue`, `ecartee` ou `reportee`, avec sa raison dans ses mots pour les deux dernières (module `delta`, § 2) | aucune : première analyse, pas de delta |
 
 ## 2. Fiche de cadrage
 
@@ -35,6 +36,7 @@ L'analyste pose ces questions, en une seule fois, et reformule les réponses dan
 - **Contraintes** : RGAA obligatoire (service public), livraison majeure prévue au T1
 - **Sources disponibles** : voir inventaire
 - **Hors périmètre** : infrastructure de production (pas d'accès)
+- **Analyse précédente** : `analyses/2026-10-20/analyse.json` (acme-api 9f2c1e7, acme-web 41ab0d3) ; décisions recueillies : R01 retenue, R02 retenue, R03 écartée (« open-in-view est posé dans le profil prod »), R04 sans réponse
 ```
 
 ## 3. Inventaire des sources
@@ -76,6 +78,6 @@ Un build ou une installation de dépendances écrit des fichiers (`target/`, `no
 
 ## 6. Contrôle de sortie
 
-- La fiche de cadrage existe et a été confirmée (D1.INV-1).
+- La fiche de cadrage existe et a été confirmée (D1.INV-1) ; si une analyse précédente est donnée, chaque décision notée est celle que le développeur a dite, dans ses mots, et les recommandations sans réponse sont dites telles (D6.INV-2).
 - Aucune commande de la colonne « interdit » n'a été exécutée (D1.INV-2).
 - L'inventaire des sources liste chaque source non lue ou partiellement lue (D1.INV-3).

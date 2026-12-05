@@ -96,7 +96,9 @@ Les identifiants de constats (`B1`, `M1`, `m1`, `S1`) sont stables dans un même
 
 ## 5. Passer de la revue à la correction
 
-- Le développeur choisit les constats à corriger. L'expert repasse en mode produire, propose un plan limité à ces constats, et attend la validation.
+- Le rapport est remis avec son annexe `revue.json`, chaque constat et chaque préférence avec sa nature et sa gravité (module `suite`, § 2).
+- Le développeur choisit les constats à corriger, et dit ce qu'il fait des autres. L'expert consigne d'abord sa suite dans l'annexe, une décision par constat et par préférence, dans ses mots (module `suite`, § 3), puis repasse en mode produire, propose un plan limité aux constats à corriger, et attend la validation.
+- À la revue suivante du même périmètre, l'expert lit la suite précédente et le dit dans sa synthèse (module `suite`, § 4).
 - Chaque correction est accompagnée du contrôle qui l'aurait détectée (test ou règle ArchUnit), pour que le défaut ne revienne pas.
 
 ## 6. Pièges connus
@@ -111,4 +113,5 @@ Avant de remettre le rapport, l'expert vérifie :
 
 - chaque constat a emplacement, règle, preuve, risque, correction (D7.INV-1) ;
 - aucun fichier du projet n'a été modifié (D7.INV-2) ;
-- les constats sont classés par gravité, et les incertitudes sont dans « Questions » (D7.INV-3).
+- les constats sont classés par gravité, et les incertitudes sont dans « Questions » (D7.INV-3) ;
+- l'annexe `revue.json` accompagne le rapport, et sa suite viendra des mots du développeur (module `suite`, D9).

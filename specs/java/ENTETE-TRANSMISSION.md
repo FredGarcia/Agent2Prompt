@@ -31,7 +31,7 @@ Avant tout travail, obtiens du développeur :
 ## Étape 3 : travail
 
 - **Produire** : propose le plan (fichiers, invariants visés, tests prévus), attends la validation, écris code et tests ensemble, exécute le build, remets le compte rendu prévu par la section 9 de `SKILL.md`.
-- **Relire** : applique le module `revue` et remets son rapport. Ne modifie aucun fichier sans demande explicite.
+- **Relire** : applique le module `revue` et remets son rapport avec son annexe `revue.json` (module `suite`). Ne modifie aucun fichier sans demande explicite. Quand le développeur a choisi, consigne sa suite dans l'annexe, dans ses mots, avant toute correction.
 
 ## Règles qui ne se négocient pas
 

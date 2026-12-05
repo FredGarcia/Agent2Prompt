@@ -27,6 +27,8 @@ const COMMANDES = ['commands/hote/carte.toml', 'commands/hote/explique.toml', 'c
 const SKILL_DES_COMMANDES = { hote: 'explication-hote-ia', scenario: 'scenario-playwright' };
 
 const manifeste = (nom) => JSON.parse(readFileSync(join(RACINE, 'specs', nom, 'manifest.json'), 'utf8'));
+/** Une version, échappée pour une expression régulière. */
+const motif = (texte) => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const transmission = (nom, version = manifeste(nom).version) => lireTransmission(join(RACINE, 'transmissions', `${nom}-${version}.md`));
 const attendus = (nom, version) => new Map(contenusAttendus(transmission(nom, version)));
 const posix = (chemin) => chemin.split(sep).join('/');
@@ -214,7 +216,7 @@ test('un skill changé reste tel quel : sa nouvelle version est déposée à fus
   // Sans version déposée, --fusionne refuse.
   r = b.lancer('--fusionne', 'java');
   assert.equal(r.code, 1);
-  assert.match(r.erreur, /java 1\.1\.1 : aucune nouvelle version déposée à fusionner/);
+  assert.match(r.erreur, new RegExp(`java ${motif(manifeste('java').version)} : aucune nouvelle version déposée à fusionner`));
 });
 
 test('--forcer remplace un skill changé et sauvegarde d\'abord ses changements locaux', (t) => {
@@ -333,7 +335,7 @@ test("--essai montre ce qui serait fait et n'écrit rien", (t) => {
   const b = bac(t);
   const r = b.lancer('--essai');
   assert.equal(r.code, 0, r.erreur);
-  assert.match(r.sortie, /essai : java 1\.1\.1 : installé/);
+  assert.match(r.sortie, new RegExp(`essai : java ${motif(manifeste('java').version)} : installé`));
   assert.match(r.sortie, /essai : capteur-sprint \(agents\/capteur-sprint\.md\) : installé ; en-tête adapté à Gemini CLI \(outils : run_shell_command, read_file, glob\)/);
   assert.equal(existsSync(join(b.base, 'home')), false);
 });
@@ -348,7 +350,7 @@ test('--liste donne, pour chaque skill, agent et commande, la version du dépôt
   const r = b.lancer('--liste');
   assert.equal(r.code, 0, r.erreur);
   assert.match(r.sortie, /skill4appli +1\.1\.1 +1\.1\.0, ancienne\n/);
-  assert.match(r.sortie, /java +1\.1\.1 +1\.1\.1, 1 changement local\n/);
+  assert.match(r.sortie, new RegExp(`java +${motif(manifeste('java').version)} +${motif(manifeste('java').version)}, 1 changement local\n`));
   assert.match(r.sortie, /agent2dev +\d+\.\d+\.\d+ +système à construire, non installable/);
   assert.match(r.sortie, /orchestrateur-c7e +\d+\.\d+\.\d+ +—/);
   assert.match(r.sortie, /memoire-appli \(agents\/memoire-appli\.md\) +skill4appli +absent/);

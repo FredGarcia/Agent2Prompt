@@ -21,6 +21,9 @@ import { ecartsDeLaComparaison, ecartsDesKitsAuContrat } from '../outils/verifie
 import { CHAMPS, CONTEXTE, RATTACHEMENT, TRANSMISSION_RACINE, rejouer } from './champ-scenarios.mjs';
 import { PROJET, construireDepot } from './depot-resolution.mjs';
 
+// Version courante du générateur, que chaque kit de l'arbre inscrit comme son système.
+const VERSION_GENERATEUR = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'manifest.json'), 'utf8')).version;
+
 const ICI = dirname(fileURLToPath(import.meta.url));
 const ORCHESTRATEUR = join(ICI, '..', '..', 'orchestrateur-c7e');
 const lire = (chemin) => readFileSync(chemin, 'utf8').replace(/\r\n/g, '\n');
@@ -192,7 +195,7 @@ test('D10.INV-4 : les kits dev et démo de la racine se remettent confrontés, a
   assert.match(patch.toString(), /front\/src\/app\/commande\/lignes\.ts/);
   assert.doesNotMatch(patch.toString(), /docs\/c7e/, 'docs/c7e/ hors du kit');
   assert.deepStrictEqual(dev.manifeste, {
-    format: 'socle-acceptable.kit/1', systeme: { nom: 'generateur-skill-ticket', version: '1.8.0' }, environnement: 'dev', patch: { chemin: 'dev-001.patch', empreinte: sha256(patch) },
+    format: 'socle-acceptable.kit/1', systeme: { nom: 'generateur-skill-ticket', version: VERSION_GENERATEUR }, environnement: 'dev', patch: { chemin: 'dev-001.patch', empreinte: sha256(patch) },
     noyau: { version: '1.2.0', empreinte: 'e815cadf230886d507d56dbbfb5d7cfd0cf3982036d54d0279b70cc8f49b4764' }, confrontation: { fichiers: 1, commandes: 0 }, retourArriere: { prepare: true, verifie: false },
   });
   const remise = champ(dossier).at(-1);
