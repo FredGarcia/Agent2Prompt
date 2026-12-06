@@ -24,8 +24,9 @@ import { exporter } from '../../generateur-skill-ticket/outils/observation.mjs';
 import { exporter as exporterOrchestrateur } from '../../orchestrateur-c7e/outils/observation.mjs';
 import { FORMAT_CAMPAGNE, FORMAT_EVALUATION as FORMAT_EVAL, empreinteDuPlan, mesurer, texteDuResultat } from '../../orchestrateur-c7e/outils/campagne.mjs';
 import { exporter as exporterBinome } from '../outils/export-binome.mjs';
+import { texteDirect } from '../outils/releve-ci.mjs';
 import {
-  CI, EXAMENS, FORMAT_CI, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, canonique, confronter, controlerComptesDesPlans, controlerContrat, controlerEnveloppe, controlerExamen,
+  CI, EXAMENS, FORMAT_CI, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, ajouterExportCi, canonique, confronter, controlerComptesDesPlans, controlerContrat, controlerEnveloppe, controlerExamen,
   controlerExportCi, controlerProposition, controlerRatifications, ecrireExportCi, empreinteDesRegles, etat, importerCi, inscrire, ligneDesComptes, lireContrat, lireExamens,
   lireExportCi, lirePropositions, magasinParDefaut, observerDepot, pointsHorsPlan, principal, proposer, relever, repertoireGitCommun, sha256, suivre, valeursJson, verifier,
 } from '../outils/observatoire.mjs';
@@ -1482,6 +1483,49 @@ test('D13 : l\'export couvre chaque pull request consignée et chaque fusion d\'
   const superficiel = join(temporaire('ci-superficiel'), 'clone');
   execFileSync('git', ['clone', '-q', '--depth', '1', pathToFileURL(d).href, superficiel], { stdio: 'ignore' });
   assert.deepStrictEqual(controlerExportCi({ depot: superficiel }).erreurs, ['clone superficiel : l\'historique est tronqué, l\'export des contrôles de la CI ne se confronte pas à lui ; extraire l\'historique entier']);
+});
+
+test('D13 : ci importer --ajout complète l\'export des pull requests d\'un relevé, sans toucher aux autres ; un autre dépôt ou une pull request déjà présente sont refusés', () => {
+  const depot = temporaire('ajout');
+  const contexte = { magasin: join(temporaire('magasin'), MAGASIN), depot };
+  const cible = join(depot, ...CI.split('/'));
+  const seule = (n) => ({ ...EXPORT_DU_RELEVE, pullRequests: EXPORT_DU_RELEVE.pullRequests.filter((p) => p.pr === n) });
+  // Le relevé de la seule n° 3, ajouté à un export qui couvre la n° 1 : l'export entier, à l'octet près.
+  const releve3 = releveDe(temporaire('releve-3'), { ...RELEVE, pulls: [RELEVE.pulls[0]], commits: { 3: RELEVE.commits[3] } });
+  assert.deepStrictEqual(lancer(contexte, 'ci', 'importer', releve3, '--ajout'), { code: 1, sortie: '', erreur: `REFUS  --ajout : aucun export à compléter, ${cible} ; relever le dépôt en entier` });
+  mkdirSync(dirname(cible), { recursive: true });
+  writeFileSync(cible, ecrireExportCi(seule(1)));
+  assert.deepStrictEqual(lancer(contexte, 'ci', 'importer', releve3, '--ajout'), { code: 0, sortie: `export des contrôles de la CI : 1 pull request ajoutée, 2 commits, dont 1 contrôlé et 1 refusé ; 2 en tout ; écrit dans ${cible}`, erreur: '' });
+  assert.equal(readFileSync(cible, 'utf8'), ecrireExportCi(EXPORT_DU_RELEVE));
+  // Déjà présente : refusée, l'export intact ; --sortie et --ajout dans l'ordre qu'on veut.
+  const refus = lancer(contexte, 'ci', 'importer', releve3, '--sortie', cible, '--ajout');
+  assert.deepStrictEqual(refus, { code: 1, sortie: '', erreur: 'REFUS  pull request n° 3 déjà dans l\'export : relever le dépôt en entier pour la relever de nouveau' });
+  assert.equal(readFileSync(cible, 'utf8'), ecrireExportCi(EXPORT_DU_RELEVE));
+  assert.deepStrictEqual(ajouterExportCi({ ...seule(1), depot: 'Autre/depot' }, seule(3)), { export: null, erreurs: ['export de Autre/depot, relevé de Epreuve/depot : un seul dépôt'] });
+  writeFileSync(cible, ecrireExportCi(seule(1)).replace(`"format": "${FORMAT_CI}"`, '"format": "observatoire.ci/2"'));
+  assert.deepStrictEqual(lancer(contexte, 'ci', 'importer', releve3, '--ajout').erreur, `REFUS  ${cible} : format « observatoire.ci/2 » : ${FORMAT_CI} attendu`);
+  for (const args of [[releve3, '--ajout', '--ajout'], [releve3, '--sortie'], [releve3, '--sortie', '--ajout'], [releve3, '--autre']]) assert.equal(lancer(contexte, 'ci', 'importer', ...args).code, 2, args.join(' '));
+});
+
+test('D13 : depot --direct montre l\'état présent de la forge, par releve-ci.mjs dans un processus à part, marqué en direct, ni cité ni lu à un commit passé', () => {
+  const d = historique();
+  const etat = { depot: 'Epreuve/depot', lu: '2026-12-06T12:00:00.000Z', ouvertes: [{ pr: 6, branche: 'spec/d', tete: 'e'.repeat(40), controles: 3, enCours: 1, refus: [] }], nonRelevees: [5] };
+  const demandes = [];
+  const enDirect = (json) => {
+    demandes.push(json);
+    return { code: 0, sortie: json ? JSON.stringify(etat) : texteDirect(etat), erreur: '' };
+  };
+  const contexte = { magasin: join(temporaire('magasin'), MAGASIN), depot: d, direct: enDirect };
+  const hors = lancer({ ...contexte, direct: undefined }, 'depot');
+  const clair = lancer(contexte, 'depot', '--direct');
+  assert.deepStrictEqual(clair, { code: 0, sortie: `${hors.sortie}\n${texteDirect(etat)}`, erreur: '' }, 'les comptes, puis l\'état présent');
+  assert.deepStrictEqual(JSON.parse(lancer(contexte, 'depot', '--json', '--direct').sortie), { ...JSON.parse(lancer(contexte, 'depot', '--json').sortie), direct: etat });
+  assert.deepStrictEqual(demandes, [false, true]);
+  for (const args of [['--direct', '--ligne'], ['--direct', '--jusqua', git(d, 'rev-parse', 'HEAD')]]) assert.equal(lancer(contexte, 'depot', ...args).code, 2, args.join(' '));
+  assert.equal(demandes.length, 2, 'refusée, la commande ne lance rien');
+  // La forge injoignable : les comptes restent, le refus dit pourquoi.
+  const panne = lancer({ ...contexte, direct: () => ({ code: 1, sortie: '', erreur: 'REFUS  forge : gh: non connecté' }) }, 'depot', '--direct');
+  assert.deepStrictEqual(panne, { code: 1, sortie: hors.sortie, erreur: 'REFUS  en direct : forge : gh: non connecté' });
 });
 
 test('Ligne de commande : codes de sortie ; le magasin d\'épreuve seul est écrit', () => {

@@ -56,8 +56,8 @@ test('spécification : version du point d\'entrée, de son titre et du manifeste
     assert.equal(m.status, 'active', m.id);
     assert.deepStrictEqual(m.dimensions.map((d) => r.get(d).module), [m.id]);
   }
-  assert.equal(DEFINITIONS.length, 29);
-  assert.deepStrictEqual(MANIFESTE.previousVersions.map((p) => p.version), ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.8.1', '1.9.0', '1.10.0'], 'les versions précédentes, archivées');
+  assert.equal(DEFINITIONS.length, 30);
+  assert.deepStrictEqual(MANIFESTE.previousVersions.map((p) => p.version), ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.8.1', '1.9.0', '1.10.0', '1.11.0'], 'les versions précédentes, archivées');
 });
 
 test('spécification : chaque invariant a sa ligne de recette dans son module, et chaque test cité existe sous ce titre', () => {
@@ -93,7 +93,40 @@ test('spécification : l\'outil et ses commandes, tels que le point d\'entrée e
   for (const c of commandes) assert.match(module, new RegExp(`^node specs/observatoire/outils/export-binome\\.mjs ${c} `, 'm'), `le module donne la commande ${c}`);
   assert.doesNotMatch(lire(join(SPEC, 'outils', 'observatoire.mjs')), /agent2prompt\/sel|lireSel|randomBytes/, 'observatoire.mjs ne lit ni ne tire le sel d\'une instance');
   assert.match(lire(join(SPEC, 'ENTETE-TRANSMISSION.md')), /\{\{VERSION\}\}/);
-  for (const nom of readdirSync(join(SPEC, 'outils'))) assert.doesNotMatch(lire(join(SPEC, 'outils', nom)), /\b(?:git (?:commit|push)|'commit'|'push'|fetch\(|https?:\/\/)/, `outils/${nom} : ni commit, ni push, ni réseau`);
+  for (const nom of readdirSync(join(SPEC, 'outils'))) assert.doesNotMatch(lire(join(SPEC, 'outils', nom)), /\b(?:git (?:commit|push)|'commit'|'push'|fetch\(|https?:\/\/)/, `outils/${nom} : ni commit, ni push, ni adresse web`);
+  // L'outil du relevé, et ses commandes, tels que la section 4 et le module depot les décrivent (D13.INV-7).
+  const releve = lire(join(SPEC, 'outils', 'releve-ci.mjs'));
+  const commandesReleve = [...releve.matchAll(/^\/\/ {3}node specs\/observatoire\/outils\/releve-ci\.mjs ([a-z]+)/gm)].map((m) => m[1]);
+  assert.deepStrictEqual(commandesReleve, ['relever', 'verifier', 'direct']);
+  const ligneReleve = ENTREE.split('\n').find((l) => l.startsWith('| `releve-ci.mjs` |'));
+  assert.ok(ligneReleve, 'la section 4 décrit l\'outil du relevé');
+  assert.deepStrictEqual([...ligneReleve.matchAll(/`([a-z]+)(?: [^`]*)?`/g)].map((m) => m[1]).filter((c) => c !== 'depot'), commandesReleve);
+  const depot = lire(join(SPEC, 'modules', 'depot', 'SKILL.md'));
+  for (const c of commandesReleve) assert.match(depot, new RegExp(`^node specs/observatoire/outils/releve-ci\\.mjs ${c} `, 'm'), `le module depot donne la commande ${c}`);
+});
+
+test('spécification : la règle « Local », au degré 2 : un seul outil au réseau, releve-ci.mjs, en lecture seule, sans le magasin ; observatoire.mjs ne le lance que pour depot --direct', async () => {
+  // Les autres outils, hors ligne : ni gh, ni client réseau, ni bibliothèque réseau.
+  const RESEAU = /'gh'|"gh"|\bcurl\b|\bwget\b|node:(?:https?|http2|net|tls|dgram|dns)\b/;
+  for (const nom of readdirSync(join(SPEC, 'outils')).filter((n) => n !== 'releve-ci.mjs')) assert.doesNotMatch(lire(join(SPEC, 'outils', nom)), RESEAU, `outils/${nom} : hors ligne`);
+  // L'outil du relevé : gh api seul, sans champ, méthode, en-tête ni corps ; il n'ouvre ni le magasin ni les projets.
+  const releve = lire(join(SPEC, 'outils', 'releve-ci.mjs'));
+  assert.equal(releve.match(/execFileSync\('gh'/g)?.length, 1, 'un seul appel de gh');
+  assert.match(releve, /executer\(\['api', adresse, /, 'gh api, et l\'adresse');
+  assert.doesNotMatch(releve, /'(?:-f|-F|--field|--raw-field|-X|--method|--input|-H|--header)'/, 'lecture seule');
+  assert.doesNotMatch(releve, /node:(?:https?|http2|net|tls|dgram|dns)\b|\bcurl\b|\bwget\b/, 'gh seul');
+  assert.doesNotMatch(releve, /from '\.\/observatoire\.mjs'|from '\.\/export-binome\.mjs'|agent2prompt\/observatoire|repertoireGitCommun|JOURNAUX/, 'ni le magasin, ni les projets, ni le code de l\'observatoire');
+  assert.deepStrictEqual([...releve.matchAll(/execFileSync\('git', args/g)].length, 1, 'git, pour lire l\'export d\'une révision');
+  // observatoire.mjs ne lance releve-ci.mjs que pour l'état présent, dans un processus à part.
+  const outil = lire(join(SPEC, 'outils', 'observatoire.mjs'));
+  assert.deepStrictEqual([...outil.matchAll(/spawnSync\(([^,]+), \[([A-Z_]+), '([a-z]+)'/g)].map((m) => [m[1], m[2], m[3]]), [['process.execPath', 'RELEVE_CI', 'direct']]);
+  assert.doesNotMatch(outil, /^import [^;]*releve-ci|import\(\s*['"][^'"]*releve-ci/m, 'jamais importé');
+  // Les deux outils lisent le même export, et comptent les mêmes refus.
+  const r = await import('../outils/releve-ci.mjs');
+  const o = await import('../outils/observatoire.mjs');
+  assert.deepStrictEqual([r.CI, r.REFUS_CI], [o.CI, o.REFUS_CI]);
+  // La règle, écrite en section 8, nomme le degré en vigueur.
+  assert.match(ENTREE, /^- \*\*Local, au degré 2\*\* : /m);
 });
 
 test('spécification : le socle épinglé décrit l\'enveloppe que l\'observatoire vérifie, champ pour champ', () => {

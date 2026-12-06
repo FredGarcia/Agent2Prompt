@@ -1,18 +1,18 @@
 ---
 name: depot
-description: Le dépôt observé (D13) : la gouvernance du dépôt Agent2Prompt lue dans son historique Git et son CHANGELOG, hors ligne, sans jeton ; par pull request fusionnée, le délai de son premier commit à sa fusion, ses reprises, les points hors plan que sa consignation dit ratifiés et le délai de cette consignation ; des comptes, médiane et maximum, recalculés à chaque appel, lus avant chaque plan de jalon et cités au CHANGELOG, que le vérificateur recalcule ; le contrat d'évolution, forme propre, comparé à sa version archivée ; les refus de la CI, dans un export versionné que chaque consignation dépose d'un relevé de la forge ; rien n'est écrit ni proposé. À lire pour lancer et lire la commande depot, citer ses comptes dans un plan, réviser EVOLUTION.md, ou déposer l'export de la CI à une consignation.
+description: Le dépôt observé (D13) : la gouvernance du dépôt Agent2Prompt lue dans son historique Git et son CHANGELOG, hors ligne, sans jeton ; par pull request fusionnée, le délai de son premier commit à sa fusion, ses reprises, les points hors plan que sa consignation dit ratifiés et le délai de cette consignation ; des comptes, médiane et maximum, recalculés à chaque appel, lus avant chaque plan de jalon et cités au CHANGELOG, que le vérificateur recalcule ; le contrat d'évolution, forme propre, comparé à sa version archivée ; les refus de la CI, dans un export versionné que chaque consignation complète d'un relevé de la forge, par le seul outil au réseau, en lecture seule, et dont la CI contrôle la fidélité ; l'état présent de la forge, en direct, jamais cité ; rien n'est écrit ni proposé. À lire pour lancer et lire la commande depot, citer ses comptes dans un plan, réviser EVOLUTION.md, ou relever la forge à une consignation.
 dimensions: [D13]
 status: active
 ---
 
 # Module `depot` (D13)
 
-Le dépôt donne le troisième ordre à ses systèmes ; il se l'applique ici à lui-même (`EVOLUTION.md`, section 10.8). Sa gouvernance a une forme fixe : un plan, sa ratification par le développeur, une pull request par jalon, sa fusion, puis sa consignation, une pull request qui inscrit au CHANGELOG les points au-delà du plan que le développeur a ratifiés, sur une ligne « Décisions ratifiées (pull request n° N) ». Le développeur ratifie seul : sa charge, que l'analyse du passage au troisième ordre nommait déjà comme le goulet, devient observable. Ce module dit ce que l'observatoire en lit, et ce qu'il n'en lit pas ; depuis la version 1.10.0, comment chaque plan cite les comptes lus avant lui, et comment le contrat d'évolution, `EVOLUTION.md`, se garde comme une forme propre ; depuis la version 1.11.0, comment les refus de la CI entrent dans le dépôt, et se comptent.
+Le dépôt donne le troisième ordre à ses systèmes ; il se l'applique ici à lui-même (`EVOLUTION.md`, section 10.8). Sa gouvernance a une forme fixe : un plan, sa ratification par le développeur, une pull request par jalon, sa fusion, puis sa consignation, une pull request qui inscrit au CHANGELOG les points au-delà du plan que le développeur a ratifiés, sur une ligne « Décisions ratifiées (pull request n° N) ». Le développeur ratifie seul : sa charge, que l'analyse du passage au troisième ordre nommait déjà comme le goulet, devient observable. Ce module dit ce que l'observatoire en lit, et ce qu'il n'en lit pas ; depuis la version 1.10.0, comment chaque plan cite les comptes lus avant lui, et comment le contrat d'évolution, `EVOLUTION.md`, se garde comme une forme propre ; depuis la version 1.11.0, comment les refus de la CI entrent dans le dépôt, et se comptent ; depuis la version 1.12.0, comment le relevé s'outille, et ce que le réseau peut toucher.
 
 ## 1. Ce que la commande lit
 
 ```
-node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne]
+node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne] [--direct]
 ```
 
 - L'historique Git de la branche courante du clone, en premier parent : les fusions de pull request par merge commit, de sujet « Merge pull request #N from <propriétaire>/<branche> ». Une autre fusion, un commit direct, ou une fusion sans commit propre ne se comptent pas.
@@ -20,7 +20,7 @@ node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--j
 - Le `CHANGELOG.md` du clone : ses lignes « - Décisions ratifiées (pull request n° N) : … » ; la première d'une pull request compte, le journal allant du plus récent au plus ancien.
 - S'il existe, l'export des contrôles de la CI, `observatoire/ci/controles.json` (section 6).
 
-Rien d'autre : ni l'API de la forge, ni jeton, ni réseau, ni le magasin ; la commande n'écrit rien, ni journal, ni enveloppe, ni proposition, et se recalcule à chaque appel (D13.INV-1). `--depuis` ne garde que les pull requests fusionnées ce jour-là ou après. `--jusqua <commit>` lit l'historique jusqu'à ce commit, et le CHANGELOG et l'export tels qu'ils étaient à ce commit : les comptes tels qu'ils se lisaient alors, à l'identique. `--ligne` les écrit en une seule ligne, celle qu'un plan cite (section 4) ; elle ne se combine ni avec `--json`, ni avec `--depuis`, et refuse un clone superficiel. Un clone superficiel tronque l'historique : la commande le signale, et compte ce qu'il garde.
+Rien d'autre : ni l'API de la forge, ni jeton, ni réseau, ni le magasin, sauf `--direct`, qui montre en plus l'état présent de la forge (section 6.5) ; la commande n'écrit rien, ni journal, ni enveloppe, ni proposition, et se recalcule à chaque appel (D13.INV-1). `--depuis` ne garde que les pull requests fusionnées ce jour-là ou après. `--jusqua <commit>` lit l'historique jusqu'à ce commit, et le CHANGELOG et l'export tels qu'ils étaient à ce commit : les comptes tels qu'ils se lisaient alors, à l'identique. `--ligne` les écrit en une seule ligne, celle qu'un plan cite (section 4) ; elle ne se combine ni avec `--json`, ni avec `--depuis`, et refuse un clone superficiel. Un clone superficiel tronque l'historique : la commande le signale, et compte ce qu'il garde.
 
 ## 2. Comptes
 
@@ -43,7 +43,7 @@ Les points hors plan se lisent dans la ligne, en lettres ou en chiffres : « les
 
 - Les comptes se lisent avant chaque plan de jalon, ensemble, et le plan les cite (section 4) : un délai médian qui monte dit un développeur seul qui ne suit plus ; des reprises, des pull requests rendues avant d'être prêtes ; des points hors plan nombreux, des plans sous-spécifiés ; une consignation en attente, une boucle de gouvernance qui ne s'est pas refermée.
 - Le délai part du plus ancien commit d'une pull request, pas de son ouverture, que l'historique ne garde pas : un proxy, qui compte aussi le temps de la rédaction.
-- Les refus de la CI ne laissent pas de trace dans l'historique : ils se lisent dans l'export que dépose chaque consignation (section 6), et, sans lui, se déclarent non mesurés, et non nuls. Une poussée forcée efface de la pull request les commits qu'elle remplace, et leurs refus ; une relance remplace la conclusion d'un contrôle par la dernière.
+- Les refus de la CI ne laissent pas de trace dans l'historique : ils se lisent dans l'export que dépose chaque consignation (section 6), et, sans lui, se déclarent non mesurés, et non nuls. Sur le poste, le jeton de `gh` peut écrire : la lecture seule du relevé tient au code de son outil, que la recette contrôle ; dans la CI, au jeton lui-même. Une poussée forcée efface de la pull request les commits qu'elle remplace, et leurs refus ; une relance remplace la conclusion d'un contrôle par la dernière.
 - Seules les fusions par merge commit se lisent : une pull request fusionnée par squash ou par rebase reste hors de vue.
 - La ligne qu'un plan cite prouve que ses comptes se tirent de l'historique d'avant lui, pas que le développeur les a lus avant de décider : un indice, déclaré comme tel.
 - L'empreinte d'une version du contrat garde ses règles d'une retouche qui ne passe pas par son entrée ; une retouche de l'entrée elle-même ne se voit qu'au diff de la pull request, que le développeur ratifie.
@@ -110,24 +110,17 @@ L'historique Git ne garde pas les refus de la CI, et l'observatoire ne se connec
 
 ### 6.2 Le relevé et l'import
 
-Le relevé se fait hors de l'outil, par `gh api`, sur l'API REST de la forge, depuis le clone, sous bash (Linux, WSL ou Git Bash) :
+Le relevé se fait par l'outil du relevé, le seul de l'observatoire qui se connecte au réseau, au degré 2 de la règle « Local » (SKILL.md, section 8), depuis le clone, sous Linux, macOS ou Windows, avec `gh` installé et connecté :
 
-```bash
-releve=$(mktemp -d)
-r=repos/FredGarcia/Agent2Prompt
-gh api "$r/pulls?state=closed&per_page=100" --paginate > "$releve/pulls.json"
-mkdir "$releve/commits" "$releve/controles"
-for n in $(gh api "$r/pulls?state=closed&per_page=100" --paginate --jq '.[] | select(.merged_at != null) | .number'); do
-  gh api "$r/pulls/$n/commits?per_page=100" > "$releve/commits/$n.json"
-  for sha in $(gh api "$r/pulls/$n/commits?per_page=100" --jq '.[].sha'); do
-    gh api "$r/commits/$sha/check-runs?per_page=100" > "$releve/controles/$sha.json"
-  done
-done
-node specs/observatoire/outils/observatoire.mjs ci importer "$releve"
+```
+node specs/observatoire/outils/releve-ci.mjs relever [--complet] [--depot <propriétaire/nom>]
 ```
 
-- `ci importer` lit le relevé, hors ligne, et écrit l'export à sa place dans le clone, ou dans le fichier de `--sortie`. Il refuse un relevé incomplet, un contrôle encore en cours, ou des pull requests de deux dépôts, sans rien écrire.
-- À chaque consignation, l'IA du dépôt refait le relevé entier après la fusion de la pull request qu'elle consigne, importe, et commite l'export avec la ligne « Décisions ratifiées » ; le développeur peut refaire le relevé et comparer. Le relevé entier d'une centaine de pull requests demande quelques centaines d'appels, deux à trois minutes.
+- Il liste les pull requests fermées, puis, pour chaque fusionnée à relever, ses commits et les contrôles de chacun, par l'API REST de la forge, en lecture seule : `gh api`, une adresse relative au dépôt, sans champ, méthode ni corps. Il ne garde de chaque réponse que les champs que l'import lit, et n'ouvre ni le magasin, ni les projets.
+- Par défaut, il ne relève que les pull requests fusionnées que l'export ne couvre pas, et les y ajoute par `ci importer --ajout`, sans toucher aux autres : une consignation coûte une dizaine d'appels. `--complet` relève tout et refait l'export, le même à l'octet près si la forge n'a pas changé ; il le faut après une relance d'un contrôle déjà relevé, et pour un premier export.
+- Il écrit le relevé dans un dossier temporaire, lance `observatoire.mjs ci importer` dans un processus à part, puis efface le dossier. Le dépôt de la forge se lit dans l'export, ou se donne par `--depot`.
+- `ci importer <relevé> [--ajout] [--sortie <fichier>]` lit le relevé, hors ligne, et écrit l'export à sa place dans le clone, ou dans le fichier de `--sortie`. Il refuse un relevé incomplet, un contrôle encore en cours, des pull requests de deux dépôts ; avec `--ajout`, un export d'un autre dépôt, ou une pull request qu'il couvre déjà ; dans tous ces cas, sans rien écrire.
+- À chaque consignation, l'IA du dépôt lance `relever` après la fusion de la pull request qu'elle consigne, et commite l'export avec la ligne « Décisions ratifiées » ; la CI confronte les entrées ajoutées à la forge (section 6.4).
 
 ### 6.3 Ce qui se compte
 
@@ -149,7 +142,25 @@ La ligne qu'un plan cite (section 4) porte un segment de plus quand l'export exi
 - avec l'historique Git, il couvre chaque pull request fusionnée avant le commit qui l'écrit, ou avant la branche courante tant qu'il n'est pas commité ; chaque commit de fusion cité est dans l'historique de la branche courante, et chaque commit cité dans sa pull request, quand elle est fusionnée par un merge commit ;
 - sans historique Git, la forme et les consignations seules ; un clone superficiel est refusé.
 
-L'export se lit tel que déposé : le vérificateur contrôle sa forme et sa cohérence avec l'historique, pas sa fidélité à la forge. Un refus ne dit pas sa cause : une recette fragile ou un poste de la CI défaillant comptent comme un défaut du code.
+La fidélité à la forge, la CI la contrôle à part : sur chaque pull request qui change l'export, le workflow `fidelite-ci.yml`, avec le jeton de la CI en lecture seule (`contents`, `pull-requests`, `checks`), lance
+
+```
+node specs/observatoire/outils/releve-ci.mjs verifier --base <révision> [--depot <propriétaire/nom>]
+```
+
+qui refait le relevé des seules pull requests que l'export ajoute ou change depuis la branche de base, et nomme chaque écart : une pull request que la forge ne donne pas fusionnée, une branche, un commit de fusion, des commits, des contrôles ou des refus qui diffèrent. Il ne commite rien. Une entrée déjà déposée n'est plus relue ; un refus ne dit pas sa cause : une recette fragile ou un poste de la CI défaillant comptent comme un défaut du code.
+
+### 6.5 L'état présent, en direct
+
+Au degré 2 de la règle « Local », `depot --direct` montre aussi l'état présent de la forge, après ses comptes :
+
+```
+node specs/observatoire/outils/releve-ci.mjs direct [--depot <propriétaire/nom>] [--json]
+```
+
+- `depot --direct` lance cette commande dans un processus à part, et n'ouvre pas le magasin ; en JSON, l'état s'ajoute sous `direct`.
+- L'état : les pull requests ouvertes, la tête de chacune, ses contrôles, ceux en cours et ceux qui la refusent ; les pull requests fusionnées que l'export ne couvre pas. Il est daté, marqué « en direct », et rien ne s'écrit.
+- Ces chiffres ne se citent, ne se versionnent ni ne se comptent : `--direct` se refuse avec `--ligne` et avec `--jusqua`. La forge injoignable laisse les comptes, et la commande dit pourquoi.
 
 ## 7. Recette
 
@@ -161,3 +172,4 @@ L'export se lit tel que déposé : le vérificateur contrôle sa forme et sa coh
 | D13.INV-4 | `tests/observatoire.test.mjs` : « D13 : jusqu'à un commit, les comptes sont ceux de son historique et de son CHANGELOG, et --ligne les écrit en une ligne, celle qu'un plan cite » ; « D13 : chaque plan cite les comptes lus avant lui, recalculés à l'identique au commit cité, un ancêtre de la ligne ; sans effet rétroactif ; sans historique, rien ne se recalcule » |
 | D13.INV-5 | `tests/observatoire.test.mjs` : « D13 : le contrat d'évolution se lit dans son texte, version, règles et journal, et ses règles ne changent qu'avec une version nouvelle » ; « D13 : contre son archive, une règle ajoutée renforce le contrat, une règle retirée ou reformulée le relâche, avec son examen d'objet evolution ; une règle de sûreté ne s'affaiblit jamais, un numéro ne se reprend pas » |
 | D13.INV-6 | `tests/observatoire.test.mjs` : « D13 : un relevé de la forge se traduit hors ligne en export observatoire.ci/1, déterministe ; un relevé incomplet, un contrôle en cours ou deux dépôts sont refusés » ; « D13 : l'export au commit lu donne les refus de la CI, par pull request et au résumé, et un segment de la ligne ; sans export, non mesurés, la ligne inchangée » ; « D13 : l'export couvre chaque pull request consignée et chaque fusion d'avant le commit qui l'écrit, ses commits dans l'historique (EV36) » |
+| D13.INV-7 | `tests/releve-ci.test.mjs` : « D13 : le relevé de la forge refait l'export en entier, puis n'ajoute que les pull requests fusionnées qu'il ne couvre pas ; le même export, à l'octet près » ; « D13 : le client de la forge n'appelle que gh api, une adresse relative au dépôt, sans champ, méthode ni corps » ; « D13 : verifier refait le relevé des pull requests que l'export ajoute ou change depuis une révision, et les compare, entrée par entrée ; un écart est nommé » ; « D13 : l'état présent de la forge, ses pull requests ouvertes et leurs contrôles, et les fusionnées que l'export ne couvre pas, ne s'écrit nulle part » ; `tests/observatoire.test.mjs` : « D13 : ci importer --ajout complète l'export des pull requests d'un relevé, sans toucher aux autres ; un autre dépôt ou une pull request déjà présente sont refusés » ; « D13 : depot --direct montre l'état présent de la forge, par releve-ci.mjs dans un processus à part, marqué en direct, ni cité ni lu à un commit passé » ; `tests/specification.test.mjs` : « spécification : la règle « Local », au degré 2 : un seul outil au réseau, releve-ci.mjs, en lecture seule, sans le magasin ; observatoire.mjs ne le lance que pour depot --direct » |

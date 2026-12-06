@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Observatoire de l'écosystème Agent2Prompt (observatoire 1.11.0) : le premier couplage du troisième ordre,
+// Observatoire de l'écosystème Agent2Prompt (observatoire 1.12.0) : le premier couplage du troisième ordre,
 // entre systèmes (EVOLUTION.md, section 10.3), et la boucle du troisième, avec les valeurs. Il se lance depuis le
 // clone du dépôt, sur le poste.
 //
@@ -16,7 +16,7 @@
 // qu'avec le sien. Il lit enfin la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG :
 // délais de ratification et de consignation, reprises des pull requests, points hors plan ratifiés (D13), et ses
 // refus de la CI dans l'export versionné, observatoire/ci/controles.json, qu'il traduit d'un relevé de la forge fait
-// hors de lui ; il recalcule les comptes que chaque plan cite au CHANGELOG, au commit qu'il a lu, et contrôle le contrat d'évolution,
+// hors de lui, par releve-ci.mjs ; il recalcule les comptes que chaque plan cite au CHANGELOG, au commit qu'il a lu, et contrôle le contrat d'évolution,
 // EVOLUTION.md, forme propre du dépôt, contre sa version archivée précédente, que tools/verifier.mjs applique. Il
 // propose et n'applique jamais : il ne modifie aucune spécification, n'écrit aucun examen, ne commite ni ne
 // publie. Il ne lit des instances que leurs enveloppes : jamais leur sel ; l'export du binôme, qui agit à la
@@ -29,16 +29,17 @@
 //   node specs/observatoire/outils/observatoire.mjs confronter [--json]
 //   node specs/observatoire/outils/observatoire.mjs proposer [--date AAAA-MM-JJ]
 //   node specs/observatoire/outils/observatoire.mjs suivre [--json]
-//   node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne]
-//   node specs/observatoire/outils/observatoire.mjs ci importer <relevé> [--sortie <fichier>]
+//   node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne] [--direct]
+//   node specs/observatoire/outils/observatoire.mjs ci importer <relevé> [--ajout] [--sortie <fichier>]
 //   node specs/observatoire/outils/observatoire.mjs verifier
 // etat, confronter, proposer et suivre relèvent d'abord les projets inscrits ; depot ne lit que l'historique Git,
 // le CHANGELOG et l'export des contrôles de la CI du clone ; ci importer ne lit que le relevé qu'on lui donne et
-// n'écrit que l'export : aucun outil ne se connecte au réseau. Codes de sortie : 0 ; 1 pour un refus, un journal altéré ou un magasin altéré ; 2
+// n'écrit que l'export. Cet outil ne se connecte pas au réseau : au degré 2 de la règle « Local », seul
+// releve-ci.mjs le fait, que depot --direct lance dans un processus à part, pour l'état présent de la forge. Codes de sortie : 0 ; 1 pour un refus, un journal altéré ou un magasin altéré ; 2
 // pour un usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
 
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1580,6 +1581,21 @@ export function importerCi(dossier) {
 }
 
 /**
+ * Un export complété (D13.INV-7) : les pull requests d'un relevé ajoutées à l'export, par numéro croissant, sans
+ * toucher aux autres ; un autre dépôt, ou une pull request déjà présente, sont refusés. Renvoie `{ export, erreurs }`.
+ */
+export function ajouterExportCi(ancien, nouveau) {
+  const erreurs = [];
+  if (ancien.depot !== nouveau.depot) erreurs.push(`export de ${ancien.depot}, relevé de ${nouveau.depot} : un seul dépôt`);
+  const presentes = new Set(ancien.pullRequests.map((p) => p.pr));
+  for (const p of nouveau.pullRequests) if (presentes.has(p.pr)) erreurs.push(`pull request n° ${p.pr} déjà dans l'export : relever le dépôt en entier pour la relever de nouveau`);
+  if (erreurs.length > 0) return { export: null, erreurs };
+  const x = { format: FORMAT_CI, depot: ancien.depot, pullRequests: [...ancien.pullRequests, ...nouveau.pullRequests].sort((a, b) => a.pr - b.pr) };
+  const relu = lireExportCi(ecrireExportCi(x), 'export complété');
+  return relu.erreurs.length > 0 ? { export: null, erreurs: relu.erreurs } : { export: x, erreurs: [] };
+}
+
+/**
  * Les refus de la CI des pull requests d'une vue, celles qu'a fusionnées l'historique lu et que l'export couvre (D13.INV-6) :
  * un commit est refusé si un de ses contrôles le refuse ; un commit sans contrôle n'est ni refusé ni accepté ; une
  * fusion malgré un refus est celle dont le dernier commit, sa tête à la fusion, est refusé.
@@ -1827,37 +1843,69 @@ const USAGE = [
   '  node specs/observatoire/outils/observatoire.mjs confronter [--json]',
   '  node specs/observatoire/outils/observatoire.mjs proposer [--date AAAA-MM-JJ]',
   '  node specs/observatoire/outils/observatoire.mjs suivre [--json]',
-  '  node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne]',
-  '  node specs/observatoire/outils/observatoire.mjs ci importer <relevé> [--sortie <fichier>]',
+  '  node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne] [--direct]',
+  '  node specs/observatoire/outils/observatoire.mjs ci importer <relevé> [--ajout] [--sortie <fichier>]',
   '  node specs/observatoire/outils/observatoire.mjs verifier',
 ].join('\n');
 
-const OPTIONS = { inscrire: ['--projet'], relever: [], etat: ['--json'], confronter: ['--json'], proposer: ['--date'], suivre: ['--json'], depot: ['--depuis', '--json', '--jusqua', '--ligne'], ci: [], verifier: [] };
+const OPTIONS = { inscrire: ['--projet'], relever: [], etat: ['--json'], confronter: ['--json'], proposer: ['--date'], suivre: ['--json'], depot: ['--depuis', '--json', '--jusqua', '--ligne', '--direct'], ci: [], verifier: [] };
 /** Une durée en secondes, lisible : secondes, minutes, ou heures à une décimale. */
 const duree = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1).replace('.', ',')} h`);
 const EFFETS = { observe: 'effet observé', 'non-observe': 'effet non observé', indecidable: 'indécidable, moins de vingt enveloppes d\'un côté' };
 const VERDICTS_EN_CLAIR = { observe: 'effet observé', 'non-observe': 'effet non observé', contraire: 'effet contraire', indecidable: 'indécidable' };
 const ECARTS = { 'a-jour': 'à jour', 'en-retard': 'en retard', inconnue: 'version inconnue du dépôt' };
 
-/** `ci importer <relevé> [--sortie <fichier>]` : traduit un relevé de la forge en export, hors ligne (D13.INV-6). */
+/**
+ * `ci importer <relevé> [--ajout] [--sortie <fichier>]` : traduit un relevé de la forge en export, hors ligne
+ * (D13.INV-6) ; avec `--ajout`, ajoute ses pull requests à l'export existant, sans toucher aux autres (D13.INV-7).
+ */
 function importerEnLigne(reste, sortie, erreur, contexte) {
   const [action, releve, ...plus] = reste;
-  if (action !== 'importer' || releve === undefined || releve.startsWith('--') || (plus.length > 0 && (plus.length !== 2 || plus[0] !== '--sortie'))) {
+  let ajout = false;
+  let fichier;
+  for (let k = 0; k < plus.length; k++) {
+    if (plus[k] === '--ajout' && !ajout) ajout = true;
+    else if (plus[k] === '--sortie' && fichier === undefined && plus[k + 1] !== undefined && !plus[k + 1].startsWith('--')) fichier = plus[++k];
+    else fichier = null;
+  }
+  if (action !== 'importer' || releve === undefined || releve.startsWith('--') || fichier === null) {
     erreur(USAGE);
     return 2;
   }
-  const cible = plus.length > 0 ? resolve(plus[1]) : join(contexte.depot ?? RACINE, ...CI.split('/'));
+  const cible = fichier !== undefined ? resolve(fichier) : join(contexte.depot ?? RACINE, ...CI.split('/'));
+  let ancien = null;
+  if (ajout) {
+    if (!existsSync(cible)) {
+      erreur(`REFUS  --ajout : aucun export à compléter, ${cible} ; relever le dépôt en entier`);
+      return 1;
+    }
+    const lu = lireExportCi(readFileSync(cible, 'utf8'), cible);
+    if (lu.erreurs.length > 0) {
+      for (const e of lu.erreurs) erreur(`REFUS  ${e}`);
+      return 1;
+    }
+    ancien = lu.export;
+  }
   const r = importerCi(resolve(releve));
-  if (r.erreurs.length > 0) {
-    for (const e of r.erreurs) erreur(`REFUS  ${e}`);
+  const a = r.erreurs.length > 0 || !ajout ? r : ajouterExportCi(ancien, r.export);
+  if (a.erreurs.length > 0) {
+    for (const e of a.erreurs) erreur(`REFUS  ${e}`);
     return 1;
   }
   mkdirSync(dirname(cible), { recursive: true });
-  writeFileSync(cible, ecrireExportCi(r.export));
+  writeFileSync(cible, ecrireExportCi(a.export));
   const commits = r.export.pullRequests.flatMap((p) => p.commits);
   const refuses = commits.filter((c) => c.refus.length > 0).length;
-  sortie(`export des contrôles de la CI : ${accord(r.export.pullRequests.length, 'pull request fusionnée', 'pull requests fusionnées')}, ${accord(commits.length, 'commit', 'commits')}, dont ${commits.filter((c) => c.controles > 0).length} contrôlés et ${accord(refuses, 'refusé', 'refusés')} ; écrit dans ${cible}`);
+  const quoi = ajout ? accord(r.export.pullRequests.length, 'pull request ajoutée', 'pull requests ajoutées') : accord(r.export.pullRequests.length, 'pull request fusionnée', 'pull requests fusionnées');
+  sortie(`export des contrôles de la CI : ${quoi}, ${accord(commits.length, 'commit', 'commits')}, dont ${accord(commits.filter((c) => c.controles > 0).length, 'contrôlé', 'contrôlés')} et ${accord(refuses, 'refusé', 'refusés')}${ajout ? ` ; ${a.export.pullRequests.length} en tout` : ''} ; écrit dans ${cible}`);
   return 0;
+}
+
+/** L'état présent de la forge, au degré 2 de la règle « Local » : releve-ci.mjs, dans un processus à part (D13.INV-7). */
+const RELEVE_CI = join(dirname(fileURLToPath(import.meta.url)), 'releve-ci.mjs');
+function lireEnDirect(json) {
+  const r = spawnSync(process.execPath, [RELEVE_CI, 'direct', ...(json ? ['--json'] : [])], { encoding: 'utf8' });
+  return { code: r.status ?? 1, sortie: (r.stdout ?? '').trim(), erreur: (r.stderr ?? '').trim() };
 }
 
 /**
@@ -1878,7 +1926,7 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
       erreur(USAGE);
       return 2;
     }
-    if (o === '--json' || o === '--ligne') options[o.slice(2)] = true;
+    if (o === '--json' || o === '--ligne' || o === '--direct') options[o.slice(2)] = true;
     else if (reste[k + 1] === undefined) {
       erreur(USAGE);
       return 2;
@@ -1967,14 +2015,30 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
       erreur(USAGE);
       return 2;
     }
+    // --direct : l'état présent de la forge, jamais cité ni lu à un commit passé (degré 2, D13.INV-7).
+    if (options.direct && (options.ligne || options.jusqua !== undefined)) {
+      erreur(USAGE);
+      return 2;
+    }
     const r = observerDepot({ depot: lieux.depot, depuis: options.depuis, jusqua: options.jusqua });
     if (r.erreurs.length > 0) return rendre(r);
+    // L'état présent, par releve-ci.mjs, dans un processus à part ; `contexte.direct` ne sert qu'à la recette.
+    const enDirect = options.direct ? (contexte.direct ?? lireEnDirect)(options.json === true) : null;
+    let etatDirect;
+    if (enDirect && enDirect.code === 0 && options.json) {
+      try {
+        etatDirect = JSON.parse(enDirect.sortie);
+      } catch {
+        enDirect.code = 1;
+        enDirect.erreur = 'releve-ci.mjs direct : un état JSON attendu';
+      }
+    }
     if (options.ligne) {
       // Un historique tronqué donnerait des comptes faux : la ligne qu'un plan cite ne s'écrit que sur l'historique entier.
       if (r.avertissements.length > 0) return rendre({ erreurs: r.avertissements.map((a) => `${a} ; la ligne qu'un plan cite demande l'historique entier`) });
       const commit = r.jusqua ?? execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: lieux.depot, encoding: 'utf8' }).trim();
       sortie(`- Comptes lus avant le plan (commit \`${commit}\`) : ${ligneDesComptes(r.resume)}`);
-    } else if (options.json) sortie(JSON.stringify(r, null, 2));
+    } else if (options.json) sortie(JSON.stringify(etatDirect === undefined ? r : { ...r, direct: etatDirect }, null, 2));
     else {
       const x = r.resume;
       const h = (s) => (s === null ? '—' : duree(s));
@@ -1990,8 +2054,14 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
         sortie(`  refus de la CI : ${accord(c.commits.refuses, 'commit refusé', 'commits refusés')} sur ${c.commits.controles} contrôlé${c.commits.controles > 1 ? 's' : ''}, ${c.commits.sansControle} sans contrôle, dans ${c.refusees.length} des ${accord(c.pullRequests, 'pull request relevée', 'pull requests relevées')}${c.refusees.length > 0 ? ` : ${liste(c.refusees)}` : ''} ; fusion malgré un refus : ${liste(c.fusionsMalgreRefus)} ; non relevées : ${liste(c.nonRelevees)}`);
         if (c.controles.length > 0) sortie(`  contrôles qui refusent : ${c.controles.map((k) => `${k.nom} ${k.refus}`).join(', ')}`);
       }
+      if (enDirect && enDirect.code === 0) sortie(enDirect.sortie);
     }
-    return rendre(r);
+    const code = rendre(r);
+    if (enDirect && enDirect.code !== 0) {
+      for (const l of (enDirect.erreur || 'releve-ci.mjs direct a échoué').split('\n')) erreur(/^REFUS {2}/.test(l) ? l.replace(/^REFUS {2}/, 'REFUS  en direct : ') : `REFUS  en direct : ${l}`);
+      return 1;
+    }
+    return code;
   }
   if (commande === 'suivre') {
     const r = suivre(lieux);

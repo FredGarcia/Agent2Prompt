@@ -96,6 +96,15 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-07 : observatoire 1.12.0
+
+- **observatoire 1.12.0** : jalon J6d, le relevé automatisé et la règle « Local » graduée, demandé par le développeur après J6c. Section 8 : la règle « Local » devient une échelle, de 0, rien au réseau, à 2, en vigueur, où `depot --direct` montre aussi l'état présent de la forge ; au-delà, des comptes lus en direct ou les forges des projets clients, exclu. D13.INV-7 : `outils/releve-ci.mjs`, le seul outil au réseau, par `gh api`, en lecture seule, sans le magasin ni les projets ; `relever`, incrémental, `--complet` sur demande, par `ci importer --ajout` ; `verifier --base <révision>`, la fidélité des entrées ajoutées ou changées ; `direct`, l'état présent, daté, jamais cité, versionné ni compté. Critère P17 ; trente invariants.
+- **CI** : le workflow `fidelite-ci.yml`, sur chaque pull request qui change l'export, jeton en lecture seule, nomme chaque écart à la forge.
+- `EVOLUTION.md` inchangé : `EV36` parle déjà d'un relevé fait hors de l'outil d'import.
+- README, mode d'emploi de l'observatoire, glossaire et transmission à jour.
+- Décisions ratifiées avant la rédaction (plan du jalon J6d) : la règle « Local » graduée, au degré 2, l'exploration en direct comprise, jamais citée, versionnée ni comptée (M1, (b)) ; un outil Node, `releve-ci.mjs`, `gh api` en lecture seule, `ci importer` dans un processus à part (M2) ; incrémental, `--complet` sur demande (M3) ; la fidélité dans la CI, jeton en lecture seule, entrées ajoutées ou changées (M4).
+- Comptes lus avant le plan (commit `606d011`) : 87 pull requests, délai médian 27 min, maximum 41,1 h ; 21 reprises, 30 commits de plus ; 165 points hors plan, médiane 8, lus sur 21 des 24 lignes ; 25 consignations, délai médian 2,2 h, maximum 76,0 h ; en attente : aucune
+
 ### 2026-12-06 : observatoire 1.11.0, EVOLUTION.md 1.1.0
 
 - **Dépôt, `EVOLUTION.md` 1.1.0** : jalon J6c, les refus de la CI, choisi par le développeur après J4c. Première révision du contrat par sa propre procédure (section 10.7) : `EV36`, nouvelle, chaque consignation dépose aussi, à jour, l'export des contrôles de la CI, qui couvre chaque pull request fusionnée avant le commit qui l'écrit et chaque pull request consignée, et que le vérificateur contrôle ; une règle ajoutée, un renforcement, avec sa migration ; la 1.0.0 archivée, `archives/EVOLUTION-v1.0.0.md`, à la racine. Section 10.8 : la ligne du dépôt lit ses refus de la CI, une preuve de plus, `observatoire:D13.INV-6`, et ne manque plus que d'un second sujet ; section 10.9 à jour.
