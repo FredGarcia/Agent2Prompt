@@ -1,6 +1,6 @@
 # Mode d'emploi : l'observatoire
 
-Ce mode d'emploi met en place l'observatoire de l'écosystème, [`observatoire`](../../specs/observatoire/SKILL.md) 1.10.0, sur le poste du développeur. L'observatoire relève les journaux d'enveloppes que les systèmes exportent dans ses projets, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte d'une instance à l'autre, d'un système à l'autre par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, confronte les campagnes de mesure closes de l'orchestrateur, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle l'examen indépendant qui précède chaque ratification, et suit l'effet de celles que la ratification fait entrer dans une version. Il compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, avant chaque plan de jalon, qui cite ces comptes ; le vérificateur du dépôt les recalcule, et garde le contrat d'évolution, forme propre. Il propose et n'applique jamais ; ce qu'il relève reste sur le poste.
+Ce mode d'emploi met en place l'observatoire de l'écosystème, [`observatoire`](../../specs/observatoire/SKILL.md) 1.11.0, sur le poste du développeur. L'observatoire relève les journaux d'enveloppes que les systèmes exportent dans ses projets, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte d'une instance à l'autre, d'un système à l'autre par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, confronte les campagnes de mesure closes de l'orchestrateur, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle l'examen indépendant qui précède chaque ratification, et suit l'effet de celles que la ratification fait entrer dans une version. Il compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI, dans l'export que dépose chaque consignation, avant chaque plan de jalon, qui cite ces comptes ; le vérificateur du dépôt les recalcule, et garde le contrat d'évolution, forme propre. Il propose et n'applique jamais ; ce qu'il relève reste sur le poste.
 
 ```mermaid
 flowchart LR
@@ -14,6 +14,7 @@ flowchart LR
   X --> PR["pull request<br/>ratification"]
   PR --> S["suivre<br/>effet après la version"]
   PR --> G["depot<br/>gouvernance du dépôt, avant chaque plan"]
+  CI["relevé de la forge, gh api<br/>ci importer, à chaque consignation"] --> G
 ```
 
 ## 1. Prérequis
@@ -76,11 +77,31 @@ node specs/observatoire/outils/observatoire.mjs depot --depuis 2026-11-24 --json
 node specs/observatoire/outils/observatoire.mjs depot --jusqua <commit> --ligne
 ```
 
-Depuis le clone, avant chaque plan de jalon. `depot` lit l'historique Git de la branche courante, en premier parent, et le `CHANGELOG.md` du clone, hors ligne, sans jeton, et n'écrit rien. Pour chaque pull request fusionnée par merge commit, il compte le délai de son plus ancien commit à sa fusion, ses reprises, les commits au-delà du premier, les points hors plan que sa ligne « Décisions ratifiées » dit ratifiés, et sa consignation, la pull request de branche `docs/ratification-<n>`, avec son délai, de la fusion consignée à la sienne. Il rend la médiane et le maximum de ces délais, les pull requests reprises, les points hors plan, et les consignations en attente : une pull request fusionnée après la dernière consignée, sans consignation, attend la sienne. Une ligne « Décisions ratifiées » qui ne dit pas son nombre de points reste hors des comptes ; les refus de la CI ne se mesurent pas, l'historique ne les gardant pas. `--depuis` ne garde que les pull requests fusionnées ce jour-là ou après, `--json` rend chaque pull request et le résumé (module [`depot`](../../specs/observatoire/modules/depot/SKILL.md)).
+Depuis le clone, avant chaque plan de jalon. `depot` lit l'historique Git de la branche courante, en premier parent, et le `CHANGELOG.md` du clone, hors ligne, sans jeton, et n'écrit rien. Pour chaque pull request fusionnée par merge commit, il compte le délai de son plus ancien commit à sa fusion, ses reprises, les commits au-delà du premier, les points hors plan que sa ligne « Décisions ratifiées » dit ratifiés, et sa consignation, la pull request de branche `docs/ratification-<n>`, avec son délai, de la fusion consignée à la sienne. Il rend la médiane et le maximum de ces délais, les pull requests reprises, les points hors plan, et les consignations en attente : une pull request fusionnée après la dernière consignée, sans consignation, attend la sienne. Une ligne « Décisions ratifiées » qui ne dit pas son nombre de points reste hors des comptes ; les refus de la CI, que l'historique ne garde pas, se lisent dans l'export que dépose chaque consignation, et sans lui restent non mesurés. `--depuis` ne garde que les pull requests fusionnées ce jour-là ou après, `--json` rend chaque pull request et le résumé (module [`depot`](../../specs/observatoire/modules/depot/SKILL.md)).
 
 Le plan cite ces comptes. Avant de le rédiger, lancez `depot --jusqua <commit> --ligne` au commit sur lequel il s'appuie, d'ordinaire la tête de la branche principale : la ligne « - Comptes lus avant le plan (commit `…`) : … » se recopie telle quelle dans la section du CHANGELOG qui consigne sa ratification, sous la ligne « Décisions ratifiées avant la rédaction (plan du jalon … ». `tools/verifier.mjs` la recalcule, de l'historique et du CHANGELOG de ce commit, et refuse une ligne qui diffère, un commit qui n'est pas un ancêtre de la ligne, ou un plan sans sa ligne ; il lui faut l'historique entier.
 
 Le contrat d'évolution, `EVOLUTION.md`, est une forme propre du dépôt : ses règles, `**EVn** :`, ne changent qu'avec une version nouvelle, que son titre porte, et son entrée au journal du contrat, qui compte les règles et les empreinte ; la version précédente s'archive alors dans `archives/EVOLUTION-vX.Y.Z.md`, à la racine du dépôt. Une règle ajoutée ne demande que sa migration ; une règle retirée ou reformulée demande aussi ses preuves et son examen ; une règle de sûreté ne se retire ni ne se reformule. L'empreinte à inscrire se calcule avec `lireContrat` de l'outil, sur le texte de la version nouvelle.
+
+### 6.1 Déposer l'export des refus de la CI
+
+À chaque consignation, après la fusion de la pull request consignée, le relevé de la forge se refait en entier, sous bash (Linux, WSL ou Git Bash), depuis le clone, avec `gh` connecté :
+
+```bash
+releve=$(mktemp -d)
+r=repos/FredGarcia/Agent2Prompt
+gh api "$r/pulls?state=closed&per_page=100" --paginate > "$releve/pulls.json"
+mkdir "$releve/commits" "$releve/controles"
+for n in $(gh api "$r/pulls?state=closed&per_page=100" --paginate --jq '.[] | select(.merged_at != null) | .number'); do
+  gh api "$r/pulls/$n/commits?per_page=100" > "$releve/commits/$n.json"
+  for sha in $(gh api "$r/pulls/$n/commits?per_page=100" --jq '.[].sha'); do
+    gh api "$r/commits/$sha/check-runs?per_page=100" > "$releve/controles/$sha.json"
+  done
+done
+node specs/observatoire/outils/observatoire.mjs ci importer "$releve"
+```
+
+`ci importer` traduit le relevé, hors ligne, en `observatoire/ci/controles.json`, au format `observatoire.ci/1`, et l'écrit à sa place ; l'export se commite avec la ligne « Décisions ratifiées » de la consignation (`EVOLUTION.md`, EV36). À relevé identique, l'export est identique, à l'octet près : refaire le relevé et comparer suffit à le contrôler. `depot` compte alors les commits refusés, par pull request et au résumé, et les fusions malgré un refus ; la ligne qu'un plan cite les porte, quand l'export existe au commit lu (module [`depot`](../../specs/observatoire/modules/depot/SKILL.md), section 6). `tools/verifier.mjs` refuse un export absent, hors format, qui oublie une pull request consignée ou fusionnée avant le commit qui l'écrit, ou qui cite un commit hors de sa pull request.
 
 ## 7. Recette et essais sur le poste
 
@@ -106,6 +127,10 @@ La recette, depuis la racine du clone, produit ses instances d'épreuve par l'ex
 | `depot` dit un clone superficiel | le clone a été fait avec `--depth` | compléter l'historique, `git fetch --unshallow`, puis relancer |
 | `depot` ne compte pas une pull request | elle a été fusionnée par squash ou par rebase, sans merge commit | rien à faire : seules les fusions par merge commit se lisent |
 | le vérificateur dit des comptes cités qui diffèrent de ceux de l'historique | la ligne a été recopiée à la main, ou d'un autre commit | relancer `depot --jusqua <commit> --ligne` au commit cité, et recopier la ligne qu'il écrit |
+| `ci importer` dit un relevé incomplet | un appel de `gh api` a échoué, ou une pull request a été fusionnée pendant le relevé | refaire le relevé en entier |
+| `ci importer` dit un contrôle en cours | la CI de la dernière pull request n'est pas finie | attendre la fin de la CI, puis refaire le relevé |
+| le vérificateur dit une pull request consignée absente de l'export | la consignation n'a pas déposé l'export à jour | refaire le relevé après la fusion consignée, importer, et ajouter l'export à la pull request de consignation |
+| le vérificateur dit un commit hors de sa pull request | l'export a été édité à la main, ou vient d'un autre dépôt | refaire le relevé et importer : l'export ne s'écrit qu'ainsi |
 | le vérificateur dit des règles changées sans version nouvelle | une règle `EVn` d'`EVOLUTION.md` a changé sans entrée nouvelle au journal du contrat | archiver la version courante, monter la version dans le titre, et écrire son entrée, avec les règles comptées, l'empreinte, et ce que le changement demande |
 | `verifier` dit une proposition ratifiée sans examen | la pull request de ratification n'apporte pas l'avis de l'examinateur | faire écrire l'examen, du même nom, dans `observatoire/examens/`, et l'ajouter à la pull request |
 | `export-binome.mjs` dit qu'une révision du grand livre ne se dit pas comme dans une autre source | deux livrables ou journaux de tests portent la même entrée du grand livre, différemment | reprendre les sources telles que le binôme les a projetées : une entrée du grand livre ne change pas |

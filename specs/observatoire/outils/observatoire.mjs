@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Observatoire de l'écosystème Agent2Prompt (observatoire 1.10.0) : le premier couplage du troisième ordre,
+// Observatoire de l'écosystème Agent2Prompt (observatoire 1.11.0) : le premier couplage du troisième ordre,
 // entre systèmes (EVOLUTION.md, section 10.3), et la boucle du troisième, avec les valeurs. Il se lance depuis le
 // clone du dépôt, sur le poste.
 //
@@ -14,8 +14,9 @@
 // l'effet de celles que la ratification a fait entrer dans une version. Il contrôle les examens indépendants,
 // dans observatoire/examens/, qu'écrivent des observateurs sur un autre modèle : une proposition ne se ratifie
 // qu'avec le sien. Il lit enfin la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG :
-// délais de ratification et de consignation, reprises des pull requests, points hors plan ratifiés (D13) ; il
-// recalcule les comptes que chaque plan cite au CHANGELOG, au commit qu'il a lu, et contrôle le contrat d'évolution,
+// délais de ratification et de consignation, reprises des pull requests, points hors plan ratifiés (D13), et ses
+// refus de la CI dans l'export versionné, observatoire/ci/controles.json, qu'il traduit d'un relevé de la forge fait
+// hors de lui ; il recalcule les comptes que chaque plan cite au CHANGELOG, au commit qu'il a lu, et contrôle le contrat d'évolution,
 // EVOLUTION.md, forme propre du dépôt, contre sa version archivée précédente, que tools/verifier.mjs applique. Il
 // propose et n'applique jamais : il ne modifie aucune spécification, n'écrit aucun examen, ne commite ni ne
 // publie. Il ne lit des instances que leurs enveloppes : jamais leur sel ; l'export du binôme, qui agit à la
@@ -29,9 +30,11 @@
 //   node specs/observatoire/outils/observatoire.mjs proposer [--date AAAA-MM-JJ]
 //   node specs/observatoire/outils/observatoire.mjs suivre [--json]
 //   node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne]
+//   node specs/observatoire/outils/observatoire.mjs ci importer <relevé> [--sortie <fichier>]
 //   node specs/observatoire/outils/observatoire.mjs verifier
-// etat, confronter, proposer et suivre relèvent d'abord les projets inscrits ; depot ne lit que l'historique Git
-// et le CHANGELOG du clone. Codes de sortie : 0 ; 1 pour un refus, un journal altéré ou un magasin altéré ; 2
+// etat, confronter, proposer et suivre relèvent d'abord les projets inscrits ; depot ne lit que l'historique Git,
+// le CHANGELOG et l'export des contrôles de la CI du clone ; ci importer ne lit que le relevé qu'on lui donne et
+// n'écrit que l'export : aucun outil ne se connecte au réseau. Codes de sortie : 0 ; 1 pour un refus, un journal altéré ou un magasin altéré ; 2
 // pour un usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
 
 import { createHash } from 'node:crypto';
@@ -1166,8 +1169,9 @@ export function pointsHorsPlan(texte) {
  * `docs/ratification-<n>`, qui compte pour la n° n et non comme une de plus (D13.INV-2). Une autre fusion, un
  * commit direct ou une fusion sans commit propre ne se comptent pas. Des comptes, médiane et maximum, recalculés à
  * chaque appel ; rien n'est écrit ni proposé (D13.INV-1). Les refus de la CI ne laissent pas de trace dans
- * l'historique : ils se déclarent non mesurés (D13.INV-3). `jusqua`, un commit : l'historique jusqu'à lui, et son
- * CHANGELOG à lui, tel qu'il était, sans l'arbre de travail : les comptes qu'un plan cite (D13.INV-4).
+ * l'historique : ils se lisent dans l'export des contrôles de la CI, s'il existe, et sans lui se déclarent non
+ * mesurés (D13.INV-3, D13.INV-6). `jusqua`, un commit : l'historique jusqu'à lui, et son CHANGELOG et son export à
+ * lui, tels qu'ils étaient, sans l'arbre de travail : les comptes qu'un plan cite (D13.INV-4).
  */
 export function observerDepot({ depot = RACINE, depuis, jusqua } = {}) {
   if (depuis !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(depuis)) return { erreurs: [`date « ${depuis} » : AAAA-MM-JJ attendu`] };
@@ -1212,6 +1216,22 @@ export function observerDepot({ depot = RACINE, depuis, jusqua } = {}) {
     } catch {
       texteChangelog = null;
     }
+  }
+  // L'export des contrôles de la CI, au commit lu ou dans l'arbre de travail, s'il existe (D13.INV-6).
+  let texteCi = null;
+  if (jusqua === undefined) texteCi = existsSync(join(depot, ...CI.split('/'))) ? readFileSync(join(depot, ...CI.split('/')), 'utf8') : null;
+  else {
+    try {
+      texteCi = git('show', `${tete}:${CI}`);
+    } catch {
+      texteCi = null;
+    }
+  }
+  let exportCi = null;
+  if (texteCi !== null) {
+    const lu = lireExportCi(texteCi);
+    if (lu.erreurs.length > 0) return { erreurs: lu.erreurs };
+    exportCi = lu.export;
   }
   const lignes = new Map();
   if (texteChangelog !== null) for (const l of texteChangelog.split('\n')) {
@@ -1259,7 +1279,7 @@ export function observerDepot({ depot = RACINE, depuis, jusqua } = {}) {
         maximum: consignees.length > 0 ? Math.max(...consignees.map((x) => x.consignation.delai)) : null,
         enAttente: derniere ? toutes.filter((x) => !x.consignation && x.fusion > derniere.fusion && dedans(x)).map((x) => x.pr) : [],
       },
-      refusCi: 'non mesurés',
+      refusCi: exportCi === null ? 'non mesurés' : mesurerCi(exportCi, new Set(fusions.filter(dedans).map((f) => f.pr))),
     },
   };
 }
@@ -1276,8 +1296,13 @@ export function ligneDesComptes(x) {
     `${accord(x.horsPlan.points, 'point hors plan', 'points hors plan')}${x.horsPlan.mediane === null ? '' : `, médiane ${x.horsPlan.mediane}`}, lus sur ${x.horsPlan.lisibles} des ${accord(x.horsPlan.lignes, 'ligne', 'lignes')}`,
     `${accord(x.consignation.nombre, 'consignation', 'consignations')}, délai médian ${h(x.consignation.mediane)}, maximum ${h(x.consignation.maximum)}`,
     `en attente : ${x.consignation.enAttente.length > 0 ? x.consignation.enAttente.map((n) => `n° ${n}`).join(', ') : 'aucune'}`,
+    // Depuis 1.11.0 (D13.INV-6) : les refus de la CI, quand l'export existe au commit lu ; sinon la ligne ne change pas.
+    ...(typeof x.refusCi === 'object' ? [segmentCi(x.refusCi)] : []),
   ].join(' ; ');
 }
+
+/** Le segment des refus de la CI dans la ligne des comptes. */
+const segmentCi = (c) => `${accord(c.commits.refuses, 'commit refusé', 'commits refusés')} sur ${c.commits.controles} contrôlé${c.commits.controles > 1 ? 's' : ''}, dans ${c.refusees.length} des ${accord(c.pullRequests, 'pull request relevée', 'pull requests relevées')} ; fusion malgré un refus : ${c.fusionsMalgreRefus.length > 0 ? c.fusionsMalgreRefus.map((n) => `n° ${n}`).join(', ') : 'aucune'}`;
 
 const SECTION_CHANGELOG = /^### (\d{4}-\d{2}-\d{2}) : /;
 const PLAN_RATIFIE = /^- Décisions ratifiées avant la rédaction \(plan du jalon /;
@@ -1367,6 +1392,311 @@ export function controlerComptesDesPlans({ depot = RACINE } = {}) {
     if (texte !== attendue) erreurs.push(`${ou} : les comptes cités diffèrent de ceux de l'historique au commit ${commit} ; recalculés : ${attendue}`);
   }
   return { erreurs, lignes: citees.length, verifie: true };
+}
+
+// ---------------------------------------------------------------------------
+// Les refus de la CI (D13.INV-6)
+// ---------------------------------------------------------------------------
+
+/** L'export des contrôles de la CI, versionné dans le dépôt, et son format fermé. */
+export const CI = 'observatoire/ci/controles.json';
+export const FORMAT_CI = 'observatoire.ci/1';
+/** Conclusions d'un contrôle qui refusent un commit ; ignoré, neutre ou annulé n'en sont pas. */
+export const REFUS_CI = ['failure', 'startup_failure', 'timed_out'];
+const SHA = /^[0-9a-f]{40}$/;
+const DEPOT_FORGE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+/**
+ * Des valeurs JSON mises bout à bout, comme les écrit `gh api --paginate`, page après page ; seuls des blancs les
+ * séparent. Renvoie la liste des valeurs, objets ou listes.
+ */
+export function valeursJson(texte) {
+  const valeurs = [];
+  let profondeur = 0;
+  let debut = -1;
+  let chaine = false;
+  let echappe = false;
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte[i];
+    if (chaine) {
+      if (echappe) echappe = false;
+      else if (c === '\\') echappe = true;
+      else if (c === '"') chaine = false;
+      continue;
+    }
+    if (profondeur === 0 && c !== '{' && c !== '[') {
+      if (/\s/.test(c) || c === '﻿') continue;
+      throw new Error(`caractère « ${c} » hors d'une valeur JSON`);
+    }
+    if (c === '"') chaine = true;
+    else if (c === '{' || c === '[') {
+      if (profondeur === 0) debut = i;
+      profondeur++;
+    } else if (c === '}' || c === ']') {
+      profondeur--;
+      if (profondeur === 0) valeurs.push(JSON.parse(texte.slice(debut, i + 1)));
+    }
+  }
+  if (profondeur !== 0 || chaine) throw new Error('JSON tronqué');
+  return valeurs;
+}
+
+/**
+ * L'export des contrôles de la CI, lu et contrôlé au format `observatoire.ci/1` : le dépôt de la forge ; par pull
+ * request fusionnée, par numéro croissant, son numéro, sa branche, l'empreinte de son commit de fusion ; pour chacun
+ * de ses commits, dans l'ordre de la forge, son empreinte, le nombre de ses contrôles conclus et les noms, triés,
+ * de ceux qui le refusent. Renvoie `{ export, erreurs }`.
+ */
+export function lireExportCi(texte, nom = CI) {
+  const erreurs = [];
+  const e = (m) => erreurs.push(`${nom} : ${m}`);
+  let x;
+  try {
+    x = JSON.parse(texte.replace(/^﻿/, ''));
+  } catch (err) {
+    return { export: null, erreurs: [`${nom} : JSON illisible (${err.message})`] };
+  }
+  if (!estObjet(x)) return { export: null, erreurs: [`${nom} : un objet attendu`] };
+  const cles = (o, attendues, ou) => {
+    for (const k of Object.keys(o)) if (!attendues.includes(k)) e(`${ou} : clé inconnue « ${k} »`);
+  };
+  cles(x, ['format', 'depot', 'pullRequests'], 'export');
+  if (x.format !== FORMAT_CI) e(`format « ${x.format} » : ${FORMAT_CI} attendu`);
+  if (typeof x.depot !== 'string' || !DEPOT_FORGE.test(x.depot)) e(`depot « ${x.depot} » : propriétaire/nom de la forge attendu`);
+  if (!Array.isArray(x.pullRequests)) {
+    e('pullRequests : une liste attendue');
+    return { export: null, erreurs };
+  }
+  let precedente = 0;
+  x.pullRequests.forEach((p, i) => {
+    if (!estObjet(p)) {
+      e(`pullRequests[${i}] : un objet attendu`);
+      return;
+    }
+    const ou = `pull request ${Number.isInteger(p.pr) ? `n° ${p.pr}` : `[${i}]`}`;
+    cles(p, ['pr', 'branche', 'fusion', 'commits'], ou);
+    if (!Number.isInteger(p.pr) || p.pr < 1) e(`${ou} : numéro entier attendu`);
+    else {
+      if (p.pr <= precedente) e(`${ou} : les pull requests vont par numéro croissant, chacune une fois`);
+      precedente = p.pr;
+    }
+    if (typeof p.branche !== 'string' || p.branche === '') e(`${ou} : branche attendue`);
+    if (typeof p.fusion !== 'string' || !SHA.test(p.fusion)) e(`${ou} : fusion, l'empreinte entière de son commit de fusion, attendue`);
+    if (!Array.isArray(p.commits) || p.commits.length === 0) {
+      e(`${ou} : commits, une liste non vide, attendue`);
+      return;
+    }
+    const vus = new Set();
+    p.commits.forEach((c, j) => {
+      if (!estObjet(c)) {
+        e(`${ou}, commits[${j}] : un objet attendu`);
+        return;
+      }
+      const ouc = `${ou}, commit ${typeof c.sha === 'string' ? c.sha.slice(0, 7) : `[${j}]`}`;
+      cles(c, ['sha', 'controles', 'refus'], ouc);
+      if (typeof c.sha !== 'string' || !SHA.test(c.sha)) e(`${ouc} : empreinte entière attendue`);
+      else if (vus.has(c.sha)) e(`${ouc} : cité deux fois`);
+      else vus.add(c.sha);
+      if (!Number.isInteger(c.controles) || c.controles < 0) e(`${ouc} : controles, un entier positif ou nul, attendu`);
+      if (!Array.isArray(c.refus) || c.refus.some((n) => typeof n !== 'string' || n === '')) e(`${ouc} : refus, une liste de noms de contrôles, attendue`);
+      else {
+        if (c.refus.join('\n') !== [...new Set(c.refus)].sort().join('\n')) e(`${ouc} : refus, des noms triés, chacun une fois`);
+        if (Number.isInteger(c.controles) && c.refus.length > c.controles) e(`${ouc} : plus de refus que de contrôles`);
+      }
+    });
+  });
+  return { export: erreurs.length === 0 ? x : null, erreurs };
+}
+
+/** L'export, en texte déterministe : une ligne par pull request, une ligne par commit, rien d'autre. */
+export function ecrireExportCi(x) {
+  const lignes = ['{', `  "format": ${JSON.stringify(x.format)},`, `  "depot": ${JSON.stringify(x.depot)},`, '  "pullRequests": ['];
+  x.pullRequests.forEach((p, i) => {
+    lignes.push(`    { "pr": ${p.pr}, "branche": ${JSON.stringify(p.branche)}, "fusion": ${JSON.stringify(p.fusion)}, "commits": [`);
+    p.commits.forEach((c, j) => lignes.push(`      { "sha": ${JSON.stringify(c.sha)}, "controles": ${c.controles}, "refus": ${JSON.stringify(c.refus)} }${j < p.commits.length - 1 ? ',' : ''}`));
+    lignes.push(`    ] }${i < x.pullRequests.length - 1 ? ',' : ''}`);
+  });
+  lignes.push('  ]', '}');
+  return `${lignes.join('\n')}\n`;
+}
+
+/**
+ * Un relevé de la forge, fait hors de l'outil par `gh api` (module `depot`, section 6), traduit en export, hors
+ * ligne : `pulls.json`, les pull requests fermées ; `commits/<n>.json`, les commits de chaque pull request
+ * fusionnée ; `controles/<empreinte>.json`, les contrôles de chaque commit. Un fichier absent, un contrôle en cours
+ * ou un relevé de plusieurs dépôts sont refusés. Renvoie `{ export, erreurs }`.
+ */
+export function importerCi(dossier) {
+  const erreurs = [];
+  const valeurs = (rel) => {
+    const chemin = join(dossier, ...rel.split('/'));
+    if (!existsSync(chemin)) {
+      erreurs.push(`relevé incomplet : ${rel} absent`);
+      return null;
+    }
+    try {
+      return valeursJson(readFileSync(chemin, 'utf8'));
+    } catch (x) {
+      erreurs.push(`${rel} : ${x.message}`);
+      return null;
+    }
+  };
+  const pages = valeurs('pulls.json');
+  if (pages === null) return { export: null, erreurs };
+  const fusionnees = pages.flat().filter((p) => estObjet(p) && typeof p.merged_at === 'string');
+  if (fusionnees.length === 0) return { export: null, erreurs: ['pulls.json : aucune pull request fusionnée'] };
+  const depots = [...new Set(fusionnees.map((p) => p.base?.repo?.full_name))];
+  if (depots.length !== 1 || typeof depots[0] !== 'string') erreurs.push(`pulls.json : un seul dépôt attendu, ${depots.join(', ')}`);
+  const vues = new Set();
+  const pullRequests = [];
+  for (const p of [...fusionnees].sort((a, b) => a.number - b.number)) {
+    if (vues.has(p.number)) continue;
+    vues.add(p.number);
+    const liste = valeurs(`commits/${p.number}.json`);
+    if (liste === null) continue;
+    const commits = [];
+    for (const c of liste.flat()) {
+      if (!estObjet(c) || !SHA.test(c.sha ?? '')) {
+        erreurs.push(`commits/${p.number}.json : un commit sans empreinte entière`);
+        continue;
+      }
+      const reponses = valeurs(`controles/${c.sha}.json`);
+      if (reponses === null) continue;
+      const runs = reponses.flatMap((r) => (estObjet(r) && Array.isArray(r.check_runs) ? r.check_runs : []));
+      const enCours = runs.filter((r) => r.status !== 'completed' || r.conclusion === null || r.conclusion === undefined);
+      if (enCours.length > 0) {
+        erreurs.push(`controles/${c.sha}.json : ${accord(enCours.length, 'contrôle en cours', 'contrôles en cours')}, ${enCours.map((r) => r.name).join(', ')} ; relever après leur fin`);
+        continue;
+      }
+      commits.push({ sha: c.sha, controles: runs.length, refus: [...new Set(runs.filter((r) => REFUS_CI.includes(r.conclusion)).map((r) => r.name))].sort() });
+    }
+    if (!SHA.test(p.merge_commit_sha ?? '')) erreurs.push(`pulls.json : pull request n° ${p.number} sans merge_commit_sha`);
+    pullRequests.push({ pr: p.number, branche: p.head?.ref ?? '', fusion: p.merge_commit_sha, commits });
+  }
+  if (erreurs.length > 0) return { export: null, erreurs };
+  const x = { format: FORMAT_CI, depot: depots[0], pullRequests };
+  const relu = lireExportCi(ecrireExportCi(x), 'export importé');
+  return relu.erreurs.length > 0 ? { export: null, erreurs: relu.erreurs } : { export: x, erreurs: [] };
+}
+
+/**
+ * Les refus de la CI des pull requests d'une vue, celles qu'a fusionnées l'historique lu et que l'export couvre (D13.INV-6) :
+ * un commit est refusé si un de ses contrôles le refuse ; un commit sans contrôle n'est ni refusé ni accepté ; une
+ * fusion malgré un refus est celle dont le dernier commit, sa tête à la fusion, est refusé.
+ */
+function mesurerCi(x, numeros) {
+  const couvertes = new Map(x.pullRequests.map((p) => [p.pr, p]));
+  const vues = [...numeros].filter((n) => couvertes.has(n)).sort((a, b) => a - b).map((n) => couvertes.get(n));
+  const parPullRequest = vues.map((p) => {
+    const refuses = p.commits.filter((c) => c.refus.length > 0);
+    return {
+      pr: p.pr,
+      commits: p.commits.length,
+      controles: p.commits.filter((c) => c.controles > 0).length,
+      refuses: refuses.length,
+      refus: [...new Set(refuses.flatMap((c) => c.refus))].sort(),
+      fusionMalgreRefus: p.commits.at(-1).refus.length > 0,
+    };
+  });
+  const parControle = new Map();
+  for (const p of vues) for (const c of p.commits) for (const nom of c.refus) parControle.set(nom, (parControle.get(nom) ?? 0) + 1);
+  const somme = (cle) => parPullRequest.reduce((s, p) => s + p[cle], 0);
+  return {
+    pullRequests: vues.length,
+    nonRelevees: [...numeros].filter((n) => !couvertes.has(n)).sort((a, b) => a - b),
+    commits: { controles: somme('controles'), refuses: somme('refuses'), sansControle: somme('commits') - somme('controles') },
+    refusees: parPullRequest.filter((p) => p.refuses > 0).map((p) => p.pr),
+    fusionsMalgreRefus: parPullRequest.filter((p) => p.fusionMalgreRefus).map((p) => p.pr),
+    controles: [...parControle].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([nom, refus]) => ({ nom, refus })),
+    parPullRequest,
+  };
+}
+
+/**
+ * L'export des contrôles de la CI, tel que le dépôt doit le garder (D13.INV-6, `EVOLUTION.md`, EV36) : présent, au
+ * format ; il couvre toute pull request dont le CHANGELOG consigne les décisions ; avec l'historique Git, chaque commit
+ * de fusion cité est dans l'historique de la branche courante, chaque commit cité dans sa pull request, quand elle est
+ * fusionnée par un merge commit, et l'export couvre chaque pull request fusionnée avant le commit qui l'écrit, ou avant
+ * la branche courante tant qu'il n'est pas commité. Sans historique Git, la forme et les consignations seules se
+ * vérifient : `verifie` est faux, sans erreur ; un clone superficiel est refusé.
+ */
+export function controlerExportCi({ depot = RACINE } = {}) {
+  const chemin = join(depot, ...CI.split('/'));
+  if (!existsSync(chemin)) return { erreurs: [`${CI} absent : chaque consignation dépose l'export des contrôles de la CI (EVOLUTION.md, EV36)`], bilan: null };
+  const lu = lireExportCi(readFileSync(chemin, 'utf8'));
+  if (lu.erreurs.length > 0) return { erreurs: lu.erreurs, bilan: null };
+  const x = lu.export;
+  const erreurs = [];
+  const couvertes = new Set(x.pullRequests.map((p) => p.pr));
+  const changelog = join(depot, 'CHANGELOG.md');
+  if (existsSync(changelog)) {
+    const consignees = new Set();
+    for (const l of lire(changelog).split('\n')) {
+      const m = RATIFIEES.exec(l);
+      if (m) consignees.add(Number(m[1]));
+    }
+    for (const n of [...consignees].sort((a, b) => a - b)) if (!couvertes.has(n)) erreurs.push(`${CI} : la pull request n° ${n}, dont le CHANGELOG consigne les décisions, n'y figure pas ; la consignation dépose l'export à jour (EVOLUTION.md, EV36)`);
+  }
+  const tous = x.pullRequests.flatMap((p) => p.commits);
+  const bilan = {
+    pullRequests: x.pullRequests.length,
+    commits: tous.length,
+    controles: tous.filter((c) => c.controles > 0).length,
+    refuses: tous.filter((c) => c.refus.length > 0).length,
+    fusionsMalgreRefus: x.pullRequests.filter((p) => p.commits.at(-1).refus.length > 0).map((p) => p.pr),
+    fusionsCouvertes: 0,
+    verifie: false,
+  };
+  const git = (...args) => execFileSync('git', args, { cwd: depot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  // L'historique de la branche courante, chaque commit avec ses parents, lu en une fois.
+  let historique;
+  try {
+    if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+      erreurs.push('clone superficiel : l\'historique est tronqué, l\'export des contrôles de la CI ne se confronte pas à lui ; extraire l\'historique entier');
+      return { erreurs, bilan };
+    }
+    historique = new Map(git('rev-list', '--parents', 'HEAD').split('\n').filter(Boolean).map((ligne) => {
+      const [commit, ...parents] = ligne.split(' ');
+      return [commit, parents];
+    }));
+  } catch {
+    return { erreurs, bilan };
+  }
+  for (const p of x.pullRequests) {
+    const parents = historique.get(p.fusion);
+    if (parents === undefined) {
+      erreurs.push(`${CI} : pull request n° ${p.pr} : son commit de fusion, ${p.fusion.slice(0, 7)}, n'est pas dans l'historique de la branche courante`);
+      continue;
+    }
+    // Une fusion sans merge commit, que `depot` ne lit pas, ne se confronte que par son commit.
+    if (parents.length < 2) continue;
+    // Ses commits : ceux de son second parent que le premier n'a pas, ceux que `depot` compte.
+    const siens = new Set(git('rev-list', `${parents[0]}..${parents[1]}`).split('\n').filter(Boolean));
+    for (const c of p.commits) if (!siens.has(c.sha)) erreurs.push(`${CI} : pull request n° ${p.pr} : le commit ${c.sha.slice(0, 7)} n'est pas dans sa pull request`);
+  }
+  // Le commit qui écrit l'export : le dernier qui le change, ou la branche courante tant qu'il n'est pas commité tel
+  // quel. Le texte se compare en fins de ligne LF : une extraction en CRLF ne le rend pas « modifié ».
+  let ecrivain = 'HEAD';
+  let commite = null;
+  try {
+    commite = git('show', `HEAD:${CI}`);
+  } catch {
+    commite = null;
+  }
+  const enLf = (s) => s.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+  if (commite !== null && enLf(commite) === enLf(readFileSync(chemin, 'utf8'))) {
+    const dernier = git('log', '-1', '--format=%H', '--', CI).trim();
+    if (dernier) ecrivain = dernier;
+  }
+  const avant = git('log', '--first-parent', '--merges', '--format=%P%x09%s', ecrivain).split('\n').filter(Boolean).flatMap((ligne) => {
+    const [parents, sujet] = ligne.split('\t');
+    const m = FUSION_PR.exec(sujet ?? '');
+    return m && parents.split(' ').length > 1 ? [Number(m[1])] : [];
+  });
+  for (const n of [...avant].sort((a, b) => a - b)) if (!couvertes.has(n)) erreurs.push(`${CI} : la pull request n° ${n}, fusionnée avant le commit qui écrit l'export, n'y figure pas (EVOLUTION.md, EV36)`);
+  bilan.fusionsCouvertes = avant.length;
+  bilan.verifie = true;
+  return { erreurs, bilan };
 }
 
 const CONTRAT = 'EVOLUTION.md';
@@ -1498,15 +1828,37 @@ const USAGE = [
   '  node specs/observatoire/outils/observatoire.mjs proposer [--date AAAA-MM-JJ]',
   '  node specs/observatoire/outils/observatoire.mjs suivre [--json]',
   '  node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--jusqua <commit>] [--json | --ligne]',
+  '  node specs/observatoire/outils/observatoire.mjs ci importer <relevé> [--sortie <fichier>]',
   '  node specs/observatoire/outils/observatoire.mjs verifier',
 ].join('\n');
 
-const OPTIONS = { inscrire: ['--projet'], relever: [], etat: ['--json'], confronter: ['--json'], proposer: ['--date'], suivre: ['--json'], depot: ['--depuis', '--json', '--jusqua', '--ligne'], verifier: [] };
+const OPTIONS = { inscrire: ['--projet'], relever: [], etat: ['--json'], confronter: ['--json'], proposer: ['--date'], suivre: ['--json'], depot: ['--depuis', '--json', '--jusqua', '--ligne'], ci: [], verifier: [] };
 /** Une durée en secondes, lisible : secondes, minutes, ou heures à une décimale. */
 const duree = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1).replace('.', ',')} h`);
 const EFFETS = { observe: 'effet observé', 'non-observe': 'effet non observé', indecidable: 'indécidable, moins de vingt enveloppes d\'un côté' };
 const VERDICTS_EN_CLAIR = { observe: 'effet observé', 'non-observe': 'effet non observé', contraire: 'effet contraire', indecidable: 'indécidable' };
 const ECARTS = { 'a-jour': 'à jour', 'en-retard': 'en retard', inconnue: 'version inconnue du dépôt' };
+
+/** `ci importer <relevé> [--sortie <fichier>]` : traduit un relevé de la forge en export, hors ligne (D13.INV-6). */
+function importerEnLigne(reste, sortie, erreur, contexte) {
+  const [action, releve, ...plus] = reste;
+  if (action !== 'importer' || releve === undefined || releve.startsWith('--') || (plus.length > 0 && (plus.length !== 2 || plus[0] !== '--sortie'))) {
+    erreur(USAGE);
+    return 2;
+  }
+  const cible = plus.length > 0 ? resolve(plus[1]) : join(contexte.depot ?? RACINE, ...CI.split('/'));
+  const r = importerCi(resolve(releve));
+  if (r.erreurs.length > 0) {
+    for (const e of r.erreurs) erreur(`REFUS  ${e}`);
+    return 1;
+  }
+  mkdirSync(dirname(cible), { recursive: true });
+  writeFileSync(cible, ecrireExportCi(r.export));
+  const commits = r.export.pullRequests.flatMap((p) => p.commits);
+  const refuses = commits.filter((c) => c.refus.length > 0).length;
+  sortie(`export des contrôles de la CI : ${accord(r.export.pullRequests.length, 'pull request fusionnée', 'pull requests fusionnées')}, ${accord(commits.length, 'commit', 'commits')}, dont ${commits.filter((c) => c.controles > 0).length} contrôlés et ${accord(refuses, 'refusé', 'refusés')} ; écrit dans ${cible}`);
+  return 0;
+}
 
 /**
  * Ligne de commande. Renvoie le code de sortie ; écrit par `sortie` et `erreur`. `contexte` ne sert qu'à la
@@ -1518,6 +1870,7 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
     erreur(USAGE);
     return 2;
   }
+  if (commande === 'ci') return importerEnLigne(reste, sortie, erreur, contexte);
   const options = {};
   for (let k = 0; k < reste.length; k++) {
     const o = reste[k];
@@ -1630,7 +1983,13 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
       sortie(`  reprises : ${accord(x.reprises.pullRequests, 'pull request reprise', 'pull requests reprises')}, ${accord(x.reprises.commits, 'commit de plus', 'commits de plus')}`);
       sortie(`  points hors plan ratifiés : ${x.horsPlan.points}${x.horsPlan.mediane === null ? '' : `, médiane ${x.horsPlan.mediane}`}, lus sur ${x.horsPlan.lisibles} des ${accord(x.horsPlan.lignes, 'ligne « Décisions ratifiées »', 'lignes « Décisions ratifiées »')}`);
       sortie(`  consignations : ${x.consignation.nombre}, délai médian ${h(x.consignation.mediane)}, maximum ${h(x.consignation.maximum)} ; en attente : ${x.consignation.enAttente.length > 0 ? x.consignation.enAttente.map((n) => `#${n}`).join(', ') : 'aucune'}`);
-      sortie('  refus de la CI : non mesurés, l\'historique Git ne les garde pas');
+      const c = x.refusCi;
+      if (typeof c !== 'object') sortie(`  refus de la CI : non mesurés, aucun export ${CI} ${r.jusqua ? 'au commit lu' : 'dans le clone'}`);
+      else {
+        const liste = (ns) => (ns.length > 0 ? ns.map((n) => `#${n}`).join(', ') : 'aucune');
+        sortie(`  refus de la CI : ${accord(c.commits.refuses, 'commit refusé', 'commits refusés')} sur ${c.commits.controles} contrôlé${c.commits.controles > 1 ? 's' : ''}, ${c.commits.sansControle} sans contrôle, dans ${c.refusees.length} des ${accord(c.pullRequests, 'pull request relevée', 'pull requests relevées')}${c.refusees.length > 0 ? ` : ${liste(c.refusees)}` : ''} ; fusion malgré un refus : ${liste(c.fusionsMalgreRefus)} ; non relevées : ${liste(c.nonRelevees)}`);
+        if (c.controles.length > 0) sortie(`  contrôles qui refusent : ${c.controles.map((k) => `${k.nom} ${k.refus}`).join(', ')}`);
+      }
     }
     return rendre(r);
   }

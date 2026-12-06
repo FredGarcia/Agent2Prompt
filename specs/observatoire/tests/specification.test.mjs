@@ -56,8 +56,8 @@ test('spécification : version du point d\'entrée, de son titre et du manifeste
     assert.equal(m.status, 'active', m.id);
     assert.deepStrictEqual(m.dimensions.map((d) => r.get(d).module), [m.id]);
   }
-  assert.equal(DEFINITIONS.length, 28);
-  assert.deepStrictEqual(MANIFESTE.previousVersions.map((p) => p.version), ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.8.1', '1.9.0'], 'les versions précédentes, archivées');
+  assert.equal(DEFINITIONS.length, 29);
+  assert.deepStrictEqual(MANIFESTE.previousVersions.map((p) => p.version), ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.8.1', '1.9.0', '1.10.0'], 'les versions précédentes, archivées');
 });
 
 test('spécification : chaque invariant a sa ligne de recette dans son module, et chaque test cité existe sous ce titre', () => {
@@ -78,7 +78,7 @@ test('spécification : chaque invariant a sa ligne de recette dans son module, e
 test('spécification : l\'outil et ses commandes, tels que le point d\'entrée et la transmission les décrivent', () => {
   const outil = lire(join(SPEC, 'outils', 'observatoire.mjs'));
   const usage = [...outil.matchAll(/^\/\/ {3}node specs\/observatoire\/outils\/observatoire\.mjs ([a-z]+)/gm)].map((m) => m[1]);
-  assert.deepStrictEqual(usage, ['inscrire', 'relever', 'etat', 'confronter', 'proposer', 'suivre', 'depot', 'verifier']);
+  assert.deepStrictEqual(usage, ['inscrire', 'relever', 'etat', 'confronter', 'proposer', 'suivre', 'depot', 'ci', 'verifier']);
   const ligne = ENTREE.split('\n').find((l) => l.startsWith('| `observatoire.mjs` |'));
   assert.ok(ligne, 'la section 4 décrit l\'outil');
   assert.deepStrictEqual([...ligne.matchAll(/`([a-z]+)(?: [^`]*)?`/g)].map((m) => m[1]), usage, 'les mêmes commandes, dans le même ordre');

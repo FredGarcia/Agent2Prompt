@@ -1,13 +1,13 @@
 ---
 name: depot
-description: Le dépôt observé (D13) : la gouvernance du dépôt Agent2Prompt lue dans son historique Git et son CHANGELOG, hors ligne, sans jeton ; par pull request fusionnée, le délai de son premier commit à sa fusion, ses reprises, les points hors plan que sa consignation dit ratifiés et le délai de cette consignation ; des comptes, médiane et maximum, recalculés à chaque appel, lus avant chaque plan de jalon et cités au CHANGELOG, que le vérificateur recalcule ; le contrat d'évolution, forme propre, comparé à sa version archivée ; rien n'est écrit ni proposé. À lire pour lancer et lire la commande depot, citer ses comptes dans un plan, ou réviser EVOLUTION.md.
+description: Le dépôt observé (D13) : la gouvernance du dépôt Agent2Prompt lue dans son historique Git et son CHANGELOG, hors ligne, sans jeton ; par pull request fusionnée, le délai de son premier commit à sa fusion, ses reprises, les points hors plan que sa consignation dit ratifiés et le délai de cette consignation ; des comptes, médiane et maximum, recalculés à chaque appel, lus avant chaque plan de jalon et cités au CHANGELOG, que le vérificateur recalcule ; le contrat d'évolution, forme propre, comparé à sa version archivée ; les refus de la CI, dans un export versionné que chaque consignation dépose d'un relevé de la forge ; rien n'est écrit ni proposé. À lire pour lancer et lire la commande depot, citer ses comptes dans un plan, réviser EVOLUTION.md, ou déposer l'export de la CI à une consignation.
 dimensions: [D13]
 status: active
 ---
 
 # Module `depot` (D13)
 
-Le dépôt donne le troisième ordre à ses systèmes ; il se l'applique ici à lui-même (`EVOLUTION.md`, section 10.8). Sa gouvernance a une forme fixe : un plan, sa ratification par le développeur, une pull request par jalon, sa fusion, puis sa consignation, une pull request qui inscrit au CHANGELOG les points au-delà du plan que le développeur a ratifiés, sur une ligne « Décisions ratifiées (pull request n° N) ». Le développeur ratifie seul : sa charge, que l'analyse du passage au troisième ordre nommait déjà comme le goulet, devient observable. Ce module dit ce que l'observatoire en lit, et ce qu'il n'en lit pas ; depuis la version 1.10.0, comment chaque plan cite les comptes lus avant lui, et comment le contrat d'évolution, `EVOLUTION.md`, se garde comme une forme propre.
+Le dépôt donne le troisième ordre à ses systèmes ; il se l'applique ici à lui-même (`EVOLUTION.md`, section 10.8). Sa gouvernance a une forme fixe : un plan, sa ratification par le développeur, une pull request par jalon, sa fusion, puis sa consignation, une pull request qui inscrit au CHANGELOG les points au-delà du plan que le développeur a ratifiés, sur une ligne « Décisions ratifiées (pull request n° N) ». Le développeur ratifie seul : sa charge, que l'analyse du passage au troisième ordre nommait déjà comme le goulet, devient observable. Ce module dit ce que l'observatoire en lit, et ce qu'il n'en lit pas ; depuis la version 1.10.0, comment chaque plan cite les comptes lus avant lui, et comment le contrat d'évolution, `EVOLUTION.md`, se garde comme une forme propre ; depuis la version 1.11.0, comment les refus de la CI entrent dans le dépôt, et se comptent.
 
 ## 1. Ce que la commande lit
 
@@ -18,8 +18,9 @@ node specs/observatoire/outils/observatoire.mjs depot [--depuis AAAA-MM-JJ] [--j
 - L'historique Git de la branche courante du clone, en premier parent : les fusions de pull request par merge commit, de sujet « Merge pull request #N from <propriétaire>/<branche> ». Une autre fusion, un commit direct, ou une fusion sans commit propre ne se comptent pas.
 - Pour chaque fusion, les commits de la pull request, du premier parent de la fusion à son second, avec leur date de commit.
 - Le `CHANGELOG.md` du clone : ses lignes « - Décisions ratifiées (pull request n° N) : … » ; la première d'une pull request compte, le journal allant du plus récent au plus ancien.
+- S'il existe, l'export des contrôles de la CI, `observatoire/ci/controles.json` (section 6).
 
-Rien d'autre : ni l'API de la forge, ni jeton, ni réseau, ni le magasin ; la commande n'écrit rien, ni journal, ni enveloppe, ni proposition, et se recalcule à chaque appel (D13.INV-1). `--depuis` ne garde que les pull requests fusionnées ce jour-là ou après. `--jusqua <commit>` lit l'historique jusqu'à ce commit, et le CHANGELOG tel qu'il était à ce commit : les comptes tels qu'ils se lisaient alors, à l'identique. `--ligne` les écrit en une seule ligne, celle qu'un plan cite (section 4) ; elle ne se combine ni avec `--json`, ni avec `--depuis`, et refuse un clone superficiel. Un clone superficiel tronque l'historique : la commande le signale, et compte ce qu'il garde.
+Rien d'autre : ni l'API de la forge, ni jeton, ni réseau, ni le magasin ; la commande n'écrit rien, ni journal, ni enveloppe, ni proposition, et se recalcule à chaque appel (D13.INV-1). `--depuis` ne garde que les pull requests fusionnées ce jour-là ou après. `--jusqua <commit>` lit l'historique jusqu'à ce commit, et le CHANGELOG et l'export tels qu'ils étaient à ce commit : les comptes tels qu'ils se lisaient alors, à l'identique. `--ligne` les écrit en une seule ligne, celle qu'un plan cite (section 4) ; elle ne se combine ni avec `--json`, ni avec `--depuis`, et refuse un clone superficiel. Un clone superficiel tronque l'historique : la commande le signale, et compte ce qu'il garde.
 
 ## 2. Comptes
 
@@ -34,7 +35,7 @@ Une pull request de branche `docs/ratification-<n>` est la consignation de la n�
 | `horsPlan` | le nombre de points hors plan que sa ligne « Décisions ratifiées » dit ratifiés ; `null` si elle n'en a pas, ou ne dit pas leur nombre |
 | `ratifiee` | si le CHANGELOG a sa ligne « Décisions ratifiées » |
 
-Et, dans `resume` : le nombre de pull requests ; leur délai médian et maximal ; les pull requests reprises et les commits de plus ; les points hors plan, leur médiane, les lignes lisibles et les lignes en tout ; les consignations, leur délai médian et maximal, et celles qui sont en attente, fusionnées après la dernière pull request consignée, sans consignation ; enfin `refusCi`, toujours `non mesurés` (D13.INV-3). La ligne de commande écrit ces comptes en six lignes, les durées en secondes, minutes ou heures.
+Et, dans `resume` : le nombre de pull requests ; leur délai médian et maximal ; les pull requests reprises et les commits de plus ; les points hors plan, leur médiane, les lignes lisibles et les lignes en tout ; les consignations, leur délai médian et maximal, et celles qui sont en attente, fusionnées après la dernière pull request consignée, sans consignation ; enfin `refusCi`, les refus de la CI tels que l'export les donne au commit lu, ou `non mesurés` sans export (D13.INV-3, section 6). La ligne de commande écrit ces comptes en six lignes, et une de plus pour les contrôles qui refusent, les durées en secondes, minutes ou heures.
 
 Les points hors plan se lisent dans la ligne, en lettres ou en chiffres : « les huit points au-delà du plan », « les quatre précisions apparues à la réalisation », « le point … », « aucun point … ». Une ligne qui ne dit pas son nombre, comme « la rédaction de la section 10 », reste hors des comptes : un nombre ne se devine pas.
 
@@ -42,7 +43,7 @@ Les points hors plan se lisent dans la ligne, en lettres ou en chiffres : « les
 
 - Les comptes se lisent avant chaque plan de jalon, ensemble, et le plan les cite (section 4) : un délai médian qui monte dit un développeur seul qui ne suit plus ; des reprises, des pull requests rendues avant d'être prêtes ; des points hors plan nombreux, des plans sous-spécifiés ; une consignation en attente, une boucle de gouvernance qui ne s'est pas refermée.
 - Le délai part du plus ancien commit d'une pull request, pas de son ouverture, que l'historique ne garde pas : un proxy, qui compte aussi le temps de la rédaction.
-- Les refus de la CI, ses relances et les poussées forcées ne laissent pas de trace dans l'historique : ils se déclarent non mesurés, et non nuls.
+- Les refus de la CI ne laissent pas de trace dans l'historique : ils se lisent dans l'export que dépose chaque consignation (section 6), et, sans lui, se déclarent non mesurés, et non nuls. Une poussée forcée efface de la pull request les commits qu'elle remplace, et leurs refus ; une relance remplace la conclusion d'un contrôle par la dernière.
 - Seules les fusions par merge commit se lisent : une pull request fusionnée par squash ou par rebase reste hors de vue.
 - La ligne qu'un plan cite prouve que ses comptes se tirent de l'historique d'avant lui, pas que le développeur les a lus avant de décider : un indice, déclaré comme tel.
 - L'empreinte d'une version du contrat garde ses règles d'une retouche qui ne passe pas par son entrée ; une retouche de l'entrée elle-même ne se voit qu'au diff de la pull request, que le développeur ratifie.
@@ -83,7 +84,74 @@ Une règle reformulée compte comme un relâchement, même si elle renforce : c'
 
 `lireContrat` et `controlerContrat`, de l'outil, font ce contrôle ; `tools/verifier.mjs` les appelle et écrit le bilan : la version, les règles, celles de sûreté, et ce qui a changé depuis la version précédente.
 
-## 6. Recette
+## 6. Les refus de la CI
+
+L'historique Git ne garde pas les refus de la CI, et l'observatoire ne se connecte à rien. Les refus entrent donc dans le dépôt lui-même : un export versionné, que chaque consignation dépose à jour (`EVOLUTION.md`, EV36 ; D13.INV-6).
+
+### 6.1 L'export
+
+`observatoire/ci/controles.json`, au format fermé `observatoire.ci/1` :
+
+```json
+{
+  "format": "observatoire.ci/1",
+  "depot": "FredGarcia/Agent2Prompt",
+  "pullRequests": [
+    { "pr": 14, "branche": "spec/exemple", "fusion": "<empreinte de son commit de fusion>", "commits": [
+      { "sha": "<empreinte>", "controles": 12, "refus": ["recette (ubuntu-latest, Node 20)"] }
+    ] }
+  ]
+}
+```
+
+- Une pull request par fusion, par numéro croissant ; ses commits dans l'ordre de la forge, le dernier étant sa tête à la fusion.
+- `controles` : les contrôles conclus du commit, ignorés compris ; `refus` : les noms, triés, de ceux qui concluent `failure`, `startup_failure` ou `timed_out`. Ignoré, neutre ou annulé ne refusent pas.
+- Une ligne par pull request, une par commit, sans date d'export : à relevé identique, l'export est identique, à l'octet près.
+
+### 6.2 Le relevé et l'import
+
+Le relevé se fait hors de l'outil, par `gh api`, sur l'API REST de la forge, depuis le clone, sous bash (Linux, WSL ou Git Bash) :
+
+```bash
+releve=$(mktemp -d)
+r=repos/FredGarcia/Agent2Prompt
+gh api "$r/pulls?state=closed&per_page=100" --paginate > "$releve/pulls.json"
+mkdir "$releve/commits" "$releve/controles"
+for n in $(gh api "$r/pulls?state=closed&per_page=100" --paginate --jq '.[] | select(.merged_at != null) | .number'); do
+  gh api "$r/pulls/$n/commits?per_page=100" > "$releve/commits/$n.json"
+  for sha in $(gh api "$r/pulls/$n/commits?per_page=100" --jq '.[].sha'); do
+    gh api "$r/commits/$sha/check-runs?per_page=100" > "$releve/controles/$sha.json"
+  done
+done
+node specs/observatoire/outils/observatoire.mjs ci importer "$releve"
+```
+
+- `ci importer` lit le relevé, hors ligne, et écrit l'export à sa place dans le clone, ou dans le fichier de `--sortie`. Il refuse un relevé incomplet, un contrôle encore en cours, ou des pull requests de deux dépôts, sans rien écrire.
+- À chaque consignation, l'IA du dépôt refait le relevé entier après la fusion de la pull request qu'elle consigne, importe, et commite l'export avec la ligne « Décisions ratifiées » ; le développeur peut refaire le relevé et comparer. Le relevé entier d'une centaine de pull requests demande quelques centaines d'appels, deux à trois minutes.
+
+### 6.3 Ce qui se compte
+
+`depot` lit l'export au commit lu, et compte, sur les pull requests que l'historique lu a fusionnées et que l'export couvre, consignations comprises :
+
+- les commits contrôlés, refusés, et sans contrôle, poussés au milieu d'un lot ou d'avant la CI, ni refusés ni acceptés ;
+- les pull requests refusées au moins une fois, et les fusions malgré un refus, celles dont la tête était refusée ;
+- celles que l'export ne couvre pas encore, la consignation la plus récente toujours, et la pull request fusionnée depuis ;
+- les contrôles qui refusent, du plus fréquent au plus rare.
+
+La ligne qu'un plan cite (section 4) porte un segment de plus quand l'export existe au commit lu : « 7 commits refusés sur 120 contrôlés, dans 4 des 112 pull requests relevées ; fusion malgré un refus : n° 14 ». Sans export à ce commit, elle ne change pas : les lignes citées avant J6c se recalculent toujours à l'identique.
+
+### 6.4 Ce que le vérificateur contrôle
+
+`controlerExportCi`, que `tools/verifier.mjs` appelle :
+
+- l'export existe, au format ;
+- il couvre toute pull request dont le CHANGELOG consigne les décisions : une consignation qui oublie l'export échoue ;
+- avec l'historique Git, il couvre chaque pull request fusionnée avant le commit qui l'écrit, ou avant la branche courante tant qu'il n'est pas commité ; chaque commit de fusion cité est dans l'historique de la branche courante, et chaque commit cité dans sa pull request, quand elle est fusionnée par un merge commit ;
+- sans historique Git, la forme et les consignations seules ; un clone superficiel est refusé.
+
+L'export se lit tel que déposé : le vérificateur contrôle sa forme et sa cohérence avec l'historique, pas sa fidélité à la forge. Un refus ne dit pas sa cause : une recette fragile ou un poste de la CI défaillant comptent comme un défaut du code.
+
+## 7. Recette
 
 | Invariant | Tests |
 |---|---|
@@ -92,3 +160,4 @@ Une règle reformulée compte comme un relâchement, même si elle renforce : c'
 | D13.INV-3 | `tests/observatoire.test.mjs` : « D13 : un nombre de points hors plan que sa ligne ne dit pas reste inconnu, hors des comptes ; les refus de la CI sont non mesurés » ; « D13 : le dépôt s'observe dans son historique Git et son CHANGELOG, hors ligne : délais, reprises, consignations et points hors plan par pull request, sans rien écrire » |
 | D13.INV-4 | `tests/observatoire.test.mjs` : « D13 : jusqu'à un commit, les comptes sont ceux de son historique et de son CHANGELOG, et --ligne les écrit en une ligne, celle qu'un plan cite » ; « D13 : chaque plan cite les comptes lus avant lui, recalculés à l'identique au commit cité, un ancêtre de la ligne ; sans effet rétroactif ; sans historique, rien ne se recalcule » |
 | D13.INV-5 | `tests/observatoire.test.mjs` : « D13 : le contrat d'évolution se lit dans son texte, version, règles et journal, et ses règles ne changent qu'avec une version nouvelle » ; « D13 : contre son archive, une règle ajoutée renforce le contrat, une règle retirée ou reformulée le relâche, avec son examen d'objet evolution ; une règle de sûreté ne s'affaiblit jamais, un numéro ne se reprend pas » |
+| D13.INV-6 | `tests/observatoire.test.mjs` : « D13 : un relevé de la forge se traduit hors ligne en export observatoire.ci/1, déterministe ; un relevé incomplet, un contrôle en cours ou deux dépôts sont refusés » ; « D13 : l'export au commit lu donne les refus de la CI, par pull request et au résumé, et un segment de la ligne ; sans export, non mesurés, la ligne inchangée » ; « D13 : l'export couvre chaque pull request consignée et chaque fusion d'avant le commit qui l'écrit, ses commits dans l'historique (EV36) » |
