@@ -72,6 +72,9 @@
  *   `evolution`, aucune règle de sûreté affaiblie (`observatoire`, D13.INV-5) ;
  * - chaque plan ratifié cite au CHANGELOG les comptes du dépôt lus avant lui, au commit lu, qui se recalculent à
  *   l'identique de l'historique Git, extrait en entier (`observatoire`, D13.INV-4) ;
+ * - l'export des contrôles de la CI, `observatoire/ci/controles.json`, au format `observatoire.ci/1`, couvre toute
+ *   pull request dont le CHANGELOG consigne les décisions et, avec l'historique Git, chaque pull request fusionnée
+ *   avant le commit qui l'écrit, ses commits dans l'historique (`observatoire`, D13.INV-6 ; EVOLUTION.md, EV36) ;
  * - les noms d'un autre hôte d'IA et de son éditeur ne figurent dans aucun fichier suivi, hors de
  *   l'historique figé que `.geminiignore` cache à Gemini CLI : archives des versions publiées et
  *   anciennes transmissions ; et `.geminiignore` ne cache rien d'autre, aucune version courante.
@@ -89,7 +92,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assembler, relire, sourcePartagee } from './bundle.mjs';
 import { CHEMIN_GLOSSAIRE, genererGlossaire } from './glossaire.mjs';
-import { EXAMENS, PROPOSITIONS, controlerComptesDesPlans, controlerContrat, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
+import { EXAMENS, PROPOSITIONS, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
 
 const racine = dirname(dirname(fileURLToPath(import.meta.url)));
 const dossierSpecs = join(racine, 'specs');
@@ -1065,6 +1068,11 @@ const avantComptes = erreurs.length;
 const comptes = controlerComptesDesPlans({ depot: racine });
 erreurs.push(...comptes.erreurs);
 const comptesConformes = erreurs.length === avantComptes;
+// Export des contrôles de la CI, déposé à chaque consignation (D13.INV-6, EV36).
+const avantCi = erreurs.length;
+const ci = controlerExportCi({ depot: racine });
+erreurs.push(...ci.erreurs);
+const ciConforme = erreurs.length === avantCi;
 const avantHistorique = erreurs.length;
 const versionsCourantes = new Map(
   readdirSync(dossierSpecs)
@@ -1104,6 +1112,12 @@ if (comptesConformes) {
   if (comptes.lignes === 0) console.log('ok  comptes lus avant les plans : aucune ligne au CHANGELOG à recalculer');
   else if (!comptes.verifie) console.log(`ATTENTION  comptes lus avant les plans : ${lignes}, chaque plan la sienne, non recalculé${e} faute d'historique Git ; la CI, qui l'extrait en entier, les recalcule`);
   else console.log(`ok  comptes lus avant les plans : ${lignes}, chaque plan la sienne, recalculé${e} à l'identique de l'historique Git`);
+}
+if (ciConforme && ci.bilan) {
+  const b = ci.bilan;
+  const mesure = `${b.pullRequests} pull requests, ${b.refuses} commit${b.refuses > 1 ? 's' : ''} refusé${b.refuses > 1 ? 's' : ''} sur ${b.controles} contrôlés`;
+  if (!b.verifie) console.log(`ATTENTION  refus de la CI : export de ${mesure}, sa forme et ses consignations vérifiées ; sans historique Git, sa couverture et ses commits ne le sont pas, la CI les vérifie`);
+  else console.log(`ok  refus de la CI : export de ${mesure} ; il couvre chaque consignation et les ${b.fusionsCouvertes} fusions d'avant le commit qui l'écrit, ses commits dans l'historique`);
 }
 if (erreurs.length === avantHistorique) console.log(`ok  historique caché à Gemini CLI (${motifsCaches} motifs de .geminiignore), aucun nom d'un autre hôte d'IA ailleurs`);
 const uniques = [...new Set(erreurs)];
