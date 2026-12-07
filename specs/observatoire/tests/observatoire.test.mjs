@@ -177,6 +177,16 @@ const livrableA2D = (cle, refus, kits, points, revisions) => ({ format: 'agent2d
 /** Une présentation d'un point de validation, et sa décision, ou null tant qu'elle attend. */
 const pointDe = (n, date, point, decision = null) => ({ n, date, point, decision });
 const decisionDe = (n, date, valeur) => ({ n, date, valeur, role: 'developpeur', canal: 'tableau-de-bord', commentaire: 'chez le client Dupont' });
+/**
+ * Des présentations au point donné, une toutes les trois heures à partir de `depart`, chacune décidée `delai`
+ * secondes après, avec la valeur de `valeurs` à son rang ; leurs lignes à partir de `n0`.
+ */
+const pointsDecides = (n0, depart, point, valeurs, delai = 600) => valeurs.map((v, k) => {
+  const t = Date.parse(depart) + k * 3 * 3600 * 1000;
+  const iso = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
+  return pointDe(n0 + 2 * k, iso(t), point, decisionDe(n0 + 2 * k + 1, iso(t + delai * 1000), v));
+});
+const fois = (n, x) => Array(n).fill(x);
 const journalA2T = (campagne, cle, refus, kits, revisions) => ({ format: 'agent2test.journal-de-tests/1', campagne, demande: { cle, texte: 'Demande d\'épreuve' }, versions: { specification: VERSION_A2T }, acceptable: { socle: 'socle-acceptable', version: VERSION_SA, refus }, ...(kits ? { kits } : {}), ...(revisions ? { revisions } : {}) });
 /** Une entrée de la rubrique revisions : une publication, avec son sens et ses relâchements, ou un examen, avec son avis. */
 const publicationDe = (n, date, empreinte, sens, relachements = 0) => ({ n, date, type: 'constitution.publiee', version: `2.${n}.0`, empreinte, sens, relachements, renforcements: sens === 'renforcement' ? 1 : 0 });
@@ -429,7 +439,7 @@ test('D6 : un candidat par invariant se propose à la spécification qui le déf
   const lieux = observatoire([a]);
   const sortie = lancer(lieux, 'confronter').sortie;
   assert.match(sortie, /^ {2}invariant {2}orchestrateur-c7e, ecart-orchestrateur-c7e-d6-inv-3 : orchestrateur-c7e:D6\.INV-3, 2 systèmes, 1 instance, 3 enveloppes$/m);
-  assert.match(sortie, /^moins de 2 instances : aucune récurrence ni règle trop large possible ; seuls remontent les retours, les invariants relevés par deux systèmes et les valeurs sans effet observé$/m);
+  assert.match(sortie, /^moins de 2 instances : aucune récurrence ni règle trop large possible ; seuls remontent les retours, les invariants relevés par deux systèmes, les valeurs sans effet observé et les signaux au-delà de leur seuil$/m);
   const r = proposer({ ...lieux, date: '2026-11-24' });
   const fichier = `${PROPOSITIONS}/2026-11-24-orchestrateur-c7e-ecart-orchestrateur-c7e-d6-inv-3.md`;
   assert.ok(r.ecrites.includes(fichier), r.ecrites.join(' ; '));
@@ -536,7 +546,7 @@ test('D8 : une règle déclarée infondée par des faux refus dans deux instance
     [texte.replace('sorte: faux-refus', 'sorte: invariant'), /motif « faux-refus-socle-acceptable-sa1-inv-1 » : ecart-socle-acceptable-sa1-inv-1/],
     [texte.replace('statut: ouverte', 'profondeur: micro\nstatut: ouverte'), /profondeur : aucune pour une proposition par invariant ou par faux refus/],
     [texte.replace('sorte: faux-refus', 'sorte: recurrence'), /invariant, systemes : seulement pour une proposition par invariant ou par faux refus/],
-    [texte.replace('sorte: faux-refus', 'sorte: refus'), /sorte « refus » : retour, recurrence, invariant, faux-refus ou valeur/],
+    [texte.replace('sorte: faux-refus', 'sorte: refus'), /sorte « refus » : retour, recurrence, invariant, faux-refus, valeur ou signal/],
     [texte.replace('systeme: socle-acceptable', 'systeme: agent2dev'), /invariant : l'identifiant d'un invariant du dépôt, préfixé par la spécification visée/],
   ];
   for (const [mute, motif] of cas) assert.ok(controlerProposition(mute).erreurs.some((e) => motif.test(e)), `${motif} : ${controlerProposition(mute).erreurs.join(' ; ')}`);
@@ -668,7 +678,7 @@ test('D10 : les décisions aux points de validation se comptent par système et 
   assert.deepStrictEqual([r.candidats, r.acceptable, r.kits], [[], [], []], 'une décision retenue sur une présentation n\'est pas un retour, ni une récurrence, ni un écart : des comptes seulement');
   assert.deepStrictEqual(proposer({ ...lieux, date: '2026-11-25' }).ecrites, [], 'rien à proposer');
   const sortie = lancer(lieux, 'confronter').sortie;
-  assert.match(sortie, /^signaux des points de validation : des comptes, sans candidat$/m);
+  assert.match(sortie, /^signaux des points de validation : un candidat « signal » au-delà de son seuil, sur 20 décisions d'une instance$/m);
   assert.match(sortie, /^ {2}agent2dev, point V2 : 4 présentations, 1 retenue, 1 amendée, 1 refusée, 1 en attente ; délai médian 30 min, maximal 2,0 h ; 2 instances$/m);
   assert.match(sortie, /^ {2}agent2dev, point V3 : 1 présentation, 0 retenue, 0 amendée, 0 refusée, 1 en attente ; aucun délai ; 1 instance$/m);
   assert.deepStrictEqual(JSON.parse(lancer(lieux, 'confronter', '--json').sortie).signaux, r.signaux);
@@ -678,6 +688,73 @@ test('D10 : les décisions aux points de validation se comptent par système et 
   assert.deepStrictEqual(controlerEnveloppe(x), []);
   assert.match(controlerEnveloppe({ ...x, mesure: { nom: 'Délai', valeur: -1 } }).join(' ; '), /mesure\.nom « Délai » : le nom que définit une correspondance.*mesure\.valeur -1 : un entier positif ou nul/);
   assert.match(controlerEnveloppe({ ...x, mesure: { nom: 'delai-decision', valeur: 7200, unite: 's' } }).join(' ; '), /champ inconnu mesure\.unite/);
+});
+
+test('D10 : un signal au-delà de son seuil, sur vingt décisions d\'une instance, fait un candidat signal à agent2dev, dès une instance : au point V2, la moitié au moins amendées ou refusées ; un délai médian d\'au moins 24 heures ; en deçà, des comptes', () => {
+  const [a, b] = [projet('A'), projet('B')];
+  // A : vingt décisions au point V2, la moitié amendées ou refusées, chacune en dix minutes.
+  binome(a, 'A', livrableA2D('ECR-1', [], null, pointsDecides(100, '2026-11-20T08:00:00Z', 'V2', [...fois(6, 'corriger'), ...fois(4, 'rejeter'), ...fois(10, 'valider')])));
+  // B : dix-neuf décisions au point V2, toutes amendées, en dix minutes ; vingt et une au point V3, en vingt-cinq heures.
+  binome(b, 'B', livrableA2D('FGH-2', [], null, [...pointsDecides(100, '2026-11-20T08:00:00Z', 'V2', fois(19, 'corriger')), ...pointsDecides(300, '2026-11-23T08:00:00Z', 'V3', fois(21, 'choisir'), 25 * 3600)]));
+  const lieux = observatoire([a, b]);
+  const r = confronter(lieux);
+  assert.deepStrictEqual(r.erreurs, []);
+  assert.deepStrictEqual(r.candidats.map(({ references, ...c }) => c), [
+    { sorte: 'signal', systeme: 'agent2dev', motif: 'signal-delai-decision', versions: [VERSION_A2D], instances: 1, enveloppes: 40, mesures: [{ instance: PREFIXE.B, decisions: 40, mediane: 90000 }] },
+    { sorte: 'signal', systeme: 'agent2dev', motif: 'signal-point-v2', versions: [VERSION_A2D], instances: 1, enveloppes: 20, mesures: [{ instance: PREFIXE.A, decisions: 20, amendees: 10 }] },
+  ], 'A : la moitié au point V2, sur vingt décisions, en dix minutes ; B : dix-neuf au point V2 ne suffisent pas, mais le délai médian de ses quarante décisions atteint 25 heures');
+  assert.ok(r.candidats[1].references.length === 20 && r.candidats[1].references.every((x) => x.startsWith(`${PREFIXE.A}:`)), 'ses références : les décisions de V2 de A');
+  assert.match(lancer(lieux, 'confronter').sortie, /^ {2}signal {2}agent2dev, signal-point-v2 : 1 instance, 20 enveloppes$/m);
+  // La proposition : à agent2dev, sans profondeur, la clause du catalogue et les mesures, aucune donnée d'une instance.
+  const p = proposer({ ...lieux, date: '2026-12-07' });
+  assert.deepStrictEqual(p.ecrites, [`${PROPOSITIONS}/2026-12-07-agent2dev-signal-delai-decision.md`, `${PROPOSITIONS}/2026-12-07-agent2dev-signal-point-v2.md`]);
+  const [delai, v2] = p.ecrites.map((f) => readFileSync(join(lieux.depot, f), 'utf8'));
+  const { entete, erreurs } = controlerProposition(v2);
+  assert.deepStrictEqual(erreurs, []);
+  assert.deepStrictEqual([entete.sorte, entete.systeme, entete.motif, entete.versions, entete.instances, entete.enveloppes, entete.profondeur], ['signal', 'agent2dev', 'signal-point-v2', [VERSION_A2D], 1, 20, undefined]);
+  assert.match(v2, /Le signal observe la clause de `agent-tdd-jira` \(EVOLUTION\.md, section 10\.6\), et se lit avec les présentations du point V2\./);
+  assert.match(v2, new RegExp(`Mesures : \`${PREFIXE.A}\`, 10 décisions amendées ou refusées sur 20\\.`));
+  assert.match(delai, new RegExp(`\`agents-paralleles-gitlab\`[^]*Mesures : \`${PREFIXE.B}\`, délai médian 25,0 h sur 40 décisions\\.`));
+  for (const texte of [delai, v2]) assert.doesNotMatch(texte, /Dupont|client|ECR-1|FGH-2/, 'aucune donnée d\'une instance');
+  for (const [texte, motif] of [[v2.replace('systeme: agent2dev', 'systeme: agent2test'), /systeme « agent2test » : agent2dev, pour une proposition par signal/], [v2.replace('motif: signal-point-v2', 'motif: signal-point-v3'), /motif « signal-point-v3 » : signal-delai-decision ou signal-point-v2/], [v2.replace('statut: ouverte', 'profondeur: micro\nstatut: ouverte'), /profondeur : aucune pour une proposition par signal/]]) {
+    assert.match(controlerProposition(texte).erreurs.join(' ; '), motif);
+  }
+  // Ouverte, elle ne se répète pas ; refusée, elle ne revient qu'avec une instance nouvelle.
+  assert.deepStrictEqual(proposer({ ...lieux, date: '2026-12-08' }).ignorees.map((i) => i.raison), p.ecrites.map((f) => `déjà proposée, ouverte : ${f}`));
+  ecrireStatut(lieux.depot, p.ecrites[1], 'statut: refusee\npr: 97');
+  assert.equal(proposer({ ...lieux, date: '2026-12-09' }).ignorees.find((i) => i.candidat === 'agent2dev, signal-point-v2').raison, `refusée, sans instance nouvelle : ${p.ecrites[1]}`);
+  const c = projet('C');
+  binome(c, 'C', livrableA2D('KLM-3', [], null, pointsDecides(100, '2026-11-24T08:00:00Z', 'V2', fois(20, 'rejeter'))));
+  assert.deepStrictEqual(inscrire(c, lieux).erreurs, []);
+  assert.deepStrictEqual(proposer({ ...lieux, date: '2026-12-10' }).ecrites, [`${PROPOSITIONS}/2026-12-10-agent2dev-signal-point-v2.md`]);
+});
+
+test('D5 : l\'effet d\'une proposition par signal ratifiée se lit dans les décisions d\'Agent2Dev avant et après la version qui la porte : observé sous le seuil, non observé au-delà, indécidable sous vingt décisions de part et d\'autre', () => {
+  const a = projet('A');
+  binome(a, 'A', livrableA2D('ECR-1', [], null, pointsDecides(100, '2026-11-20T08:00:00Z', 'V2', [...fois(12, 'corriger'), ...fois(8, 'valider')])));
+  const lieux = observatoire([a]);
+  const [fichier] = proposer({ ...lieux, date: '2026-12-07' }).ecrites;
+  assert.equal(fichier, `${PROPOSITIONS}/2026-12-07-agent2dev-signal-point-v2.md`);
+  const VERSION = suivante(VERSION_A2D);
+  ecrireStatut(lieux.depot, fichier, `statut: ratifiee\nversion: ${VERSION}\npr: 98`);
+  // Le dépôt d'épreuve publie la version qui porte la proposition : la courante devient une ancienne.
+  const manifeste = join(lieux.depot, 'specs', 'agent2dev', 'manifest.json');
+  const m = JSON.parse(readFileSync(manifeste, 'utf8'));
+  writeFileSync(manifeste, JSON.stringify({ ...m, version: VERSION, previousVersions: [...(m.previousVersions ?? []), { version: m.version, file: `archives/SKILL-v${m.version}.md` }] }));
+  const suivi = (f) => suivre(lieux).suivis.find((s) => s.fichier === f);
+  assert.deepStrictEqual(suivi(fichier), { fichier, systeme: 'agent2dev', motif: 'signal-point-v2', profondeur: null, sorte: 'signal', statut: 'ratifiee', version: VERSION, avant: { decisions: 20, amendees: 12 }, apres: { decisions: 0, amendees: 0 }, effet: 'indecidable' });
+  // Après la version : vingt décisions, trois refusées, sous le seuil.
+  const apres = (cle, n0, valeurs) => ({ ...livrableA2D(cle, [], null, pointsDecides(n0, '2026-12-01T08:00:00Z', 'V2', valeurs)), versions: { specification: VERSION } });
+  binome(a, 'A', apres('ECR-2', 500, [...fois(3, 'rejeter'), ...fois(17, 'valider')]));
+  assert.deepStrictEqual([suivi(fichier).apres, suivi(fichier).effet], [{ decisions: 20, amendees: 3 }, 'observe']);
+  assert.match(lancer(lieux, 'suivre').sortie, new RegExp(`^ratifiee en ${VERSION.replace(/\./g, '\\.')} {2}${fichier} : effet observé \\(avant : 12 amendées ou refusées sur 20 décisions ; après : 3 amendées ou refusées sur 20 décisions\\)$`, 'm'));
+  // Vingt de plus, dix-huit amendées : vingt et une sur quarante, le seuil atteint.
+  binome(a, 'A', apres('ECR-3', 700, [...fois(18, 'corriger'), ...fois(2, 'valider')]));
+  assert.deepStrictEqual([suivi(fichier).apres, suivi(fichier).effet], [{ decisions: 40, amendees: 21 }, 'non-observe']);
+  // Le délai : la médiane des décisions de part et d'autre.
+  const fichierDelai = `${PROPOSITIONS}/2026-12-07-agent2dev-signal-delai-decision.md`;
+  writeFileSync(join(lieux.depot, fichierDelai), readFileSync(join(lieux.depot, fichier), 'utf8').replace('motif: signal-point-v2', 'motif: signal-delai-decision'));
+  assert.deepStrictEqual(suivi(fichierDelai), { fichier: fichierDelai, systeme: 'agent2dev', motif: 'signal-delai-decision', profondeur: null, sorte: 'signal', statut: 'ratifiee', version: VERSION, avant: { decisions: 20, mediane: 600 }, apres: { decisions: 40, mediane: 600 }, effet: 'observe' });
 });
 
 test('D3 : chaque instance est comparée aux versions publiées des systèmes qu\'elle exporte : à jour, en retard, ou inconnue', () => {
