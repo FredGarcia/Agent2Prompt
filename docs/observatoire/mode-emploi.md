@@ -1,6 +1,6 @@
 # Mode d'emploi : l'observatoire
 
-Ce mode d'emploi met en place l'observatoire de l'écosystème, [`observatoire`](../../specs/observatoire/SKILL.md) 1.13.0, sur le poste du développeur. L'observatoire relève les journaux d'enveloppes que les systèmes exportent dans ses projets, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte d'une instance à l'autre, d'un système à l'autre par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, confronte les campagnes de mesure closes de l'orchestrateur, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle l'examen indépendant qui précède chaque ratification, et suit l'effet de celles que la ratification fait entrer dans une version. Il compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI, dans l'export que dépose chaque consignation, avant chaque plan de jalon, qui cite ces comptes ; le vérificateur du dépôt les recalcule, et garde le contrat d'évolution, forme propre. Il propose et n'applique jamais ; ce qu'il relève reste sur le poste.
+Ce mode d'emploi met en place l'observatoire de l'écosystème, [`observatoire`](../../specs/observatoire/SKILL.md) 1.14.0, sur le poste du développeur. L'observatoire relève les journaux d'enveloppes que les systèmes exportent dans ses projets, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte d'une instance à l'autre, d'un système à l'autre par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, confronte les campagnes de mesure closes de l'orchestrateur, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle l'examen indépendant qui précède chaque ratification, et suit l'effet de celles que la ratification fait entrer dans une version. Il compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI, dans l'export que dépose chaque consignation, avant chaque plan de jalon, qui cite ces comptes ; le vérificateur du dépôt les recalcule, et garde le contrat d'évolution, forme propre. Il propose et n'applique jamais ; ce qu'il relève reste sur le poste.
 
 ```mermaid
 flowchart LR
@@ -46,6 +46,31 @@ node specs/observatoire/outils/observatoire.mjs relever
 ```
 
 Depuis le clone. `inscrire` enregistre le projet et son instance, l'empreinte que portent ses enveloppes, la même dans les journaux de tous ses systèmes ; un projet copié, ou un worktree, reste la même instance. `relever` vérifie chaque journal du projet selon le socle et le recopie dans le magasin, chacun dans son miroir, en ajout seul. Le magasin est dans le répertoire Git commun du clone, `<git-common-dir>/agent2prompt/observatoire/` : jamais versionné, partagé par les worktrees du clone ; un nouveau clone n'a qu'à réinscrire ses projets. `etat`, `confronter`, `proposer` et `suivre` relèvent d'abord.
+
+### 3.1 Mettre en service des instances réelles
+
+Les recettes jouent sur des instances d'épreuve. Une instance réelle est un projet de ton poste où un système exporte déjà : un projet de la mission où tournent l'orchestrateur ou le générateur, ou l'application du binôme. Inscris tout ce qui tourne, sans viser : les récurrences viendront quand deux projets porteront un même système. Rien de brut ne quitte le poste.
+
+Pour chaque projet :
+
+1. Le système exporte dans le projet, sous le sel de son instance, gardé dans le répertoire Git commun du projet : un sel par projet, jamais versionné, affiché ni exporté.
+2. Essaie l'inscription ; rien n'est écrit :
+
+   ```bash
+   node specs/observatoire/outils/observatoire.mjs inscrire --essai --projet <dossier>
+   ```
+
+   L'essai dit chaque journal présent, ses enveloppes, les systèmes qui y exportent et leur version, l'instance, et si elle est déjà inscrite.
+3. Inscris, puis relève : `inscrire --projet <dossier>`, puis `relever`.
+4. Lis : `etat`, puis `confronter`.
+5. Avant d'apporter une proposition, relis-la : « Ce qui change » ne contient aucune donnée d'un projet, ni nom, ni clé de ticket, ni chemin.
+6. Pour que le dépôt garde trace des données réelles, écris la ligne à citer, puis cite-la au CHANGELOG par une pull request :
+
+   ```bash
+   node specs/observatoire/outils/observatoire.mjs etat --ligne
+   ```
+
+   Elle ne contient que des nombres et des noms de spécification. Le vérificateur en contrôle la forme, pas les nombres. La consignation qui cite la première ligne met à jour ce qui manque aux lignes de la section 10.8 d'`EVOLUTION.md` qu'elle couvre.
 
 ## 4. Lire l'état, confronter, proposer
 
@@ -122,6 +147,8 @@ La recette, depuis la racine du clone, produit ses instances d'épreuve par l'ex
 | `relever` dit un journal réécrit depuis le dernier relevé | le journal a été refait, même avec une chaîne cohérente | reprendre le journal versionné qui prolonge le miroir ; un journal refait de bout en bout ne se relève plus |
 | `relever` dit le magasin altéré | un fichier du magasin a été modifié | supprimer `<git-common-dir>/agent2prompt/observatoire/`, réinscrire les projets et relever : le magasin se reconstruit depuis les journaux |
 | `etat` compte des enveloppes écartées | une instance exporte une version qu'aucune version publiée du dépôt ne connaît | mettre le clone à jour, ou le système de l'instance à une version publiée |
+| `inscrire --essai` dit qu'aucun journal d'enveloppes n'existe | le système n'exporte pas encore dans ce projet | lancer d'abord son export, sous le sel du projet |
+| le vérificateur refuse une ligne « Instances lues » | la ligne a été retouchée à la main | la récrire par `etat --ligne`, sans la modifier |
 | `confronter` ne trouve aucune récurrence | une seule instance inscrite | inscrire une deuxième instance ; les retours, les invariants relevés par deux systèmes, les valeurs sans effet observé et les signaux au-delà de leur seuil remontent sans elle |
 | `inscrire` dit que les journaux viennent d'instances différentes | un système du projet a exporté sous un autre sel | reprendre le journal de ce système depuis l'historique Git du projet, et exporter avec le sel du répertoire Git commun du projet |
 | `depot` dit un clone superficiel | le clone a été fait avec `--depth` | compléter l'historique, `git fetch --unshallow`, puis relancer |

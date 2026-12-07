@@ -96,6 +96,16 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-07 : observatoire 1.14.0
+
+- **observatoire 1.14.0** : jalon J2b, les données réelles, choisi par le développeur après J4d. D1.INV-4 : `inscrire --essai`, les contrôles de l'inscription et ce que l'observatoire lirait d'un projet, ses journaux, leurs enveloppes, leurs systèmes et l'instance, sans rien écrire. D3.INV-2 : `etat --ligne [--date AAAA-MM-JJ]`, la ligne « Instances lues », minimisée, des nombres et des noms de spécification, que le développeur cite au CHANGELOG ; `controlerInstancesLues` en contrôle la forme, sans en recalculer les nombres. Critère P19 ; trente-quatre invariants.
+- **`tools/verifier.mjs`** : appelle `controlerInstancesLues` sur le CHANGELOG.
+- **Mode d'emploi de l'observatoire** : la section 3.1, mettre en service des instances réelles, sa liste de contrôle, et deux lignes de dépannage.
+- `EVOLUTION.md` inchangé : la section 10.8 se met à jour par la consignation qui citera la première ligne réelle.
+- README, glossaire et transmission à jour.
+- Décisions ratifiées avant la rédaction (plan du jalon J2b) : une ligne minimisée, `etat --ligne`, citée au CHANGELOG, sa forme vérifiée (N1) ; tout ce qui tourne, sans viser (N2, (c)) ; `inscrire --essai`, sans rien écrire (N3) ; la section 10.8 mise à jour par la consignation qui cite la première ligne réelle (N4).
+- Comptes lus avant le plan (commit `7de0606`) : 90 pull requests, délai médian 26 min, maximum 41,1 h ; 21 reprises, 30 commits de plus ; 185 points hors plan, médiane 9, lus sur 23 des 26 lignes ; 27 consignations, délai médian 2,2 h, maximum 76,0 h ; en attente : n° 119 ; 7 commits refusés sur 123 contrôlés, dans 4 des 115 pull requests relevées ; fusion malgré un refus : n° 14
+
 ### 2026-12-07 : observatoire 1.13.0
 
 - **observatoire 1.13.0** : jalon J4d, les propositions du binôme, choisi par le développeur après J6d ; le deuxième couplage. D10.INV-2 : un signal du binôme au-delà de son seuil, au point V2 la moitié au moins des décisions amendées ou refusées, ou un délai médian de décision d'au moins 24 heures, sur vingt décisions d'une instance, fait un candidat de la sorte nouvelle `signal`, à `agent2dev`, dès une instance ; son corps nomme la clause du catalogue que le signal observe, `agent-tdd-jira` ou `agents-paralleles-gitlab`, et les mesures de chaque instance ; refusé, il ne revient qu'avec une instance nouvelle. D5.INV-3 : son effet, le signal recalculé sur les décisions d'Agent2Dev avant et après la version qui la porte, vingt décisions de part et d'autre. D4.INV-1 étendu à la sorte `signal` ; point d'extension E4 ; critère P18 ; trente-deux invariants.

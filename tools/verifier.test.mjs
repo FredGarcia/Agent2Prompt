@@ -406,6 +406,16 @@ test('contrat d\'évolution : une règle changée sans version nouvelle est refu
   });
 });
 
+test('instances lues : une ligne citée au CHANGELOG garde la forme qu\'écrit etat --ligne ; retouchée, elle est refusée', () => {
+  const ligne = '- Instances lues (magasin du poste, le 2026-12-08) : 2 instances, 40 enveloppes, dont aucune écartée ; instances par système : generateur-skill-ticket 2 ; candidats : aucun retour, 1 récurrence, aucun invariant, aucune règle trop large, aucune valeur, aucun signal ; propositions du dépôt : aucune ouverte, aucune ratifiée, aucune refusée';
+  const avecLigne = (l) => (texte) => texte.replace(/^(- Comptes lus avant le plan \(commit `[0-9a-f]{7}`\) : .*)$/m, `$1\n${l}`);
+  const r = alterer({ 'CHANGELOG.md': avecLigne(ligne) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^ok {2}instances lues : 1 ligne au CHANGELOG, de la forme qu'écrit etat --ligne ; ses nombres, lus sur le poste, ne se recalculent pas$/m);
+  attendreErreurs(alterer({ 'CHANGELOG.md': avecLigne(ligne.replace('2 instances,', '2 instance,')) }), ['CHANGELOG, « - Instances lues (magasin du poste, le 2026-12-08) : 2 insta… » : la forme qu\'écrit etat --ligne est attendue : accords, ordre des sortes et des statuts, systèmes par ordre alphabétique']);
+  attendreErreurs(alterer({ 'CHANGELOG.md': avecLigne(ligne.replace('generateur-skill-ticket 2', 'projet-du-client 2')) }), ['CHANGELOG, « - Instances lues (magasin du poste, le 2026-12-08) : 2 insta… » : système « projet-du-client » : une spécification du dépôt']);
+});
+
 test('refus de la CI : l\'export, hors de Git, se vérifie dans sa forme et ses consignations, et le dit ; une consignation sans l\'export à jour est refusée (EV36)', async () => {
   const { CI, ecrireExportCi, lireExportCi } = await import(pathToFileURL(join(copie, 'specs', 'observatoire', 'outils', 'observatoire.mjs')).href);
   const r = verifier();

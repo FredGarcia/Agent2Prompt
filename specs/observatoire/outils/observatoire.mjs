@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Observatoire de l'écosystème Agent2Prompt (observatoire 1.13.0) : le premier couplage du troisième ordre,
+// Observatoire de l'écosystème Agent2Prompt (observatoire 1.14.0) : le premier couplage du troisième ordre,
 // entre systèmes (EVOLUTION.md, section 10.3), et la boucle du troisième, avec les valeurs. Il se lance depuis le
 // clone du dépôt, sur le poste.
 //
@@ -24,9 +24,9 @@
 // source, est un outil à part, export-binome.mjs.
 //
 // Usage, depuis le clone :
-//   node specs/observatoire/outils/observatoire.mjs inscrire --projet <dossier>
+//   node specs/observatoire/outils/observatoire.mjs inscrire --projet <dossier> [--essai]
 //   node specs/observatoire/outils/observatoire.mjs relever
-//   node specs/observatoire/outils/observatoire.mjs etat [--json]
+//   node specs/observatoire/outils/observatoire.mjs etat [--json | --ligne [--date AAAA-MM-JJ]]
 //   node specs/observatoire/outils/observatoire.mjs confronter [--json]
 //   node specs/observatoire/outils/observatoire.mjs proposer [--date AAAA-MM-JJ]
 //   node specs/observatoire/outils/observatoire.mjs suivre [--json]
@@ -361,8 +361,11 @@ export function verifierMagasin(magasin) {
 
 // ---- D1 : inscription et relevé ----
 
-/** Inscrit un projet par son chemin ; son instance est celle de son journal d'enveloppes, vérifié. */
-export function inscrire(projet, { magasin = magasinParDefaut() } = {}) {
+/**
+ * Les contrôles de l'inscription, sans rien écrire : les journaux d'enveloppes du projet, vérifiés, d'une seule
+ * instance, et ce que le registre du magasin en sait déjà.
+ */
+function examinerProjet(projet, magasin) {
   if (!magasin) return { erreurs: [SANS_MAGASIN] };
   const chemin = resolve(projet);
   const presents = lireJournauxDuProjet(chemin).filter((j) => j.lignes.length > 0);
@@ -374,9 +377,33 @@ export function inscrire(projet, { magasin = magasinParDefaut() } = {}) {
   const lu = lireProjets(magasin);
   if (lu.erreur) return { erreurs: [lu.erreur] };
   const deja = lu.projets.find((p) => p.chemin === chemin);
-  if (deja) return deja.instance === instance ? { erreurs: [], instance, deja: true } : { erreurs: [`${chemin} : son instance a changé depuis son inscription ; un nouveau sel fait une nouvelle instance, à inscrire depuis un autre dossier`] };
-  ecrireProjets(magasin, [...lu.projets, { chemin, instance }]);
-  return { erreurs: [], instance, deja: false };
+  if (deja && deja.instance !== instance) return { erreurs: [`${chemin} : son instance a changé depuis son inscription ; un nouveau sel fait une nouvelle instance, à inscrire depuis un autre dossier`] };
+  return { erreurs: [], chemin, presents, instance, deja: Boolean(deja), projets: lu.projets };
+}
+
+/** Inscrit un projet par son chemin ; son instance est celle de son journal d'enveloppes, vérifié. */
+export function inscrire(projet, { magasin = magasinParDefaut() } = {}) {
+  const x = examinerProjet(projet, magasin);
+  if (x.erreurs.length > 0) return { erreurs: x.erreurs };
+  if (x.deja) return { erreurs: [], instance: x.instance, deja: true };
+  ecrireProjets(magasin, [...x.projets, { chemin: x.chemin, instance: x.instance }]);
+  return { erreurs: [], instance: x.instance, deja: false };
+}
+
+/**
+ * L'essai d'une inscription (D1.INV-4) : les contrôles d'`inscrire`, et ce que l'observatoire lirait du projet,
+ * chaque journal présent, ses enveloppes et les systèmes qui y exportent, avec leur dernière version, et si
+ * l'instance est déjà inscrite ; rien n'est inscrit ni écrit.
+ */
+export function essayerInscription(projet, { magasin = magasinParDefaut() } = {}) {
+  const x = examinerProjet(projet, magasin);
+  if (x.erreurs.length > 0) return { erreurs: x.erreurs };
+  const journaux = x.presents.map((j) => {
+    const parSysteme = new Map();
+    for (const e of j.enveloppes) parSysteme.set(e.systeme.nom, e.systeme.version);
+    return { journal: j.journal, enveloppes: j.enveloppes.length, systemes: [...parSysteme].sort(([a], [b]) => parCodePoint(a, b)).map(([nom, version]) => ({ nom, version })) };
+  });
+  return { erreurs: [], chemin: x.chemin, instance: court(x.instance), deja: x.deja, journaux };
 }
 
 /**
@@ -878,6 +905,95 @@ export function etat({ magasin = magasinParDefaut(), depot = RACINE } = {}) {
   const statuts = {};
   for (const p of propositions) statuts[p.entete.statut] = (statuts[p.entete.statut] ?? 0) + 1;
   return { erreurs: r.erreurs, avertissements: r.avertissements, instances, ecartees: ecartees.length, propositions: statuts };
+}
+
+// ---- D3.INV-2 : la ligne des instances lues ----
+
+const SORTES_DE_CANDIDAT = [['retour', 'retour', 'retours', false], ['recurrence', 'récurrence', 'récurrences', true], ['invariant', 'invariant', 'invariants', false], ['faux-refus', 'règle trop large', 'règles trop larges', true], ['valeur', 'valeur', 'valeurs', true], ['signal', 'signal', 'signaux', false]];
+const STATUTS = [['ouverte', 'ouverte', 'ouvertes'], ['ratifiee', 'ratifiée', 'ratifiées'], ['refusee', 'refusée', 'refusées']];
+/** Un nombre et son nom, « aucun » ou « aucune » à zéro. */
+const compte = (n, un, plusieurs, feminin) => (n === 0 ? `${feminin ? 'aucune' : 'aucun'} ${un}` : `${n} ${n > 1 ? plusieurs : un}`);
+
+/**
+ * Le résumé des instances du magasin du poste (D3.INV-2) : instances et enveloppes, celles qu'il écarte, les
+ * instances de chaque système que le dépôt connaît, les candidats par sorte, les propositions du dépôt par statut.
+ * Des nombres et des noms de spécification seulement : ni empreinte d'instance, ni date d'enveloppe, ni chemin.
+ */
+export function resumerInstances({ magasin = magasinParDefaut(), depot = RACINE } = {}) {
+  const e = etat({ magasin, depot });
+  if (e.erreurs.length > 0) return { erreurs: e.erreurs, avertissements: e.avertissements };
+  const c = confronter({ magasin, depot });
+  const parSysteme = new Map();
+  for (const i of e.instances) for (const s of i.systemes) if (s.publiee !== null) parSysteme.set(s.nom, (parSysteme.get(s.nom) ?? 0) + 1);
+  return {
+    erreurs: c.erreurs,
+    avertissements: e.avertissements,
+    resume: {
+      instances: e.instances.length,
+      enveloppes: e.instances.reduce((n, i) => n + i.enveloppes, 0),
+      ecartees: e.ecartees,
+      systemes: [...parSysteme].sort(([a], [b]) => parCodePoint(a, b)).map(([nom, instances]) => ({ nom, instances })),
+      candidats: Object.fromEntries(SORTES_DE_CANDIDAT.map(([s]) => [s, c.candidats.filter((x) => x.sorte === s).length])),
+      propositions: Object.fromEntries(STATUTS.map(([s]) => [s, e.propositions[s] ?? 0])),
+    },
+  };
+}
+
+/** La ligne qu'un développeur cite au CHANGELOG, telle que `etat --ligne` l'écrit (D3.INV-2). */
+export function ligneDesInstances(r, date) {
+  const systemes = r.systemes.length > 0 ? r.systemes.map((s) => `${s.nom} ${s.instances}`).join(', ') : 'aucun';
+  const candidats = SORTES_DE_CANDIDAT.map(([s, un, plusieurs, feminin]) => compte(r.candidats[s], un, plusieurs, feminin)).join(', ');
+  const propositions = STATUTS.map(([s, un, plusieurs]) => compte(r.propositions[s], un, plusieurs, true)).join(', ');
+  return `- Instances lues (magasin du poste, le ${date}) : ${compte(r.instances, 'instance', 'instances', true)}, ${compte(r.enveloppes, 'enveloppe', 'enveloppes', true)}, dont ${compte(r.ecartees, 'écartée', 'écartées', true)} ; instances par système : ${systemes} ; candidats : ${candidats} ; propositions du dépôt : ${propositions}`;
+}
+
+const LIGNE_INSTANCES = /^- Instances lues \(magasin du poste, le (\d{4}-\d{2}-\d{2})\) : (.+) ; instances par système : (.+) ; candidats : (.+) ; propositions du dépôt : (.+)$/;
+const nombreDe = (texte) => (/^aucune? /.test(texte) ? 0 : /^\d+ /.test(texte) ? Number(texte.split(' ')[0]) : null);
+
+/**
+ * Relit une ligne « Instances lues » et la récrit : sa forme est celle qu'écrit `etat --ligne` si la ligne récrite
+ * est la même ; chaque système est une spécification du dépôt, dans au plus autant d'instances qu'en compte la ligne.
+ */
+export function controlerLigneDesInstances(ligne, specifications) {
+  const m = LIGNE_INSTANCES.exec(ligne);
+  if (!m) return ['la forme qu\'écrit etat --ligne est attendue'];
+  const [, date, tete, listeSystemes, listeCandidats, listePropositions] = m;
+  const erreurs = [];
+  if (!chaine(date, JOUR) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) erreurs.push(`date « ${date} » : AAAA-MM-JJ`);
+  const [instances, enveloppes, ecartees] = (/^(.+), (.+), dont (.+)$/.exec(tete) ?? []).slice(1).map((x) => (x === undefined ? null : nombreDe(x)));
+  const systemes = listeSystemes === 'aucun' ? [] : listeSystemes.split(', ').map((s) => {
+    const n = /^([a-z0-9-]+) (\d+)$/.exec(s);
+    return n ? { nom: n[1], instances: Number(n[2]) } : null;
+  });
+  const parSorte = listeCandidats.split(', ').map(nombreDe);
+  const parStatut = listePropositions.split(', ').map(nombreDe);
+  if ([instances, enveloppes, ecartees].includes(null) || systemes.includes(null) || parSorte.length !== SORTES_DE_CANDIDAT.length || parStatut.length !== STATUTS.length || [...parSorte, ...parStatut].includes(null)) {
+    return [...erreurs, 'la forme qu\'écrit etat --ligne est attendue'];
+  }
+  const r = {
+    instances, enveloppes, ecartees, systemes: [...systemes].sort((x, y) => parCodePoint(x.nom, y.nom)),
+    candidats: Object.fromEntries(SORTES_DE_CANDIDAT.map(([s], k) => [s, parSorte[k]])),
+    propositions: Object.fromEntries(STATUTS.map(([s], k) => [s, parStatut[k]])),
+  };
+  if (ligneDesInstances(r, date) !== ligne) erreurs.push('la forme qu\'écrit etat --ligne est attendue : accords, ordre des sortes et des statuts, systèmes par ordre alphabétique');
+  for (const s of systemes) {
+    if (!specifications.has(s.nom)) erreurs.push(`système « ${s.nom} » : une spécification du dépôt`);
+    if (s.instances < 1 || s.instances > instances) erreurs.push(`système ${s.nom} : de 1 à ${instances} instances`);
+  }
+  if (ecartees > enveloppes) erreurs.push('plus d\'enveloppes écartées que lues');
+  return erreurs;
+}
+
+/**
+ * Les lignes « Instances lues » du CHANGELOG (D3.INV-2) : chacune de la forme qu'écrit `etat --ligne`. Le
+ * vérificateur en contrôle la forme ; il n'en recalcule pas les nombres, le magasin restant sur le poste.
+ */
+export function controlerInstancesLues({ depot = RACINE } = {}) {
+  const changelog = join(depot, 'CHANGELOG.md');
+  if (!existsSync(changelog)) return { erreurs: [], lignes: 0 };
+  const specifications = new Set(existsSync(join(depot, 'specs')) ? readdirSync(join(depot, 'specs')).filter((n) => existsSync(join(depot, 'specs', n, 'manifest.json'))) : []);
+  const lignes = lire(changelog).split('\n').filter((l) => l.startsWith('- Instances lues'));
+  return { erreurs: lignes.flatMap((l) => controlerLigneDesInstances(l, specifications).map((e) => `CHANGELOG, « ${l.slice(0, 60)}… » : ${e}`)), lignes: lignes.length };
 }
 
 // ---- D4 : propositions ----
@@ -1931,9 +2047,9 @@ export function controlerContrat({ depot = RACINE, examens = lireExamens(depot).
 
 const USAGE = [
   'Usage, depuis le clone :',
-  '  node specs/observatoire/outils/observatoire.mjs inscrire --projet <dossier>',
+  '  node specs/observatoire/outils/observatoire.mjs inscrire --projet <dossier> [--essai]',
   '  node specs/observatoire/outils/observatoire.mjs relever',
-  '  node specs/observatoire/outils/observatoire.mjs etat [--json]',
+  '  node specs/observatoire/outils/observatoire.mjs etat [--json | --ligne [--date AAAA-MM-JJ]]',
   '  node specs/observatoire/outils/observatoire.mjs confronter [--json]',
   '  node specs/observatoire/outils/observatoire.mjs proposer [--date AAAA-MM-JJ]',
   '  node specs/observatoire/outils/observatoire.mjs suivre [--json]',
@@ -1942,7 +2058,7 @@ const USAGE = [
   '  node specs/observatoire/outils/observatoire.mjs verifier',
 ].join('\n');
 
-const OPTIONS = { inscrire: ['--projet'], relever: [], etat: ['--json'], confronter: ['--json'], proposer: ['--date'], suivre: ['--json'], depot: ['--depuis', '--json', '--jusqua', '--ligne', '--direct'], ci: [], verifier: [] };
+const OPTIONS = { inscrire: ['--projet', '--essai'], relever: [], etat: ['--json', '--ligne', '--date'], confronter: ['--json'], proposer: ['--date'], suivre: ['--json'], depot: ['--depuis', '--json', '--jusqua', '--ligne', '--direct'], ci: [], verifier: [] };
 /** Une durée en secondes, lisible : secondes, minutes, ou heures à une décimale. */
 const duree = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1).replace('.', ',')} h`);
 const EFFETS = { observe: 'effet observé', 'non-observe': 'effet non observé', indecidable: 'indécidable, moins de vingt enveloppes d\'un côté' };
@@ -2020,7 +2136,7 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
       erreur(USAGE);
       return 2;
     }
-    if (o === '--json' || o === '--ligne' || o === '--direct') options[o.slice(2)] = true;
+    if (['--json', '--ligne', '--direct', '--essai'].includes(o)) options[o.slice(2)] = true;
     else if (reste[k + 1] === undefined) {
       erreur(USAGE);
       return 2;
@@ -2037,6 +2153,15 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
     return (r.erreurs ?? []).length > 0 ? 1 : 0;
   };
 
+  if (commande === 'inscrire' && options.essai) {
+    const r = essayerInscription(options.projet, { magasin: lieux.magasin });
+    if (r.erreurs.length === 0) {
+      sortie(`essai d'inscription de ${r.chemin} : rien n'est inscrit`);
+      for (const j of r.journaux) sortie(`  ${j.journal} : ${pluriel(j.enveloppes, 'enveloppe')} ; ${j.systemes.map((s) => `${s.nom} ${s.version}`).join(', ')}`);
+      sortie(`  instance ${r.instance}, ${r.deja ? 'déjà inscrite' : 'pas encore inscrite'}`);
+    }
+    return rendre(r);
+  }
   if (commande === 'inscrire') {
     const r = inscrire(options.projet, { magasin: lieux.magasin });
     if (r.erreurs.length === 0) sortie(r.deja ? `projet déjà inscrit, instance ${court(r.instance)}` : `projet inscrit, instance ${court(r.instance)} ; « relever » recopie son journal dans le magasin`);
@@ -2046,6 +2171,17 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
     const r = relever({ magasin: lieux.magasin });
     for (const x of r.releves) sortie(`${court(x.instance)}  ${x.journal} : ${pluriel(x.ajoutees, 'enveloppe')} relevée${x.ajoutees > 1 ? 's' : ''}, ${x.total} en tout`);
     if (r.releves.length === 0 && r.erreurs.length === 0) sortie('aucun journal relevé : inscrire d\'abord un projet qui exporte');
+    return rendre(r);
+  }
+  if (commande === 'etat' && (options.date !== undefined && !options.ligne || options.ligne && options.json)) {
+    erreur(USAGE);
+    return 2;
+  }
+  if (commande === 'etat' && options.ligne) {
+    const date = options.date ?? aujourdhui();
+    if (!chaine(date, JOUR)) return rendre({ erreurs: [`date « ${date} » : AAAA-MM-JJ`] });
+    const r = resumerInstances(lieux);
+    if (r.erreurs.length === 0) sortie(ligneDesInstances(r.resume, date));
     return rendre(r);
   }
   if (commande === 'etat') {
