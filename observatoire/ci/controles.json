@@ -1,0 +1,383 @@
+{
+  "format": "observatoire.ci/1",
+  "depot": "FredGarcia/Agent2Prompt",
+  "pullRequests": [
+    { "pr": 1, "branche": "feat/agents-paralleles-gitlab", "fusion": "feced3333389f8d58954df9e75246781504c4b57", "commits": [
+      { "sha": "60d9555f577d94f759a6c3960f4745729aa32e68", "controles": 0, "refus": [] },
+      { "sha": "59835480dafdc27de48ba6289e7448df179a8571", "controles": 0, "refus": [] },
+      { "sha": "feced3333389f8d58954df9e75246781504c4b57", "controles": 0, "refus": [] }
+    ] },
+    { "pr": 2, "branche": "feat/glossaire-us-ca", "fusion": "8a3a48d2f734c4cbbf135656f183f1125ddedb17", "commits": [
+      { "sha": "b3d2c425ab0347c04fd91275b58593425482ff21", "controles": 0, "refus": [] },
+      { "sha": "b842d100e628167bcafde9ff19307b1cd7959ddf", "controles": 0, "refus": [] },
+      { "sha": "70c16a24252ee4906e51a25a7b3b95803f384a9c", "controles": 0, "refus": [] },
+      { "sha": "8a3a48d2f734c4cbbf135656f183f1125ddedb17", "controles": 0, "refus": [] }
+    ] },
+    { "pr": 3, "branche": "refactor/retrait-prefixe-expert", "fusion": "d62a59ea55b71a0d8cd52910380a86a9a0d2b92c", "commits": [
+      { "sha": "090ae1b03c725c241540d22c277b6b7c4dd04d7f", "controles": 0, "refus": [] },
+      { "sha": "44ee33b9ec4206df2cf04c11ee7ca55d9e563773", "controles": 0, "refus": [] }
+    ] },
+    { "pr": 4, "branche": "feat/fiabilisation-controle-d10", "fusion": "077f6a45b8fcb7dffd9078d2d511cf1d775a413a", "commits": [
+      { "sha": "7ad922a46639b2e098a590be05131ee4efd81323", "controles": 0, "refus": [] },
+      { "sha": "25b27e2c33b7c8fb56ea87832f7c20cdf948fd88", "controles": 0, "refus": [] },
+      { "sha": "5d6229f8125c3b3a86a007340c5f866c4de5a46f", "controles": 0, "refus": [] },
+      { "sha": "5bf01c8cc0759b6087d4b88e5e9cc5eb67ee8d5a", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 5, "branche": "feat/agent2test-binome", "fusion": "9daaa55db5690ecc1a8058dbdd7effa461f89d06", "commits": [
+      { "sha": "62fcfb731c981e0f27ca0db74e08d0b3e9cdd7ed", "controles": 0, "refus": [] },
+      { "sha": "371162e6dd34b4b341179cc7c0551ae922c7deb7", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 6, "branche": "docs/decisions-ratifiees", "fusion": "92adaa3f2c5b7837031c50b72c3d15e3168a2949", "commits": [
+      { "sha": "59b1e8506192785c227f940dabb8d1c5fe2f5359", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 7, "branche": "feat/agent2dev", "fusion": "d2aa57d0ef788f1db4b594cef131618357257411", "commits": [
+      { "sha": "74177af5c4cdde28c9e56a9eb275ac10d9b809d6", "controles": 2, "refus": [] },
+      { "sha": "009f92a4221173830643070dab3cc851dcdcfee0", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 8, "branche": "feat/skill4appli", "fusion": "d689223eb28af1aae557cbd4554105b816a403f7", "commits": [
+      { "sha": "c5373a053cabe361df895fcf2d0bf5917dbccb32", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 9, "branche": "docs/decisions-ratifiees-7-8", "fusion": "912c4b0a8d0bde9dc26ea142e73f51602b7be1fe", "commits": [
+      { "sha": "18d0237b0a2c24b4ff6aedf15b0b01ba3406639b", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 10, "branche": "feat/fichier-unique-echange", "fusion": "26ed8ed6700ff0e8ed23d13b8d21deff281f9da1", "commits": [
+      { "sha": "a092cf524b861f27d7614cd0af06311f4cdaf8b3", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 11, "branche": "feat/skill4appli-1.1.0", "fusion": "953d7862835ac4a28b5f8362dfe44e9de02a600b", "commits": [
+      { "sha": "453f424ab780acf39e34d227bf959596e3a28fcf", "controles": 0, "refus": [] },
+      { "sha": "d88010d71112459a59e6a574e27a8a4de7bb69ba", "controles": 6, "refus": [] }
+    ] },
+    { "pr": 12, "branche": "docs/decisions-ratifiees-10", "fusion": "f87bb82b3c01f83c4e3f1586d362155b02d6a32c", "commits": [
+      { "sha": "86a96874ba7235d4cb282dd4e6b172548c7fadf9", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 13, "branche": "docs/decisions-ratifiees-11", "fusion": "d57f3afc53ddff491d941baea0819cce7ff75167", "commits": [
+      { "sha": "dd32d64aed5813be7ddf92eaa443d4c2f9ee72c4", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 14, "branche": "spec/capture-sprint-jira-1.0.0", "fusion": "53ba16474f9eb057a8d650b628b9133d8bf4b467", "commits": [
+      { "sha": "b40e06dcde90acb9b63a23c419942374881d7a2b", "controles": 6, "refus": ["recette (ubuntu-latest, Node 20)","recette (ubuntu-latest, Node 22)","recette (windows-latest, Node 20)","recette (windows-latest, Node 22)"] },
+      { "sha": "9d7fa0dd7f3adb710d2cd97f2d0b028c5c77ef2b", "controles": 6, "refus": ["recette (ubuntu-latest, Node 20)"] }
+    ] },
+    { "pr": 15, "branche": "spec/capture-sprint-jira-1.0.1", "fusion": "6bd9d41bf736e0b4bb49c070fa1d69cb78f0d4f3", "commits": [
+      { "sha": "d759771028b6b1460531d061d1d31c385d8c6b4b", "controles": 6, "refus": [] }
+    ] },
+    { "pr": 16, "branche": "spec/capture-sprint-jira-1.1.0", "fusion": "2840d16992af7ac75966e7316a399f23b29d9524", "commits": [
+      { "sha": "7ec421b83ae422c50ff4b0c732d77f84793fbdf2", "controles": 6, "refus": ["recette (ubuntu-latest, Node 22)"] },
+      { "sha": "6b454129c29a66ea9f292d6eb7abbaa92ff86121", "controles": 6, "refus": ["recette (ubuntu-latest, Node 22)"] },
+      { "sha": "a5ba7376ca3076dcd5663bd1cec4600fc032f482", "controles": 6, "refus": [] }
+    ] },
+    { "pr": 17, "branche": "spec/capture-sprint-jira-1.2.0", "fusion": "7986da2244eaad5081cdca6210e5f5f8ad7ae75a", "commits": [
+      { "sha": "4e45c25dc1c52f2ff259e5dbee647d510b513678", "controles": 6, "refus": [] }
+    ] },
+    { "pr": 18, "branche": "spec/capture-sprint-jira-1.2.1", "fusion": "244f3b23417a91ad55822f20c74b880ffe6da45b", "commits": [
+      { "sha": "d4a6ff2c8e723966ae88da1ec06e65bdc257cda9", "controles": 6, "refus": [] }
+    ] },
+    { "pr": 19, "branche": "spec/orchestrateur-c7e-3.1.0", "fusion": "aa51cda609701889a0466ae5e5b5cc4bc96a7cc2", "commits": [
+      { "sha": "dfbbf4ab4fb73cc6fd4dddf6f07af7a7792b9df2", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 20, "branche": "docs/presentation-valeur-ia", "fusion": "e40501354ba86ae0e932b68006a0a647d0acf78e", "commits": [
+      { "sha": "db2376f4404cbf4cf9c46621d0748112c5b4c18a", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 21, "branche": "docs/decisions-ratifiees-19-20", "fusion": "96f8799219a1f9504bd7831e028f078cd5908b1e", "commits": [
+      { "sha": "2f5aeb80eb6ae6a65fe66522b2e5123c789b1bc6", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 22, "branche": "docs/presentation-valeur-ia-theme-clair", "fusion": "ddb57dbb97b7c7defcb5a0f6bfc8d8c03784ae59", "commits": [
+      { "sha": "bfe0daa8a91fa6eb3f506db94fd581ed2913ea95", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 23, "branche": "docs/decisions-ratifiees-22", "fusion": "40aa964c390938b106f4d1a16f3c7587bedf423c", "commits": [
+      { "sha": "b808153ef7b030d4eea448fb3ba8d91736880ea5", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 24, "branche": "docs/mode-emploi-orchestrateur-c7e", "fusion": "d96fd32bb1204749419640c90d119528932671d5", "commits": [
+      { "sha": "91bf54022a774f24dae9910e8d2002df2c00eb58", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 25, "branche": "spec/orchestrateur-c7e-3.2.0", "fusion": "be7ddfe8d08f2dc55ea0befe358322bdc6cd6106", "commits": [
+      { "sha": "0d018147597c8da12df7ec00231ed42019ff1c2f", "controles": 0, "refus": [] },
+      { "sha": "3a48ea09a1e8555c05cb3d7c81204b8162d5539d", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 26, "branche": "docs/decisions-ratifiees-25", "fusion": "0684a7a3a040ca43f8c01876b42ebbfe3eba7103", "commits": [
+      { "sha": "4bb69efe3efee4911109c707ccaaedda3c71fbd3", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 27, "branche": "outils/installateur-gemini", "fusion": "e5e070b65c73ca7f5c7ad4ad3c60321ebafcfa8d", "commits": [
+      { "sha": "3a137100c1feb2282304bc74c5ad028113b788c7", "controles": 7, "refus": [] }
+    ] },
+    { "pr": 28, "branche": "docs/decisions-ratifiees-27", "fusion": "191a3b326c2fbbcc3f09e597af1d7a7945f81a43", "commits": [
+      { "sha": "56b22f57ce9879e2e004b45b6ab8bd2e07ddf5c8", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 29, "branche": "spec/orchestrateur-c7e-3.2.1", "fusion": "3c71e621c2347e417076332e7145784926cacaf1", "commits": [
+      { "sha": "de21e9a3c23e5764e3d1ee4ec962ae6c49ab4ba2", "controles": 7, "refus": [] }
+    ] },
+    { "pr": 30, "branche": "docs/decisions-ratifiees-29", "fusion": "e6dd4136eb9783a44b1a0b10a809c40ecea8e9c4", "commits": [
+      { "sha": "cd8e02419cb3dda248143cdac531f11eb4e1daee", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 31, "branche": "docs/mode-emploi-c7e-complements", "fusion": "027ca02f8e95f7787ac39cee82be4eb0d441c89c", "commits": [
+      { "sha": "0a21d0d532e61768d841306d62474e4e495c5320", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 32, "branche": "spec/orchestrateur-c7e-3.3.0", "fusion": "f09d9294a9a68352f67c7ccb78e63be7b0c93f40", "commits": [
+      { "sha": "ae4a9a4892f977263dfd39692b1860c3cd95eca9", "controles": 7, "refus": [] }
+    ] },
+    { "pr": 33, "branche": "docs/decisions-ratifiees-32", "fusion": "9f8d168d28bd338461326229309a5a6d5c18cf24", "commits": [
+      { "sha": "2ff6e6f3aee126cc8d7aef5d32009016fc1d3da8", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 34, "branche": "docs/presentation-valeur-ia-paradigme", "fusion": "d12dfe25aaf12861bad7835d23db37b06cf79d15", "commits": [
+      { "sha": "c92dacbb4370e615fcd1a12f848e771a99cf4f99", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 35, "branche": "spec/sonarqube-1.1.0", "fusion": "e61d79362fe9391db9b535742eea451671fa5918", "commits": [
+      { "sha": "554d42df713348b12be226752ec76d165b9a67ae", "controles": 0, "refus": [] },
+      { "sha": "5da6a1f64e07d51271ac407d6864abe3c052ad2e", "controles": 0, "refus": [] },
+      { "sha": "a85a2b83d63b487472beea281e6e394d35f41313", "controles": 0, "refus": [] },
+      { "sha": "7b07dbe60fe3ba0fc7d3c2c6588c58e9948998e4", "controles": 12, "refus": [] }
+    ] },
+    { "pr": 36, "branche": "spec/orchestrateur-c7e-3.4.0", "fusion": "4f6b314d309cc6aeb739ec9c05dea141686f62ed", "commits": [
+      { "sha": "7ab62d77274c916f638cf262feaf1853202bc3e2", "controles": 0, "refus": [] },
+      { "sha": "45c8b2ee082125ae8f7deb6d1610ef604763418e", "controles": 20, "refus": [] }
+    ] },
+    { "pr": 37, "branche": "docs/modes-emploi", "fusion": "d06f76180f9bb0f269dc0de45d6a70f6cc17a145", "commits": [
+      { "sha": "9a5d3055ef04ca43637d13a8cec218d843e036b0", "controles": 0, "refus": [] },
+      { "sha": "419116ad7359266097d1ada98d27c9bbd25db595", "controles": 2, "refus": [] }
+    ] },
+    { "pr": 38, "branche": "spec/orchestrateur-c7e-3.5.0", "fusion": "52025f4a277489aa8a94d1dfd41018faf0f154cc", "commits": [
+      { "sha": "1f004e9cecb74e2a629ec2a08e74f3f7958ffc40", "controles": 0, "refus": [] },
+      { "sha": "955a34e01208f9ac888b63a945c8f2b313038355", "controles": 7, "refus": [] }
+    ] },
+    { "pr": 39, "branche": "spec/sans-mention-autre-ia", "fusion": "f241126da035833c85075d69f2cfb7c58e0551e7", "commits": [
+      { "sha": "bab7a128e4d11b428f1c744f8e3250e39075287a", "controles": 15, "refus": [] }
+    ] },
+    { "pr": 40, "branche": "spec/agent2test-1.3.0-constat-perceptif", "fusion": "f131df7213795d820b6e3fecdb2216263ec15693", "commits": [
+      { "sha": "0470169af9ed1e7ea92a910e2942b752ec8d0a96", "controles": 7, "refus": [] }
+    ] },
+    { "pr": 41, "branche": "spec/explication-hote-ia", "fusion": "a8a52eb0bc403e59b8cc891ac6a6bf94eaf132ea", "commits": [
+      { "sha": "7f156c59c09135f532bf336f59368ea720c67966", "controles": 12, "refus": [] }
+    ] },
+    { "pr": 42, "branche": "spec/node-26.13.0", "fusion": "e335238e3717c897409723791485c6ed50007a9d", "commits": [
+      { "sha": "8efb1988db14c3c2f2a5f6df53653389ca223512", "controles": 29, "refus": [] },
+      { "sha": "5e2f2a2a637f143996d1a648247957341df37ec2", "controles": 0, "refus": [] },
+      { "sha": "ba23f40986dc4adc7d385cf3a1b320cf5aa142bd", "controles": 36, "refus": [] }
+    ] },
+    { "pr": 43, "branche": "docs/ratification-42", "fusion": "4d5bcb2989d34d90258fb49aed93c92715f7fc2b", "commits": [
+      { "sha": "8a8e90167dcf6aacf5c2de7b72641e7f9d798a32", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 44, "branche": "spec/explication-hote-ia-1.0.1", "fusion": "d932536c1b26c9caa50aa6653846255118301cb6", "commits": [
+      { "sha": "bc1424a26d91c6207c8f785ea845a2ba90230bce", "controles": 17, "refus": [] }
+    ] },
+    { "pr": 45, "branche": "docs/ratification-44", "fusion": "c34e7268021872c9badc21876e6d29ba8a792f16", "commits": [
+      { "sha": "bc35df0ea322d6c0eeafead4df6ff71278e6cc59", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 46, "branche": "spec/explication-hote-ia-1.0.2", "fusion": "397b475734d67b1369fb8cda0616977d2e5fcbd5", "commits": [
+      { "sha": "8a17f68f1a922b6f4c75e59032a15cd7570a5d33", "controles": 17, "refus": [] }
+    ] },
+    { "pr": 47, "branche": "spec/explication-hote-ia-1.1.0", "fusion": "7851a023c1483567d138741c578af441d714a6a5", "commits": [
+      { "sha": "f04b9e088ac07417b1e98a28fd6e89e3ed647ae3", "controles": 0, "refus": [] },
+      { "sha": "76b5553a9be8e456a7abe1875a7fd6fb2b1c5fa6", "controles": 17, "refus": [] }
+    ] },
+    { "pr": 48, "branche": "docs/ratification-47", "fusion": "6254259967618f807e115cb130d3215aa5dd26db", "commits": [
+      { "sha": "129aa28b25f0cc7bef4e06a9df69408ed685c2a5", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 49, "branche": "prototype/skill-ticket", "fusion": "64da035266717931235e32946ac96ea7ff1b326f", "commits": [
+      { "sha": "d6ccceeb9b507c9a049474cca05db31d4f62f31f", "controles": 7, "refus": [] }
+    ] },
+    { "pr": 50, "branche": "prototype/skill-ticket-lot-2", "fusion": "428560a966ed389b5e47e124fe44f2392621f0bd", "commits": [
+      { "sha": "6d5d4dc815aa60e6d46482c27e1ba4dc0028f02f", "controles": 7, "refus": [] }
+    ] },
+    { "pr": 51, "branche": "prototype/skill-ticket-lot-3", "fusion": "c0029f949ab42073c975007414581c29faa6c10e", "commits": [
+      { "sha": "7f717d60e25052444f043244bda7fd049d41e267", "controles": 9, "refus": [] }
+    ] },
+    { "pr": 52, "branche": "prototype/skill-ticket-lot-4", "fusion": "47f94ebccc1cfa1390bb875aed3e443f255d78c3", "commits": [
+      { "sha": "e28c547bc15c06a461c938d01f073748e27d644d", "controles": 9, "refus": [] }
+    ] },
+    { "pr": 53, "branche": "prototype/skill-ticket-lot-5", "fusion": "fbe34d69a2c96a4e49f5b8191446b78f36d29e8f", "commits": [
+      { "sha": "083a42fc38e95c9d32860f42ed8388d3a0656cb1", "controles": 9, "refus": [] }
+    ] },
+    { "pr": 54, "branche": "prototype/skill-ticket-lot-6", "fusion": "5fff70874e35dba2ac8b0ece7c168cb436da6ee4", "commits": [
+      { "sha": "7d6c134ca20fbc2c7bd29dde5efa968e694574a4", "controles": 9, "refus": [] }
+    ] },
+    { "pr": 55, "branche": "prototype/skill-ticket-lot-7", "fusion": "32aa75c20f2ff5302a6d0c8430cb2c58cabca5e1", "commits": [
+      { "sha": "b363800dc490196a4ef3a20c01c62cf0c804a544", "controles": 9, "refus": [] }
+    ] },
+    { "pr": 56, "branche": "spec/generateur-skill-ticket-1.0.0", "fusion": "9b42c370ec94b93dacc590fbef38ae31d5198a0e", "commits": [
+      { "sha": "f13877d5bbe3518ca035a5bedf5ed4c703ad7fec", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 57, "branche": "spec/generateur-skill-ticket-1.0.1", "fusion": "1c36b7cb1c591a3c7d24943a3a2f2a30e0db38bd", "commits": [
+      { "sha": "4da6733c3178945a07eec898504588900433fd4c", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 58, "branche": "spec/generateur-skill-ticket-1.1.0", "fusion": "1016d0ae889be8bdb9ee86ed7e99c222884d603c", "commits": [
+      { "sha": "e56a55016eb4aaca53a0a1208db96071e686439f", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 59, "branche": "spec/generateur-skill-ticket-1.1.1", "fusion": "ae212010f7a79db111706f0d43ec3f4cd784f1e7", "commits": [
+      { "sha": "b27f19d8ef1202883d45d5a91be2ec3accdf5e3a", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 60, "branche": "tools/verifier-crlf", "fusion": "a1a42c19881df1b8c7baa98f2ad541154b45abd5", "commits": [
+      { "sha": "4ed0e21c9970ba7041c53fb1ac405bc41478581c", "controles": 42, "refus": [] }
+    ] },
+    { "pr": 61, "branche": "tools/installateur-racine", "fusion": "1415df6ed073620d9e23cd0c954a4ff8e29bb792", "commits": [
+      { "sha": "c1aaf9e805f6c7d357d7f7441677d3956836e63c", "controles": 23, "refus": [] }
+    ] },
+    { "pr": 62, "branche": "spec/scenario-playwright-1.0.0", "fusion": "dd7d81a859d1324416d0b8b23068df4bbada5cde", "commits": [
+      { "sha": "1bf8f9fcee12fdd5dfedaf18737220f773f3e584", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 63, "branche": "spec/scenario-playwright-1.1.0", "fusion": "3a01b6c0de6975283da081060eb678236597214f", "commits": [
+      { "sha": "6547a0979c96d3b76682c0bd19e83fb4b7ba9598", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 64, "branche": "spec/scenario-playwright-1.1.1", "fusion": "b4afde6e15f0810b3efa4463b466e01000103494", "commits": [
+      { "sha": "a1f01f6bea6290c2ec5a3685eee412fbef839565", "controles": 16, "refus": [] },
+      { "sha": "18fcf2d212620b23358c5ae7f519ae76f3ab408a", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 65, "branche": "spec/scenario-playwright-1.2.0", "fusion": "f3395fa6d26813ef2648317252c749d34c2ef278", "commits": [
+      { "sha": "989df056b13c77d6e6c9fe967812605ac4563d76", "controles": 0, "refus": [] },
+      { "sha": "3492cdc59537513933df538722f8cf33b2651f60", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 66, "branche": "spec/scenario-playwright-1.3.0", "fusion": "2a3c53262238efd591ac0b247c58a4964d31cc48", "commits": [
+      { "sha": "5daf373439465226a1e6c8c414ecf241465be29d", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 67, "branche": "spec/scenario-playwright-1.4.0", "fusion": "a1c7f22283b7e9845bbef21f8a028b347e12111d", "commits": [
+      { "sha": "558d8d655b755d18a3520bc8467258c3e7d04c3b", "controles": 16, "refus": ["recette (ubuntu-latest, Node 22)","recette (ubuntu-latest, Node 24)"] },
+      { "sha": "ae97a5cd70feaf2627c6775361d54ca7fd18ec8f", "controles": 16, "refus": ["recette (windows-latest, Node 22)"] },
+      { "sha": "9590c72304e795800a06eea9f1a17cad5bb6f24d", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 68, "branche": "spec/scenario-playwright-1.5.0", "fusion": "5b8e8d3b05ce95b32700a47d84635ee7a4354b12", "commits": [
+      { "sha": "3950805c9ae6b0a3995eecb6391f12ee1ea92eac", "controles": 0, "refus": [] },
+      { "sha": "b925c2bdfb0571d3a4669233246256b59e83ef46", "controles": 0, "refus": [] },
+      { "sha": "2a00bb828a2f8b67c3bde77941be508594d4e802", "controles": 16, "refus": ["recette (ubuntu-latest, Node 26.13.0)","recette (windows-latest, Node 22)","recette (windows-latest, Node 24)","recette (windows-latest, Node 26.13.0)"] },
+      { "sha": "ba7656a1d1b0f315e92408d9bf18bb7235159c81", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 69, "branche": "spec/scenario-playwright-1.6.0", "fusion": "339f198391222aa033066fb4ea33d96306d2ad80", "commits": [
+      { "sha": "f756cbfd6a0e5155fb80d5f4f02bd1300949a8ff", "controles": 0, "refus": [] },
+      { "sha": "58ba2a066a546c5b5b9f57503b18833559b8ea0b", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 70, "branche": "spec/scenario-playwright-1.6.1", "fusion": "dfd697b01fb946d02e7466d812a878816b8fd078", "commits": [
+      { "sha": "e0f3c004416803873bb58581620b28efc3ab287a", "controles": 0, "refus": [] },
+      { "sha": "45c5252d32615081e43ac02a562e485848181da5", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 71, "branche": "docs/ordres-cybernetiques", "fusion": "4c7df3028f34d53099b2b886b57bfa2762fa31ea", "commits": [
+      { "sha": "3051bfc381da51cca22ec054acaebe16d177cfc1", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 72, "branche": "docs/ratification-71", "fusion": "7ca173640aeffd4a920344934522c381b5e83b3a", "commits": [
+      { "sha": "612383e1371175422ac5433ab049ba681fb93a74", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 73, "branche": "spec/socle-observation-1.0.0", "fusion": "e8d63290a8c8ae04beb995b4564a7b8daafeceae", "commits": [
+      { "sha": "b9db354013f85e1a7521e3222d8301620761fe46", "controles": 0, "refus": [] },
+      { "sha": "f137f1a4587ed60f78c7ee66608eca03f36c1910", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 74, "branche": "docs/ratification-73", "fusion": "6c9671dea4d55fc38232fd837d227a64906d3ca1", "commits": [
+      { "sha": "28378e933ad92d88c0d69c3a0ecc0151cce0af4b", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 75, "branche": "spec/generateur-skill-ticket-1.3.0", "fusion": "6fc6231b8144a962b31689e59111388de114b991", "commits": [
+      { "sha": "ddf84876b4e40b77f267d7f0d63d486dbbae857a", "controles": 16, "refus": [] }
+    ] },
+    { "pr": 76, "branche": "docs/ratification-75", "fusion": "80b7508afa5e88ef2f0547a8619ed450ce248fac", "commits": [
+      { "sha": "e926969f227345bc558959401bf0e9a9e2990acc", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 77, "branche": "spec/observatoire-1.0.0", "fusion": "26c3319d2010c0da9df140e57113d2d4044ef0a3", "commits": [
+      { "sha": "09927a88288979a3a3a31eeab7188df89be36df1", "controles": 27, "refus": [] }
+    ] },
+    { "pr": 78, "branche": "docs/ratification-77", "fusion": "b4247f5131c876218dece24d141ac11c8ce6a119", "commits": [
+      { "sha": "da72fc7be6dcffd8c4d381ee7aa29a5e2b488fb1", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 79, "branche": "spec/orchestrateur-c7e-3.7.0", "fusion": "cb68672c900bb46b59fb6b6875e70d6b99baa138", "commits": [
+      { "sha": "3d2f8c01af3db06b263ae0022ba09a8fcbc12e84", "controles": 24, "refus": [] }
+    ] },
+    { "pr": 80, "branche": "docs/ratification-79", "fusion": "4d26a5f3e0ad1047ce7245541dab22d7e398978b", "commits": [
+      { "sha": "8478225729355a1097ed3f1263aa1343a8f33a8e", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 81, "branche": "spec/socle-acceptable-1.0.0", "fusion": "81fcad74ce45fe35d90e7bab4c8f8cfbb0266eb1", "commits": [
+      { "sha": "c62c5c55f7090971ef56f98631a50b34b9d9f260", "controles": 30, "refus": [] }
+    ] },
+    { "pr": 82, "branche": "docs/ratification-81", "fusion": "7326a39cc12b4b270d16d83b33bef4af8df25628", "commits": [
+      { "sha": "d2e6d271f7b36cfbfc6095e405c548593c55eccf", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 83, "branche": "spec/acceptable-binome", "fusion": "829ff3a119b708864f1c817be2beecb608a7f7f8", "commits": [
+      { "sha": "5747c167e8cf72c908cfbc5105e881194aa6479f", "controles": 30, "refus": [] }
+    ] },
+    { "pr": 84, "branche": "docs/ratification-83", "fusion": "e2bd4766c74790b4cc3a6447ce2a4ea53cfb14c3", "commits": [
+      { "sha": "1fb86bb32fb804ca96d46ccc2a9705b0bc9ab914", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 85, "branche": "spec/export-refus", "fusion": "055a43b5094108e853d0d3099ac17cdc599b61c8", "commits": [
+      { "sha": "f25bd73f088c62f2946eaec70d3125286733f3fa", "controles": 30, "refus": [] }
+    ] },
+    { "pr": 86, "branche": "docs/ratification-85", "fusion": "79a3faad21213f727361facff162a8dfb89d991a", "commits": [
+      { "sha": "fd766522d954a7a08b06eab817461e0af833be7d", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 87, "branche": "spec/contrat-kits", "fusion": "8059346b8adfc6fe156b2bfb8cacd1f74c70fa72", "commits": [
+      { "sha": "11064267478215b80a198098ff52e7eedcf88ec8", "controles": 30, "refus": [] }
+    ] },
+    { "pr": 88, "branche": "docs/ratification-87", "fusion": "a87812e9bc6066e740014913140e42f66fb568ae", "commits": [
+      { "sha": "8ec7a17e510737c5576d02186fe56dbf49e1c032", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 89, "branche": "spec/export-kits", "fusion": "9e93c67d5062497bd18b6b648ce663c168d4104e", "commits": [
+      { "sha": "8e1ac7cad068b6963f3fd9cc1d67f0a7a4e3a0da", "controles": 30, "refus": [] }
+    ] },
+    { "pr": 90, "branche": "docs/ratification-89", "fusion": "9520808793efcf08f9a22c32527626fe97601ccd", "commits": [
+      { "sha": "c955c508ec1f9ec159138008f1671806b1e6d058", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 91, "branche": "spec/signaux", "fusion": "66c83a8668bdfb7378e5e4143c08a00b8abd50d6", "commits": [
+      { "sha": "cd46c1db143267ec6c2b04e839fe4b97874470b7", "controles": 24, "refus": [] }
+    ] },
+    { "pr": 92, "branche": "docs/ratification-91", "fusion": "4f01e24fd07ed03677e3133bc3b8e9f95bda7a62", "commits": [
+      { "sha": "96a62275283920f03f102e2b8c4a86ac557803d6", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 93, "branche": "spec/revision", "fusion": "11ceaa2b1e9cb884a040c963ab8501d26bb7abe5", "commits": [
+      { "sha": "86b1f7df10cfdf3effabde1f3a86621d2c0e3537", "controles": 30, "refus": [] }
+    ] },
+    { "pr": 94, "branche": "docs/ratification-93", "fusion": "353d214c7d79b1f97dbfda8f8e5291203e59c2c4", "commits": [
+      { "sha": "2359ccc0806a2ca68cdfb7df6653d6a6d6f3936e", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 95, "branche": "spec/revision-instance", "fusion": "aedf0612b8b0e22ed7afd8ab7c09625c4f8f9a9e", "commits": [
+      { "sha": "8b7bf13adfd3f65907de78d8e9946ef0c36c6106", "controles": 30, "refus": [] }
+    ] },
+    { "pr": 96, "branche": "docs/ratification-95", "fusion": "0283f55978f4d1af7cd1a62d412899ddf8324ac0", "commits": [
+      { "sha": "21b7ee88982ec4697fd43da130c69ba89a39b3b4", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 97, "branche": "spec/observateur-exterieur", "fusion": "811e20e04ff7b69d086cb91c24a0ef9112a74bbb", "commits": [
+      { "sha": "22a0a06e1bbd2425ec010626ffd74b022dfc7fcc", "controles": 24, "refus": [] }
+    ] },
+    { "pr": 98, "branche": "docs/ratification-97", "fusion": "7afa7ce1a0583ab77889b12d941ff662be7dc7ec", "commits": [
+      { "sha": "918fb402f47d8669e5c64a8905ad880774eb5bb0", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 99, "branche": "spec/cloture-autotelique", "fusion": "c5d14a33bf85d3418b1bbe7fd911765b7ac10357", "commits": [
+      { "sha": "1338b094a242bf1375af1b9778e7474aacb0bdd4", "controles": 14, "refus": [] }
+    ] },
+    { "pr": 100, "branche": "docs/ratification-99", "fusion": "e390b0be028642ab9ad93862fe9e20bf2361de22", "commits": [
+      { "sha": "4583c5eb1d5e4da140f2ea6348aa475deddd7da7", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 101, "branche": "spec/campagne-mesure", "fusion": "a5fc4f5f1a209880f1130ffe0fcc515c59a7fc03", "commits": [
+      { "sha": "6973b237ef4b06b4b638083514ca89011ca89fac", "controles": 24, "refus": [] }
+    ] },
+    { "pr": 102, "branche": "docs/ratification-101", "fusion": "10bfc9c3cf5671c439861b1dbc56930d8bf042ab", "commits": [
+      { "sha": "f6014b30d685b2117bdb6c513aa19840a6d98360", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 103, "branche": "spec/lectures-utiles", "fusion": "a0e760e3bb8c01fbceb3ba45c18e48b2f76910b8", "commits": [
+      { "sha": "a847991633dada86e7ac5b89e74f7e462818a16a", "controles": 24, "refus": [] }
+    ] },
+    { "pr": 104, "branche": "docs/ratification-103", "fusion": "0f0c77877fc88b33cae50af2bc0e1c3cc7bafd76", "commits": [
+      { "sha": "ecef8ad7798b8c1ca74f5b3c87b449076b9652f4", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 105, "branche": "spec/boucle-campagne", "fusion": "4eb90f8564dd474f4e842c97ea1d9c67c0492226", "commits": [
+      { "sha": "9e9989e2a97f05cd8b685fd0f620dee6503f0ba5", "controles": 24, "refus": [] }
+    ] },
+    { "pr": 106, "branche": "docs/ratification-105", "fusion": "94476711361c040b59991eda363c213fec69d1bf", "commits": [
+      { "sha": "b12288f2eb3025a6bc47c9b1fffe3cd970d3ebe5", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 107, "branche": "spec/acceptable-orchestrateur", "fusion": "92c833ce9c1a03bdf877794c4e97d725868d41c9", "commits": [
+      { "sha": "4ca8297caac2925aa55e54f741ffd4edd09e1fc0", "controles": 24, "refus": [] }
+    ] },
+    { "pr": 108, "branche": "docs/ratification-107", "fusion": "d4b4f91fcae284fd4611822630462620ccfd0582", "commits": [
+      { "sha": "ab0f6d6b38a5cbd6db7eb8dad5642e694adcf642", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 109, "branche": "spec/acceptable-generateur", "fusion": "abfdd585927360f3ca95b486a783a926c446f9e1", "commits": [
+      { "sha": "2708f48a8b910165fa3e4e8173a1bd0156b4dea3", "controles": 30, "refus": [] }
+    ] },
+    { "pr": 110, "branche": "docs/ratification-109", "fusion": "bb104257fe27f0984f72da7b133c982487ea52ff", "commits": [
+      { "sha": "d34aa67dbef3e79bb31113ded1f0d91cff404517", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 111, "branche": "spec/depot-lui-meme", "fusion": "2204e4dae4ab5eab4fd110065d60621a53b93c73", "commits": [
+      { "sha": "5591b14f048f96968163cfb4ad269171c4a60ddb", "controles": 14, "refus": [] }
+    ] },
+    { "pr": 112, "branche": "docs/ratification-111", "fusion": "59b24295df6630b770917684ff32484343188dc7", "commits": [
+      { "sha": "2787d8bc5cb67aa3996f8e8239563cb3bfb532fb", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 113, "branche": "spec/signaux-experts", "fusion": "015cac39628f728e5061c983d286673ff1ba608c", "commits": [
+      { "sha": "a7cd8aed16b5ef177ef5430bf7263d84ec43097f", "controles": 41, "refus": [] }
+    ] },
+    { "pr": 114, "branche": "docs/ratification-113", "fusion": "606d0113ef7dd5cb9e99a1f1747a21da7e6caed7", "commits": [
+      { "sha": "e55ea8f2930faa6ffc46a00a12b8f927d9dee96f", "controles": 3, "refus": [] }
+    ] }
+  ]
+}

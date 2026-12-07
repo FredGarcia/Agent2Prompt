@@ -25,9 +25,9 @@ import { exporter as exporterOrchestrateur } from '../../orchestrateur-c7e/outil
 import { FORMAT_CAMPAGNE, FORMAT_EVALUATION as FORMAT_EVAL, empreinteDuPlan, mesurer, texteDuResultat } from '../../orchestrateur-c7e/outils/campagne.mjs';
 import { exporter as exporterBinome } from '../outils/export-binome.mjs';
 import {
-  EXAMENS, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, canonique, confronter, controlerComptesDesPlans, controlerContrat, controlerEnveloppe, controlerExamen, controlerProposition,
-  controlerRatifications, empreinteDesRegles, etat, inscrire, ligneDesComptes, lireContrat, lireExamens, lirePropositions, magasinParDefaut, observerDepot, pointsHorsPlan, principal,
-  proposer, relever, repertoireGitCommun, sha256, suivre, verifier,
+  CI, EXAMENS, FORMAT_CI, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, canonique, confronter, controlerComptesDesPlans, controlerContrat, controlerEnveloppe, controlerExamen,
+  controlerExportCi, controlerProposition, controlerRatifications, ecrireExportCi, empreinteDesRegles, etat, importerCi, inscrire, ligneDesComptes, lireContrat, lireExamens,
+  lireExportCi, lirePropositions, magasinParDefaut, observerDepot, pointsHorsPlan, principal, proposer, relever, repertoireGitCommun, sha256, suivre, valeursJson, verifier,
 } from '../outils/observatoire.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
@@ -1028,7 +1028,7 @@ test('D13 : la commande depot rend ses comptes en six lignes, ou en JSON, sur l\
       '  reprises : 1 pull request reprise, 1 commit de plus',
       '  points hors plan ratifiés : 3, médiane 3, lus sur 1 des 2 lignes « Décisions ratifiées »',
       '  consignations : 2, délai médian 2,8 h, maximum 3,0 h ; en attente : #5',
-      '  refus de la CI : non mesurés, l\'historique Git ne les garde pas',
+      '  refus de la CI : non mesurés, aucun export observatoire/ci/controles.json dans le clone',
     ].join('\n'),
     erreur: '',
   });
@@ -1246,6 +1246,243 @@ test('D13 : contre son archive, une règle ajoutée renforce le contrat, une rè
 });
 
 // ---- Ligne de commande ----
+
+/**
+ * Un relevé d'épreuve de la forge, tel que `gh api` l'écrit (module `depot`, section 6) : les pull requests fermées
+ * en deux pages mises bout à bout, les commits de chacune, les contrôles de chaque commit, `[nom, conclusion, statut]`.
+ */
+function releveDe(dossier, { pulls, commits, controles }) {
+  mkdirSync(join(dossier, 'commits'), { recursive: true });
+  mkdirSync(join(dossier, 'controles'), { recursive: true });
+  const moitie = Math.ceil(pulls.length / 2);
+  writeFileSync(join(dossier, 'pulls.json'), `${JSON.stringify(pulls.slice(0, moitie))}\n${JSON.stringify(pulls.slice(moitie))}\n`);
+  for (const [n, shas] of Object.entries(commits)) writeFileSync(join(dossier, 'commits', `${n}.json`), JSON.stringify(shas.map((sha) => ({ sha, commit: { message: 'm' } }))));
+  for (const [sha, runs] of Object.entries(controles)) writeFileSync(join(dossier, 'controles', `${sha}.json`), JSON.stringify({ total_count: runs.length, check_runs: runs.map(([name, conclusion, status = 'completed']) => ({ name, status, conclusion })) }));
+  return dossier;
+}
+const empreinte = (c) => c.repeat(40);
+const pullDe = (number, ref, { fusionnee = true, depot = 'Epreuve/depot' } = {}) => ({ number, head: { ref }, base: { repo: { full_name: depot } }, merged_at: fusionnee ? '2026-11-02T11:00:00Z' : null, merge_commit_sha: empreinte(String(number)) });
+/** Le relevé d'épreuve : #1, deux commits, le premier refusé deux fois ; #2, fermée sans fusion ; #3, un commit refusé, relancé, puis un commit sans contrôle. */
+const RELEVE = {
+  pulls: [pullDe(3, 'spec/b'), pullDe(2, 'essai', { fusionnee: false }), pullDe(1, 'spec/a')],
+  commits: { 1: [empreinte('a'), empreinte('b')], 3: [empreinte('c'), empreinte('d')] },
+  controles: {
+    [empreinte('a')]: [['recette (windows)', 'failure'], ['recette (ubuntu)', 'timed_out'], ['vérificateur', 'success'], ['analyse', 'skipped']],
+    [empreinte('b')]: [['recette (ubuntu)', 'success'], ['analyse', 'neutral'], ['ancien', 'cancelled']],
+    [empreinte('c')]: [['recette', 'startup_failure'], ['recette', 'failure']],
+    [empreinte('d')]: [],
+  },
+};
+const EXPORT_DU_RELEVE = {
+  format: FORMAT_CI,
+  depot: 'Epreuve/depot',
+  pullRequests: [
+    { pr: 1, branche: 'spec/a', fusion: empreinte('1'), commits: [{ sha: empreinte('a'), controles: 4, refus: ['recette (ubuntu)', 'recette (windows)'] }, { sha: empreinte('b'), controles: 3, refus: [] }] },
+    { pr: 3, branche: 'spec/b', fusion: empreinte('3'), commits: [{ sha: empreinte('c'), controles: 2, refus: ['recette'] }, { sha: empreinte('d'), controles: 0, refus: [] }] },
+  ],
+};
+
+test('D13 : un relevé de la forge se traduit hors ligne en export observatoire.ci/1, déterministe ; un relevé incomplet, un contrôle en cours ou deux dépôts sont refusés', () => {
+  // Des pages JSON mises bout à bout, comme les écrit gh api --paginate ; un crochet dans une chaîne n'en ferme rien.
+  assert.deepStrictEqual(valeursJson('[{"a":"]\\"["}]\n[{"b":2}]'), [[{ a: ']"[' }], [{ b: 2 }]]);
+  assert.throws(() => valeursJson('[] x'), /caractère « x » hors d'une valeur JSON/);
+  assert.throws(() => valeursJson('[{"a":1}'), /JSON tronqué/);
+  const releve = releveDe(temporaire('releve'), RELEVE);
+  assert.deepStrictEqual(importerCi(releve), { export: EXPORT_DU_RELEVE, erreurs: [] }, 'par numéro croissant ; la fermée sans fusion n\'y est pas ; un refus par nom, trié ; ignoré, neutre ou annulé ne refusent pas, mais comptent');
+  const texte = ecrireExportCi(EXPORT_DU_RELEVE);
+  assert.equal(texte.split('\n').length, 15, 'une ligne par pull request, une par commit, rien d\'autre');
+  assert.deepStrictEqual(lireExportCi(texte), { export: EXPORT_DU_RELEVE, erreurs: [] });
+  // La ligne de commande l'écrit à sa place, ou dans --sortie, à l'octet près, à chaque import.
+  const depot = temporaire('depot-ci');
+  const contexte = { magasin: join(temporaire('magasin'), MAGASIN), depot };
+  const sortie = `export des contrôles de la CI : 2 pull requests fusionnées, 4 commits, dont 3 contrôlés et 2 refusés ; écrit dans ${join(depot, ...CI.split('/'))}`;
+  assert.deepStrictEqual(lancer(contexte, 'ci', 'importer', releve), { code: 0, sortie, erreur: '' });
+  assert.equal(readFileSync(join(depot, ...CI.split('/')), 'utf8'), texte);
+  assert.equal(lancer(contexte, 'ci', 'importer', releve).code, 0);
+  assert.equal(readFileSync(join(depot, ...CI.split('/')), 'utf8'), texte);
+  const ailleurs = join(temporaire('sortie-ci'), 'controles.json');
+  assert.equal(lancer(contexte, 'ci', 'importer', releve, '--sortie', ailleurs).code, 0);
+  assert.equal(readFileSync(ailleurs, 'utf8'), texte);
+  for (const args of [[], ['importer'], ['exporter', releve], ['importer', releve, '--autre', ailleurs], ['importer', '--sortie', ailleurs]]) assert.equal(lancer(contexte, 'ci', ...args).code, 2, args.join(' '));
+  // Refusés, sans rien écrire : un relevé incomplet, un contrôle en cours, deux dépôts, un fichier tronqué.
+  const variante = (nom, changer) => {
+    const r = structuredClone(RELEVE);
+    changer(r);
+    return releveDe(temporaire(nom), r);
+  };
+  const incomplet = variante('incomplet', () => {});
+  rmSync(join(incomplet, 'controles', `${empreinte('d')}.json`));
+  assert.deepStrictEqual(importerCi(incomplet), { export: null, erreurs: [`relevé incomplet : controles/${empreinte('d')}.json absent`] });
+  assert.deepStrictEqual(importerCi(variante('en-cours', (r) => r.controles[empreinte('b')].push(['recette (windows)', null, 'in_progress']))), { export: null, erreurs: [`controles/${empreinte('b')}.json : 1 contrôle en cours, recette (windows) ; relever après leur fin`] });
+  assert.deepStrictEqual(importerCi(variante('deux-depots', (r) => { r.pulls[0].base.repo.full_name = 'Autre/depot'; })), { export: null, erreurs: ['pulls.json : un seul dépôt attendu, Autre/depot, Epreuve/depot'] });
+  assert.deepStrictEqual(importerCi(variante('sans-fusion', (r) => { r.pulls = [r.pulls[1]]; })), { export: null, erreurs: ['pulls.json : aucune pull request fusionnée'] });
+  const tronque = variante('tronque', () => {});
+  writeFileSync(join(tronque, 'commits', '3.json'), '[{"sha": "');
+  assert.deepStrictEqual(importerCi(tronque), { export: null, erreurs: ['commits/3.json : JSON tronqué'] });
+  const vierge = temporaire('depot-vierge');
+  const refus = lancer({ ...contexte, depot: vierge }, 'ci', 'importer', incomplet);
+  assert.deepStrictEqual(refus, { code: 1, sortie: '', erreur: `REFUS  relevé incomplet : controles/${empreinte('d')}.json absent` });
+  assert.ok(!existsSync(join(vierge, 'observatoire')), 'rien d\'écrit');
+  // L'export se lit au format fermé : chaque écart est nommé.
+  const mauvais = {
+    format: 'observatoire.ci/2', depot: 'sans-barre', pullRequests: [
+      { pr: 3, branche: 'b', fusion: empreinte('3'), commits: [{ sha: empreinte('c'), controles: 1, refus: ['z', 'a'] }, { sha: empreinte('c'), controles: 0, refus: ['a'] }] },
+      { pr: 2, branche: '', fusion: 'court', commits: [], en: 'trop' },
+    ],
+  };
+  assert.deepStrictEqual(lireExportCi(JSON.stringify(mauvais)), {
+    export: null,
+    erreurs: [
+      `${CI} : format « observatoire.ci/2 » : ${FORMAT_CI} attendu`,
+      `${CI} : depot « sans-barre » : propriétaire/nom de la forge attendu`,
+      `${CI} : pull request n° 3, commit ccccccc : refus, des noms triés, chacun une fois`,
+      `${CI} : pull request n° 3, commit ccccccc : plus de refus que de contrôles`,
+      `${CI} : pull request n° 3, commit ccccccc : cité deux fois`,
+      `${CI} : pull request n° 3, commit ccccccc : plus de refus que de contrôles`,
+      `${CI} : pull request n° 2 : clé inconnue « en »`,
+      `${CI} : pull request n° 2 : les pull requests vont par numéro croissant, chacune une fois`,
+      `${CI} : pull request n° 2 : branche attendue`,
+      `${CI} : pull request n° 2 : fusion, l'empreinte entière de son commit de fusion, attendue`,
+      `${CI} : pull request n° 2 : commits, une liste non vide, attendue`,
+    ],
+  });
+  assert.match(lireExportCi('pas du JSON').erreurs[0], new RegExp(`^${CI.replace(/[./]/g, '\\$&')} : JSON illisible \\(`));
+});
+
+/** Les fusions de pull request de l'historique d'épreuve : numéro, branche, commit de fusion, commits du plus ancien au plus récent. */
+const fusionsDe = (d) => Object.fromEntries(git(d, 'log', '--first-parent', '--merges', '--format=%H %P%x09%s', 'HEAD').split('\n').flatMap((l) => {
+  const [tete, sujet] = l.split('\t');
+  const m = /^Merge pull request #(\d+) from [^/]+\/(.+)$/.exec(sujet ?? '');
+  if (!m) return [];
+  const [fusion, p1, p2] = tete.split(' ');
+  return [[m[1], { pr: Number(m[1]), branche: m[2], fusion, commits: git(d, 'rev-list', '--reverse', `${p1}..${p2}`).split('\n') }]];
+}));
+/** Un export d'épreuve des pull requests nommées : chaque commit contrôlé deux fois, sauf où `controles` et `refus`, par « n.k », le k-ième commit de la n°, disent autrement. */
+const exportDe = (d, numeros, { refus = {}, controles = {} } = {}) => {
+  const f = fusionsDe(d);
+  return {
+    format: FORMAT_CI,
+    depot: 'Epreuve/depot',
+    pullRequests: numeros.map((n) => ({ pr: n, branche: f[n].branche, fusion: f[n].fusion, commits: f[n].commits.map((sha, k) => ({ sha, controles: controles[`${n}.${k}`] ?? 2, refus: refus[`${n}.${k}`] ?? [] })) })),
+  };
+};
+const deposerExport = (d, x) => {
+  mkdirSync(join(d, 'observatoire', 'ci'), { recursive: true });
+  writeFileSync(join(d, ...CI.split('/')), typeof x === 'string' ? x : ecrireExportCi(x));
+};
+const commiterExport = (d, iso, x) => {
+  deposerExport(d, x);
+  git(d, 'add', CI);
+  execFileSync('git', ['commit', '-q', '-m', 'docs(ci): export des contrôles'], { cwd: d, env: datee(iso), stdio: 'ignore' });
+};
+
+test('D13 : l\'export au commit lu donne les refus de la CI, par pull request et au résumé, et un segment de la ligne ; sans export, non mesurés, la ligne inchangée', () => {
+  const d = historique();
+  const avant = git(d, 'rev-parse', 'HEAD').slice(0, 7);
+  const sans = ligneDesComptes(observerDepot({ depot: d }).resume);
+  commiterExport(d, '2026-11-06T09:00:00', exportDe(d, [1, 2, 3, 4], { refus: { '1.0': ['recette (ubuntu)'], '3.0': ['recette (ubuntu)', 'recette (windows)'] }, controles: { '2.0': 0 } }));
+  const r = observerDepot({ depot: d });
+  assert.deepStrictEqual(r.resume.refusCi, {
+    pullRequests: 4,
+    nonRelevees: [5],
+    commits: { controles: 4, refuses: 2, sansControle: 1 },
+    refusees: [1, 3],
+    fusionsMalgreRefus: [3],
+    controles: [{ nom: 'recette (ubuntu)', refus: 2 }, { nom: 'recette (windows)', refus: 1 }],
+    parPullRequest: [
+      { pr: 1, commits: 2, controles: 2, refuses: 1, refus: ['recette (ubuntu)'], fusionMalgreRefus: false },
+      { pr: 2, commits: 1, controles: 0, refuses: 0, refus: [], fusionMalgreRefus: false },
+      { pr: 3, commits: 1, controles: 1, refuses: 1, refus: ['recette (ubuntu)', 'recette (windows)'], fusionMalgreRefus: true },
+      { pr: 4, commits: 1, controles: 1, refuses: 0, refus: [], fusionMalgreRefus: false },
+    ],
+  }, 'les consignations comptent ; la n° 5, fusionnée et que l\'export ne couvre pas, est non relevée ; la n° 1, reprise, n\'est pas fusionnée malgré un refus');
+  const segment = '2 commits refusés sur 4 contrôlés, dans 2 des 4 pull requests relevées ; fusion malgré un refus : n° 3';
+  assert.equal(ligneDesComptes(r.resume), `${sans} ; ${segment}`);
+  // Au commit d'avant l'export, rien ne change : les lignes déjà citées se recalculent à l'identique.
+  const d0 = observerDepot({ depot: d, jusqua: avant });
+  assert.deepStrictEqual([d0.resume.refusCi, ligneDesComptes(d0.resume)], ['non mesurés', sans]);
+  assert.deepStrictEqual(observerDepot({ depot: d, depuis: '2026-11-04' }).resume.refusCi, {
+    pullRequests: 2,
+    nonRelevees: [5],
+    commits: { controles: 2, refuses: 1, sansControle: 0 },
+    refusees: [3],
+    fusionsMalgreRefus: [3],
+    controles: [{ nom: 'recette (ubuntu)', refus: 1 }, { nom: 'recette (windows)', refus: 1 }],
+    parPullRequest: [
+      { pr: 3, commits: 1, controles: 1, refuses: 1, refus: ['recette (ubuntu)', 'recette (windows)'], fusionMalgreRefus: true },
+      { pr: 4, commits: 1, controles: 1, refuses: 0, refus: [], fusionMalgreRefus: false },
+    ],
+  });
+  // L'arbre de travail compte sans --jusqua ; le commit lu, avec.
+  const tete = git(d, 'rev-parse', 'HEAD').slice(0, 7);
+  deposerExport(d, exportDe(d, [1, 2, 3, 4, 5]));
+  assert.deepStrictEqual([observerDepot({ depot: d }).resume.refusCi.nonRelevees, observerDepot({ depot: d }).resume.refusCi.commits.refuses], [[], 0]);
+  assert.equal(ligneDesComptes(observerDepot({ depot: d, jusqua: tete }).resume), `${sans} ; ${segment}`);
+  deposerExport(d, ecrireExportCi(exportDe(d, [1])).replace(`"format": "${FORMAT_CI}"`, '"format": "observatoire.ci/2"'));
+  assert.deepStrictEqual(observerDepot({ depot: d }).erreurs, [`${CI} : format « observatoire.ci/2 » : ${FORMAT_CI} attendu`], 'un export hors format est refusé, pas ignoré');
+  git(d, 'checkout', '-q', '--', CI);
+  // La commande depot le dit en clair, et --ligne le cite.
+  const contexte = { magasin: join(temporaire('magasin'), MAGASIN), depot: d };
+  const clair = lancer(contexte, 'depot').sortie.split('\n');
+  assert.deepStrictEqual(clair.slice(-2), [
+    '  refus de la CI : 2 commits refusés sur 4 contrôlés, 1 sans contrôle, dans 2 des 4 pull requests relevées : #1, #3 ; fusion malgré un refus : #3 ; non relevées : #5',
+    '  contrôles qui refusent : recette (ubuntu) 2, recette (windows) 1',
+  ]);
+  assert.equal(lancer(contexte, 'depot', '--jusqua', avant).sortie.split('\n').at(-1), `  refus de la CI : non mesurés, aucun export ${CI} au commit lu`);
+  assert.equal(lancer(contexte, 'depot', '--ligne').sortie, `- Comptes lus avant le plan (commit \`${tete}\`) : ${sans} ; ${segment}`);
+});
+
+test('D13 : l\'export couvre chaque pull request consignée et chaque fusion d\'avant le commit qui l\'écrit, ses commits dans l\'historique (EV36)', () => {
+  const d = historique();
+  assert.deepStrictEqual(controlerExportCi({ depot: d }), { erreurs: [`${CI} absent : chaque consignation dépose l'export des contrôles de la CI (EVOLUTION.md, EV36)`], bilan: null });
+  // Déposé sans être commité : il couvre chaque fusion de la branche courante.
+  deposerExport(d, exportDe(d, [1, 2, 3, 4, 5], { refus: { '5.0': ['recette'] } }));
+  assert.deepStrictEqual(controlerExportCi({ depot: d }), { erreurs: [], bilan: { pullRequests: 5, commits: 6, controles: 6, refuses: 1, fusionsMalgreRefus: [5], fusionsCouvertes: 5, verifie: true } });
+  deposerExport(d, exportDe(d, [2, 3, 4]));
+  assert.deepStrictEqual(controlerExportCi({ depot: d }).erreurs, [
+    `${CI} : la pull request n° 1, dont le CHANGELOG consigne les décisions, n'y figure pas ; la consignation dépose l'export à jour (EVOLUTION.md, EV36)`,
+    `${CI} : la pull request n° 1, fusionnée avant le commit qui écrit l'export, n'y figure pas (EVOLUTION.md, EV36)`,
+    `${CI} : la pull request n° 5, fusionnée avant le commit qui écrit l'export, n'y figure pas (EVOLUTION.md, EV36)`,
+  ]);
+  // Un commit d'une autre pull request, un commit de fusion hors de l'historique.
+  const etranger = exportDe(d, [1, 2, 3, 4, 5]);
+  etranger.pullRequests[2].commits.push({ sha: etranger.pullRequests[0].commits[0].sha, controles: 0, refus: [] });
+  etranger.pullRequests[3].fusion = empreinte('f');
+  deposerExport(d, etranger);
+  assert.deepStrictEqual(controlerExportCi({ depot: d }).erreurs, [
+    `${CI} : pull request n° 3 : le commit ${etranger.pullRequests[0].commits[0].sha.slice(0, 7)} n'est pas dans sa pull request`,
+    `${CI} : pull request n° 4 : son commit de fusion, fffffff, n'est pas dans l'historique de la branche courante`,
+  ]);
+  // Commité avant la n° 6 : la n° 6, fusionnée après lui, n'y manque pas ; sa consignation, si.
+  rmSync(join(d, 'observatoire'), { recursive: true });
+  git(d, 'reset', '-q', '--hard', 'HEAD~1');
+  commiterExport(d, '2026-11-05T08:00:00', exportDe(d, [1, 2, 3, 4]));
+  pullRequest(d, 6, 'spec/d', [['2026-11-05T09:00:00', 'spec(d): version 1.0.0']], '2026-11-05T10:00:00');
+  assert.deepStrictEqual(controlerExportCi({ depot: d }), { erreurs: [], bilan: { pullRequests: 4, commits: 5, controles: 5, refuses: 0, fusionsMalgreRefus: [], fusionsCouvertes: 4, verifie: true } });
+  // Extrait en fins de ligne CRLF, comme sous Windows, il reste celui du commit qui l'écrit.
+  const lf = readFileSync(join(d, ...CI.split('/')), 'utf8');
+  writeFileSync(join(d, ...CI.split('/')), lf.replace(/\n/g, '\r\n'));
+  assert.deepStrictEqual(controlerExportCi({ depot: d }).erreurs, []);
+  writeFileSync(join(d, ...CI.split('/')), lf);
+  appendFileSync(join(d, 'CHANGELOG.md'), `${ratifiees(6, 'aucun point au-delà du plan')}\n`);
+  assert.deepStrictEqual(controlerExportCi({ depot: d }).erreurs, [`${CI} : la pull request n° 6, dont le CHANGELOG consigne les décisions, n'y figure pas ; la consignation dépose l'export à jour (EVOLUTION.md, EV36)`], 'une consignation qui oublie l\'export échoue');
+  // Mis à jour dans l'arbre de travail : il couvre tout, jusqu'à la branche courante ; une fusion sans merge commit ne se confronte que par son commit.
+  const direct = git(d, 'log', '-1', '--format=%H', '--grep', 'correction directe');
+  const ajour = exportDe(d, [1, 2, 3, 4, 6]);
+  ajour.pullRequests.push({ pr: 7, branche: 'spec/e', fusion: direct, commits: [{ sha: empreinte('e'), controles: 1, refus: [] }] });
+  deposerExport(d, ajour);
+  assert.deepStrictEqual(controlerExportCi({ depot: d }), { erreurs: [], bilan: { pullRequests: 6, commits: 7, controles: 7, refuses: 0, fusionsMalgreRefus: [], fusionsCouvertes: 5, verifie: true } });
+  // Sans historique Git, la forme et les consignations seules ; un clone superficiel est refusé.
+  const copie = temporaire('ci-hors-git');
+  mkdirSync(join(copie, 'observatoire', 'ci'), { recursive: true });
+  for (const f of ['CHANGELOG.md', CI]) writeFileSync(join(copie, ...f.split('/')), readFileSync(join(d, ...f.split('/'))));
+  assert.deepStrictEqual(controlerExportCi({ depot: copie }), { erreurs: [], bilan: { pullRequests: 6, commits: 7, controles: 7, refuses: 0, fusionsMalgreRefus: [], fusionsCouvertes: 0, verifie: false } });
+  writeFileSync(join(copie, ...CI.split('/')), ecrireExportCi(exportDe(d, [1, 2, 3, 4])));
+  assert.deepStrictEqual(controlerExportCi({ depot: copie }).erreurs, [`${CI} : la pull request n° 6, dont le CHANGELOG consigne les décisions, n'y figure pas ; la consignation dépose l'export à jour (EVOLUTION.md, EV36)`]);
+  const superficiel = join(temporaire('ci-superficiel'), 'clone');
+  execFileSync('git', ['clone', '-q', '--depth', '1', pathToFileURL(d).href, superficiel], { stdio: 'ignore' });
+  assert.deepStrictEqual(controlerExportCi({ depot: superficiel }).erreurs, ['clone superficiel : l\'historique est tronqué, l\'export des contrôles de la CI ne se confronte pas à lui ; extraire l\'historique entier']);
+});
 
 test('Ligne de commande : codes de sortie ; le magasin d\'épreuve seul est écrit', () => {
   const [a, b] = [INSTANCES.A(), INSTANCES.B()];

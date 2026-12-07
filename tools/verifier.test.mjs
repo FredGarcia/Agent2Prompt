@@ -20,8 +20,9 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RACINE = dirname(dirname(fileURLToPath(import.meta.url)));
-// Ce que lit le vérificateur : spécifications, transmissions, propositions de l'observatoire, README, EVOLUTION.md, CHANGELOG, glossaire.
-const A_COPIER = ['tools', 'specs', 'transmissions', 'observatoire', 'README.md', 'EVOLUTION.md', 'CHANGELOG.md', 'glossaire.md', '.geminiignore'];
+// Ce que lit le vérificateur : spécifications, transmissions, propositions et export de la CI de l'observatoire, README,
+// EVOLUTION.md et ses archives, CHANGELOG, glossaire.
+const A_COPIER = ['tools', 'specs', 'transmissions', 'observatoire', 'README.md', 'EVOLUTION.md', 'archives', 'CHANGELOG.md', 'glossaire.md', '.geminiignore'];
 const SOCLE = 'specs/socle-acceptable/SKILL.md';
 const lf = (texte) => texte.replace(/\r\n/g, '\n');
 // Version courante d'une spécification, lue dans son manifeste : les tests suivent les versions sans être réécrits.
@@ -242,7 +243,7 @@ test('viabilité des couplages : statut de la liste, preuves préfixées et déf
       ['`observatoire:D5.INV-2` | prouvé |', '`observatoire:D5.INV-2` | estimé |'],
       ['`observatoire:D5.INV-1` | prouvé |', '`observatoire:D5.INV-9` | prouvé |'],
       ['| `observatoire:D7.INV-1`, `observatoire:D8.INV-1`,', '| `D7.INV-1`, `observatoire:D8.INV-1`,'],
-      ['| prouvé | les refus de la CI, non mesurés ; un seul sujet ratifie |', '| partiel | — |'],
+      ['| prouvé | un seul sujet ratifie |', '| partiel | — |'],
       ['| Expression | la transmission texte, seule forme qui sort du dépôt | les propositions de l\'observatoire, et les examens indépendants qui précèdent leur ratification |', '| Expression | la transmission texte, seule forme qui sort du dépôt | — |'],
     ),
   });
@@ -367,37 +368,65 @@ test('la copie, hors de Git, ne recalcule pas les comptes cités par les plans, 
 
 test('contrat d\'évolution : une règle changée sans version nouvelle est refusée ; une version qui relâche cite son examen, ses preuves et sa migration ; une règle de sûreté ne se retire pas', async () => {
   const { lireContrat } = await import(pathToFileURL(join(copie, 'specs', 'observatoire', 'outils', 'observatoire.mjs')).href);
+  // La version courante du contrat, V, lue dans son titre ; la suivante, W : le test suit les révisions sans être réécrit.
+  const original = lf(readFileSync(join(copie, 'EVOLUTION.md'), 'utf8'));
+  const V = lireContrat(original).version;
+  const [majeure, mineure] = V.split('.').map(Number);
+  const W = `${majeure}.${mineure + 1}.0`;
   const reformulee = alterer({ 'EVOLUTION.md': remplacer(['- **EV1** : une dimension apparaît d\'abord', '- **EV1** : une dimension naît d\'abord']) });
   assert.equal(reformulee.status, 1);
-  assert.match(reformulee.stderr, /^ERREUR {2}EVOLUTION\.md : règles changées sans version nouvelle : l'entrée 1\.0\.0 dit \d+ règles, dont \d+ de sûreté, empreinte [0-9a-f]{12}…, le texte en a \d+, dont \d+ de sûreté, empreinte [0-9a-f]{12}… ; une règle ne change qu'avec une version nouvelle et son entrée$/m);
-  // Une version 1.1.0 qui retire EV15, archivée la 1.0.0, et dont l'entrée compte ses règles.
-  const original = lf(readFileSync(join(copie, 'EVOLUTION.md'), 'utf8'));
+  assert.match(reformulee.stderr, new RegExp(`^ERREUR {2}EVOLUTION\\.md : règles changées sans version nouvelle : l'entrée ${motif(V)} dit \\d+ règles, dont \\d+ de sûreté, empreinte [0-9a-f]{12}…, le texte en a \\d+, dont \\d+ de sûreté, empreinte [0-9a-f]{12}… ; une règle ne change qu'avec une version nouvelle et son entrée$`, 'm'));
+  // Une version W qui retire EV15, la V archivée, et dont l'entrée, au bout du journal, compte ses règles.
   const sansEV15 = (texte) => texte.split('\n').filter((l) => !l.startsWith('**EV15** :')).join('\n');
-  const version11 = (texte, plus, retirer = sansEV15) => {
-    const t = retirer(texte).replace('# Principe d\'évolution des structures, version 1.0.0', '# Principe d\'évolution des structures, version 1.1.0');
+  const suivante = (texte, plus, retirer = sansEV15) => {
+    const t = retirer(texte).replace(`# Principe d'évolution des structures, version ${V}`, `# Principe d'évolution des structures, version ${W}`);
     const lu = lireContrat(t);
-    const entree = `**1.1.0** (2026-12-01) : ${plus}Règles : ${lu.regles.length}, dont ${lu.regles.filter((r) => r.surete).length} de sûreté, empreinte \`${lu.empreinte}\`.\n\n**1.0.0** (2026-11-30) :`;
-    return t.replace('**1.0.0** (2026-11-30) :', entree);
+    return `${t.trimEnd()}\n\n**${W}** (2026-12-31) : ${plus}Règles : ${lu.regles.length}, dont ${lu.regles.filter((r) => r.surete).length} de sûreté, empreinte \`${lu.empreinte}\`.\n`;
   };
-  const examen = (avis) => `---\nformat: observatoire.examen/1\ndate: 2026-12-01\nobjet: evolution\nversion: 1.1.0\nexaminateur: observateur-externe\nmodele: gemini-3-flash-preview\navis: ${avis}\n---\n\n## Avis\n\n- La règle retirée se lit déjà dans le module depot.\n`;
-  const cite = 'Examen : observatoire/examens/evolution-1.1.0.md. Preuves : un incident. Migration : rien. ';
-  avecFichiers({ 'archives/EVOLUTION-v1.0.0.md': original }, () => {
-    attendreErreurs(alterer({ 'EVOLUTION.md': (texte) => version11(texte, 'Migration : rien. ') }), [
-      'EVOLUTION.md : contrat relâché depuis 1.0.0 (EV15 retirée) : examen absent, observatoire/examens/evolution-1.1.0.md attendu, d\'objet evolution (section 10.7)',
-      'EVOLUTION.md : contrat relâché depuis 1.0.0 (EV15 retirée) : l\'entrée 1.1.0 du journal ne cite pas son examen, observatoire/examens/evolution-1.1.0.md',
-      'EVOLUTION.md : contrat relâché depuis 1.0.0 (EV15 retirée) : l\'entrée 1.1.0 du journal ne dit pas ses preuves (« Preuves : »)',
+  const EXAMEN_W = `observatoire/examens/evolution-${W}.md`;
+  const examen = (avis) => `---\nformat: observatoire.examen/1\ndate: 2026-12-31\nobjet: evolution\nversion: ${W}\nexaminateur: observateur-externe\nmodele: gemini-3-flash-preview\navis: ${avis}\n---\n\n## Avis\n\n- La règle retirée se lit déjà dans le module depot.\n`;
+  const cite = `Examen : ${EXAMEN_W}. Preuves : un incident. Migration : rien. `;
+  const relache = `EVOLUTION.md : contrat relâché depuis ${V} (EV15 retirée)`;
+  avecFichiers({ [`archives/EVOLUTION-v${V}.md`]: original }, () => {
+    attendreErreurs(alterer({ 'EVOLUTION.md': (texte) => suivante(texte, 'Migration : rien. ') }), [
+      `${relache} : examen absent, ${EXAMEN_W} attendu, d'objet evolution (section 10.7)`,
+      `${relache} : l'entrée ${W} du journal ne cite pas son examen, ${EXAMEN_W}`,
+      `${relache} : l'entrée ${W} du journal ne dit pas ses preuves (« Preuves : »)`,
     ]);
-    avecFichiers({ 'observatoire/examens/evolution-1.1.0.md': examen('favorable') }, () => {
-      const r = alterer({ 'EVOLUTION.md': (texte) => version11(texte, cite) });
+    avecFichiers({ [EXAMEN_W]: examen('favorable') }, () => {
+      const r = alterer({ 'EVOLUTION.md': (texte) => suivante(texte, cite) });
       assert.equal(r.status, 0, r.stderr);
-      assert.match(r.stdout, /^ok {2}contrat d'évolution : EVOLUTION\.md 1\.1\.0, \d+ règles, dont \d+ de sûreté, telles que son journal les compte ; depuis 1\.0\.0, aucune règle ajoutée, 1 relâchement, examiné$/m);
+      assert.match(r.stdout, new RegExp(`^ok {2}contrat d'évolution : EVOLUTION\\.md ${motif(W)}, \\d+ règles, dont \\d+ de sûreté, telles que son journal les compte ; depuis ${motif(V)}, aucune règle ajoutée, 1 relâchement, examiné$`, 'm'));
       const sansEV2 = (texte) => sansEV15(texte).split('\n').filter((l) => !l.startsWith('- **EV2** (sûreté) :')).join('\n');
-      attendreErreurs(alterer({ 'EVOLUTION.md': (texte) => version11(texte, cite, sansEV2) }), ['EVOLUTION.md : règle de sûreté EV2 retirée depuis 1.0.0 : une règle de sûreté ne s\'affaiblit jamais (section 10.7)']);
+      attendreErreurs(alterer({ 'EVOLUTION.md': (texte) => suivante(texte, cite, sansEV2) }), [`EVOLUTION.md : règle de sûreté EV2 retirée depuis ${V} : une règle de sûreté ne s'affaiblit jamais (section 10.7)`]);
     });
-    avecFichiers({ 'observatoire/examens/evolution-1.1.0.md': examen('defavorable') }, () => {
-      attendreErreurs(alterer({ 'EVOLUTION.md': (texte) => version11(texte, cite) }), ['EVOLUTION.md : contrat relâché depuis 1.0.0 (EV15 retirée) : l\'entrée 1.1.0 du journal ne dit pas sa réponse à l\'avis défavorable (« Réponse à l\'examen »)']);
+    avecFichiers({ [EXAMEN_W]: examen('defavorable') }, () => {
+      attendreErreurs(alterer({ 'EVOLUTION.md': (texte) => suivante(texte, cite) }), [`${relache} : l'entrée ${W} du journal ne dit pas sa réponse à l'avis défavorable (« Réponse à l'examen »)`]);
     });
   });
+});
+
+test('refus de la CI : l\'export, hors de Git, se vérifie dans sa forme et ses consignations, et le dit ; une consignation sans l\'export à jour est refusée (EV36)', async () => {
+  const { CI, ecrireExportCi, lireExportCi } = await import(pathToFileURL(join(copie, 'specs', 'observatoire', 'outils', 'observatoire.mjs')).href);
+  const r = verifier();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^ATTENTION {2}refus de la CI : export de \d+ pull requests, \d+ commits? refusés? sur \d+ contrôlés, sa forme et ses consignations vérifiées ; sans historique Git, sa couverture et ses commits ne le sont pas, la CI les vérifie$/m);
+  // La pull request la plus récemment consignée au CHANGELOG, retirée de l'export : sa consignation l'a oublié.
+  const n = Number(/^- Décisions ratifiées \(pull request n° (\d+)\)/m.exec(lf(readFileSync(join(copie, 'CHANGELOG.md'), 'utf8')))[1]);
+  const sansElle = (texte) => {
+    const x = lireExportCi(texte).export;
+    return ecrireExportCi({ ...x, pullRequests: x.pullRequests.filter((p) => p.pr !== n) });
+  };
+  attendreErreurs(alterer({ [CI]: sansElle }), [`${CI} : la pull request n° ${n}, dont le CHANGELOG consigne les décisions, n'y figure pas ; la consignation dépose l'export à jour (EVOLUTION.md, EV36)`]);
+  attendreErreurs(alterer({ [CI]: remplacer(['"format": "observatoire.ci/1"', '"format": "observatoire.ci/2"']) }), [`${CI} : format « observatoire.ci/2 » : observatoire.ci/1 attendu`]);
+  const chemin = join(copie, ...CI.split('/'));
+  const texte = readFileSync(chemin, 'utf8');
+  rmSync(chemin);
+  try {
+    attendreErreurs(verifier(), [`${CI} absent : chaque consignation dépose l'export des contrôles de la CI (EVOLUTION.md, EV36)`]);
+  } finally {
+    writeFileSync(chemin, texte);
+  }
 });
 
 test('examens : une proposition ratifiée sans examen, ou un examen hors format, sont relevés', () => {
