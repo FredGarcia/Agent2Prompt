@@ -40,7 +40,7 @@ La ligne de commande écrit chaque verdict en toutes lettres : effet observé, n
 - La campagne se joue sur le poste, sur de vrais tickets ; le dépôt prouve cette boucle sur des campagnes d'épreuve.
 - Une proposition « valeur » part d'une seule instance, donc d'un seul jeu de tickets.
 - Le modèle d'un évaluateur se déclare sans se prouver, et ne sort pas de son instance.
-- Les signaux du binôme restent des comptes (module `signaux`) : aucune proposition ne part d'un signal.
+- Les signaux du binôme proposent à part, par leurs seuils, à Agent2Dev (module `signaux`) : une campagne ne les lit pas.
 
 ## 5. Recette
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Observatoire de l'écosystème Agent2Prompt (observatoire 1.12.0) : le premier couplage du troisième ordre,
+// Observatoire de l'écosystème Agent2Prompt (observatoire 1.13.0) : le premier couplage du troisième ordre,
 // entre systèmes (EVOLUTION.md, section 10.3), et la boucle du troisième, avec les valeurs. Il se lance depuis le
 // clone du dépôt, sur le poste.
 //
@@ -8,8 +8,9 @@
 // <git-common-dir>/agent2prompt/observatoire/ : jamais versionné, publié ni exporté. Il les confronte entre
 // instances, entre systèmes par les invariants du dépôt que citent leurs écarts, confronte par règle les refus
 // du binôme, leurs dérogations et leurs faux refus, compte ses kits, par système, environnement et instance, et
-// ses décisions aux points de validation, avec leurs délais, signaux du deuxième couplage, et les révisions de sa
-// constitution, par sens et par avis de leur examen ; il observe l'état de l'écosystème, écrit des propositions
+// ses décisions aux points de validation, avec leurs délais, signaux du deuxième couplage qui proposent au-delà
+// de leur seuil, et les révisions de sa constitution, par sens et par avis de leur examen ; il observe l'état
+// de l'écosystème, écrit des propositions
 // minimisées dans observatoire/propositions/, que le développeur apporte au dépôt par une pull request, et suit
 // l'effet de celles que la ratification a fait entrer dans une version. Il contrôle les examens indépendants,
 // dans observatoire/examens/, qu'écrivent des observateurs sur un autre modèle : une proposition ne se ratifie
@@ -56,6 +57,7 @@ export const FORMAT_EXAMEN = 'observatoire.examen/1';
 export const MAGASIN = 'agent2prompt/observatoire'; // sous le répertoire Git commun du clone
 export const SEUIL_INSTANCES = 2; // une récurrence : au moins deux instances distinctes
 export const SEUIL_ENVELOPPES = 20; // un effet : au moins vingt enveloppes du système de part et d'autre de la version
+export const SEUIL_DECISIONS = 20; // un signal : au moins vingt décisions qu'il retient, dans l'instance, et de part et d'autre de la version pour son effet
 // Motifs que les correspondances donnent faute de motif propre, et verdicts qui ne signalent rien : ni l'un
 // ni l'autre ne fait une récurrence.
 export const MOTIFS_GENERIQUES = ['conforme', 'ecart', 'correction', 'choix', 'proposition', 'ratifie', 'non-ratifie', 'fondee', 'infondee', 'veille', 'bilan', 'ecart-invariant-projet'];
@@ -463,14 +465,14 @@ const viseeDe = (x, index) => (x.decision ? index.get(`${x.systeme.nom}:${x.deci
 const repondAUnRefus = (x, index) => viseeDe(x, index)?.type === 'refus';
 const estSignal = (x) => x.type !== 'decision' && !NATURES_NEUTRES.includes(x.nature) && !MOTIFS_GENERIQUES.includes(x.motif) && x.profondeur !== undefined;
 const cleDe = (systeme, motif, profondeur) => `${systeme}|${motif}|${profondeur ?? ''}`;
-/** Clé d'une proposition : un candidat par invariant, par règle ou par valeur ne se confond avec aucun retour ni aucune récurrence. */
+/** Clé d'une proposition : un candidat par invariant, par règle, par valeur ou par signal ne se confond avec aucun retour ni aucune récurrence. */
 const cleDeProposition = (sorte, systeme, motif, profondeur) => (PAR_SORTE.includes(sorte) ? `${sorte}|${systeme}|${motif}` : cleDe(systeme, motif, profondeur));
 /** Motif d'un candidat par invariant : `ecart-` suivi de l'invariant, en minuscules et tirets. */
 export const motifDInvariant = (invariant) => `ecart-${invariant.toLowerCase().replace(/[:.]/g, '-')}`;
 /** Motif d'un candidat par faux refus : `faux-refus-` suivi de la règle, en minuscules et tirets. */
 export const motifDeFauxRefus = (invariant) => `faux-refus-${invariant.toLowerCase().replace(/[:.]/g, '-')}`;
 const PAR_REGLE = ['invariant', 'faux-refus']; // sortes de candidat qui portent un invariant et ses systèmes
-const PAR_SORTE = [...PAR_REGLE, 'valeur']; // sortes de candidat reconnues par leur sorte, leur système et leur motif
+const PAR_SORTE = [...PAR_REGLE, 'valeur', 'signal']; // sortes de candidat reconnues par leur sorte, leur système et leur motif
 /**
  * Un écart se désigne par son instance et son ticket : l'ancre de l'enveloppe quand c'est un ticket, sinon son
  * journal source, qui pour le champ du générateur est le ticket ; à défaut, par sa source. Le même écart,
@@ -648,6 +650,73 @@ function parSignal(parInstance, toutes) {
     .map(({ delais, instances, ...g }) => ({ ...g, delaiMedian: mediane(delais), delaiMax: delais.length > 0 ? Math.max(...delais) : null, instances: instances.size }));
 }
 
+// ---- D10.INV-2 : candidats par signal (plan du jalon J4d) ----
+
+/** Le système qui présente aux points de validation, et à qui va une proposition par signal (plan de J4d, S2). */
+export const AGENT2DEV = 'agent2dev';
+export const SEUIL_DELAI = 24 * 3600; // aux points de validation : un délai médian d'au moins 24 heures, en secondes
+/**
+ * Les signaux qui proposent (plan de J4d, S1) : leur motif de proposition, la clause du catalogue qu'ils observent
+ * (EVOLUTION.md, section 10.6) et ce avec quoi le corps les fait lire.
+ */
+export const SIGNAUX = {
+  'signal-delai-decision': { clause: 'agents-paralleles-gitlab', nom: 'le délai médian de décision aux points de validation', lu: 'les présentations en attente et les demandes menées de front, que l\'export ne porte pas' },
+  'signal-point-v2': { clause: 'agent-tdd-jira', nom: 'les critères et scénarios amendés ou refusés au point V2', lu: 'les présentations du point V2' },
+};
+
+/** Les décisions d'Agent2Dev aux points de validation, dans les enveloppes d'une instance : point, valeur, délai, version. */
+function decisionsAuxPoints(xs, index) {
+  return xs
+    .filter((x) => x.systeme.nom === AGENT2DEV && x.type === 'decision' && POINT.test(x.motif) && viseeDe(x, index)?.nature === 'presente')
+    .map((x) => ({ numero: x.numero, point: x.motif, valeur: x.decision.valeur, delai: x.mesure?.nom === 'delai-decision' ? x.mesure.valeur : null, version: x.systeme.version }));
+}
+
+/**
+ * Un signal sur des décisions : celles qu'il retient, sa mesure et s'il atteint son seuil. Au point V2, le nombre
+ * de décisions amendées ou refusées, qui l'atteint quand il fait la moitié au moins ; aux points de validation, le
+ * délai médian des décisions qui en portent un, qui l'atteint à 24 heures.
+ */
+export function mesurerSignal(motif, decisions) {
+  if (motif === 'signal-point-v2') {
+    const ds = decisions.filter((d) => d.point === 'point-v2');
+    const amendees = ds.filter((d) => ['amendee', 'refusee'].includes(d.valeur)).length;
+    return { decisions: ds.length, amendees, atteint: ds.length > 0 && 2 * amendees >= ds.length, retenues: ds };
+  }
+  const ds = decisions.filter((d) => d.delai !== null);
+  const m = mediane(ds.map((d) => d.delai));
+  return { decisions: ds.length, mediane: m, atteint: m !== null && m >= SEUIL_DELAI, retenues: ds };
+}
+const sansRetenues = ({ retenues, atteint, ...m }) => m;
+
+/**
+ * Candidats par signal (D10.INV-2 ; plan de J4d, S1 à S3) : dans une instance, au moins vingt décisions d'Agent2Dev
+ * qu'un signal retient, et son seuil atteint, font un candidat de la sorte `signal`, à `agent2dev`, dès une
+ * instance. Ses références sont ces décisions ; ses versions, celles d'Agent2Dev qui les ont prises ; ses mesures,
+ * celles de chaque instance qui le porte.
+ */
+function parSignalPropose(parInstance, toutes) {
+  const groupes = new Map();
+  for (const [instance, xs] of parInstance) {
+    const decisions = decisionsAuxPoints(xs, indexer(toutes.get(instance)));
+    for (const motif of Object.keys(SIGNAUX)) {
+      const m = mesurerSignal(motif, decisions);
+      if (m.decisions < SEUIL_DECISIONS || !m.atteint) continue;
+      const g = groupes.get(motif) ?? { motif, instances: new Set(), references: new Set(), versions: new Set(), mesures: [] };
+      g.instances.add(instance);
+      for (const d of m.retenues) {
+        g.references.add(`${court(instance)}:${d.numero}`);
+        g.versions.add(d.version);
+      }
+      g.mesures.push({ instance: court(instance), ...sansRetenues(m) });
+      groupes.set(motif, g);
+    }
+  }
+  return [...groupes.values()].sort((a, b) => parCodePoint(a.motif, b.motif)).map((g) => ({
+    sorte: 'signal', systeme: AGENT2DEV, motif: g.motif, versions: [...g.versions].sort(comparerVersions), instances: g.instances.size,
+    enveloppes: g.references.size, references: [...g.references].sort(triReferences), mesures: g.mesures.sort((a, b) => parCodePoint(a.instance, b.instance)),
+  }));
+}
+
 // ---- D14 : confrontation des campagnes ----
 
 export const ORCHESTRATEUR = 'orchestrateur-c7e';
@@ -738,11 +807,13 @@ function parRevision(parInstance) {
 }
 
 /**
- * Retours, récurrences, invariants et règles trop larges candidats. Un retour : une proposition d'instance qui
- * vise une spécification, qu'une décision humaine de l'instance a retenue, dès une instance. Une récurrence : un
- * même motif, à la même profondeur, pour un même système, dans au moins deux instances distinctes. Un invariant :
- * un même invariant du dépôt, relevé par des écarts distincts de deux systèmes ou de deux instances. Une règle trop
- * large : une règle de l'acceptable déclarée infondée par des faux refus dans au moins deux instances.
+ * Retours, récurrences, invariants, règles trop larges, valeurs et signaux candidats. Un retour : une proposition
+ * d'instance qui vise une spécification, qu'une décision humaine de l'instance a retenue, dès une instance. Une
+ * récurrence : un même motif, à la même profondeur, pour un même système, dans au moins deux instances distinctes.
+ * Un invariant : un même invariant du dépôt, relevé par des écarts distincts de deux systèmes ou de deux instances.
+ * Une règle trop large : une règle de l'acceptable déclarée infondée par des faux refus dans au moins deux
+ * instances. Une valeur : un verdict de campagne sans effet observé. Un signal : un signal du binôme au-delà de son
+ * seuil, sur vingt décisions d'une instance.
  */
 export function confronter({ magasin = magasinParDefaut(), depot = RACINE } = {}) {
   const r = relever({ magasin });
@@ -780,6 +851,7 @@ export function confronter({ magasin = magasinParDefaut(), depot = RACINE } = {}
   candidats.push(...regles);
   const { campagnes, candidats: valeurs } = parCampagne(parInstance);
   candidats.push(...valeurs);
+  candidats.push(...parSignalPropose(parInstance, toutes));
   return { erreurs: r.erreurs, avertissements: r.avertissements, candidats, acceptable, kits: parKit(parInstance), signaux: parSignal(parInstance, toutes), revisions: parRevision(parInstance), campagnes, ecartees: ecartees.length, instances: parInstance.size };
 }
 
@@ -846,11 +918,16 @@ export function controlerProposition(texte) {
   if (!chaine(entete.date, JOUR)) erreurs.push(`date « ${entete.date} » : AAAA-MM-JJ`);
   if (!chaine(entete.systeme, NOM)) erreurs.push(`systeme « ${entete.systeme} » : le nom d'une spécification`);
   if (!Array.isArray(entete.versions) || entete.versions.length === 0 || !entete.versions.every((v) => VERSION.test(v))) erreurs.push('versions : une liste de versions x.y.z');
-  if (!['retour', 'recurrence', ...PAR_SORTE].includes(entete.sorte)) erreurs.push(`sorte « ${entete.sorte} » : retour, recurrence, invariant, faux-refus ou valeur`);
+  if (!['retour', 'recurrence', ...PAR_SORTE].includes(entete.sorte)) erreurs.push(`sorte « ${entete.sorte} » : retour, recurrence, invariant, faux-refus, valeur ou signal`);
   if (entete.sorte === 'valeur') {
     if (entete.systeme !== ORCHESTRATEUR) erreurs.push(`systeme « ${entete.systeme} » : ${ORCHESTRATEUR}, pour une proposition par valeur`);
     if (!(entete.motif in INDICATEURS)) erreurs.push(`motif « ${entete.motif} » : valeur-q ou valeur-r, l'indicateur sans effet observé`);
     if (entete.profondeur !== undefined) erreurs.push('profondeur : aucune pour une proposition par valeur');
+  }
+  if (entete.sorte === 'signal') {
+    if (entete.systeme !== AGENT2DEV) erreurs.push(`systeme « ${entete.systeme} » : ${AGENT2DEV}, pour une proposition par signal`);
+    if (!(entete.motif in SIGNAUX)) erreurs.push(`motif « ${entete.motif} » : ${Object.keys(SIGNAUX).join(' ou ')}, le signal au-delà de son seuil`);
+    if (entete.profondeur !== undefined) erreurs.push('profondeur : aucune pour une proposition par signal');
   }
   if (!chaine(entete.motif, MOTIF)) erreurs.push(`motif « ${entete.motif} » : minuscules et tirets`);
   if (entete.profondeur !== undefined && !LISTES.profondeur.includes(entete.profondeur)) erreurs.push(`profondeur « ${entete.profondeur} » hors de la liste`);
@@ -911,6 +988,7 @@ function texteDeProposition(c, date) {
     invariant: () => `l'invariant \`${c.invariant}\`, que définit la spécification, cité par des écarts de ${pluriel(c.systemes.length, 'système')}, ${c.systemes.join(', ')}, dans ${pluriel(c.instances, 'instance')}`,
     'faux-refus': () => `la règle \`${c.invariant}\`, que définit la spécification, déclarée infondée par des faux refus de ${pluriel(c.systemes.length, 'système')}, ${c.systemes.join(', ')}, dans ${pluriel(c.instances, 'instance')} : une règle trop large`,
     valeur: () => `${c.enveloppes > 1 ? `${c.enveloppes} campagnes de mesure closes concluent` : 'une campagne de mesure close conclut'} sans effet observé de la méthode sur ${NOMS_INDICATEURS[c.motif]}, dans ${pluriel(c.instances, 'instance')}, à la version ${c.versions.join(', ')}`,
+    signal: () => `${SIGNAUX[c.motif].nom} au-delà de son seuil, ${c.motif === 'signal-point-v2' ? 'la moitié au moins des décisions' : 'un délai médian d\'au moins 24 heures'}, sur au moins ${SEUIL_DECISIONS} décisions, dans ${pluriel(c.instances, 'instance')}`,
   };
   const sorte = sortes[c.sorte]();
   return `${entete.join('\n')}
@@ -921,7 +999,7 @@ Proposée par l'observatoire le ${date} : ${sorte}. Elle ne s'applique pas d'ell
 
 ## Ce qui change
 
-À rédiger par le développeur : la règle de \`${c.systeme}\` à changer, et pourquoi. Aucune donnée d'une instance n'y entre ; les références de l'en-tête ne servent qu'à retrouver les enveloppes dans le magasin local.${c.sorte === 'valeur' ? ` La valeur annoncée de la méthode reste une hypothèse (\`orchestrateur-c7e:D7.INV-1\`) : ce qui change est la part de la méthode que la campagne n'a pas vue agir, ou rien, si la ratification refuse la proposition. Verdicts : ${c.verdicts.map((v) => `\`${v.reference}\`, ${v.verdict === 'contraire' ? 'effet contraire' : 'effet non observé'}, ${pluriel(v.paires ?? 0, 'paire')} évaluée${(v.paires ?? 0) > 1 ? 's' : ''}, méthode ${v.methode}`).join(' ; ')}.` : ''}${c.sorte === 'faux-refus' ? ' Une règle de sûreté ne s\'affaiblit jamais, et aucune entrée du noyau du socle de l\'acceptable ne se retire : ce qui change est une précision de la règle, ou de l\'entrée de constitution qui l\'applique, un chemin par un kit, ou rien, si la ratification refuse la proposition.' : ''}
+À rédiger par le développeur : la règle de \`${c.systeme}\` à changer, et pourquoi. Aucune donnée d'une instance n'y entre ; les références de l'en-tête ne servent qu'à retrouver les enveloppes dans le magasin local.${c.sorte === 'valeur' ? ` La valeur annoncée de la méthode reste une hypothèse (\`orchestrateur-c7e:D7.INV-1\`) : ce qui change est la part de la méthode que la campagne n'a pas vue agir, ou rien, si la ratification refuse la proposition. Verdicts : ${c.verdicts.map((v) => `\`${v.reference}\`, ${v.verdict === 'contraire' ? 'effet contraire' : 'effet non observé'}, ${pluriel(v.paires ?? 0, 'paire')} évaluée${(v.paires ?? 0) > 1 ? 's' : ''}, méthode ${v.methode}`).join(' ; ')}.` : ''}${c.sorte === 'faux-refus' ? ' Une règle de sûreté ne s\'affaiblit jamais, et aucune entrée du noyau du socle de l\'acceptable ne se retire : ce qui change est une précision de la règle, ou de l\'entrée de constitution qui l\'applique, un chemin par un kit, ou rien, si la ratification refuse la proposition.' : ''}${c.sorte === 'signal' ? ` Le signal observe la clause de \`${SIGNAUX[c.motif].clause}\` (EVOLUTION.md, section 10.6), et se lit avec ${SIGNAUX[c.motif].lu}. Ce qui change peut être cette clause, que la pratique n'atteint que par une version d'Agent2Dev qui l'épingle, la présentation au point, ou rien, si la ratification refuse la proposition. Un seuil est une convention ratifiée : un signal au-delà ne dit pas que la méthode est en faute, et ne classe personne ; d'une seule instance, il dit la pratique d'un seul poste. Mesures : ${c.mesures.map((m) => `\`${m.instance}\`, ${c.motif === 'signal-point-v2' ? `${m.amendees} décisions amendées ou refusées sur ${m.decisions}` : `délai médian ${duree(m.mediane)} sur ${m.decisions} décisions`}`).join(' ; ')}.` : ''}
 
 ## Statut
 
@@ -974,6 +1052,21 @@ export function proposer({ magasin = magasinParDefaut(), depot = RACINE, date = 
 // ---- D5 : suivi ----
 
 /**
+ * Effet d'une proposition par signal ratifiée en version V d'Agent2Dev (D5.INV-3) : le signal recalculé sur les
+ * décisions d'Agent2Dev de toutes les instances, prises aux versions antérieures à V, puis à V et après ; observé
+ * s'il repasse sous son seuil après V, non observé sinon ; indécidable sous vingt décisions de part et d'autre.
+ */
+function effetDeSignal(parInstance, brutes, e) {
+  const [avant, apres] = [[], []];
+  for (const [instance, xs] of parInstance) {
+    for (const d of decisionsAuxPoints(xs, indexer(brutes.get(instance)))) (comparerVersions(d.version, e.version) < 0 ? avant : apres).push(d);
+  }
+  const [a, b] = [mesurerSignal(e.motif, avant), mesurerSignal(e.motif, apres)];
+  const effet = a.decisions >= SEUIL_DECISIONS && b.decisions >= SEUIL_DECISIONS ? (b.atteint ? 'non-observe' : 'observe') : 'indecidable';
+  return { avant: sansRetenues(a), apres: sansRetenues(b), effet };
+}
+
+/**
  * Effet d'une proposition par valeur ratifiée en version V (D5.INV-2) : le premier verdict décisif, au moins dix
  * paires évaluées, de son indicateur, d'une campagne close sur une version de la méthode égale ou postérieure à V,
  * dans l'ordre des dates de verdict, puis des instances ; observé s'il l'est, non observé s'il est non observé ou
@@ -1012,6 +1105,7 @@ export function suivre({ magasin = magasinParDefaut(), depot = RACINE } = {}) {
     const base = { fichier, systeme: e.systeme, motif: e.motif, profondeur: e.profondeur ?? null, sorte: e.sorte, ...(e.invariant ? { invariant: e.invariant } : {}), statut: e.statut };
     if (e.statut !== 'ratifiee') return { ...base, effet: null };
     if (e.sorte === 'valeur') return { ...base, version: e.version, ...effetDeValeur(parInstance, e) };
+    if (e.sorte === 'signal') return { ...base, version: e.version, ...effetDeSignal(parInstance, brutes, e) };
     const xs = toutes.filter((x) => x.systeme.nom === e.systeme);
     // Pour une proposition par invariant, le motif est celui des écarts qui citent l'invariant, dans les enveloppes
     // de la spécification qui le définit ; pour une règle trop large, celui des faux refus qui la citent : indécidable
@@ -1984,7 +2078,7 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
         const attente = [k.enAttente > 0 ? `${k.enAttente} en attente d'application` : '', k.nonNettoyes > 0 ? `${k.nonNettoyes} sans nettoyage déclaré` : ''].filter(Boolean).join(', ');
         sortie(`  ${k.systeme}, kit ${k.environnement === 'demo' ? 'démo' : k.environnement} : ${k.remis} remis, ${pluriel(k.valides, 'validé')}, ${pluriel(k.appliques, 'appliqué')}, ${pluriel(k.echecs, 'échec')}, ${pluriel(k.retoursArriere, 'défait')}${attente ? ` ; ${attente}` : ''} ; ${pluriel(k.instances, 'instance')}`);
       }
-      if (r.signaux.length > 0) sortie('signaux des points de validation : des comptes, sans candidat');
+      if (r.signaux.length > 0) sortie(`signaux des points de validation : un candidat « signal » au-delà de son seuil, sur ${SEUIL_DECISIONS} décisions d'une instance`);
       for (const s of r.signaux) {
         const delais = s.delaiMedian === null ? 'aucun délai' : `délai médian ${duree(s.delaiMedian)}, maximal ${duree(s.delaiMax)}`;
         sortie(`  ${s.systeme}, point ${s.point} : ${pluriel(s.presentes, 'présentation')}, ${pluriel(s.retenues, 'retenue')}, ${pluriel(s.amendees, 'amendée')}, ${pluriel(s.refusees, 'refusée')}, ${s.enAttente} en attente ; ${delais} ; ${pluriel(s.instances, 'instance')}`);
@@ -1998,7 +2092,7 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
         const indicateur = (i) => (c[i] ? `${i} ${VERDICTS_EN_CLAIR[c[i].verdict]}${c[i].paires === null ? '' : `, ${pluriel(c[i].paires, 'paire')}`}` : `${i} sans verdict`);
         sortie(`  ${c.instance}:${c.campagne}, méthode ${c.methode} : ${pluriel(c.evaluations, 'ticket')} évalué${c.evaluations > 1 ? 's' : ''} ; ${indicateur('Q')} ; ${indicateur('R')}`);
       }
-      if (r.instances < SEUIL_INSTANCES) sortie(`moins de ${SEUIL_INSTANCES} instances : aucune récurrence ni règle trop large possible ; seuls remontent les retours, les invariants relevés par deux systèmes et les valeurs sans effet observé`);
+      if (r.instances < SEUIL_INSTANCES) sortie(`moins de ${SEUIL_INSTANCES} instances : aucune récurrence ni règle trop large possible ; seuls remontent les retours, les invariants relevés par deux systèmes, les valeurs sans effet observé et les signaux au-delà de leur seuil`);
     }
     return rendre(r);
   }
@@ -2074,6 +2168,9 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
           mesure = s.campagne
             ? ` : ${EFFETS[s.effet]}, premier verdict décisif ${s.campagne.reference}, ${VERDICTS_EN_CLAIR[s.campagne.verdict]}, ${pluriel(s.campagne.paires ?? 0, 'paire')}, méthode ${s.campagne.methode}`
             : ' : indécidable, aucune campagne close d\'au moins dix paires sur une version qui la porte';
+        } else if (s.effet && s.sorte === 'signal') {
+          const m = (x) => (s.motif === 'signal-point-v2' ? `${x.amendees} amendées ou refusées sur ${pluriel(x.decisions, 'décision')}` : `délai médian ${x.mediane === null ? '—' : duree(x.mediane)} sur ${pluriel(x.decisions, 'décision')}`);
+          mesure = ` : ${EFFETS[s.effet]} (avant : ${m(s.avant)} ; après : ${m(s.apres)})`;
         } else if (s.effet) mesure = ` : ${EFFETS[s.effet]} (avant ${s.avant.motif}/${s.avant.enveloppes}, après ${s.apres.motif}/${s.apres.enveloppes})`;
         sortie(`${s.statut}${s.version ? ` en ${s.version}` : ''}  ${s.fichier}${mesure}`);
       }

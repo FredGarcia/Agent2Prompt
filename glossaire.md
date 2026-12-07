@@ -34,7 +34,7 @@ La colonne « Repris dans » cite les modules de la spécification qui reprennen
 | [`explication-hote-ia`](#explication-hote-ia-110) | 1.1.0 | 10 | 2 | 37 |
 | [`generateur-skill-ticket`](#generateur-skill-ticket-181) | 1.8.1 | 11 | 0 | 40 |
 | [`java`](#java-120) | 1.2.0 | 8 | 1 | 32 |
-| [`observatoire`](#observatoire-1120) | 1.12.0 | 14 | 0 | 30 |
+| [`observatoire`](#observatoire-1130) | 1.13.0 | 14 | 0 | 32 |
 | [`orchestrateur-c7e`](#orchestrateur-c7e-3112) | 3.11.2 | 13 | 0 | 45 |
 | [`scenario-playwright`](#scenario-playwright-171) | 1.7.1 | 18 | 4 | 79 |
 | [`skill4appli`](#skill4appli-111) | 1.1.1 | 9 | 3 | 34 |
@@ -1228,9 +1228,9 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D9.INV-2** | la suite d'une revue consigne dans son annexe, pour chaque constat et chaque préférence, la décision du développeur, `corrige`, `ecarte`, `conteste`, `reporte` ou `attend`, avec sa raison dans ses mots quand il conteste ou écarte ; l'expert n'invente aucune décision, ne reclasse jamais une préférence contestée en constat, ne retire ni n'affaiblit la preuve d'un constat contesté, et ne tire aucune règle d'une suite. | `suite` |
 | **D9.INV-3** | la revue suivante du même périmètre lit la suite précédente et le dit dans sa synthèse : les constats et les préférences contestés, comptés avec les constats acceptés ; un constat corrigé dont le défaut persiste est dit persistant, et un constat contesté qui reparaît n'est pas compté comme nouveau. | `suite` |
 
-## observatoire 1.12.0
+## observatoire 1.13.0
 
-Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux d'enveloppes des projets selon le socle d'observation, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte entre instances, entre systèmes par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle les examens indépendants qui précèdent leur ratification, et suit l'effet des propositions ratifiées ; compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI dans un export versionné, relevés de la forge par son seul outil au réseau, en lecture seule, recalcule les comptes que chaque plan y cite et contrôle le contrat d'évolution, forme propre ; premier et troisième couplages du troisième ordre, deuxième ouvert, le dépôt observé, il propose et n'applique jamais. Point d'entrée : [`specs/observatoire/SKILL.md`](specs/observatoire/SKILL.md).
+Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux d'enveloppes des projets selon le socle d'observation, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte entre instances, entre systèmes par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, propose à Agent2Dev un signal au-delà de son seuil, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle les examens indépendants qui précèdent leur ratification, et suit l'effet des propositions ratifiées ; compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI dans un export versionné, relevés de la forge par son seul outil au réseau, en lecture seule, recalcule les comptes que chaque plan y cite et contrôle le contrat d'évolution, forme propre ; premier et troisième couplages du troisième ordre, deuxième ouvert, le dépôt observé, il propose et n'applique jamais. Point d'entrée : [`specs/observatoire/SKILL.md`](specs/observatoire/SKILL.md).
 
 ### D1 : Inscription et relevé (active)
 
@@ -1257,8 +1257,8 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D4.INV-1** | une proposition suit le format `observatoire.proposition/1` : son en-tête ne porte que des valeurs minimisées, système, versions, sorte, motif, profondeur, nombres d'instances et d'enveloppes, références tronquées et statut, et, pour une proposition par invariant ou par faux refus, l'invariant du dépôt et les systèmes qui l'ont relevé ; aucun texte, chemin, clé ni nom d'une instance n'entre dans le dépôt. | `propositions` |
-| **D4.INV-2** | l'observatoire n'écrit dans le dépôt que des propositions, dans `observatoire/propositions/`, ne modifie ni une spécification ni un projet, ne commite ni ne publie : la pull request et sa ratification restent humaines ; une proposition ouverte ou ratifiée ne se répète pas, et une proposition refusée ne revient qu'avec une instance nouvelle, une proposition « valeur », qu'avec une campagne nouvelle (D14.INV-1). | `propositions`, `examens` |
+| **D4.INV-1** | une proposition suit le format `observatoire.proposition/1` : son en-tête ne porte que des valeurs minimisées, système, versions, sorte, motif, profondeur, nombres d'instances et d'enveloppes, références tronquées et statut, et, pour une proposition par invariant ou par faux refus, l'invariant du dépôt et les systèmes qui l'ont relevé ; ses sortes : retour, récurrence, invariant, faux refus, valeur et, depuis 1.13.0, signal ; aucun texte, chemin, clé ni nom d'une instance n'entre dans le dépôt. | `propositions` |
+| **D4.INV-2** | l'observatoire n'écrit dans le dépôt que des propositions, dans `observatoire/propositions/`, ne modifie ni une spécification ni un projet, ne commite ni ne publie : la pull request et sa ratification restent humaines ; une proposition ouverte ou ratifiée ne se répète pas, et une proposition refusée ne revient qu'avec une instance nouvelle, une proposition « valeur », qu'avec une campagne nouvelle (D14.INV-1). | `signaux`, `propositions`, `examens` |
 
 ### D5 : Suivi des propositions ratifiées (active)
 
@@ -1266,6 +1266,7 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 |---|---|---|
 | **D5.INV-1** | l'effet d'une proposition ratifiée se mesure par la part de son motif dans les enveloppes du système, avant et après la version qui la porte ; il ne se déclare, observé ou non observé, qu'avec au moins vingt enveloppes de part et d'autre, sinon il est indécidable. | `suivi` |
 | **D5.INV-2** | l'effet d'une proposition « valeur » ratifiée en version V est le premier verdict décisif, au moins dix paires évaluées, de son indicateur, d'une campagne close sur une version de la méthode égale ou postérieure à V, dans l'ordre des dates des verdicts, puis des instances : observé s'il l'est, non observé s'il est non observé ou contraire ; tant qu'aucun verdict ne l'est, l'effet est indécidable. | `suivi`, `campagnes` |
+| **D5.INV-3** | l'effet d'une proposition « signal » ratifiée en version V d'Agent2Dev est son signal recalculé sur les décisions d'Agent2Dev de toutes les instances, prises aux versions antérieures à V, puis à V et après : observé s'il repasse sous son seuil après V, non observé s'il l'atteint encore ; il ne se déclare qu'avec au moins vingt décisions que le signal retient de part et d'autre, sinon il est indécidable. | `signaux`, `suivi` |
 
 ### D6 : Confrontation entre systèmes (active)
 
@@ -1300,6 +1301,7 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D10.INV-1** | les décisions aux points de validation se comptent par système et par point, une décision se reconnaissant à la présentation qu'elle vise, dans le journal de son système : présentations, décisions retenues, amendées et refusées, présentations en attente, délais médian et maximal, lus dans la mesure de chaque décision, et le nombre d'instances ; une enveloppe de point ne fait ni retour, ni récurrence, ni candidat, et ne classe aucune personne. | `signaux` |
+| **D10.INV-2** | un signal du binôme propose au-delà de son seuil : dans une instance, au moins vingt décisions d'Agent2Dev qu'il retient, et son seuil atteint, la moitié au moins des décisions du point V2 amendées ou refusées, ou un délai médian d'au moins 24 heures sur les décisions qui en portent un, font un candidat de la sorte `signal`, motif `signal-point-v2` ou `signal-delai-decision`, proposé à `agent2dev`, dès une instance, sans profondeur ni invariant ; ses références sont ces décisions, ses versions celles d'Agent2Dev qui les ont prises, et son corps nomme la clause du catalogue que le signal observe et les mesures de chaque instance. Refusé, il ne revient qu'avec une instance nouvelle, absente de ses références. Un signal ne classe jamais des personnes. | `signaux` |
 
 ### D11 : Examen indépendant (active)
 

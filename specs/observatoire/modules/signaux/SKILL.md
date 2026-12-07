@@ -1,6 +1,6 @@
 ---
 name: signaux
-description: Confrontation des signaux du deuxième couplage (D10) : décisions d'Agent2Dev aux points de validation et délais de décision, reconnus à la présentation qu'elles visent ; comptés par système et par point, retenues, amendées, refusées, en attente, délais médian et maximal lus dans la mesure de chaque décision, avec leurs instances ; aucun retour, aucune récurrence, aucun candidat, aucun classement de personnes. À lire pour lire les signaux que rend confronter.
+description: Confrontation des signaux du deuxième couplage (D10) : décisions d'Agent2Dev aux points de validation et délais de décision, reconnus à la présentation qu'elles visent ; comptés par système et par point, retenues, amendées, refusées, en attente, délais médian et maximal lus dans la mesure de chaque décision, avec leurs instances ; au-delà de son seuil, sur vingt décisions d'une instance, un signal fait un candidat « signal », à Agent2Dev ; aucun retour, aucune récurrence, aucun classement de personnes. À lire pour lire les signaux que rend confronter, et les propositions qu'ils font.
 dimensions: [D10]
 status: active
 ---
@@ -33,10 +33,26 @@ Le délai se lit dans la mesure de la décision, jamais dans les dates des envel
 
 - Un signal se lit avec un autre, comme le dit le catalogue : les décisions amendées ou refusées au point V2 avec les présentations de V2 ; le délai de décision avec les présentations en attente et les demandes menées de front.
 - Un signal ne classe jamais des personnes : le sujet d'une décision est un rôle, `developpeur`, et les comptes vont par système et par point, jamais par personne.
-- Aucune proposition : un signal ne cite aucune règle, et la confrontation des signaux ne fait aucun candidat (plan du jalon J4 réduit). Depuis la version 1.8.0, la campagne de mesure de l'orchestrateur, avec un évaluateur indépendant, fait ses propositions « valeur » (module `campagnes`) ; une proposition par signal, avec ses seuils, reste réservée (point d'extension E4).
+- Un signal ne cite aucune règle, et ne fait ni retour, ni récurrence : il ne propose qu'au-delà de son seuil (section 4).
 
-## 4. Recette
+## 4. Candidats et propositions « signal »
+
+Depuis la version 1.13.0, chacun des deux signaux propose au-delà de son seuil (plan du jalon J4d ; D10.INV-2) :
+
+| Signal | Décisions retenues | Seuil | Motif | Clause du catalogue |
+|---|---|---|---|---|
+| le point V2 | celles du point V2 | la moitié au moins amendées ou refusées | `signal-point-v2` | `agent-tdd-jira` |
+| le délai de décision | celles qui portent un délai, tous points confondus | un délai médian d'au moins 24 heures | `signal-delai-decision` | `agents-paralleles-gitlab` |
+
+- Dans une instance, au moins vingt décisions d'Agent2Dev que le signal retient, et son seuil atteint, font un candidat de la sorte `signal`, à `agent2dev`, dès une instance, sans profondeur ni invariant. Ses références sont ces décisions ; ses versions, celles d'Agent2Dev qui les ont prises ; ses mesures, par instance : les décisions, et les amendées ou refusées, ou le délai médian.
+- La proposition s'écrit `AAAA-MM-JJ-agent2dev-signal-point-v2.md` ou `AAAA-MM-JJ-agent2dev-signal-delai-decision.md` (module `propositions`). Son corps nomme la clause que le signal observe, ce avec quoi il se lit, et les mesures de chaque instance ; il rappelle qu'un seuil est une convention ratifiée, qu'un signal au-delà ne dit pas que la méthode est en faute, et que, d'une seule instance, il dit la pratique d'un seul poste.
+- Elle va à Agent2Dev, qui présente aux points : le changement peut toucher la clause du catalogue, que la pratique n'atteint que par une version d'Agent2Dev qui l'épingle, ou la présentation au point. C'est donc dans les décisions d'Agent2Dev que le suivi en lit l'effet (module `suivi`, D5.INV-3).
+- Ouverte ou ratifiée, elle ne se répète pas ; refusée, elle ne revient qu'avec une instance nouvelle, absente de ses références (D4.INV-2).
+- Les présentations en attente ne font pas de seuil : une présentation récente attend sans être en retard. Le corps les fait lire avec le délai, comme les demandes menées de front, que l'export ne porte pas.
+
+## 5. Recette
 
 | Invariant | Tests |
 |---|---|
 | D10.INV-1 | `tests/observatoire.test.mjs` : « D10 : les décisions aux points de validation se comptent par système et par point, retenues, amendées, refusées, en attente, avec leurs délais médian et maximal et leurs instances ; aucun candidat » ; `tests/export-binome.test.mjs` : « D7 : la rubrique points d'Agent2Dev devient des enveloppes : la présentation, puis sa décision, qui la vise avec sa valeur et porte le délai de décision calculé à la source, juste même quand la date est avancée ; rien en clair » |
+| D10.INV-2 | `tests/observatoire.test.mjs` : « D10 : un signal au-delà de son seuil, sur vingt décisions d'une instance, fait un candidat signal à agent2dev, dès une instance : au point V2, la moitié au moins amendées ou refusées ; un délai médian d'au moins 24 heures ; en deçà, des comptes » |

@@ -96,6 +96,14 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-07 : observatoire 1.13.0
+
+- **observatoire 1.13.0** : jalon J4d, les propositions du binôme, choisi par le développeur après J6d ; le deuxième couplage. D10.INV-2 : un signal du binôme au-delà de son seuil, au point V2 la moitié au moins des décisions amendées ou refusées, ou un délai médian de décision d'au moins 24 heures, sur vingt décisions d'une instance, fait un candidat de la sorte nouvelle `signal`, à `agent2dev`, dès une instance ; son corps nomme la clause du catalogue que le signal observe, `agent-tdd-jira` ou `agents-paralleles-gitlab`, et les mesures de chaque instance ; refusé, il ne revient qu'avec une instance nouvelle. D5.INV-3 : son effet, le signal recalculé sur les décisions d'Agent2Dev avant et après la version qui la porte, vingt décisions de part et d'autre. D4.INV-1 étendu à la sorte `signal` ; point d'extension E4 ; critère P18 ; trente-deux invariants.
+- **`EVOLUTION.md`**, section 10.8 : la ligne du couplage 2 gagne `observatoire:D10.INV-2` et `observatoire:D5.INV-3`, et ne manque plus des propositions des signaux du binôme ; aucune règle ne change, la version reste 1.1.0.
+- README, mode d'emploi de l'observatoire, glossaire et transmission à jour.
+- Décisions ratifiées avant la rédaction (plan du jalon J4d) : les deux signaux, le point V2 et le délai médian (S1) ; à `agent2dev`, l'effet dans ses décisions avant et après la version qui porte la proposition (S2) ; les mêmes seuils, dès une instance, sur vingt décisions (S3, (b)) ; une refusée ne revient qu'avec une instance nouvelle (S4).
+- Comptes lus avant le plan (commit `4551ec2`) : 89 pull requests, délai médian 27 min, maximum 41,1 h ; 21 reprises, 30 commits de plus ; 175 points hors plan, médiane 9, lus sur 22 des 25 lignes ; 26 consignations, délai médian 2,1 h, maximum 76,0 h ; en attente : n° 117 ; 7 commits refusés sur 121 contrôlés, dans 4 des 113 pull requests relevées ; fusion malgré un refus : n° 14
+
 ### 2026-12-07 : observatoire 1.12.0
 
 - **observatoire 1.12.0** : jalon J6d, le relevé automatisé et la règle « Local » graduée, demandé par le développeur après J6c. Section 8 : la règle « Local » devient une échelle, de 0, rien au réseau, à 2, en vigueur, où `depot --direct` montre aussi l'état présent de la forge ; au-delà, des comptes lus en direct ou les forges des projets clients, exclu. D13.INV-7 : `outils/releve-ci.mjs`, le seul outil au réseau, par `gh api`, en lecture seule, sans le magasin ni les projets ; `relever`, incrémental, `--complet` sur demande, par `ci importer --ajout` ; `verifier --base <révision>`, la fidélité des entrées ajoutées ou changées ; `direct`, l'état présent, daté, jamais cité, versionné ni compté. Critère P17 ; trente invariants.
