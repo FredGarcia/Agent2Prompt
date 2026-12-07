@@ -393,6 +393,12 @@
     ] },
     { "pr": 119, "branche": "spec/propositions-binome", "fusion": "7de0606deac369dba7ff13cc934d44198875ad23", "commits": [
       { "sha": "9060b6d15306eb91d35feb4bd609ea6791b82b0f", "controles": 14, "refus": [] }
+    ] },
+    { "pr": 120, "branche": "docs/ratification-119", "fusion": "b04071d96cbdd712d3caedf5deb7bbd8d9aa8fac", "commits": [
+      { "sha": "5d2141080435ea20d5d58d3e952ac3ff00baee21", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 121, "branche": "spec/donnees-reelles", "fusion": "ffe7a965b72b7d088bf709d84b7e5a4866e2598b", "commits": [
+      { "sha": "ed5504d4f95ec8a0b734b43d36bcd19cf754f081", "controles": 14, "refus": [] }
     ] }
   ]
 }
