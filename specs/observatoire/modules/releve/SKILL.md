@@ -1,6 +1,6 @@
 ---
 name: releve
-description: Inscription des projets et relevé de leurs journaux d'enveloppes dans le magasin local de l'observatoire (vérification selon le socle d'observation, miroirs en ajout seul, refus d'un journal altéré ou réécrit, enveloppes d'un système ou d'une version inconnus écartées). À lire pour inscrire un projet, relever ses journaux ou comprendre un refus.
+description: Inscription des projets et relevé de leurs journaux d'enveloppes dans le magasin local de l'observatoire (vérification selon le socle d'observation, miroirs en ajout seul, refus d'un journal altéré ou réécrit, enveloppes d'un système ou d'une version inconnus écartées ; l'essai d'une inscription, sans rien écrire). À lire pour essayer et inscrire un projet, relever ses journaux ou comprendre un refus.
 dimensions: [D1]
 status: active
 ---
@@ -20,6 +20,7 @@ L'observatoire ne lit des instances que leurs journaux d'enveloppes, et seulemen
 - `inscrire --projet <dossier>` : le projet doit avoir au moins un journal d'enveloppes, un par système qui exporte, `docs/c7e/observations.jsonl` pour le générateur, `docs/c7e/observations-orchestrateur-c7e.jsonl` pour l'orchestrateur, `docs/c7e/observations-agent2dev.jsonl` et `docs/c7e/observations-agent2test.jsonl` pour le binôme, que son export écrit (module `export-binome`), chacun vérifié ; son instance est l'empreinte que portent leurs enveloppes, la même pour tous, puisque les systèmes d'un projet exportent sous le même sel. Un journal altéré, ou des journaux d'instances différentes, empêchent l'inscription.
 - Un projet copié, ou un worktree du projet, porte la même instance : il compte pour une seule instance.
 - Une instance qui change pour un même chemin, parce qu'un nouveau sel a commencé un nouveau journal, est refusée : c'est une autre instance, à inscrire depuis un autre dossier.
+- `inscrire --essai --projet <dossier>` fait les mêmes contrôles et dit ce qui serait lu : chaque journal présent, son nombre d'enveloppes, les systèmes qui y exportent avec leur dernière version, l'instance, et si elle est déjà inscrite. Il n'inscrit rien et n'écrit rien, pas même le magasin, et refuse ce que refuserait l'inscription (D1.INV-4). C'est le premier pas pour un projet réel, avant de l'inscrire (mode d'emploi, section 3.1).
 
 ## 3. Relever
 
@@ -40,3 +41,4 @@ Le dépôt publie, pour chaque spécification, sa version courante et ses versio
 | D1.INV-1 | `tests/observatoire.test.mjs` : « D1 : le magasin est dans le répertoire Git commun du clone, partagé par ses worktrees, hors de l'arbre de travail : jamais versionné ni publié » ; « D1 : les journaux de chaque système d'une instance se relèvent, chacun dans son miroir ; une instance aux journaux de sels différents n'est pas inscrite » ; « Ligne de commande : codes de sortie ; le magasin d'épreuve seul est écrit » |
 | D1.INV-2 | `tests/observatoire.test.mjs` : « D1 : un journal ne se relève que vérifié : un journal altéré ou réécrit depuis le dernier relevé est refusé, et son miroir ne fait que s'allonger » ; « D1 : les journaux de chaque système d'une instance se relèvent, chacun dans son miroir ; une instance aux journaux de sels différents n'est pas inscrite » ; « Ligne de commande : codes de sortie ; le magasin d'épreuve seul est écrit » |
 | D1.INV-3 | `tests/observatoire.test.mjs` : « D1 : une enveloppe d'un système ou d'une version inconnus du dépôt est écartée de toute confrontation et signalée » ; « D3 : chaque instance est comparée aux versions publiées des systèmes qu'elle exporte : à jour, en retard, ou inconnue » |
+| D1.INV-4 | `tests/observatoire.test.mjs` : « D1 : inscrire --essai dit ce que l'observatoire lirait d'un projet, ses journaux, leurs enveloppes et leurs systèmes, et si l'instance est inscrite, sans rien écrire » |

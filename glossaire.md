@@ -34,7 +34,7 @@ La colonne « Repris dans » cite les modules de la spécification qui reprennen
 | [`explication-hote-ia`](#explication-hote-ia-110) | 1.1.0 | 10 | 2 | 37 |
 | [`generateur-skill-ticket`](#generateur-skill-ticket-181) | 1.8.1 | 11 | 0 | 40 |
 | [`java`](#java-120) | 1.2.0 | 8 | 1 | 32 |
-| [`observatoire`](#observatoire-1130) | 1.13.0 | 14 | 0 | 32 |
+| [`observatoire`](#observatoire-1140) | 1.14.0 | 14 | 0 | 34 |
 | [`orchestrateur-c7e`](#orchestrateur-c7e-3112) | 3.11.2 | 13 | 0 | 45 |
 | [`scenario-playwright`](#scenario-playwright-171) | 1.7.1 | 18 | 4 | 79 |
 | [`skill4appli`](#skill4appli-111) | 1.1.1 | 9 | 3 | 34 |
@@ -1228,9 +1228,9 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D9.INV-2** | la suite d'une revue consigne dans son annexe, pour chaque constat et chaque préférence, la décision du développeur, `corrige`, `ecarte`, `conteste`, `reporte` ou `attend`, avec sa raison dans ses mots quand il conteste ou écarte ; l'expert n'invente aucune décision, ne reclasse jamais une préférence contestée en constat, ne retire ni n'affaiblit la preuve d'un constat contesté, et ne tire aucune règle d'une suite. | `suite` |
 | **D9.INV-3** | la revue suivante du même périmètre lit la suite précédente et le dit dans sa synthèse : les constats et les préférences contestés, comptés avec les constats acceptés ; un constat corrigé dont le défaut persiste est dit persistant, et un constat contesté qui reparaît n'est pas compté comme nouveau. | `suite` |
 
-## observatoire 1.13.0
+## observatoire 1.14.0
 
-Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux d'enveloppes des projets selon le socle d'observation, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte entre instances, entre systèmes par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, propose à Agent2Dev un signal au-delà de son seuil, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle les examens indépendants qui précèdent leur ratification, et suit l'effet des propositions ratifiées ; compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI dans un export versionné, relevés de la forge par son seul outil au réseau, en lecture seule, recalcule les comptes que chaque plan y cite et contrôle le contrat d'évolution, forme propre ; premier et troisième couplages du troisième ordre, deuxième ouvert, le dépôt observé, il propose et n'applique jamais. Point d'entrée : [`specs/observatoire/SKILL.md`](specs/observatoire/SKILL.md).
+Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux d'enveloppes des projets selon le socle d'observation, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte entre instances, entre systèmes par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, propose à Agent2Dev un signal au-delà de son seuil, observe l'état de l'écosystème, qu'il résume en une ligne minimisée à citer, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle les examens indépendants qui précèdent leur ratification, et suit l'effet des propositions ratifiées ; compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI dans un export versionné, relevés de la forge par son seul outil au réseau, en lecture seule, recalcule les comptes que chaque plan y cite et contrôle le contrat d'évolution, forme propre ; premier et troisième couplages du troisième ordre, deuxième ouvert, le dépôt observé, il propose et n'applique jamais. Point d'entrée : [`specs/observatoire/SKILL.md`](specs/observatoire/SKILL.md).
 
 ### D1 : Inscription et relevé (active)
 
@@ -1239,6 +1239,7 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 | **D1.INV-1** | le magasin de l'observatoire est dans le répertoire Git commun du clone d'Agent2Prompt, `<git-common-dir>/agent2prompt/observatoire/`, partagé par ses worktrees et hors de tout arbre de travail : il n'est jamais versionné, publié ni exporté, et ne garde que les chemins des projets inscrits et les miroirs de leurs journaux. | `releve` |
 | **D1.INV-2** | un journal ne se relève que vérifié selon le socle épinglé, schéma, chaîne et tête ; un journal altéré, ou réécrit depuis le dernier relevé, est refusé et son miroir reste tel quel ; un miroir ne fait que s'allonger, et un magasin altéré arrête tout relevé. | `releve` |
 | **D1.INV-3** | une enveloppe d'un système ou d'une version que le dépôt ne publie pas est écartée de toute confrontation, et signalée. | `releve` |
+| **D1.INV-4** | `inscrire --essai` fait les contrôles de l'inscription et dit ce que l'observatoire lirait du projet : chaque journal présent, ses enveloppes et les systèmes qui y exportent, avec leur dernière version, et si l'instance est déjà inscrite ; il n'inscrit rien, n'écrit rien, pas même le magasin, et refuse ce que refuserait l'inscription. | `releve` |
 
 ### D2 : Confrontation entre instances (active)
 
@@ -1252,6 +1253,7 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D3.INV-1** | pour chaque instance, chaque système qui exporte est comparé à la version que le dépôt publie : à jour, en retard, ou inconnue. | `etat` |
+| **D3.INV-2** | `etat --ligne` résume le magasin du poste en une ligne, « - Instances lues (magasin du poste, le AAAA-MM-JJ) : … » : instances et enveloppes, celles qu'il écarte, les instances de chaque système que le dépôt connaît, par ordre alphabétique, les candidats par sorte, retour, récurrence, invariant, règle trop large, valeur et signal, et les propositions du dépôt par statut ; des nombres et des noms de spécification seulement, ni empreinte d'instance, ni date d'enveloppe, ni chemin. Le développeur la cite au CHANGELOG ; le vérificateur du dépôt contrôle que chaque ligne citée a la forme que la commande écrit, ses systèmes des spécifications du dépôt, chacun dans au plus autant d'instances que la ligne en compte, et n'en recalcule pas les nombres. | `etat` |
 
 ### D4 : Propositions au dépôt (active)
 

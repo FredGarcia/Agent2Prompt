@@ -72,6 +72,8 @@
  *   `evolution`, aucune règle de sûreté affaiblie (`observatoire`, D13.INV-5) ;
  * - chaque plan ratifié cite au CHANGELOG les comptes du dépôt lus avant lui, au commit lu, qui se recalculent à
  *   l'identique de l'historique Git, extrait en entier (`observatoire`, D13.INV-4) ;
+ * - chaque ligne « Instances lues » du CHANGELOG a la forme qu'écrit `observatoire.mjs etat --ligne`, ses systèmes
+ *   des spécifications du dépôt ; ses nombres, lus sur le poste, ne se recalculent pas (`observatoire`, D3.INV-2) ;
  * - l'export des contrôles de la CI, `observatoire/ci/controles.json`, au format `observatoire.ci/1`, couvre toute
  *   pull request dont le CHANGELOG consigne les décisions et, avec l'historique Git, chaque pull request fusionnée
  *   avant le commit qui l'écrit, ses commits dans l'historique (`observatoire`, D13.INV-6 ; EVOLUTION.md, EV36) ;
@@ -92,7 +94,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assembler, relire, sourcePartagee } from './bundle.mjs';
 import { CHEMIN_GLOSSAIRE, genererGlossaire } from './glossaire.mjs';
-import { EXAMENS, PROPOSITIONS, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
+import { EXAMENS, PROPOSITIONS, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerInstancesLues, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
 
 const racine = dirname(dirname(fileURLToPath(import.meta.url)));
 const dossierSpecs = join(racine, 'specs');
@@ -1068,6 +1070,11 @@ const avantComptes = erreurs.length;
 const comptes = controlerComptesDesPlans({ depot: racine });
 erreurs.push(...comptes.erreurs);
 const comptesConformes = erreurs.length === avantComptes;
+// Lignes « Instances lues », citées depuis le magasin du poste (D3.INV-2).
+const avantInstances = erreurs.length;
+const instancesLues = controlerInstancesLues({ depot: racine });
+erreurs.push(...instancesLues.erreurs);
+const instancesConformes = erreurs.length === avantInstances;
 // Export des contrôles de la CI, déposé à chaque consignation (D13.INV-6, EV36).
 const avantCi = erreurs.length;
 const ci = controlerExportCi({ depot: racine });
@@ -1112,6 +1119,11 @@ if (comptesConformes) {
   if (comptes.lignes === 0) console.log('ok  comptes lus avant les plans : aucune ligne au CHANGELOG à recalculer');
   else if (!comptes.verifie) console.log(`ATTENTION  comptes lus avant les plans : ${lignes}, chaque plan la sienne, non recalculé${e} faute d'historique Git ; la CI, qui l'extrait en entier, les recalcule`);
   else console.log(`ok  comptes lus avant les plans : ${lignes}, chaque plan la sienne, recalculé${e} à l'identique de l'historique Git`);
+}
+if (instancesConformes) {
+  console.log(instancesLues.lignes > 0
+    ? `ok  instances lues : ${instancesLues.lignes} ligne${instancesLues.lignes > 1 ? 's' : ''} au CHANGELOG, de la forme qu'écrit etat --ligne ; ses nombres, lus sur le poste, ne se recalculent pas`
+    : 'ok  instances lues : aucune ligne au CHANGELOG ; les données réelles restent sur le poste');
 }
 if (ciConforme && ci.bilan) {
   const b = ci.bilan;

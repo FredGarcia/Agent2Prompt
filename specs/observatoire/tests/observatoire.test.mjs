@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { clore, decider, noter, proposer as proposerAuRegistre } from '../../generateur-skill-ticket/outils/apprentissage.mjs';
 import { FORMAT, canonique as canoniqueChamp } from '../../generateur-skill-ticket/outils/champ.mjs';
@@ -27,6 +27,7 @@ import { exporter as exporterBinome } from '../outils/export-binome.mjs';
 import { texteDirect } from '../outils/releve-ci.mjs';
 import {
   CI, EXAMENS, FORMAT_CI, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, ajouterExportCi, canonique, confronter, controlerComptesDesPlans, controlerContrat, controlerEnveloppe, controlerExamen,
+  controlerInstancesLues, controlerLigneDesInstances, essayerInscription, ligneDesInstances, resumerInstances,
   controlerExportCi, controlerProposition, controlerRatifications, ecrireExportCi, empreinteDesRegles, etat, importerCi, inscrire, ligneDesComptes, lireContrat, lireExamens,
   lireExportCi, lirePropositions, magasinParDefaut, observerDepot, pointsHorsPlan, principal, proposer, relever, repertoireGitCommun, sha256, suivre, valeursJson, verifier,
 } from '../outils/observatoire.mjs';
@@ -768,6 +769,69 @@ test('D3 : chaque instance est comparée aux versions publiées des systèmes qu
   const vue = Object.fromEntries(e.instances.map((i) => [i.instance, i.systemes.map((s) => [s.derniere, s.publiee, s.ecart])]));
   assert.deepStrictEqual(vue, { [PREFIXE.A]: [['1.3.0', '1.4.0', 'en-retard']], [PREFIXE.B]: [['1.4.0', '1.4.0', 'a-jour']], [PREFIXE.D]: [['9.9.9', '1.4.0', 'inconnue']] });
   assert.deepStrictEqual(e.instances.find((i) => i.instance === PREFIXE.A).chemins, [a]);
+});
+
+test('D1 : inscrire --essai dit ce que l\'observatoire lirait d\'un projet, ses journaux, leurs enveloppes et leurs systèmes, et si l\'instance est inscrite, sans rien écrire', () => {
+  const a = INSTANCES.A('1.3.0');
+  const lieux = { magasin: join(temporaire('magasin'), MAGASIN), depot: depot() };
+  const r = essayerInscription(a, lieux);
+  assert.deepStrictEqual(r.erreurs, []);
+  assert.deepStrictEqual([r.chemin, r.instance, r.deja, r.journaux.map((j) => [j.journal, j.systemes])], [resolve(a), PREFIXE.A, false, [['docs/c7e/observations.jsonl', [{ nom: 'generateur-skill-ticket', version: '1.3.0' }]]]]);
+  assert.ok(r.journaux[0].enveloppes > 0);
+  assert.ok(!existsSync(lieux.magasin), 'rien n\'est inscrit ni écrit, pas même le magasin');
+  const essai = lancer(lieux, 'inscrire', '--projet', a, '--essai');
+  assert.deepStrictEqual(essai, { code: 0, sortie: [`essai d'inscription de ${resolve(a)} : rien n'est inscrit`, `  docs/c7e/observations.jsonl : ${r.journaux[0].enveloppes} enveloppes ; generateur-skill-ticket 1.3.0`, `  instance ${PREFIXE.A}, pas encore inscrite`].join('\n'), erreur: '' });
+  assert.ok(!existsSync(lieux.magasin));
+  assert.deepStrictEqual(inscrire(a, lieux).erreurs, []);
+  const avant = inventaire(lieux.magasin);
+  assert.match(lancer(lieux, 'inscrire', '--projet', a, '--essai').sortie, new RegExp(`^ {2}instance ${PREFIXE.A}, déjà inscrite$`, 'm'));
+  assert.deepStrictEqual(inventaire(lieux.magasin), avant, 'l\'essai d\'un projet inscrit n\'écrit rien non plus');
+  // Les refus sont ceux de l'inscription.
+  const vide = projet('V');
+  assert.deepStrictEqual(lancer(lieux, 'inscrire', '--projet', vide, '--essai'), lancer(lieux, 'inscrire', '--projet', vide));
+  assert.equal(lancer(lieux, 'inscrire', '--essai').code, 2);
+});
+
+test('D3 : etat --ligne résume le magasin du poste en une ligne à citer, des nombres et des noms de spécification seulement ; le vérificateur en contrôle la forme, sans en recalculer les nombres', () => {
+  const [a, b] = [INSTANCES.A('1.3.0'), INSTANCES.B('1.4.0')];
+  const d = projet('D');
+  ajouterAuChamp(d, 'PQRST-9', ...conformes('2026-11-11T09:00:00Z', 1, 'PQRST-9'));
+  exporterInstance(d, 'D', '9.9.9');
+  const lieux = observatoire([a, b, d], { depot: depot({ courante: '1.4.0' }) });
+  const r = resumerInstances(lieux);
+  assert.deepStrictEqual(r.erreurs, []);
+  const e = etat(lieux);
+  const c = confronter(lieux);
+  assert.deepStrictEqual(r.resume, {
+    instances: 3,
+    enveloppes: e.instances.reduce((n, i) => n + i.enveloppes, 0),
+    ecartees: e.ecartees,
+    systemes: [{ nom: 'generateur-skill-ticket', instances: 3 }],
+    candidats: Object.fromEntries(['retour', 'recurrence', 'invariant', 'faux-refus', 'valeur', 'signal'].map((s) => [s, c.candidats.filter((x) => x.sorte === s).length])),
+    propositions: { ouverte: 0, ratifiee: 0, refusee: 0 },
+  }, 'D, à une version inconnue du dépôt, compte parmi les instances du générateur, et ses enveloppes parmi les écartées');
+  assert.ok(r.resume.ecartees > 0);
+  const ligne = lancer(lieux, 'etat', '--ligne', '--date', '2026-12-08').sortie;
+  assert.equal(ligne, ligneDesInstances(r.resume, '2026-12-08'));
+  assert.match(ligne, /^- Instances lues \(magasin du poste, le 2026-12-08\) : 3 instances, \d+ enveloppes, dont \d+ écartées? ; instances par système : generateur-skill-ticket 3 ; candidats : (aucun retour|1 retour|\d+ retours), .+ ; propositions du dépôt : aucune ouverte, aucune ratifiée, aucune refusée$/);
+  for (const x of [...Object.values(SELS), ...Object.values(SELS).map((s) => sha256(s)), ...Object.values(PREFIXE), a, b, d, 'PQRST-9']) assert.ok(!ligne.includes(x), 'ni sel, ni empreinte, ni chemin, ni clé de ticket');
+  for (const args of [['--ligne', '--json'], ['--date', '2026-12-08'], ['--ligne', '--date']]) assert.equal(lancer(lieux, 'etat', ...args).code, 2, args.join(' '));
+  assert.match(lancer(lieux, 'etat', '--ligne', '--date', '08/12/2026').erreur, /date « 08\/12\/2026 » : AAAA-MM-JJ/);
+  // Le vérificateur : la forme, les systèmes du dépôt, pas plus d'instances par système que la ligne n'en compte.
+  writeFileSync(join(lieux.depot, 'CHANGELOG.md'), `# Journal\n\n${ligne}\n`);
+  assert.deepStrictEqual(controlerInstancesLues({ depot: lieux.depot }), { erreurs: [], lignes: 1 });
+  const specifications = new Set(['generateur-skill-ticket', 'orchestrateur-c7e']);
+  assert.deepStrictEqual(controlerLigneDesInstances(ligne, specifications), []);
+  for (const [mauvaise, attendu] of [
+    [ligne.replace('3 instances,', '3 instance,'), /la forme qu'écrit etat --ligne est attendue : accords/],
+    [ligne.replace('generateur-skill-ticket 3', 'inconnu-du-depot 3'), /système « inconnu-du-depot » : une spécification du dépôt/],
+    [ligne.replace('generateur-skill-ticket 3', 'generateur-skill-ticket 4'), /système generateur-skill-ticket : de 1 à 3 instances/],
+    [ligne.replace('le 2026-12-08', 'le 2026-13-08'), /date « 2026-13-08 » : AAAA-MM-JJ/],
+    [ligne.replace(' ; candidats : ', ' ; candidat : '), /la forme qu'écrit etat --ligne est attendue/],
+    [ligne.replace('generateur-skill-ticket 3', 'orchestrateur-c7e 1, generateur-skill-ticket 3'), /systèmes par ordre alphabétique/],
+  ]) assert.match(controlerLigneDesInstances(mauvaise, specifications).join(' ; '), attendu, mauvaise);
+  writeFileSync(join(lieux.depot, 'CHANGELOG.md'), `# Journal\n\n${ligne.replace('3 instances,', '3 instance,')}\n`);
+  assert.match(controlerInstancesLues({ depot: lieux.depot }).erreurs[0], /^CHANGELOG, « - Instances lues \(magasin du poste, le 2026-12-08\) : 3 insta… » : la forme qu'écrit etat --ligne est attendue/);
 });
 
 // ---- D4 : propositions ----
