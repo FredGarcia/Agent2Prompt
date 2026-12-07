@@ -378,6 +378,9 @@
     ] },
     { "pr": 114, "branche": "docs/ratification-113", "fusion": "606d0113ef7dd5cb9e99a1f1747a21da7e6caed7", "commits": [
       { "sha": "e55ea8f2930faa6ffc46a00a12b8f927d9dee96f", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 115, "branche": "spec/refus-de-la-ci", "fusion": "40a76c528eab8dd8f054184c94c370e0c95dd58d", "commits": [
+      { "sha": "415512533c9d47663be8b68111f35304e6f0b442", "controles": 14, "refus": [] }
     ] }
   ]
 }
