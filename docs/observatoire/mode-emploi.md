@@ -1,6 +1,6 @@
 # Mode d'emploi : l'observatoire
 
-Ce mode d'emploi met en place l'observatoire de l'écosystème, [`observatoire`](../../specs/observatoire/SKILL.md) 1.14.0, sur le poste du développeur. L'observatoire relève les journaux d'enveloppes que les systèmes exportent dans ses projets, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte d'une instance à l'autre, d'un système à l'autre par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, confronte les campagnes de mesure closes de l'orchestrateur, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle l'examen indépendant qui précède chaque ratification, et suit l'effet de celles que la ratification fait entrer dans une version. Il compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI, dans l'export que dépose chaque consignation, avant chaque plan de jalon, qui cite ces comptes ; le vérificateur du dépôt les recalcule, et garde le contrat d'évolution, forme propre. Il propose et n'applique jamais ; ce qu'il relève reste sur le poste.
+Ce mode d'emploi met en place l'observatoire de l'écosystème, [`observatoire`](../../specs/observatoire/SKILL.md) 1.15.0, sur le poste du développeur. L'observatoire relève les journaux d'enveloppes que les systèmes exportent dans ses projets, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte d'une instance à l'autre, d'un système à l'autre par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, confronte les campagnes de mesure closes de l'orchestrateur, observe l'état de l'écosystème, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle l'examen indépendant qui précède chaque ratification, et suit l'effet de celles que la ratification fait entrer dans une version. Il compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI, dans l'export que dépose chaque consignation, avant chaque plan de jalon, qui cite ces comptes ; le vérificateur du dépôt les recalcule, comme le bilan du passage au troisième ordre, au commit où il se fige, et garde le contrat d'évolution, forme propre. Il propose et n'applique jamais ; ce qu'il relève reste sur le poste.
 
 ```mermaid
 flowchart LR
@@ -128,6 +128,17 @@ node specs/observatoire/outils/observatoire.mjs depot --direct
 
 Après ses comptes, `depot --direct` montre l'état présent de la forge, par l'outil du relevé, dans un processus à part : les pull requests ouvertes, leurs contrôles en cours et leurs refus, et les fusionnées que l'export ne couvre pas encore, une consignation en attente de son relevé. Ces chiffres sont marqués « en direct » : ils ne se citent, ne se versionnent ni ne se comptent, et `--direct` se refuse avec `--ligne` et `--jusqua`.
 
+### 6.3 Le bilan de la trajectoire
+
+Le bilan du passage au troisième ordre, [`docs/troisieme-ordre/bilan.md`](../troisieme-ordre/bilan.md), se fige à un commit, que son en-tête nomme avec sa date : « > Bilan figé le AAAA-MM-JJ, au commit `<commit>` ». Pour en figer un nouveau, à la tête de la branche principale :
+
+1. Recopiez sa ligne de comptes de `depot --jusqua <commit> --ligne`, en remplaçant « Comptes lus avant le plan » par « Comptes du dépôt ».
+2. Reprenez mot pour mot, de la section 10.8 d'`EVOLUTION.md` à ce commit, les preuves, le statut et ce qui manque de chaque couplage.
+3. Ajoutez chaque jalon fusionné depuis : sa pull request et sa consignation, avec leurs commits de fusion, que donne `git log --first-parent --merges --oneline <commit>`, et ses points hors plan, que `depot --jusqua <commit> --json` donne par pull request.
+4. Reprenez les décisions de trajectoire, `Rn`, et les choix contre la recommandation que marquent les lignes « Décisions ratifiées » du CHANGELOG à ce commit, chacun avec le lieu qui le consigne ; une décision que le CHANGELOG ne marque pas se consigne d'abord, par une pull request, et le bilan se fige après elle.
+
+`tools/verifier.mjs` vérifie le tout à ce commit, et rien de ce qui vient après ne le change (module [`depot`](../../specs/observatoire/modules/depot/SKILL.md), section 7).
+
 ## 7. Recette et essais sur le poste
 
 ```bash
@@ -149,6 +160,7 @@ La recette, depuis la racine du clone, produit ses instances d'épreuve par l'ex
 | `etat` compte des enveloppes écartées | une instance exporte une version qu'aucune version publiée du dépôt ne connaît | mettre le clone à jour, ou le système de l'instance à une version publiée |
 | `inscrire --essai` dit qu'aucun journal d'enveloppes n'existe | le système n'exporte pas encore dans ce projet | lancer d'abord son export, sous le sel du projet |
 | le vérificateur refuse une ligne « Instances lues » | la ligne a été retouchée à la main | la récrire par `etat --ligne`, sans la modifier |
+| le vérificateur refuse le bilan de la trajectoire | une ligne de comptes, une cellule de couplage ou un jalon ne sont plus ceux du commit où il se fige | les reprendre à ce commit, ou figer le bilan à un commit nouveau (section 6.3) |
 | `confronter` ne trouve aucune récurrence | une seule instance inscrite | inscrire une deuxième instance ; les retours, les invariants relevés par deux systèmes, les valeurs sans effet observé et les signaux au-delà de leur seuil remontent sans elle |
 | `inscrire` dit que les journaux viennent d'instances différentes | un système du projet a exporté sous un autre sel | reprendre le journal de ce système depuis l'historique Git du projet, et exporter avec le sel du répertoire Git commun du projet |
 | `depot` dit un clone superficiel | le clone a été fait avec `--depth` | compléter l'historique, `git fetch --unshallow`, puis relancer |

@@ -96,6 +96,17 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-08 : observatoire 1.15.0
+
+- **observatoire 1.15.0** : jalon J6e, le bilan de la trajectoire, choisi par le développeur après J2b, avec sa ligne réelle d'abord. D13.INV-8 : le bilan du passage au troisième ordre, figé à un commit qu'il nomme, s'y vérifie : ses comptes, ses couplages, ceux de la section 10.8 d'`EVOLUTION.md` à ce commit, les fusions de ses jalons et de leurs consignations, dans l'ordre, avec leurs points hors plan, et ses décisions de trajectoire et ses choix contre la recommandation, tous ceux que le CHANGELOG de ce commit marque ; `controlerBilan`. Module `depot`, section 7 ; critère P20 ; trente-cinq invariants ; trois tests de plus, dont un du vérificateur.
+- **`docs/troisieme-ordre/bilan.md`** : le bilan, figé le 2026-12-08, au commit `993c0c2` : les quatre lignes de la viabilité, la gouvernance en chiffres et les six choix contre la recommandation, les vingt-six jalons, les décisions de la trajectoire, R1 à R8, et ce qui reste ouvert ; tout ce qu'il cite, le dépôt le consigne.
+- **`tools/verifier.mjs`** : appelle `controlerBilan` ; sans historique Git, il le dit.
+- **Mode d'emploi de l'observatoire** : la section 6.3, figer un bilan, et une ligne de dépannage.
+- `EVOLUTION.md` inchangé.
+- README, glossaire et transmission à jour.
+- Décisions ratifiées avant la rédaction (plan du jalon J6e) : un bilan figé et daté dans le dépôt, `docs/troisieme-ordre/bilan.md`, cité par le README (B1) ; le journal des ratifications hors du dépôt, le bilan en reprenant les décisions R1 à R8 et le tableau des jalons ; puis les décisions et les choix contre la recommandation ancrés au CHANGELOG, vérifiés, plutôt que repris du journal (B2, révisé) ; par couplage, puis par jalon (B3) ; vérifié, l'observatoire en portant la règle (B4).
+- Comptes lus avant le plan (commit `9d1eced`) : 91 pull requests, délai médian 26 min, maximum 41,1 h ; 21 reprises, 30 commits de plus ; 197 points hors plan, médiane 8, lus sur 25 des 28 lignes ; 29 consignations, délai médian 2,2 h, maximum 76,0 h ; en attente : aucune ; 7 commits refusés sur 127 contrôlés, dans 4 des 119 pull requests relevées ; fusion malgré un refus : n° 14
+
 ### 2026-12-08 : décisions de la trajectoire consignées
 
 - **CHANGELOG** : six lignes de décisions complétées (pull request n° 123), préalable au bilan de la trajectoire : R1 et R2 dans la ligne de la n° 71, qui consigne la section 10 ; R7 dans le plan de J5 ; R8 dans celui de J6, à côté de Z4 ; « contre la recommandation » pour M1, S3 et N2, comme déjà pour G3, H4 et H6. Aucune décision ne change.

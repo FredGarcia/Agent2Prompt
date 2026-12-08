@@ -2045,6 +2045,248 @@ export function controlerContrat({ depot = RACINE, examens = lireExamens(depot).
   return { erreurs, bilan };
 }
 
+// ---------------------------------------------------------------------------
+// Le bilan de la trajectoire (D13.INV-8)
+// ---------------------------------------------------------------------------
+
+/** Le bilan du passage au troisième ordre, figé à un commit qu'il nomme. */
+export const BILAN = 'docs/troisieme-ordre/bilan.md';
+const BILAN_FIGE = /^> Bilan figé le (\d{4}-\d{2}-\d{2}), au commit `([^`]*)`/;
+const COMPTES_DU_BILAN = /^- Comptes du dépôt \(commit `([^`]*)`\) : (.*)$/;
+const COUPLAGES_DU_BILAN = '| Couplage | En bref | Preuves | Statut | Ce qui manque |';
+const VIABILITE = '| Couplage | Boucle | Preuves | Statut | Ce qui manque |';
+const JALONS_DU_BILAN = '| Jalon | Pull request | Fusion | Consignation | Hors plan | Apport |';
+const DECISIONS_DU_BILAN = '| Décision | Objet | Choix ratifié | Consigné |';
+const CHOIX_DU_BILAN = '| Plan du jalon | Décision | Choix du développeur |';
+const DECIDEES = /^- Décisions ratifiées (?:avant la rédaction \(plan du jalon (.+?)\)|\(pull request n° (\d+)\)) : (.*)$/;
+const CONTRE = 'contre la recommandation';
+
+/** Les rangs d'un tableau Markdown sous son en-tête exact, chacun ses cellules ; null sans l'en-tête. */
+function rangsSous(texte, entete) {
+  const lignes = texte.split('\n');
+  const debut = lignes.indexOf(entete);
+  if (debut === -1) return null;
+  const rangs = [];
+  for (let i = debut + 2; i < lignes.length && lignes[i].startsWith('|'); i++) rangs.push(lignes[i].slice(1, -1).split('|').map((c) => c.trim()));
+  return rangs;
+}
+
+/** Les lignes des décisions ratifiées d'un CHANGELOG : leur lieu, « plan du jalon X » ou « pull request n° N », leur plan, leur texte. */
+function lignesRatifiees(changelog) {
+  return changelog.split('\n').flatMap((l) => {
+    const m = DECIDEES.exec(l);
+    if (!m) return [];
+    return [{ lieu: m[1] !== undefined ? `plan du jalon ${m[1]}` : `pull request n° ${m[2]}`, plan: m[1] ?? null, texte: m[3] }];
+  });
+}
+
+/** Les parenthèses de décision d'une ligne, « (A1, …) », chacune entière, parenthèses imbriquées comprises. */
+function parenthesesDeDecision(texte) {
+  const trouvees = [];
+  for (const m of texte.matchAll(/\(([A-Z]\d+)[,)]/g)) {
+    let profondeur = 0;
+    let fin = m.index;
+    for (; fin < texte.length; fin++) {
+      if (texte[fin] === '(') profondeur++;
+      else if (texte[fin] === ')' && --profondeur === 0) break;
+    }
+    trouvees.push({ id: m[1], parenthese: texte.slice(m.index, fin + 1) });
+  }
+  return trouvees;
+}
+
+/**
+ * Le bilan de la trajectoire (D13.INV-8) : `docs/troisieme-ordre/bilan.md`, figé à un commit qu'il nomme en tête,
+ * « > Bilan figé le AAAA-MM-JJ, au commit `<commit>` », un ancêtre du commit qui écrit cette ligne, ou de la branche
+ * courante tant qu'elle n'est pas commitée, et daté au plus tôt du jour de ce commit. Ce qu'il cite du dépôt se
+ * recalcule à ce commit : ses comptes, une ligne, une seule, « - Comptes du dépôt (commit `<commit>`) : … », celle
+ * qu'écrit `depot --jusqua <commit> --ligne` ; ses couplages, les lignes du tableau de la section 10.8
+ * d'`EVOLUTION.md` à ce commit, dans l'ordre, avec les mêmes preuves, le même statut et le même manque ; ses jalons,
+ * chacun la fusion de sa pull request et celle de sa consignation, dans l'historique de ce commit en premier parent,
+ * dans l'ordre de leur fusion, avec les points hors plan que le CHANGELOG de ce commit dit ratifiés ; ses décisions de
+ * trajectoire, chacune `Rn` et le lieu qui la consigne, la ligne des décisions ratifiées d'un plan ou d'une pull
+ * request, au CHANGELOG de ce commit, qui la marque, et toutes celles que ces lignes marquent ; ses choix contre la
+ * recommandation, chacun une décision qu'une ligne de plan marque « contre la recommandation », et tous ceux-là.
+ * Figé, il ne suit pas le dépôt : rien de ce qui vient après son commit ne le change. Sans bilan, rien n'est exigé ; sans
+ * historique Git, sa forme seule se vérifie, `verifie` étant faux ; un clone superficiel est refusé.
+ */
+export function controlerBilan({ depot = RACINE } = {}) {
+  const chemin = join(depot, ...BILAN.split('/'));
+  if (!existsSync(chemin)) return { erreurs: [], present: false, verifie: true };
+  const texte = lire(chemin);
+  const lignes = texte.split('\n');
+  const erreurs = [];
+  const erreur = (message) => erreurs.push(`${BILAN} : ${message}`);
+  const rang = lignes.findIndex((l) => BILAN_FIGE.test(l));
+  const fige = rang === -1 ? null : BILAN_FIGE.exec(lignes[rang]);
+  if (!fige) erreur('en-tête « > Bilan figé le AAAA-MM-JJ, au commit `<commit>` » attendu');
+  else if (!COMMIT.test(fige[2])) erreur(`commit « ${fige[2]} », son empreinte, de 7 à 40 chiffres hexadécimaux`);
+  const comptes = lignes.flatMap((l) => {
+    const m = COMPTES_DU_BILAN.exec(l);
+    return m ? [{ commit: m[1], texte: m[2] }] : [];
+  });
+  if (comptes.length !== 1) erreur(`${comptes.length} ligne${comptes.length > 1 ? 's' : ''} « Comptes du dépôt (commit …) », une seule attendue`);
+  else if (fige && comptes[0].commit !== fige[2]) erreur(`comptes lus au commit ${comptes[0].commit}, le bilan étant figé au commit ${fige[2]}`);
+  const couplages = rangsSous(texte, COUPLAGES_DU_BILAN);
+  if (couplages === null) erreur(`tableau des couplages absent : en-tête « ${COUPLAGES_DU_BILAN} »`);
+  const tableau = rangsSous(texte, JALONS_DU_BILAN);
+  if (tableau === null) erreur(`tableau des jalons absent : en-tête « ${JALONS_DU_BILAN} »`);
+  // La forme de chaque jalon, lisible sans historique.
+  const jalons = [];
+  for (const c of tableau ?? []) {
+    const pr = /^n° (\d+)$/.exec(c[1] ?? '');
+    const fusion = /^`([0-9a-f]{7,40})`$/.exec(c[2] ?? '');
+    const consignation = /^n° (\d+), `([0-9a-f]{7,40})`$/.exec(c[3] ?? '');
+    const horsPlan = /^(?:\d+|—)$/.test(c[4] ?? '') ? (c[4] === '—' ? null : Number(c[4])) : undefined;
+    if (c.length !== 6 || !pr || !fusion || !consignation || horsPlan === undefined || c[5] === '') {
+      erreur(`jalon « ${c[0]} » : six colonnes attendues, « n° N », « \`<commit>\` », « n° M, \`<commit>\` », les points hors plan, un nombre ou « — », et son apport`);
+      continue;
+    }
+    jalons.push({ nom: c[0], pr: Number(pr[1]), fusion: fusion[1], consignation: Number(consignation[1]), fusionConsignation: consignation[2], horsPlan });
+  }
+  for (const c of couplages ?? []) if (c.length !== 5 || c[1] === '') erreur(`couplage « ${c[0]} » : cinq colonnes attendues, dont la boucle en bref`);
+  const tableauDecisions = rangsSous(texte, DECISIONS_DU_BILAN);
+  if (tableauDecisions === null) erreur(`tableau des décisions absent : en-tête « ${DECISIONS_DU_BILAN} »`);
+  const decisions = [];
+  for (const c of tableauDecisions ?? []) {
+    if (c.length !== 4 || !/^R\d+$/.test(c[0]) || c[1] === '' || c[2] === '' || !/^(?:plan du jalon .+|pull request n° \d+)$/.test(c[3])) {
+      erreur(`décision « ${c[0]} » : quatre colonnes attendues, « Rn », son objet, son choix et le lieu qui la consigne, « plan du jalon X » ou « pull request n° N »`);
+      continue;
+    }
+    if (decisions.some((x) => x.id === c[0])) erreur(`décision « ${c[0]} » citée deux fois`);
+    decisions.push({ id: c[0], lieu: c[3] });
+  }
+  const tableauChoix = rangsSous(texte, CHOIX_DU_BILAN);
+  if (tableauChoix === null) erreur(`tableau des choix ${CONTRE} absent : en-tête « ${CHOIX_DU_BILAN} »`);
+  const choix = [];
+  for (const c of tableauChoix ?? []) {
+    if (c.length !== 3 || c[0] === '' || !/^[A-Z]\d+$/.test(c[1]) || c[2] === '') {
+      erreur(`choix « ${c[0]}, ${c[1]} » : trois colonnes attendues, le jalon de son plan, la décision et ce que le développeur a choisi`);
+      continue;
+    }
+    if (choix.some((x) => x.plan === c[0] && x.id === c[1])) erreur(`choix « ${c[0]}, ${c[1]} » cité deux fois`);
+    choix.push({ plan: c[0], id: c[1] });
+  }
+  const forme = { present: true, date: fige?.[1] ?? null, commit: fige?.[2] ?? null, couplages: couplages?.length ?? 0, jalons: jalons.length, decisions: decisions.length, choix: choix.length };
+  if (!fige || !COMMIT.test(fige[2])) return { erreurs, ...forme, verifie: false };
+  const commit = fige[2];
+  const git = (...args) => execFileSync('git', args, { cwd: depot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  try {
+    if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+      erreur('clone superficiel : l\'historique est tronqué, le bilan ne se recalcule pas ; extraire l\'historique entier');
+      return { erreurs, ...forme, verifie: false };
+    }
+  } catch {
+    return { erreurs, ...forme, verifie: false };
+  }
+  let tete;
+  try {
+    tete = git('rev-parse', '--verify', '--quiet', `${commit}^{commit}`).trim();
+  } catch {
+    erreur(`commit ${commit} introuvable dans l'historique`);
+    return { erreurs, ...forme, verifie: true };
+  }
+  // Le commit qui écrit l'en-tête, lu par git blame ; pas encore commité, il se rapporte à la branche courante.
+  let auteur = null;
+  try {
+    const b = git('blame', '--porcelain', '-L', `${rang + 1},${rang + 1}`, '--', BILAN).split(' ')[0];
+    if (/^[0-9a-f]{40}$/.test(b) && !/^0+$/.test(b)) auteur = b;
+  } catch {
+    auteur = null;
+  }
+  try {
+    execFileSync('git', ['merge-base', '--is-ancestor', tete, auteur ?? 'HEAD'], { cwd: depot, stdio: 'ignore' });
+  } catch {
+    const de = auteur === null ? 'de la branche courante' : `du commit qui l'écrit, ${auteur.slice(0, 7)}`;
+    erreur(`le commit ${commit} n'est pas un ancêtre ${de} : le bilan se fige sur son historique`);
+    return { erreurs, ...forme, verifie: true };
+  }
+  const jour = enUtc(git('show', '-s', '--format=%cI', tete).trim()).slice(0, 10);
+  if (fige[1] < jour) erreur(`daté du ${fige[1]}, avant son commit ${commit}, du ${jour}`);
+  // Ses comptes, recalculés à ce commit.
+  const r = observerDepot({ depot, jusqua: commit });
+  if (r.erreurs.length > 0) erreurs.push(...r.erreurs.map((e) => `${BILAN} : ${e}`));
+  else if (comptes.length === 1 && comptes[0].texte !== ligneDesComptes(r.resume)) erreur(`les comptes cités diffèrent de ceux de l'historique au commit ${commit} ; recalculés : ${ligneDesComptes(r.resume)}`);
+  // Ses couplages, ceux de la section 10.8 à ce commit.
+  let viabilite = null;
+  try {
+    viabilite = rangsSous(git('show', `${tete}:${CONTRAT}`).replace(/^﻿/, '').replace(/\r\n/g, '\n'), VIABILITE);
+  } catch {
+    viabilite = null;
+  }
+  if (viabilite === null) erreur(`pas de tableau de viabilité dans ${CONTRAT}, section 10.8, au commit ${commit}`);
+  else if (couplages !== null) {
+    const noms = (rangs) => rangs.map((c) => `« ${c[0]} »`).join(', ');
+    if (noms(couplages) !== noms(viabilite)) erreur(`couplages ${noms(couplages)} ; attendus, ceux de la section 10.8 au commit ${commit}, dans l'ordre : ${noms(viabilite)}`);
+    else {
+      for (const [i, c] of couplages.entries()) {
+        for (const [k, champ] of [[2, 'ses preuves diffèrent'], [3, 'son statut diffère'], [4, 'ce qui lui manque diffère']]) {
+          if (c[k] !== viabilite[i][k]) erreur(`couplage « ${c[0]} » : ${champ} de la section 10.8 au commit ${commit} : « ${viabilite[i][k]} »`);
+        }
+      }
+    }
+  }
+  // Ses jalons : les fusions de l'historique de ce commit, en premier parent, dans l'ordre.
+  const premiers = git('log', '--first-parent', '--format=%H%x09%s', tete).split('\n').filter(Boolean).reverse();
+  const parEmpreinte = new Map(premiers.map((l, i) => [l.slice(0, 40), { i, sujet: l.slice(41) }]));
+  const fusionDe = (court) => {
+    try {
+      return parEmpreinte.get(git('rev-parse', '--verify', '--quiet', `${court}^{commit}`).trim()) ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const parPr = new Map((r.pullRequests ?? []).map((x) => [x.pr, x]));
+  let precedente = -1;
+  for (const j of jalons) {
+    const ou = `jalon « ${j.nom} »`;
+    const f = fusionDe(j.fusion);
+    const m = f === null ? null : FUSION_PR.exec(f.sujet);
+    if (!m || Number(m[1]) !== j.pr) {
+      erreur(`${ou} : le commit ${j.fusion} n'est pas la fusion de la pull request n° ${j.pr} dans l'historique au commit ${commit}, en premier parent`);
+      continue;
+    }
+    const g = fusionDe(j.fusionConsignation);
+    const mg = g === null ? null : FUSION_PR.exec(g.sujet);
+    const n = mg === null ? null : CONSIGNATION.exec(mg[2]);
+    if (!mg || Number(mg[1]) !== j.consignation || !n || Number(n[1]) !== j.pr) erreur(`${ou} : le commit ${j.fusionConsignation} n'est pas la fusion de la consignation n° ${j.consignation}, de branche docs/ratification-${j.pr}, dans l'historique au commit ${commit}`);
+    if (f.i <= precedente) erreur(`${ou} : hors de l'ordre des fusions`);
+    precedente = Math.max(precedente, f.i);
+    const lu = parPr.get(j.pr)?.horsPlan ?? null;
+    if (lu !== j.horsPlan) erreur(`${ou} : ${j.horsPlan ?? '—'} point${j.horsPlan > 1 ? 's' : ''} hors plan ; le CHANGELOG au commit ${commit} en dit ${lu ?? '—'}`);
+  }
+  // Ses décisions et ses choix contre la recommandation : ceux que le CHANGELOG de ce commit marque, tous ceux-là.
+  let ratifiees = [];
+  try {
+    ratifiees = lignesRatifiees(git('show', `${tete}:CHANGELOG.md`).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'));
+  } catch {
+    ratifiees = [];
+  }
+  const marque = (id) => new RegExp(`(?:\\(|, )${id}\\)`);
+  for (const x of decisions) {
+    const lignesDuLieu = ratifiees.filter((r) => r.lieu === x.lieu);
+    if (lignesDuLieu.length === 0) erreur(`décision « ${x.id} » : aucune ligne « Décisions ratifiées » de ${x.lieu} au CHANGELOG du commit ${commit}`);
+    else if (!lignesDuLieu.some((r) => marque(x.id).test(r.texte))) erreur(`décision « ${x.id} » : la ligne de ${x.lieu}, au CHANGELOG du commit ${commit}, ne la marque pas`);
+  }
+  const marquees = [...new Set(ratifiees.flatMap((r) => [...r.texte.matchAll(/(?:\(|, )(R\d+)\)/g)].map((m) => m[1])))]
+    .filter((id) => !decisions.some((x) => x.id === id))
+    .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+  if (marquees.length > 0) {
+    const s = marquees.length > 1 ? 's' : '';
+    erreur(`décision${s} ${marquees.join(', ')}, marquée${s} au CHANGELOG du commit ${commit}, absente${s} du bilan`);
+  }
+  const contre = ratifiees.filter((r) => r.plan !== null).flatMap((r) => parenthesesDeDecision(r.texte).filter((p) => p.parenthese.includes(CONTRE)).map((p) => ({ plan: r.plan, id: p.id })));
+  for (const x of choix) {
+    if (!contre.some((y) => y.plan === x.plan && y.id === x.id)) erreur(`choix « ${x.plan}, ${x.id} » : la ligne du plan du jalon ${x.plan}, au CHANGELOG du commit ${commit}, ne le marque pas « ${CONTRE} »`);
+  }
+  const absents = contre.filter((y) => !choix.some((x) => x.plan === y.plan && x.id === y.id));
+  if (absents.length > 0) {
+    const s = absents.length > 1 ? 's' : '';
+    erreur(`choix ${CONTRE} marqué${s} au CHANGELOG du commit ${commit}, absent${s} du bilan : ${absents.map((y) => `${y.plan}, ${y.id}`).join(' ; ')}`);
+  }
+  return { erreurs, ...forme, verifie: true };
+}
+
 const USAGE = [
   'Usage, depuis le clone :',
   '  node specs/observatoire/outils/observatoire.mjs inscrire --projet <dossier> [--essai]',
