@@ -96,6 +96,11 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-08 : décisions de la trajectoire consignées
+
+- **CHANGELOG** : six lignes de décisions complétées (pull request n° 123), préalable au bilan de la trajectoire : R1 et R2 dans la ligne de la n° 71, qui consigne la section 10 ; R7 dans le plan de J5 ; R8 dans celui de J6, à côté de Z4 ; « contre la recommandation » pour M1, S3 et N2, comme déjà pour G3, H4 et H6. Aucune décision ne change.
+- Décisions ratifiées (pull request n° 123) : les deux points au-delà du plan, R1 et R2 marquées dans la ligne de consignation de la n° 71, faute de plan de J0 au CHANGELOG ; la rédaction des ajouts, R7 à la fin du plan de J5, R8 à côté de Z4, sur le modèle de R6 à côté de A2, et « contre la recommandation » après la lettre choisie ; le reste tel que proposé.
+
 ### 2026-12-07 : observatoire 1.14.0
 
 - **observatoire 1.14.0** : jalon J2b, les données réelles, choisi par le développeur après J4d. D1.INV-4 : `inscrire --essai`, les contrôles de l'inscription et ce que l'observatoire lirait d'un projet, ses journaux, leurs enveloppes, leurs systèmes et l'instance, sans rien écrire. D3.INV-2 : `etat --ligne [--date AAAA-MM-JJ]`, la ligne « Instances lues », minimisée, des nombres et des noms de spécification, que le développeur cite au CHANGELOG ; `controlerInstancesLues` en contrôle la forme, sans en recalculer les nombres. Critère P19 ; trente-quatre invariants.

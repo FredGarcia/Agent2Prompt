@@ -399,6 +399,12 @@
     ] },
     { "pr": 121, "branche": "spec/donnees-reelles", "fusion": "ffe7a965b72b7d088bf709d84b7e5a4866e2598b", "commits": [
       { "sha": "ed5504d4f95ec8a0b734b43d36bcd19cf754f081", "controles": 14, "refus": [] }
+    ] },
+    { "pr": 122, "branche": "docs/ratification-121", "fusion": "9d1eceda9e87003f09dcb1efabd84510aeb5e4b5", "commits": [
+      { "sha": "6dbbfaaae674b3cbf4391e3206a4a4870a8d4db1", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 123, "branche": "docs/decisions-consignees", "fusion": "da51aba6fecbdb7f5df0424985066136b8fae6b7", "commits": [
+      { "sha": "974561bae63a5696ec49854e67943648738b55f2", "controles": 3, "refus": [] }
     ] }
   ]
 }
