@@ -416,6 +416,20 @@ test('instances lues : une ligne citée au CHANGELOG garde la forme qu\'écrit e
   attendreErreurs(alterer({ 'CHANGELOG.md': avecLigne(ligne.replace('generateur-skill-ticket 2', 'projet-du-client 2')) }), ['CHANGELOG, « - Instances lues (magasin du poste, le 2026-12-08) : 2 insta… » : système « projet-du-client » : une spécification du dépôt']);
 });
 
+test('bilan de la trajectoire : hors de Git, sa forme seule se vérifie, et le vérificateur le dit ; une forme altérée est refusée', () => {
+  const BILAN = 'docs/troisieme-ordre/bilan.md';
+  const texte = lf(readFileSync(join(RACINE, BILAN), 'utf8'));
+  avecFichiers({ [BILAN]: texte }, () => {
+    const r = verifier();
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^ATTENTION {2}bilan de la trajectoire : figé le \d{4}-\d{2}-\d{2}, au commit [0-9a-f]{7,40}, sa forme vérifiée ; sans historique Git, il ne se recalcule pas, la CI le recalcule$/m);
+  });
+  avecFichiers({ [BILAN]: texte.replace(/^- Comptes du dépôt \(commit .*\n/m, '') }, () => {
+    attendreErreurs(verifier(), [`${BILAN} : 0 ligne « Comptes du dépôt (commit …) », une seule attendue`]);
+  });
+  assert.match(verifier().stdout, /^ok {2}bilan de la trajectoire : aucun, docs\/troisieme-ordre\/bilan\.md absent ; rien à recalculer$/m);
+});
+
 test('refus de la CI : l\'export, hors de Git, se vérifie dans sa forme et ses consignations, et le dit ; une consignation sans l\'export à jour est refusée (EV36)', async () => {
   const { CI, ecrireExportCi, lireExportCi } = await import(pathToFileURL(join(copie, 'specs', 'observatoire', 'outils', 'observatoire.mjs')).href);
   const r = verifier();

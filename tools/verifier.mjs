@@ -74,6 +74,10 @@
  *   l'identique de l'historique Git, extrait en entier (`observatoire`, D13.INV-4) ;
  * - chaque ligne « Instances lues » du CHANGELOG a la forme qu'écrit `observatoire.mjs etat --ligne`, ses systèmes
  *   des spécifications du dépôt ; ses nombres, lus sur le poste, ne se recalculent pas (`observatoire`, D3.INV-2) ;
+ * - le bilan de la trajectoire, `docs/troisieme-ordre/bilan.md`, s'il existe, se recalcule au commit où il se fige :
+ *   ses comptes, les couplages de la section 10.8 d'`EVOLUTION.md` à ce commit, les fusions de ses jalons et de
+ *   leurs consignations, dans l'ordre, avec leurs points hors plan, et ses décisions et ses choix contre la
+ *   recommandation, ceux que le CHANGELOG de ce commit marque, tous ceux-là (`observatoire`, D13.INV-8) ;
  * - l'export des contrôles de la CI, `observatoire/ci/controles.json`, au format `observatoire.ci/1`, couvre toute
  *   pull request dont le CHANGELOG consigne les décisions et, avec l'historique Git, chaque pull request fusionnée
  *   avant le commit qui l'écrit, ses commits dans l'historique (`observatoire`, D13.INV-6 ; EVOLUTION.md, EV36) ;
@@ -94,7 +98,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assembler, relire, sourcePartagee } from './bundle.mjs';
 import { CHEMIN_GLOSSAIRE, genererGlossaire } from './glossaire.mjs';
-import { EXAMENS, PROPOSITIONS, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerInstancesLues, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
+import { BILAN, EXAMENS, PROPOSITIONS, controlerBilan, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerInstancesLues, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
 
 const racine = dirname(dirname(fileURLToPath(import.meta.url)));
 const dossierSpecs = join(racine, 'specs');
@@ -1075,6 +1079,11 @@ const avantInstances = erreurs.length;
 const instancesLues = controlerInstancesLues({ depot: racine });
 erreurs.push(...instancesLues.erreurs);
 const instancesConformes = erreurs.length === avantInstances;
+// Bilan de la trajectoire, figé à un commit qu'il nomme, et recalculé à ce commit (D13.INV-8).
+const avantBilan = erreurs.length;
+const bilanTrajectoire = controlerBilan({ depot: racine });
+erreurs.push(...bilanTrajectoire.erreurs);
+const bilanConforme = erreurs.length === avantBilan;
 // Export des contrôles de la CI, déposé à chaque consignation (D13.INV-6, EV36).
 const avantCi = erreurs.length;
 const ci = controlerExportCi({ depot: racine });
@@ -1124,6 +1133,12 @@ if (instancesConformes) {
   console.log(instancesLues.lignes > 0
     ? `ok  instances lues : ${instancesLues.lignes} ligne${instancesLues.lignes > 1 ? 's' : ''} au CHANGELOG, de la forme qu'écrit etat --ligne ; ses nombres, lus sur le poste, ne se recalculent pas`
     : 'ok  instances lues : aucune ligne au CHANGELOG ; les données réelles restent sur le poste');
+}
+if (bilanConforme) {
+  const b = bilanTrajectoire;
+  if (!b.present) console.log(`ok  bilan de la trajectoire : aucun, ${BILAN} absent ; rien à recalculer`);
+  else if (!b.verifie) console.log(`ATTENTION  bilan de la trajectoire : figé le ${b.date}, au commit ${b.commit}, sa forme vérifiée ; sans historique Git, il ne se recalcule pas, la CI le recalcule`);
+  else console.log(`ok  bilan de la trajectoire : figé le ${b.date}, au commit ${b.commit} ; ses comptes, ses ${b.couplages} couplages, ses ${b.jalons} jalons, ses ${b.decisions} décisions et ses ${b.choix} choix contre la recommandation, vérifiés à ce commit`);
 }
 if (ciConforme && ci.bilan) {
   const b = ci.bilan;

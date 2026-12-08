@@ -26,7 +26,7 @@ import { FORMAT_CAMPAGNE, FORMAT_EVALUATION as FORMAT_EVAL, empreinteDuPlan, mes
 import { exporter as exporterBinome } from '../outils/export-binome.mjs';
 import { texteDirect } from '../outils/releve-ci.mjs';
 import {
-  CI, EXAMENS, FORMAT_CI, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, ajouterExportCi, canonique, confronter, controlerComptesDesPlans, controlerContrat, controlerEnveloppe, controlerExamen,
+  BILAN, CI, EXAMENS, FORMAT_CI, MAGASIN, PROPOSITIONS, SEUIL_ENVELOPPES, ajouterExportCi, canonique, confronter, controlerBilan, controlerComptesDesPlans, controlerContrat, controlerEnveloppe, controlerExamen,
   controlerInstancesLues, controlerLigneDesInstances, essayerInscription, ligneDesInstances, resumerInstances,
   controlerExportCi, controlerProposition, controlerRatifications, ecrireExportCi, empreinteDesRegles, etat, importerCi, inscrire, ligneDesComptes, lireContrat, lireExamens,
   lireExportCi, lirePropositions, magasinParDefaut, observerDepot, pointsHorsPlan, principal, proposer, relever, repertoireGitCommun, sha256, suivre, valeursJson, verifier,
@@ -1295,6 +1295,167 @@ test('D13 : chaque plan cite les comptes lus avant lui, recalculés à l\'identi
   const superficiel = join(temporaire('superficiel'), 'clone');
   execFileSync('git', ['clone', '-q', '--depth', '1', pathToFileURL(d).href, superficiel], { stdio: 'ignore' });
   assert.deepStrictEqual(controlerComptesDesPlans({ depot: superficiel }), { erreurs: ['clone superficiel : l\'historique est tronqué, les comptes lus avant les plans ne se recalculent pas ; extraire l\'historique entier'], lignes: 1, verifie: false });
+});
+
+// ---- D13.INV-8 : le bilan de la trajectoire ----
+
+/** Un contrat d'épreuve qui porte le tableau de sa section 10.8. */
+const VIABILITE_EPREUVE = [
+  '# Principe d\'évolution des structures, version 1.0.0',
+  '',
+  '### 10.8 Viabilité des couplages',
+  '',
+  '| Couplage | Boucle | Preuves | Statut | Ce qui manque |',
+  '|---|---|---|---|---|',
+  '| 1. Entre systèmes | les instances exportent | `observatoire:D1.INV-2` | prouvé | des données réelles |',
+  '| Le dépôt lui-même | sa gouvernance | `observatoire:D13.INV-1` | prouvé | un seul sujet ratifie |',
+  '',
+].join('\n');
+const COUPLAGES_EPREUVE = [
+  '| 1. Entre systèmes | ils exportent | `observatoire:D1.INV-2` | prouvé | des données réelles |',
+  '| Le dépôt lui-même | il se compte | `observatoire:D13.INV-1` | prouvé | un seul sujet ratifie |',
+];
+/** Les lignes des plans d'épreuve, qui marquent leurs décisions de trajectoire et leurs choix contre la recommandation. */
+const PLANS_EPREUVE = [
+  '- Décisions ratifiées avant la rédaction (plan du jalon A) : le cadre (R1) ; un kit (A1, (b), contre la recommandation) ; sans préférence (A2, selon la recommandation).',
+  '- Décisions ratifiées avant la rédaction (plan du jalon B) : le noyau (B1, R2) ; la démo (B2, contre la recommandation).',
+  '- Décisions ratifiées (pull request n° 5) : le canal de retour (R3).',
+].join('\n');
+/** L'historique d'épreuve, ses plans et son contrat ; le commit du contrat, où le bilan se fige. */
+function historiqueDuBilan() {
+  const d = historique();
+  commiter(d, '2026-11-06T07:00:00', 'docs: plans', PLANS_EPREUVE);
+  recrire(d, '2026-11-06T08:00:00', 'docs: viabilité', VIABILITE_EPREUVE, 'EVOLUTION.md');
+  mkdirSync(join(d, 'docs', 'troisieme-ordre'), { recursive: true });
+  return { d, fige: git(d, 'rev-parse', '--short=7', 'HEAD') };
+}
+/** Le commit de fusion de la pull request n° n, abrégé. */
+const fusionDe = (d, n) => git(d, 'log', '--first-parent', '--merges', '--abbrev=7', '--format=%h %s').split('\n').find((l) => l.includes(`#${n} from`)).split(' ')[0];
+const jalonsDe = (d) => [
+  `| A — premier | n° 1 | \`${fusionDe(d, 1)}\` | n° 2, \`${fusionDe(d, 2)}\` | 3 | la spécification a |`,
+  `| B — second | n° 3 | \`${fusionDe(d, 3)}\` | n° 4, \`${fusionDe(d, 4)}\` | — | la spécification b |`,
+];
+const DECISIONS_EPREUVE = [
+  '| R1 | le cadre | trois couplages | plan du jalon A |',
+  '| R2 | le noyau | un noyau commun | plan du jalon B |',
+  '| R3 | le canal | par pull request | pull request n° 5 |',
+];
+const CHOIX_EPREUVE = ['| A | A1 | un kit |', '| B | B2 | la démo |'];
+const bilanDe = (fige, { date = '2026-11-06', comptes, couplages = COUPLAGES_EPREUVE, jalons, decisions = DECISIONS_EPREUVE, choix = CHOIX_EPREUVE }) => [
+  '# Bilan d\'épreuve',
+  '',
+  `> Bilan figé le ${date}, au commit \`${fige}\`. Ce qu'il cite du dépôt se recalcule à ce commit.`,
+  '',
+  '| Couplage | En bref | Preuves | Statut | Ce qui manque |',
+  '|---|---|---|---|---|',
+  ...couplages,
+  '',
+  `- Comptes du dépôt (commit \`${fige}\`) : ${comptes}`,
+  '',
+  '| Jalon | Pull request | Fusion | Consignation | Hors plan | Apport |',
+  '|---|---|---|---|---|---|',
+  ...jalons,
+  '',
+  '| Décision | Objet | Choix ratifié | Consigné |',
+  '|---|---|---|---|',
+  ...decisions,
+  '',
+  '| Plan du jalon | Décision | Choix du développeur |',
+  '|---|---|---|',
+  ...choix,
+  '',
+].join('\n');
+
+test('D13 : le bilan de la trajectoire, figé à un commit, s\'y vérifie : ses comptes, les couplages de la section 10.8, les fusions de ses jalons et de leurs consignations, dans l\'ordre, avec leurs points hors plan, ses décisions et ses choix contre la recommandation, tous ceux que le CHANGELOG marque ; altéré, il est refusé', () => {
+  const { d, fige } = historiqueDuBilan();
+  const comptes = ligneDesComptes(observerDepot({ depot: d, jusqua: fige }).resume);
+  const juste = { comptes, jalons: jalonsDe(d) };
+  const chemin = join(d, ...BILAN.split('/'));
+  const erreursDe = (options) => {
+    writeFileSync(chemin, bilanDe(fige, { ...juste, ...options }));
+    return controlerBilan({ depot: d }).erreurs;
+  };
+  writeFileSync(chemin, bilanDe(fige, juste));
+  assert.deepStrictEqual(controlerBilan({ depot: d }), { erreurs: [], present: true, date: '2026-11-06', commit: fige, couplages: 2, jalons: 2, decisions: 3, choix: 2, verifie: true });
+  // Ses comptes : altérés, la ligne recalculée est rendue ; lus à un autre commit que le sien, refusés.
+  const alteres = erreursDe({ comptes: comptes.replace('3 pull requests', '4 pull requests') });
+  assert.equal(alteres.length, 1);
+  assert.match(alteres[0], new RegExp(`^${BILAN} : les comptes cités diffèrent de ceux de l'historique au commit ${fige} ; recalculés : 3 pull requests, `));
+  writeFileSync(chemin, bilanDe(fige, juste).replace(`(commit \`${fige}\`)`, `(commit \`${fusionDe(d, 4)}\`)`));
+  assert.deepStrictEqual(controlerBilan({ depot: d }).erreurs, [`${BILAN} : comptes lus au commit ${fusionDe(d, 4)}, le bilan étant figé au commit ${fige}`]);
+  // Ses couplages : ceux de la section 10.8 à ce commit, dans l'ordre, mêmes preuves, même statut, même manque.
+  const [c1, c2] = COUPLAGES_EPREUVE;
+  assert.deepStrictEqual(erreursDe({ couplages: [c1.replace('D1.INV-2', 'D1.INV-3'), c2] }), [`${BILAN} : couplage « 1. Entre systèmes » : ses preuves diffèrent de la section 10.8 au commit ${fige} : « \`observatoire:D1.INV-2\` »`]);
+  assert.deepStrictEqual(erreursDe({ couplages: [c1, c2.replace('| prouvé |', '| partiel |')] }), [`${BILAN} : couplage « Le dépôt lui-même » : son statut diffère de la section 10.8 au commit ${fige} : « prouvé »`]);
+  assert.deepStrictEqual(erreursDe({ couplages: [c1.replace('des données réelles', 'rien'), c2] }), [`${BILAN} : couplage « 1. Entre systèmes » : ce qui lui manque diffère de la section 10.8 au commit ${fige} : « des données réelles »`]);
+  assert.deepStrictEqual(erreursDe({ couplages: [c2, c1] }), [`${BILAN} : couplages « Le dépôt lui-même », « 1. Entre systèmes » ; attendus, ceux de la section 10.8 au commit ${fige}, dans l'ordre : « 1. Entre systèmes », « Le dépôt lui-même »`]);
+  // Ses jalons : la fusion de sa pull request, celle de sa consignation, l'ordre des fusions, les points hors plan.
+  const [a, b] = jalonsDe(d);
+  const autreFusion = a.replace(`| \`${fusionDe(d, 1)}\` |`, `| \`${fusionDe(d, 3)}\` |`);
+  assert.deepStrictEqual(erreursDe({ jalons: [autreFusion, b] }), [`${BILAN} : jalon « A — premier » : le commit ${fusionDe(d, 3)} n'est pas la fusion de la pull request n° 1 dans l'historique au commit ${fige}, en premier parent`]);
+  const autreBranche = git(d, 'rev-parse', '--short=7', `${fusionDe(d, 1)}^2`);
+  assert.deepStrictEqual(erreursDe({ jalons: [a.replace(`| \`${fusionDe(d, 1)}\` |`, `| \`${autreBranche}\` |`), b] }), [`${BILAN} : jalon « A — premier » : le commit ${autreBranche} n'est pas la fusion de la pull request n° 1 dans l'historique au commit ${fige}, en premier parent`], 'un commit de la branche fusionnée n\'est pas sa fusion');
+  assert.deepStrictEqual(erreursDe({ jalons: [a.replace(`n° 2, \`${fusionDe(d, 2)}\``, `n° 2, \`${fusionDe(d, 4)}\``), b] }), [`${BILAN} : jalon « A — premier » : le commit ${fusionDe(d, 4)} n'est pas la fusion de la consignation n° 2, de branche docs/ratification-1, dans l'historique au commit ${fige}`]);
+  assert.deepStrictEqual(erreursDe({ jalons: [b, a] }), [`${BILAN} : jalon « A — premier » : hors de l'ordre des fusions`]);
+  assert.deepStrictEqual(erreursDe({ jalons: [a.replace('| 3 |', '| 2 |'), b.replace('| — |', '| 1 |')] }), [
+    `${BILAN} : jalon « A — premier » : 2 points hors plan ; le CHANGELOG au commit ${fige} en dit 3`,
+    `${BILAN} : jalon « B — second » : 1 point hors plan ; le CHANGELOG au commit ${fige} en dit —`,
+  ]);
+  assert.deepStrictEqual(erreursDe({ jalons: [a.replace(' | la spécification a |', ' |'), b] }), [`${BILAN} : jalon « A — premier » : six colonnes attendues, « n° N », « \`<commit>\` », « n° M, \`<commit>\` », les points hors plan, un nombre ou « — », et son apport`]);
+  // Ses décisions : chacune marquée dans la ligne du lieu qu'il nomme, toutes celles que le CHANGELOG marque.
+  const [r1, r2, r3] = DECISIONS_EPREUVE;
+  assert.deepStrictEqual(erreursDe({ decisions: [r1.replace('plan du jalon A', 'plan du jalon B'), r2, r3] }), [`${BILAN} : décision « R1 » : la ligne de plan du jalon B, au CHANGELOG du commit ${fige}, ne la marque pas`]);
+  assert.deepStrictEqual(erreursDe({ decisions: [r1, r2, r3.replace('pull request n° 5', 'pull request n° 3')] }), [`${BILAN} : décision « R3 » : la ligne de pull request n° 3, au CHANGELOG du commit ${fige}, ne la marque pas`]);
+  assert.deepStrictEqual(erreursDe({ decisions: [r1, r2, r3.replace('pull request n° 5', 'pull request n° 9')] }), [`${BILAN} : décision « R3 » : aucune ligne « Décisions ratifiées » de pull request n° 9 au CHANGELOG du commit ${fige}`]);
+  assert.deepStrictEqual(erreursDe({ decisions: [r1] }), [`${BILAN} : décisions R2, R3, marquées au CHANGELOG du commit ${fige}, absentes du bilan`]);
+  assert.deepStrictEqual(erreursDe({ decisions: [r1, r1, r2, r3] }), [`${BILAN} : décision « R1 » citée deux fois`]);
+  // Ses choix : chacun marqué « contre la recommandation » par la ligne de son plan, tous ceux-là.
+  const [ca, cb] = CHOIX_EPREUVE;
+  assert.deepStrictEqual(erreursDe({ choix: [ca, cb, '| A | A2 | sans préférence |'] }), [`${BILAN} : choix « A, A2 » : la ligne du plan du jalon A, au CHANGELOG du commit ${fige}, ne le marque pas « contre la recommandation »`]);
+  assert.deepStrictEqual(erreursDe({ choix: [ca] }), [`${BILAN} : choix contre la recommandation marqué au CHANGELOG du commit ${fige}, absent du bilan : B, B2`]);
+  assert.deepStrictEqual(erreursDe({ choix: [cb.replace('| B |', '| A |')] }), [
+    `${BILAN} : choix « A, B2 » : la ligne du plan du jalon A, au CHANGELOG du commit ${fige}, ne le marque pas « contre la recommandation »`,
+    `${BILAN} : choix contre la recommandation marqués au CHANGELOG du commit ${fige}, absents du bilan : A, A1 ; B, B2`,
+  ]);
+  // Son en-tête : daté avant son commit, ou absent.
+  assert.deepStrictEqual(erreursDe({ date: '2026-11-05' }), [`${BILAN} : daté du 2026-11-05, avant son commit ${fige}, du 2026-11-06`]);
+  writeFileSync(chemin, bilanDe(fige, juste).replace(/^> Bilan figé le .*$/m, '> Bilan.'));
+  assert.deepStrictEqual(controlerBilan({ depot: d }), { erreurs: [`${BILAN} : en-tête « > Bilan figé le AAAA-MM-JJ, au commit \`<commit>\` » attendu`], present: true, date: null, commit: null, couplages: 2, jalons: 2, decisions: 3, choix: 2, verifie: false });
+  // Figé, il ne suit pas le dépôt : commité, puis suivi d'une pull request qui marque un choix de plus, il passe encore.
+  recrire(d, '2026-11-06T09:00:00', 'docs: bilan', bilanDe(fige, juste), BILAN);
+  pullRequest(d, 6, 'spec/d', [['2026-11-07T09:00:00', 'spec(d): version 1.0.0', '- Décisions ratifiées avant la rédaction (plan du jalon D) : plus tard (D1, contre la recommandation) ; ailleurs (D2, R4).']], '2026-11-07T10:00:00');
+  assert.deepStrictEqual(controlerBilan({ depot: d }).erreurs, []);
+  assert.equal(git(d, 'status', '--porcelain'), '', 'rien d\'écrit');
+});
+
+test('D13 : sans bilan, rien n\'est exigé ; sans historique Git, sa forme seule se vérifie ; un commit qui n\'est pas un ancêtre de celui qui l\'écrit, et un clone superficiel, sont refusés', () => {
+  assert.deepStrictEqual(controlerBilan({ depot: temporaire('sans-bilan') }), { erreurs: [], present: false, verifie: true });
+  const { d, fige } = historiqueDuBilan();
+  const juste = bilanDe(fige, { comptes: ligneDesComptes(observerDepot({ depot: d, jusqua: fige }).resume), jalons: jalonsDe(d) });
+  // Sans historique Git, des comptes faux passent : la forme seule se vérifie, et `verifie` le dit.
+  const copie = temporaire('bilan-sans-historique');
+  mkdirSync(join(copie, 'docs', 'troisieme-ordre'), { recursive: true });
+  writeFileSync(join(copie, ...BILAN.split('/')), juste.replace(/ : 3 pull requests, .*$/m, ' : des comptes faux'));
+  assert.deepStrictEqual(controlerBilan({ depot: copie }), { erreurs: [], present: true, date: '2026-11-06', commit: fige, couplages: 2, jalons: 2, decisions: 3, choix: 2, verifie: false });
+  // Un commit d'une autre branche, jamais fusionnée, n'est pas un ancêtre de la branche courante.
+  git(d, 'checkout', '-q', '-b', 'ailleurs', 'principale~1');
+  recrire(d, '2026-11-06T09:00:00', 'ailleurs', 'autre\n', 'autre.txt');
+  const etranger = git(d, 'rev-parse', '--short=7', 'HEAD');
+  git(d, 'checkout', '-q', 'principale');
+  const ailleurs = juste.replaceAll(`\`${fige}\``, `\`${etranger}\``);
+  writeFileSync(join(d, ...BILAN.split('/')), ailleurs);
+  assert.deepStrictEqual(controlerBilan({ depot: d }).erreurs, [`${BILAN} : le commit ${etranger} n'est pas un ancêtre de la branche courante : le bilan se fige sur son historique`]);
+  // Fusionné après le commit qui écrit le bilan, il est un ancêtre de la branche, pas du bilan.
+  recrire(d, '2026-11-06T10:00:00', 'docs: bilan', ailleurs, BILAN);
+  const auteur = git(d, 'rev-parse', '--short=7', 'HEAD');
+  execFileSync('git', ['merge', '-q', '--no-ff', '-m', 'Merge branch \'ailleurs\'', 'ailleurs'], { cwd: d, env: datee('2026-11-06T11:00:00'), stdio: 'ignore' });
+  assert.deepStrictEqual(controlerBilan({ depot: d }).erreurs, [`${BILAN} : le commit ${etranger} n'est pas un ancêtre du commit qui l'écrit, ${auteur} : le bilan se fige sur son historique`]);
+  // Un clone superficiel est refusé.
+  recrire(d, '2026-11-06T12:00:00', 'docs: bilan juste', juste, BILAN);
+  assert.deepStrictEqual(controlerBilan({ depot: d }).erreurs, []);
+  const superficiel = join(temporaire('bilan-superficiel'), 'clone');
+  execFileSync('git', ['clone', '-q', '--depth', '1', pathToFileURL(d).href, superficiel], { stdio: 'ignore' });
+  assert.deepStrictEqual(controlerBilan({ depot: superficiel }).erreurs, [`${BILAN} : clone superficiel : l'historique est tronqué, le bilan ne se recalcule pas ; extraire l'historique entier`]);
 });
 
 /** Un contrat d'évolution d'épreuve : sa version, ses règles, une règle factice dans un bloc de code, son journal. */
