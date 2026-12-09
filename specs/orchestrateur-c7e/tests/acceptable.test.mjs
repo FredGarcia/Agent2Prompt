@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INVARIANTS, METHODE, SCHEMA_PROJET, ajouterAuRegistre, cheminDuSocle, confronter, confronterActions, lireSocle, principal, repondre, verifier } from '../outils/acceptable.mjs';
+import { DEPOTS, FORMAT_DEPOTS } from '../outils/depots.mjs';
 import { ECARTS, lignesDesEcarts } from '../outils/observation.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
@@ -26,12 +27,19 @@ const TICKET = 'ABCDE-3700';
 function projet({ bloc = BLOC, invariants = null } = {}) {
   const p = mkdtempSync(join(tmpdir(), 'orchestrateur-acceptable-'));
   execFileSync('git', ['init', '-q'], { cwd: p });
+  const application = mkdtempSync(join(tmpdir(), 'orchestrateur-acceptable-application-'));
+  execFileSync('git', ['init', '-q'], { cwd: application });
+  APPLICATIONS.set(p, application);
   mkdirSync(join(p, 'docs/c7e'), { recursive: true });
+  writeFileSync(join(p, DEPOTS), `${JSON.stringify({ format: FORMAT_DEPOTS, application: [{ nom: 'application', chemin: application }] })}\n`);
   const texte = invariants ?? MODELE_INVARIANTS.replace(FENCE, () => `\`\`\`json\n${JSON.stringify(bloc, null, 2)}\n\`\`\``);
   writeFileSync(join(p, INVARIANTS), texte);
   writeFileSync(join(p, ECARTS), `${MODELE_REGISTRE}\n`);
   return p;
 }
+
+/** Le dépôt de l'application de chaque dépôt de tickets d'épreuve (D14). */
+const APPLICATIONS = new Map();
 
 const avec = (entrees) => ({ ...BLOC, entrees: { ...BLOC.entrees, ...entrees } });
 const registre = (p) => lignesDesEcarts(lire(join(p, ECARTS)));
@@ -166,8 +174,10 @@ test('D13.INV-2 : une action à effet extérieur se confronte avant son exécuti
     commande('env -u HOME FOO=1 docker ps'),
   ];
   assert.deepStrictEqual(confronterActions({ projet: p, socle: v.socle, bloc: v.bloc, actions: lancees }).map((x) => x?.objet ?? null), ['helm', 'ansible-playbook', 'push', 'oc', null, 'kubectl', 'docker']);
-  // La méthode : les opérations Git que D4.INV-3 laisse au développeur, git seulement, sa sous-commande seulement.
-  assert.deepStrictEqual(METHODE.argumentsInterdits.map((x) => x.argument), ['push', 'merge', 'rebase', 'tag', 'filter-branch', 'filter-repo', '--amend']);
+  // La méthode du noyau commun : les opérations Git que D4.INV-3 laisse au développeur, git seulement, sa sous-commande
+  // seulement. Celles du dépôt de tickets (D14) ne sont qu'à l'orchestrateur : tests/depot-tickets.test.mjs.
+  assert.deepStrictEqual(METHODE.argumentsInterdits.map((x) => [x.argument, x.regle]), ['push', 'merge', 'rebase', 'tag', 'filter-branch', 'filter-repo', '--amend'].map((a) => [a, 'orchestrateur-c7e:D4.INV-3']));
+  assert.equal(METHODE.ecrituresInterdites, undefined);
   // La ligne de commande : 1 pour un refus, 0 quand tout est acceptable.
   const refuse = lancer('confronter', '--projet', p, '--ticket', TICKET, '--commande', 'kubectl apply -f k8s/', '--ecriture', 'back/pom.xml');
   assert.equal(refuse.code, 1);

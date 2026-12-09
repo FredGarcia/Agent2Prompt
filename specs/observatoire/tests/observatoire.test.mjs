@@ -153,9 +153,9 @@ function depot({ courante = '1.3.0' } = {}) {
 }
 
 /**
- * Les registres de l'orchestrateur dans le projet, qui devient un dépôt Git : le registre des concepts, celui de
- * départ par défaut, et le registre des écarts, avec ses lignes ; commités, puis exportés avec le sel de
- * l'instance `nom`. Rappelé, il commite les registres donnés et exporte ce qui est nouveau.
+ * Les registres de l'orchestrateur dans le projet, qui devient un dépôt Git, et un dépôt de tickets : le registre des
+ * concepts, celui de départ par défaut, et le registre des écarts, avec ses lignes ; commités, puis exportés avec le
+ * sel de l'instance `nom`. Rappelé, il commite les registres donnés et exporte ce qui est nouveau.
  */
 function orchestrateur(p, nom, lignes, { concepts = `${DEPART}\n`, date = '2026-11-20 09:00:00' } = {}) {
   if (!existsSync(join(p, '.git'))) {
@@ -163,9 +163,17 @@ function orchestrateur(p, nom, lignes, { concepts = `${DEPART}\n`, date = '2026-
     for (const [k, v] of [['user.name', 'Epreuve'], ['user.email', 'epreuve@exemple.invalid'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) git(p, 'config', k, v);
   }
   mkdirSync(join(p, 'docs', 'c7e'), { recursive: true });
+  // Depuis l'orchestrateur 3.12.0, son export ne travaille que dans un dépôt de tickets, qui nomme ses dépôts de
+  // l'application, côte à côte avec lui (orchestrateur-c7e, D14.INV-3) : le projet de l'instance en est un.
+  if (!existsSync(join(p, 'docs', 'c7e', 'depots.json'))) {
+    const application = `${p}-application`;
+    mkdirSync(application, { recursive: true });
+    if (!existsSync(join(application, '.git'))) git(application, 'init', '-q');
+    writeFileSync(join(p, 'docs', 'c7e', 'depots.json'), `${JSON.stringify({ format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'application', chemin: relative(p, application).split(sep).join('/') }] }, null, 2)}\n`);
+  }
   writeFileSync(join(p, 'docs', 'c7e', 'concepts.json'), concepts);
   writeFileSync(join(p, 'docs', 'c7e', 'registre-ecarts.md'), `${MODELE}\n${lignes.map((l) => `| ${l.join(' | ')} |`).join('\n')}\n`);
-  git(p, 'add', '--', 'docs/c7e/concepts.json', 'docs/c7e/registre-ecarts.md');
+  git(p, 'add', '--', 'docs/c7e/concepts.json', 'docs/c7e/registre-ecarts.md', 'docs/c7e/depots.json');
   execFileSync('git', ['commit', '-q', '--allow-empty', '-F', '-'], { cwd: p, input: 'Registres de l\'orchestrateur', env: { ...process.env, GIT_AUTHOR_DATE: `${date} +0000`, GIT_COMMITTER_DATE: `${date} +0000` }, stdio: ['pipe', 'pipe', 'ignore'] });
   const r = exporterOrchestrateur({ projet: p, sel: SELS[nom] });
   assert.deepStrictEqual(r.erreurs, [], `export de l'orchestrateur, instance ${nom}`);

@@ -21,13 +21,14 @@
 //   node <dépôt>/specs/orchestrateur-c7e/outils/campagne.mjs ratifier --campagne <nom> --par <nom> [--date AAAA-MM-JJ] [--projet <dossier>]
 //   node <dépôt>/specs/orchestrateur-c7e/outils/campagne.mjs verifier [--campagne <nom>] [--projet <dossier>]
 //   node <dépôt>/specs/orchestrateur-c7e/outils/campagne.mjs mesurer --campagne <nom> [--ecrire] [--json] [--projet <dossier>]
-// <dossier> : la racine du projet, par défaut le dossier courant. Codes de sortie : 0 ; 1 pour un refus ; 2 pour un
-// usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
+// <dossier> : le dépôt de tickets, par défaut le dossier courant ; depuis 3.12.0, ratifier et mesurer --ecrire
+// vérifient d'abord sa garde (D14.INV-3). Codes de sortie : 0 ; 1 pour un refus ; 2 pour un usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verifierDepotDeTickets } from './depots.mjs';
 
 export const CAMPAGNES = 'docs/c7e/campagnes';
 export const FORMAT_CAMPAGNE = 'orchestrateur.campagne/1';
@@ -450,6 +451,8 @@ export function verifier({ projet = '.', campagne, lecteur = lecteurDisque(proje
  * le plan n'est pas conforme, ou si une évaluation existe déjà : un plan évalué ne change plus.
  */
 export function ratifier({ projet = '.', campagne, par, date = aujourdhui() } = {}) {
+  const g = verifierDepotDeTickets(projet);
+  if (g.ecarts.length > 0) return { erreurs: g.ecarts.map((e) => `${e} : rien n'est écrit`) };
   const ici = `${CAMPAGNES}/${campagne}`;
   const dossier = dossierDe(projet, campagne);
   if (!nomValide(par ?? '')) return { erreurs: ['par : le nom du développeur qui ratifie'] };
@@ -526,6 +529,8 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
   const r = mesurer({ projet, campagne: options.campagne });
   if (r.erreurs.length > 0) return refuser(r.erreurs);
   if (options.ecrire) {
+    const g = verifierDepotDeTickets(projet);
+    if (g.ecarts.length > 0) return refuser(g.ecarts.map((e) => `${e} : rien n'est écrit`));
     if (!r.close) return refuser([`campagne en cours : ${r.paires.evaluees} paires évaluées sur ${r.paires.plan} ; le résultat s'écrit une fois toutes les paires évaluées`]);
     writeFileSync(join(dossierDe(projet, options.campagne), RESULTAT), texteDuResultat(r));
   }

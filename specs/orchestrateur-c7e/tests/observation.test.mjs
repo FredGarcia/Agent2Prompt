@@ -32,11 +32,20 @@ const RELECTEUR = 'Jean Dupont';
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 const temporaire = (nom) => mkdtempSync(join(tmpdir(), `orchestrateur-${nom}-`));
 
-function depot() {
-  const p = temporaire('projet');
+/** Un dépôt Git d'épreuve, configuré pour des commits reproductibles. */
+function depotGit(nom) {
+  const p = temporaire(nom);
   git(p, 'init', '-q');
   git(p, 'symbolic-ref', 'HEAD', 'refs/heads/main');
   for (const [k, v] of [['user.name', 'Epreuve'], ['user.email', 'epreuve@exemple.invalid'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) git(p, 'config', k, v);
+  return p;
+}
+
+/** Le dépôt de tickets d'épreuve (D14), avec son dépôt de l'application, à côté, que rien ne touche. */
+function depot() {
+  const p = depotGit('tickets');
+  const application = depotGit('application');
+  commit(p, 'Dépôt de tickets de l\'application', '2026-11-01 09:00:00', { 'docs/c7e/depots.json': `${JSON.stringify({ format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'application', chemin: application }] }, null, 2)}\n` });
   return p;
 }
 
@@ -162,7 +171,8 @@ test('D12 : une instance, une identité : le générateur et l\'orchestrateur d\
   assert.equal(existsSync(join(s, JOURNAL)), false);
 
   const horsGit = temporaire('hors-git');
-  assert.match(exporter({ projet: horsGit, sel: SEL_EPREUVE }).erreurs[0], /n'est pas dans un dépôt Git : l'export de l'orchestrateur lit l'historique du projet/);
+  assert.match(exporter({ projet: horsGit, sel: SEL_EPREUVE }).erreurs[0], /n'est pas un dépôt Git : le dépôt de tickets est un dépôt Git du poste \(D14\.INV-2\) : rien n'est exporté/);
+  assert.match(exporter({ projet: horsGit, sel: SEL_EPREUVE, garde: false }).erreurs[0], /n'est pas dans un dépôt Git : l'export de l'orchestrateur lit l'historique du projet/);
 });
 
 function cpExemple(p) {

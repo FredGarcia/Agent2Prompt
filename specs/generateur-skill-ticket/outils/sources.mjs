@@ -63,9 +63,11 @@ export const idInvariant = (ligne) => /\*\*(D\d+\.INV-\d+)\*\*/.exec(ligne)?.[1]
  * Dimensions de l'orchestrateur dont un skill de ticket ne recopie pas les invariants. Hors de la résolution d'un
  * ticket, depuis 1.6.0 : sa campagne de mesure (D9) et l'export de ses registres (D12), qui restent dans
  * l'orchestrateur. Depuis 1.7.2, son acceptable (D13), que l'acceptable du générateur, sa dimension D10, réservée,
- * appliquera aux skills de ticket : jusque-là, aucun skill de ticket n'en porte les invariants.
+ * appliquera aux skills de ticket : jusque-là, aucun skill de ticket n'en porte les invariants. Depuis 1.8.2, son dépôt de
+ * tickets (D14), que le générateur appliquera à sa version suivante : jusque-là, aucun skill de ticket n'en porte les
+ * invariants non plus.
  */
-export const HORS_RESOLUTION = ['D9', 'D12', 'D13'];
+export const HORS_RESOLUTION = ['D9', 'D12', 'D13', 'D14'];
 export const HORS_RESOLUTION_DEPUIS = '1.6.0';
 /** Les invariants de l'orchestrateur qu'un skill de ticket recopie : tous, sauf ceux des dimensions hors de la résolution d'un ticket. */
 export const invariantsHerites = (texte) => lignesInvariants(texte).filter((l) => !HORS_RESOLUTION.includes(idInvariant(l).split('.')[0]));

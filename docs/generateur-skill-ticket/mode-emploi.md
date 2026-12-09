@@ -1,6 +1,6 @@
 # Mode d'emploi : le générateur de skills de ticket
 
-Ce mode d'emploi fait résoudre un ticket par un arbre de skills de ticket, avec le générateur [`generateur-skill-ticket`](../../specs/generateur-skill-ticket/SKILL.md) 1.8.1. Le ticket est qualifié et décomposé avec l'IA du développeur ; les outils du générateur, lancés depuis un clone d'Agent2Prompt, vérifient l'arbre, assemblent un skill par nœud depuis le référentiel des méso-contrats de l'orchestrateur C7E, l'installent et le lancent dans Gemini CLI. Ensuite, chaque nœud se résout dans sa propre session, par son skill et ses agents, et chaque niveau voit le ticket augmenté des observations des autres. L'orchestrateur n'est pas modifié : le skill de ticket tient lieu de fiche de transformation. L'arbre applique l'acceptable du projet avant chaque action à effet extérieur, et sa racine remet des kits dev et démo que vous seul validez et déclarez appliqués. Ce que les skills et le générateur observent s'exporte enfin, minimisé, vers le socle d'observation du dépôt.
+Ce mode d'emploi fait résoudre un ticket par un arbre de skills de ticket, avec le générateur [`generateur-skill-ticket`](../../specs/generateur-skill-ticket/SKILL.md) 1.8.2. Le ticket est qualifié et décomposé avec l'IA du développeur ; les outils du générateur, lancés depuis un clone d'Agent2Prompt, vérifient l'arbre, assemblent un skill par nœud depuis le référentiel des méso-contrats de l'orchestrateur C7E, l'installent et le lancent dans Gemini CLI. Ensuite, chaque nœud se résout dans sa propre session, par son skill et ses agents, et chaque niveau voit le ticket augmenté des observations des autres. L'orchestrateur n'est pas modifié : le skill de ticket tient lieu de fiche de transformation. L'arbre applique l'acceptable du projet avant chaque action à effet extérieur, et sa racine remet des kits dev et démo que vous seul validez et déclarez appliqués. Ce que les skills et le générateur observent s'exporte enfin, minimisé, vers le socle d'observation du dépôt.
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,7 @@ flowchart LR
 - Gemini CLI 0.67.0, lancé dans le projet, que le développeur a marqué de confiance.
 - La clé du ticket racine, et sa demande : capture MHTML du ticket Jira, ou son texte.
 - La copie du projet du fichier d'invariants, `docs/c7e/meso-contrats.md`, avec le bloc de l'acceptable de sa section 8 : sans lui, la génération est refusée (section 5). Facultatif : son référentiel, `docs/c7e/referentiel-meso-contrats.toml` ; à défaut, le modèle de l'orchestrateur.
-- Pour jouer la démo : [`scenario-playwright`](../scenario-playwright/mode-emploi.md) 1.7.1, et un environnement de démonstration auquel la fabrication de l'hôte applique les kits.
+- Pour jouer la démo : [`scenario-playwright`](../scenario-playwright/mode-emploi.md) 1.7.2, et un environnement de démonstration auquel la fabrication de l'hôte applique les kits.
 
 ## 2. Installer le générateur
 

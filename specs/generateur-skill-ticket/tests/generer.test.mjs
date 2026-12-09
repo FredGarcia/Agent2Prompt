@@ -57,8 +57,8 @@ const majManifeste = (fichiers, modifier) => {
   modifier(json);
   m.contenu = `${JSON.stringify(json, null, 2)}\n`;
 };
-// Invariants de la campagne de mesure et de l'export de l'orchestrateur, qu'un skill ne recopie plus depuis 1.6.0, et
-// de son acceptable, depuis 1.7.2, tant que D10 est réservée.
+// Invariants de la campagne de mesure et de l'export de l'orchestrateur, qu'un skill ne recopie plus depuis 1.6.0, de
+// son acceptable, depuis 1.7.2, que l'arbre remplace par sa garde, et de son dépôt de tickets, depuis 1.8.2.
 const EXCLUS = lignesInvariants(lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md'))).filter((l) => HORS_RESOLUTION.includes(idInvariant(l).split('.')[0]));
 /** Un skill que le manifeste dit produit avant 1.6.0 recopie tous les invariants de l'orchestrateur, comme alors. */
 function heritageAnterieur(fichiers) {
@@ -145,7 +145,7 @@ test('P3 : tous les invariants de l\'orchestrateur, mot pour mot, dans chaque sk
 test('1.6.0 : un skill de ticket ne recopie pas les invariants de la campagne de mesure ni de l\'export de l\'orchestrateur ; un skill produit avant 1.6.0, qui les recopie tous, reste vérifiable', () => {
   const orchestrateur = lireTexte(join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e', 'SKILL.md'));
   const exclus = lignesInvariants(orchestrateur).filter((l) => HORS_RESOLUTION.includes(idInvariant(l).split('.')[0]));
-  assert.deepStrictEqual([...new Set(exclus.map((l) => idInvariant(l).split('.')[0]))], ['D9', 'D12', 'D13'], 'la campagne, l\'export et l\'acceptable ont leurs invariants');
+  assert.deepStrictEqual([...new Set(exclus.map((l) => idInvariant(l).split('.')[0]))], ['D9', 'D12', 'D13', 'D14'], 'la campagne, l\'export, l\'acceptable et le dépôt de tickets ont leurs invariants');
   for (const nom of NOMS) {
     const module = fichiersDe(attendue(nom)).get('modules/invariants/SKILL.md');
     for (const l of exclus) assert.ok(!module.split('\n').includes(l), `${nom} recopie ${idInvariant(l)}`);
@@ -173,7 +173,7 @@ test('1.8.0 : un skill de ticket ne recopie toujours pas les invariants de l\'ac
   for (const nom of NOMS) {
     const module = fichiersDe(attendue(nom)).get('modules/invariants/SKILL.md');
     for (const l of acceptable) assert.ok(!module.split('\n').includes(l), `${nom} recopie ${idInvariant(l)}`);
-    assert.match(module, /ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ\./, nom);
+    assert.match(module, /ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, pas encore : le générateur les appliquera à sa version suivante\./, nom);
     assert.match(module, /- du noyau du socle de l'acceptable 1\.2\.0, inclus en entier dans le skill racine, que seule la garde de l'arbre lit/, nom);
   }
 });

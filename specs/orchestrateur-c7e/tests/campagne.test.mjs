@@ -5,8 +5,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { DEPOTS, FORMAT_DEPOTS } from '../outils/depots.mjs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assembler } from '../../../tools/bundle.mjs';
@@ -21,7 +23,15 @@ const MANIFESTE = JSON.parse(lire(join(SPEC, 'manifest.json')));
 const ENTREE = lire(join(SPEC, 'SKILL.md'));
 const TRAITANT = 'Développeur d\'épreuve';
 const EVALUATRICE = 'Évaluatrice d\'épreuve';
-const temporaire = (nom) => mkdtempSync(join(tmpdir(), `orchestrateur-${nom}-`));
+/** Un dépôt de tickets d'épreuve (D14), avec son dépôt de l'application, à côté, que rien ne touche. */
+function temporaire(nom) {
+  const p = mkdtempSync(join(tmpdir(), `orchestrateur-${nom}-`));
+  const application = mkdtempSync(join(tmpdir(), `orchestrateur-${nom}-application-`));
+  for (const d of [p, application]) execFileSync('git', ['init', '-q'], { cwd: d });
+  mkdirSync(join(p, 'docs', 'c7e'), { recursive: true });
+  writeFileSync(join(p, DEPOTS), `${JSON.stringify({ format: FORMAT_DEPOTS, application: [{ nom: 'application', chemin: application }] })}\n`);
+  return p;
+}
 const dossierDe = (p, nom = 'essai') => join(p, ...CAMPAGNES.split('/'), nom);
 
 /** Un plan de `n` paires, non ratifié : tickets ABC-1 à ABC-2n, le ticket impair traité avec la méthode. */

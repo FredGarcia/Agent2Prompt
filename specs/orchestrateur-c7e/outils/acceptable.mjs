@@ -17,14 +17,17 @@
 //        [--ecriture <chemin>]... [--intention <nom>]... [--lecon "<texte>"]...
 //   node <skill>/outils/acceptable.mjs repondre [--projet <dossier>] --ligne <n> (--deroger | --faux-refus)
 //        --nom <nom> --motif "<motif>"
-// <dossier> : la racine du projet, par défaut le dossier courant. Codes de sortie : 0 ; 1 pour un refus, un
-// acceptable non conforme ou une réponse refusée ; 2 pour un usage incorrect. Node 20 ou plus récent, modules
+// <dossier> : le dépôt de tickets, par défaut le dossier courant ; depuis 3.12.0, chaque commande vérifie d'abord sa
+// garde (D14.INV-3), et un écart arrête la session. Une écriture dans un dépôt de l'application, hors du livrable du
+// ticket, se refuse (D14.INV-1). Codes de sortie : 0 ; 1 pour un refus, un acceptable non conforme ou une réponse
+// refusée ; 2 pour un usage incorrect. Node 20 ou plus récent, modules
 // natifs uniquement. La lecture, la vérification et la confrontation sont celles du noyau commun, outils/noyau.mjs
 // (depuis 3.11.1) ; cet outil écrit le registre des écarts.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { avecLeDepotDeTickets, verifierDepotDeTickets } from './depots.mjs';
 import { INVARIANTS, SOCLE, cellule, confronterActions, regleDuDepot, verifier } from './noyau.mjs';
 import { ECARTS, estRefus, lignesDesEcarts, reponseA } from './observation.mjs';
 
@@ -56,11 +59,25 @@ export function ajouterAuRegistre(projet, lignes, registre = ECARTS) {
 export const ligneDeRefus = ({ date, ticket, refus }) => `| ${date} | ${cellule(ticket)} | ${cellule(refus.regles.join(', '))} | refus ${refus.garde} : ${cellule(refus.objet)} | refus |`;
 
 /**
- * Confronte et inscrit : vérifie d'abord l'acceptable du projet ; chaque refus écrit sa ligne au registre des écarts.
- * Renvoie { ecarts, resultats } : ecarts non vide si l'acceptable n'est pas conforme, et rien n'est confronté.
+ * Vérifie la session : la garde du dépôt de tickets (D14.INV-3), puis l'acceptable du projet (D13.INV-1). Renvoie
+ * { ecarts, socle, bloc } ; le bloc porte, en plus des lieux et des entrées du projet, ceux de la méthode du dépôt de
+ * tickets : ce qu'un dépôt de l'application ne reçoit jamais, application-hors-livrable (D14.INV-1), et git remote
+ * (D14.INV-2).
+ */
+export function verifierLaSession({ projet = '.', invariants = INVARIANTS } = {}) {
+  const g = verifierDepotDeTickets(projet);
+  if (g.ecarts.length > 0) return { ecarts: g.ecarts, socle: null, bloc: null };
+  const v = verifier({ projet, invariants });
+  if (v.ecarts.length > 0) return v;
+  return { ...v, bloc: avecLeDepotDeTickets(v.bloc, projet) };
+}
+
+/**
+ * Confronte et inscrit : vérifie d'abord la session ; chaque refus écrit sa ligne au registre des écarts.
+ * Renvoie { ecarts, resultats } : ecarts non vide si la session n'est pas conforme, et rien n'est confronté.
  */
 export function confronter({ projet = '.', ticket, actions, date = aujourdhui(), invariants = INVARIANTS }) {
-  const v = verifier({ projet, invariants });
+  const v = verifierLaSession({ projet, invariants });
   if (v.ecarts.length > 0) return { ecarts: v.ecarts, resultats: [] };
   if (typeof ticket !== 'string' || ticket.trim() === '') throw new Error('ticket requis : la clé du ticket, pour le registre des écarts');
   if (!JOUR.test(date)) throw new Error(`date « ${date} » : AAAA-MM-JJ`);
@@ -82,6 +99,8 @@ export function repondre({ projet = '.', ligne, decision, nom, motif, date = auj
   if (!['deroger', 'faux-refus'].includes(decision)) throw new Error('décision : deroger ou faux-refus');
   if (typeof nom !== 'string' || nom.trim() === '' || typeof motif !== 'string' || motif.trim() === '') throw new Error('nom et motif requis');
   if (!JOUR.test(date)) throw new Error(`date « ${date} » : AAAA-MM-JJ`);
+  const g = verifierDepotDeTickets(projet);
+  if (g.ecarts.length > 0) return { erreur: `${g.ecarts.join(' ; ')} : rien n'est écrit` };
   const chemin = join(projet, ECARTS);
   const lignes = lignesDesEcarts(existsSync(chemin) ? readFileSync(chemin, 'utf8') : null);
   const refus = lignes.find((l) => l.n === ligne);
@@ -137,12 +156,13 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
   const projet = o.projet ?? '.';
   try {
     if (commande === 'verifier') {
-      const v = verifier({ projet });
+      const v = verifierLaSession({ projet });
       if (v.ecarts.length > 0) {
         for (const e of v.ecarts) erreur(`acceptable non conforme : ${e}`);
         return 1;
       }
-      const n = Object.values(v.bloc.entrees).flat().length;
+      // Les entrées du projet seules : celles de la méthode du dépôt de tickets citent une règle du dépôt.
+      const n = Object.values(v.bloc.entrees).flat().filter((x) => !regleDuDepot(x.regle)).length;
       sortie(`acceptable conforme : ${SOCLE} ${v.socle.version}, noyau ${v.socle.empreinte.slice(0, 12)}…, ${n} entrée${n > 1 ? 's' : ''} du projet`);
       return 0;
     }
