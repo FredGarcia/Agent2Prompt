@@ -405,6 +405,12 @@
     ] },
     { "pr": 123, "branche": "docs/decisions-consignees", "fusion": "da51aba6fecbdb7f5df0424985066136b8fae6b7", "commits": [
       { "sha": "974561bae63a5696ec49854e67943648738b55f2", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 124, "branche": "docs/ratification-123", "fusion": "993c0c21404ea32177512120e2a040a148cf2b3a", "commits": [
+      { "sha": "8f4a77b521f3e53ed4e1f4e8abf43c33f2e1c315", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 125, "branche": "spec/bilan-trajectoire", "fusion": "cb085faf7ff1913c085a739f0fc72a437721a13c", "commits": [
+      { "sha": "2ccc31a9782f0a691e461127dfb9515c55148610", "controles": 14, "refus": [] }
     ] }
   ]
 }
