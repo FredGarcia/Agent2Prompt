@@ -9,7 +9,7 @@ stack: [PostgreSQL 15+, Liquibase 4.x, Java 21, Spring Boot 3.5, Angular 20]
 
 # Invariants du projet (meso-contrats)
 
-> Copie du projet : `docs/c7e/meso-contrats.md` ⚠️ ADAPTER (emplacement). Le développeur la remplit et la tient à jour ; l'IA la lit avant chaque ticket et ne la modifie jamais (D6.INV-2, D8.INV-1).
+> Copie du projet, dans son dépôt de tickets : `docs/c7e/meso-contrats.md` ⚠️ ADAPTER (emplacement), jamais dans un dépôt de l'application (D14.INV-1). Le développeur la remplit et la tient à jour ; l'IA la lit avant chaque ticket et ne la modifie jamais (D6.INV-2, D8.INV-1).
 > ⚠️ ADAPTER : valeur à remplacer par la norme exacte du projet. Une valeur ADAPTER restée telle est signalée avant la fiche, jamais devinée (D8.INV-1).
 > Tout écart constaté par l'IA s'inscrit au registre des écarts, fichier distinct (section 7) ; il n'est jamais corrigé ni toléré en silence (D6.INV-3).
 > Ces invariants valent dans tous les modes de modulation (D2.INV-2). Ils précisent le socle back-front et les référentiels Java et Angular, sans les contredire : en cas de contradiction, le socle l'emporte et l'écart s'inscrit au registre (D8.INV-2).
@@ -205,7 +205,7 @@ La criticité retenue fixe la configuration du ticket (D2.INV-1) et le niveau de
 - Zones hors périmètre, à ne pas modifier sans accord : …
 - Dépendances interdites ou à valider : … Toute nouvelle dépendance se valide avec le développeur.
 - Environnements : dev → recette → prod, promotion par merge request uniquement. L'IA ne déploie dans aucun environnement.
-- Emplacements des fichiers C7E, si l'équipe ne versionne pas `docs/c7e/` : … La fiche d'un ticket se range à `docs/demandes/<CLÉ>/fiche-transformation.md` par défaut (D3.INV-3).
+- Emplacements des fichiers C7E, dans le dépôt de tickets, s'ils ne sont pas ceux du skill (§ 11.2) : … Aucun n'entre dans un dépôt de l'application (D14.INV-1). La fiche d'un ticket se range à `docs/demandes/<CLÉ>/fiche-transformation.md` par défaut (D3.INV-3).
 
 ## 7. Registre des écarts : modèle
 
@@ -221,7 +221,7 @@ Fichier `docs/c7e/registre-ecarts.md` ⚠️ ADAPTER (emplacement), créé à l'
 
 ## 8. Acceptable : épinglage et entrées du projet
 
-Le noyau commun de l'acceptable, `socle-acceptable` 1.2.0, inclus dans le skill, s'applique avant chaque action à effet extérieur d'un ticket, avec les entrées de la méthode et celles du projet (D13, module `acceptable`). Ce bloc l'épingle par sa version et l'empreinte de son bloc `noyau` ; il nomme les chemins des lieux qu'il protège, et ajoute les entrées du projet, chacune avec sa règle, un invariant de ce fichier ; `derogeable: true` marque celles qui se dérogent. Il ne retire ni n'affaiblit aucune entrée du noyau ni de la méthode (`socle-acceptable:SA7.INV-1`). Le développeur le tient ; l'orchestrateur le vérifie au début de chaque session, par `outils/acceptable.mjs verifier`, et ne le modifie jamais.
+Le noyau commun de l'acceptable, `socle-acceptable` 1.2.0, inclus dans le skill, s'applique avant chaque action à effet extérieur d'un ticket, avec les entrées de la méthode et celles du projet (D13, module `acceptable`). Ce bloc l'épingle par sa version et l'empreinte de son bloc `noyau` ; il nomme les chemins des lieux qu'il protège, et ajoute les entrées du projet, chacune avec sa règle, un invariant de ce fichier ; `derogeable: true` marque celles qui se dérogent. Il ne retire ni n'affaiblit aucune entrée du noyau ni de la méthode (`socle-acceptable:SA7.INV-1`). Le développeur le tient ; l'orchestrateur le vérifie au début de chaque session, par `outils/acceptable.mjs verifier`, et ne le modifie jamais. Ses chemins sont relatifs au dépôt de tickets ; la garde y ajoute le lieu `application-hors-livrable` de chaque dépôt de l'application, qu'elle tire de `docs/c7e/depots.json`, et ses deux entrées de la méthode du dépôt de tickets (D14).
 
 La garde inscrit ses refus au registre des écarts, décision « refus », et le développeur y répond, dérogation ou faux refus, par une ligne de plus. Ce qui ne se fait que dans un kit, déployer, administrer, écrire en base, démarrer l'application, atteint l'environnement dev par le kit dev de l'orchestrateur (`outils/kit.mjs`). La fabrication de l'hôte l'applique après la validation du développeur, et ses étapes se tiennent au registre des kits, `docs/c7e/registre-kits.md`.
 

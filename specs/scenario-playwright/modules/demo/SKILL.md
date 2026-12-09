@@ -1,6 +1,6 @@
 ---
 name: demo
-description: Démo d'un arbre de skills de ticket de generateur-skill-ticket 1.8.1, jouée sur l'environnement de démonstration après l'application déclarée de son kit démo (demo.mjs preparer, jouer, decrire, comparer, juger ; parcours importé du fichier Gherkin de l'arbre sans IA, un texte de départ par scénario, traduit et ratifié, joué en campagne dans l'ordre du parcours, une capture nommée par scénario ; écarts entre chaque capture et son image de l'objectif décrits par l'IA, jugés par le développeur seul ; comparaison au schéma fermé skill-ticket.demo/1 et page autonome ; rien d'écrit hors de kits/demo/ ; points d'extension E1 et E3), source de scripts/demo.mjs. À lire pour jouer la démo d'un arbre et en rendre la comparaison.
+description: Démo d'un arbre de skills de ticket de generateur-skill-ticket 1.8.2, jouée sur l'environnement de démonstration après l'application déclarée de son kit démo (demo.mjs preparer, jouer, decrire, comparer, juger ; parcours importé du fichier Gherkin de l'arbre sans IA, un texte de départ par scénario, traduit et ratifié, joué en campagne dans l'ordre du parcours, une capture nommée par scénario ; écarts entre chaque capture et son image de l'objectif décrits par l'IA, jugés par le développeur seul ; comparaison au schéma fermé skill-ticket.demo/1 et page autonome ; rien d'écrit hors de kits/demo/ ; points d'extension E1 et E3), source de scripts/demo.mjs. À lire pour jouer la démo d'un arbre et en rendre la comparaison.
 dimensions: [D12]
 status: active
 ---
@@ -11,7 +11,7 @@ Phases 7E couvertes : Expression et Environnement.
 
 ## 1. Principe
 
-Un arbre de skills de ticket, produit par generateur-skill-ticket 1.8.1, remet à sa clôture un kit démo au contrat du socle de l'acceptable : les données de démonstration et leur nettoyage, que la fabrication de l'hôte applique à l'environnement de démonstration, et que le développeur déclare appliqué au champ d'observation de l'arbre. Son recensement démo, `docs/demandes/<CLÉ>/kits/demo.json`, cite chaque scénario du parcours avec son image de l'objectif, ou `null`, sans capture : la capture se prend sur la démo. Ce module la joue : chaque scénario du parcours, importé sans IA du fichier Gherkin de l'arbre, traduit et ratifié comme tout scénario, se joue en campagne, dans l'ordre du parcours, et se capture ; l'IA décrit les écarts entre chaque capture et son image de l'objectif ; le développeur juge, seul. La comparaison s'écrit au format fermé `skill-ticket.demo/1`, que le générateur définit et que la racine de l'arbre relève au champ.
+Un arbre de skills de ticket, produit par generateur-skill-ticket 1.8.2, remet à sa clôture un kit démo au contrat du socle de l'acceptable : les données de démonstration et leur nettoyage, que la fabrication de l'hôte applique à l'environnement de démonstration, et que le développeur déclare appliqué au champ d'observation de l'arbre. Son recensement démo, `docs/demandes/<CLÉ>/kits/demo.json`, cite chaque scénario du parcours avec son image de l'objectif, ou `null`, sans capture : la capture se prend sur la démo. Ce module la joue : chaque scénario du parcours, importé sans IA du fichier Gherkin de l'arbre, traduit et ratifié comme tout scénario, se joue en campagne, dans l'ordre du parcours, et se capture ; l'IA décrit les écarts entre chaque capture et son image de l'objectif ; le développeur juge, seul. La comparaison s'écrit au format fermé `skill-ticket.demo/1`, que le générateur définit et que la racine de l'arbre relève au champ.
 
 ```mermaid
 flowchart LR
@@ -89,7 +89,7 @@ La démo d'un arbre de skills de ticket : le kit démo appliqué, le parcours, l
 <!-- fichier : scripts/demo.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.7.1 : la démo d'un arbre de skills de ticket (generateur-skill-ticket 1.8.1), jouée sur
+// scenario-playwright 1.7.2 : la démo d'un arbre de skills de ticket (generateur-skill-ticket 1.8.2), jouée sur
 // l'environnement de démonstration après l'application déclarée de son kit démo (D12).
 //
 // Usage, depuis la racine du projet, <dossier> étant docs/demandes/<CLÉ> :

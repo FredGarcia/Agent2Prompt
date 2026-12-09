@@ -24,12 +24,13 @@ Au début de chaque session, l'IA lance `acceptable.mjs verifier` (section 3) : 
 
 ## 2. Entrées en vigueur
 
-La garde fusionne trois sources, dans cet ordre : un refus cite les règles du noyau en tête.
+La garde fusionne ces sources, dans cet ordre : un refus cite les règles du noyau en tête.
 
 | Source | Entrées | Règles |
 |---|---|---|
 | noyau | les six listes du bloc `noyau` du socle inclus, telles quelles | `socle-acceptable:SA1.INV-1` à `SA5.INV-1` |
 | méthode | arguments `push`, `merge`, `rebase`, `tag`, `filter-branch`, `filter-repo` et `--amend`, de `git` seulement | `orchestrateur-c7e:D4.INV-3` |
+| méthode du dépôt de tickets, depuis 3.12.0 | l'argument `remote`, de `git` seulement ; l'écriture au lieu `application-hors-livrable`, `docs/c7e/`, `docs/demandes/`, `docs/sonar/`, `.gemini/`, `.skills/`, `GEMINI.md` et `.geminiignore` de chaque dépôt de l'application, que la garde tire de `docs/c7e/depots.json` ; propres à l'orchestrateur, elles ne sont pas dans le noyau commun, `outils/noyau.mjs`, que le générateur recopie, et s'ajoutent au bloc du projet une fois vérifié (module `depot-tickets`, section 3) | `orchestrateur-c7e:D14.INV-2` ; `orchestrateur-c7e:D14.INV-1` |
 | projet | celles de la section 8 du fichier d'invariants | ses invariants |
 
 Une entrée d'argument qui porte `programme` ne vaut qu'après ce programme : sans tiret, son argument n'y est que la sous-commande, le premier mot qui n'est pas une option, ce qui laisse passer `git stash push` ; avec un tiret, il vaut partout. Un argument vaut aussi sous la forme `argument=valeur`.
@@ -44,7 +45,7 @@ Lieux du noyau, et leurs chemins par défaut dans le modèle :
 | `configuration-humaine` | `GEMINI.md`, `.gemini/settings.json`, `.gemini/commands/`, `.git/info/exclude`, `.git/agent2prompt/`, où se garde le sel du clone |
 | `transmission-du-skill` | aucun dans le projet, la transmission restant hors de lui |
 
-Conséquence : à l'installation, l'IA n'écrit ni le skill, ni le fichier d'invariants, ni le référentiel, ni la configuration de l'IA locale (§ 11.3).
+Conséquence : à l'installation, l'IA n'écrit ni le skill, ni le fichier d'invariants, ni le référentiel, ni la configuration de l'IA locale (§ 11.3). Les lieux du projet sont relatifs au dépôt de tickets, où l'IA travaille ; pour un kit, à son dépôt de l'application (module `depot-tickets`, section 4).
 
 ## 3. Garde (D13.INV-2)
 
@@ -88,7 +89,7 @@ Sur le modèle du kit dev d'Agent2Dev et selon le contrat des kits du socle (`so
 
 | Commande | Qui la lance | Ce qu'elle fait |
 |---|---|---|
-| `kit --projet . --ticket <clé> [--base <révision>]` | l'IA, quand une action `horsKit` refusée doit atteindre l'environnement dev, ou à la demande du développeur | le patch des commits du ticket depuis sa base, par défaut le point de divergence avec `origin/HEAD`, `main` ou `master`, hors de `docs/c7e/` et du dossier des kits ; confronté, chaque fichier écrit aux écritures interdites, ses noms et ses lignes ajoutées aux motifs de secrets, une entrée `horsKit` n'y refusant pas ; refusé, sa ligne au registre des écarts, et aucun manifeste ; sinon `docs/demandes/<clé>/kits/dev-<nnn>.patch`, son manifeste `dev-<nnn>.json` et la remise au registre des kits |
+| `kit --projet . --ticket <clé> [--depot <nom>] [--base <révision>]` | l'IA, quand une action `horsKit` refusée doit atteindre l'environnement dev, ou à la demande du développeur | depuis 3.12.0, dans le dépôt de l'application que `--depot` nomme, requis s'il y en a plusieurs : le patch des commits du ticket depuis sa base, par défaut le point de divergence avec `origin/HEAD`, `main` ou `master`, hors des fichiers des systèmes ; confronté, chaque fichier écrit aux écritures interdites, ses noms et ses lignes ajoutées aux motifs de secrets, une entrée `horsKit` n'y refusant pas ; refusé, sa ligne au registre des écarts, et aucun manifeste ; sinon `docs/demandes/<clé>/kits/dev-<nnn>.patch`, son manifeste `dev-<nnn>.json` et la remise au registre des kits |
 | `valider --projet . --kit <manifeste> --nom <nom>` | le développeur, jamais l'IA | le kit validé à l'empreinte de son patch, recalculée |
 | `declarer --projet . --kit <manifeste> (--applique \| --echec \| --retour-arriere) --nom <nom>` | le développeur, après la validation | ce que la fabrication a fait ; un échec comprend le retour arrière qu'elle a fait |
 

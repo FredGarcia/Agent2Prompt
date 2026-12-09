@@ -1306,7 +1306,7 @@ export class FabriqueSkillTicket {
       ...(n.estRacine
         ? [`- des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans \`references/\` et \`outils/\` à leur version épinglée (${Object.entries(this.S.boite.versions).filter(([s]) => s !== 'socle-acceptable').map(([s, v]) => `${s} ${v}`).join(', ')}) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (\`agent-tdd-jira:D10.INV-1\`) ;`]
         : []),
-      `- des invariants de l'orchestrateur C7E ${o.version} qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ.`,
+      `- des invariants de l'orchestrateur C7E ${o.version} qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, pas encore : le générateur les appliquera à sa version suivante.`,
       '',
       'Un invariant ne s\'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s\'inscrit au registre des écarts, avec sa décision (D6.INV-3).',
       '',

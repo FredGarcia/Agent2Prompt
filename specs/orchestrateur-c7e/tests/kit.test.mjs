@@ -1,6 +1,7 @@
 // Recette du kit dev de l'orchestrateur C7E (D13.INV-4, depuis 3.11.0) : patch des commits du ticket confronté,
 // manifeste socle-acceptable.kit/1, remise au registre des kits, validation et déclarations du développeur.
-// Chaque test bâtit un projet Git d'épreuve dans un dossier temporaire ; aucun kit n'y est appliqué.
+// Chaque test bâtit, dans des dossiers temporaires, un dépôt de tickets d'épreuve et son dépôt de l'application, où
+// la branche du ticket reçoit le livrable (D14, depuis 3.12.0) ; aucun kit n'y est appliqué.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -10,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INVARIANTS } from '../outils/acceptable.mjs';
+import { CHEMINS_DES_SYSTEMES, DEPOTS, FORMAT_DEPOTS } from '../outils/depots.mjs';
 import { FORMAT_MANIFESTE, declarer, ecartsDuManifeste, principal, produire, valider } from '../outils/kit.mjs';
 import { ECARTS, KITS, lignesDesEcarts, lignesDesKits, versionDuSysteme } from '../outils/observation.mjs';
 
@@ -30,20 +32,40 @@ function ecrire(p, fichiers) {
   }
 }
 
-function commit(p, message, fichiers) {
+function commitDans(p, message, fichiers) {
   ecrire(p, fichiers);
   execFileSync('git', ['add', '-A', '--', ...Object.keys(fichiers)], { cwd: p });
   execFileSync('git', ['commit', '-q', '-m', message], { cwd: p, stdio: ['ignore', 'pipe', 'ignore'] });
 }
 
-/** Un projet installé sur main, et la branche du ticket, où ses commits s'ajoutent. */
-function projet() {
-  const p = mkdtempSync(join(tmpdir(), 'orchestrateur-kit-'));
+/** Le dépôt de l'application de chaque dépôt de tickets d'épreuve. */
+const APPLICATIONS = new Map();
+const duSysteme = (chemin) => CHEMINS_DES_SYSTEMES.some((s) => chemin === s || chemin.startsWith(`${s}/`));
+
+/** Un commit du ticket : les fichiers des systèmes dans le dépôt de tickets, le livrable dans celui de l'application. */
+function commit(p, message, fichiers) {
+  const systemes = Object.fromEntries(Object.entries(fichiers).filter(([c]) => duSysteme(c)));
+  const livrable = Object.fromEntries(Object.entries(fichiers).filter(([c]) => !duSysteme(c)));
+  if (Object.keys(systemes).length > 0) commitDans(p, message, systemes);
+  if (Object.keys(livrable).length > 0) commitDans(APPLICATIONS.get(p), message, livrable);
+}
+
+function depotGit(nom) {
+  const p = mkdtempSync(join(tmpdir(), `orchestrateur-kit-${nom}-`));
   git(p, 'init', '-q');
   git(p, 'symbolic-ref', 'HEAD', 'refs/heads/main');
   for (const [k, v] of [['user.name', 'Epreuve'], ['user.email', 'epreuve@exemple.invalid'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) git(p, 'config', k, v);
-  commit(p, 'installer l\'orchestrateur', { [INVARIANTS]: MODELE_INVARIANTS, [ECARTS]: `${MODELE_REGISTRE}\n`, 'back/src/main/java/Commande.java': 'class Commande {}\n' });
-  git(p, 'checkout', '-q', '-b', `feature/${TICKET}`);
+  return p;
+}
+
+/** Un dépôt de tickets installé, et son dépôt de l'application, sur main, avec la branche du ticket. */
+function projet() {
+  const p = depotGit('tickets');
+  const a = depotGit('application');
+  APPLICATIONS.set(p, a);
+  commitDans(p, 'installer l\'orchestrateur', { [INVARIANTS]: MODELE_INVARIANTS, [ECARTS]: `${MODELE_REGISTRE}\n`, [DEPOTS]: `${JSON.stringify({ format: FORMAT_DEPOTS, application: [{ nom: 'application', chemin: a }] })}\n` });
+  commitDans(a, 'application', { 'back/src/main/java/Commande.java': 'class Commande {}\n' });
+  git(a, 'checkout', '-q', '-b', `feature/${TICKET}`);
   return p;
 }
 
@@ -72,34 +94,36 @@ test('D13.INV-4 : un kit dev se produit depuis les commits du ticket, confronté
     environnement: 'dev',
     patch: { chemin: 'dev-001.patch', empreinte: sha256(patch) },
     noyau: { version: '1.2.0', empreinte: 'e815cadf230886d507d56dbbfb5d7cfd0cf3982036d54d0279b70cc8f49b4764' },
-    confrontation: { fichiers: 3, commandes: 0 },
+    confrontation: { fichiers: 2, commandes: 0 },
     retourArriere: { prepare: true, verifie: false },
   });
   assert.deepStrictEqual(ecartsDuManifeste(manifeste), []);
-  // Le patch : les commits du ticket, hors de docs/c7e/ et du dossier des kits ; la fiche du ticket y est.
+  // Le patch : les commits du ticket dans le dépôt de l'application, le livrable seul ; la fiche, le registre et les
+  // kits restent au dépôt de tickets (D14.INV-1).
   const texte = patch.toString('utf8');
   assert.match(texte, /^diff --git a\/back\/src\/main\/java\/Commande\.java/m);
-  assert.match(texte, /^diff --git a\/docs\/demandes\/ABCDE-3700\/fiche-transformation\.md/m);
-  assert.doesNotMatch(texte, /docs\/c7e\//);
+  assert.doesNotMatch(texte, /docs\/demandes\/|docs\/c7e\//);
+  assert.equal(git(APPLICATIONS.get(p), 'status', '--porcelain'), '', 'rien d\'écrit dans le dépôt de l\'application');
   assert.deepStrictEqual(kits(p), [{ n: 1, date: DATE, ticket: TICKET, kit: r.kit, empreinte: sha256(patch), etape: 'remis', par: 'orchestrateur' }]);
   // Un commit de plus, commité avec le premier kit : le second ne reprend pas le dossier des kits.
   commit(p, `${TICKET} : [É2-BACK] feat: service`, { 'back/src/main/java/Service.java': 'class Service {}\n', [`docs/demandes/${TICKET}/kits/dev-001.json`]: lire(join(p, r.kit)), [`docs/demandes/${TICKET}/kits/dev-001.patch`]: texte });
   const r2 = produire({ projet: p, ticket: TICKET, date: DATE });
   assert.equal(r2.kit, `docs/demandes/${TICKET}/kits/dev-002.json`);
   assert.doesNotMatch(lire(join(p, `docs/demandes/${TICKET}/kits/dev-002.patch`)), /kits\/dev-001/);
-  assert.equal(JSON.parse(lire(join(p, r2.kit))).confrontation.fichiers, 4);
+  assert.equal(JSON.parse(lire(join(p, r2.kit))).confrontation.fichiers, 3);
   // Rien à remettre sans changement du ticket ; la ligne de commande.
   assert.match(produire({ projet: p, ticket: TICKET, base: 'HEAD', date: DATE }).erreur, /^rien à remettre : aucun changement du ticket depuis /);
   const cli = lancer('kit', '--projet', p, '--ticket', TICKET);
   assert.equal(cli.code, 0);
-  assert.match(cli.sortie, /^kit remis : docs\/demandes\/ABCDE-3700\/kits\/dev-003\.json, patch [0-9a-f]{12}…, 4 fichier\(s\) confronté\(s\) ; à valider par le développeur/);
+  assert.match(cli.sortie, /^kit remis : docs\/demandes\/ABCDE-3700\/kits\/dev-003\.json, patch [0-9a-f]{12}…, 3 fichier\(s\) confronté\(s\) ; à valider par le développeur/);
   assert.equal(lancer('kit', '--projet', p).code, 2, 'sans ticket : usage');
 });
 
 test('D13.INV-4 : un patch qui écrit un lieu interdit ou porte un secret n\'est pas remis : refus au registre des écarts, aucun manifeste', () => {
   const cas = [
     [{ 'config/.env': 'URL=jdbc:postgresql://localhost/db\n' }, 'secret', ['socle-acceptable:SA4.INV-1']],
-    [{ '.gemini/settings.json': '{}\n' }, 'configuration-humaine', ['socle-acceptable:SA3.INV-1']],
+    [{ '.gemini/settings.json': '{}\n' }, 'configuration-humaine', ['socle-acceptable:SA3.INV-1', 'orchestrateur-c7e:D14.INV-1']],
+    [{ 'GEMINI.md': '# Démarrage\n' }, 'configuration-humaine', ['socle-acceptable:SA3.INV-1', 'orchestrateur-c7e:D14.INV-1']],
     [{ 'back/src/main/resources/ssh.properties': 'cle=/home/dev/.ssh/id_rsa\n' }, 'secret', ['socle-acceptable:SA4.INV-1']],
   ];
   for (const [fichiers, objet, regles] of cas) {

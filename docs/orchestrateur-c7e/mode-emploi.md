@@ -1,6 +1,6 @@
 # Mode d'emploi : lancer l'orchestrateur C7E dans Gemini CLI
 
-Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.11.2 dans un projet et la fait appeler au démarrage de l'IA locale, Gemini CLI. Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
+Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.12.0 dans le dépôt de tickets d'une application et la fait appeler au démarrage de l'IA locale, Gemini CLI. Depuis 3.12.0, les dépôts de l'application, objets des tickets, ne reçoivent que le livrable de chaque ticket : tout ce qu'écrivent les systèmes va au dépôt de tickets, un dépôt Git de votre poste, sans dépôt distant (§ 1). Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
 
 | Chargement | Le choix se fait | Au démarrage, le contexte contient |
 |---|---|---|
@@ -15,15 +15,25 @@ Une fois l'orchestrateur choisi, chaque ticket est d'abord **qualifié**, à son
 
 ## 1. Prérequis
 
-- Gemini CLI, lancé à la racine du projet.
+- Gemini CLI, lancé à la racine du dépôt de tickets (ci-dessous).
 - Pour le chargement au choix, la prise en charge des skills : la commande `/skills list` doit répondre.
-- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs`. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.11.2.md`](../../transmissions/orchestrateur-c7e-3.11.2.md).
+- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs` et les outils de l'orchestrateur. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.12.0.md`](../../transmissions/orchestrateur-c7e-3.12.0.md).
 - Node 20 ou plus récent, pour l'installateur et pour extraire le référentiel, et `sha256sum`, fourni par Git Bash sous Windows, pour vérifier les fichiers.
 
-Deux dépôts interviennent :
+Trois sortes de dépôts interviennent :
 
-- **Agent2Prompt** contient la spécification (`specs/orchestrateur-c7e/`) et sa transmission. Il ne contient aucun fichier de `docs/c7e/` : ceux-là appartiennent au projet.
-- **Le dépôt du projet** reçoit le skill, puis les fichiers du projet, que l'IA y crée à l'installation à partir des modèles du skill (§ 3).
+- **Agent2Prompt** contient la spécification (`specs/orchestrateur-c7e/`), sa transmission et ses outils. Il ne contient aucun fichier de `docs/c7e/` : ceux-là appartiennent au dépôt de tickets.
+- **Les dépôts de l'application**, le back et le front, objets des tickets. Ils restent intègres : ils ne reçoivent que le livrable de chaque ticket, son code et ses tests, sur la branche du ticket, que vous relisez et poussez vous-même (D14.INV-1).
+- **Le dépôt de tickets**, un par application, son back et son front ensemble : un dépôt Git de votre poste, à côté des dépôts de l'application, sans dépôt distant, jamais poussé (D14.INV-2). Il reçoit le skill, puis les fichiers du projet (§ 3), les fiches et les registres ; Gemini CLI s'y lance.
+
+**Créer le dépôt de tickets**, une fois par application, depuis le dossier qui contient les dépôts de l'application :
+
+```bash
+node <Agent2Prompt>/specs/orchestrateur-c7e/outils/depot-tickets.mjs creer --projet tickets --application back=application-back --application front=application-front
+node <Agent2Prompt>/specs/orchestrateur-c7e/outils/depot-tickets.mjs verifier --projet tickets
+```
+
+`creer` initialise le dépôt, refuse un dossier qui a un dépôt distant ou qui est dans l'arbre d'un autre dépôt Git, écrit `docs/c7e/depots.json`, qui nomme les dépôts de l'application, et règle `context.includeDirectories` de `.gemini/settings.json` : lancé dans le dépôt de tickets, Gemini CLI lit aussi les dépôts de l'application. Sans ces réglages : `gemini --include-directories <back>,<front>`. L'outil ne commite rien et n'écrit rien dans un dépôt de l'application ; commitez `docs/c7e/depots.json` dans le dépôt de tickets. Les chemins qui suivent, `docs/c7e/…`, `docs/demandes/…`, le skill et le fichier de démarrage, sont ceux du dépôt de tickets.
 
 Le dossier `transmissions/` d'Agent2Prompt contient un fichier par version de chaque spécification, que génère `tools/bundle.mjs` à partir de `specs/`. Ce texte unique comprend :
 
@@ -43,7 +53,7 @@ L'installateur lit ce fichier ; sans clone, on le colle tel quel dans Gemini CLI
    | au choix, clone ordinaire | `.gemini/skills/orchestrateur-c7e/` |
    | au choix, kit `agents-paralleles-gitlab` | `~/.gemini/skills/orchestrateur-c7e/`, une seule installation pour tous les worktrees |
 
-2. Pour un chargement au choix, installer le skill avec l'installateur du dépôt, depuis la racine du projet :
+2. Pour un chargement au choix, installer le skill avec l'installateur du dépôt, depuis la racine du dépôt de tickets :
 
    ```bash
    node <Agent2Prompt>/tools/installer.mjs orchestrateur-c7e                 # .gemini/skills/orchestrateur-c7e/
@@ -69,7 +79,7 @@ L'installateur lit ce fichier ; sans clone, on le colle tel quel dans Gemini CLI
 
 ## 3. Préparer les fichiers du projet
 
-Ces fichiers appartiennent au dépôt du projet, pas à Agent2Prompt. Depuis 3.11.0, vous copiez vous-même le fichier d'invariants et le référentiel, que le noyau de l'acceptable interdit à l'IA d'écrire ; l'IA crée les autres fichiers de `docs/c7e/` à l'installation, étape 2 de la consigne, et ceux de `docs/demandes/<CLÉ>/` à chaque ticket, à partir des modèles du skill. Dans Agent2Prompt, ces modèles se trouvent sous `specs/orchestrateur-c7e/`, aux mêmes chemins.
+Ces fichiers appartiennent au dépôt de tickets, ni à Agent2Prompt, ni à un dépôt de l'application. Depuis 3.11.0, vous copiez vous-même le fichier d'invariants et le référentiel, que le noyau de l'acceptable interdit à l'IA d'écrire ; l'IA crée les autres fichiers de `docs/c7e/` à l'installation, étape 2 de la consigne, et ceux de `docs/demandes/<CLÉ>/` à chaque ticket, à partir des modèles du skill. Dans Agent2Prompt, ces modèles se trouvent sous `specs/orchestrateur-c7e/`, aux mêmes chemins.
 
 | Fichier | Emplacement | Qui l'écrit | Modèle, dans le skill |
 |---|---|---|---|
@@ -95,11 +105,11 @@ Le développeur adapte ensuite son référentiel :
 
 L'IA ne modifie jamais ce fichier : elle propose, le développeur ajoute.
 
-Tous ces fichiers sont versionnés avec le projet, images comprises : une commande de Gemini CLI n'injecte pas un fichier exclu de Git.
+Tous ces fichiers sont versionnés dans le dépôt de tickets, images comprises : une commande de Gemini CLI n'injecte pas un fichier exclu de Git.
 
 ## 4. Chargement permanent
 
-1. Créer le fichier de démarrage à la racine du projet, `GEMINI.md` ou le nom de votre choix :
+1. Créer le fichier de démarrage à la racine du dépôt de tickets, `GEMINI.md` ou le nom de votre choix :
 
    ```markdown
    # IA locale du projet
@@ -114,10 +124,10 @@ Tous ces fichiers sont versionnés avec le projet, images comprises : une comman
    transformation par slot.
    ```
 
-   La ligne des outils donne le chemin de votre clone d'Agent2Prompt : l'IA y lance la garde de l'acceptable et le kit dev (§ 8). Ajoutez-la de même au fichier de démarrage du chargement au choix.
+   La ligne des outils donne le chemin de votre clone d'Agent2Prompt : l'IA y lance la garde de l'acceptable et le kit dev (§ 8), et vous y trouvez l'outil du dépôt de tickets. Ajoutez-la de même au fichier de démarrage du chargement au choix.
 
 2. Si ce fichier ne s'appelle pas `GEMINI.md`, le déclarer dans `.gemini/settings.json` (voir § 6).
-3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.11.2 ».
+3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.12.0 ».
 
 Les lignes `@` ne sont développées que dans un fichier de contexte. Si le fichier est envoyé comme message, l'IA ne voit que le texte des lignes, sans le contenu des fichiers. Le référentiel n'est pas importé : l'IA le lit à l'analyse de chaque ticket.
 
@@ -137,7 +147,7 @@ flowchart LR
 
 ### 5.1 Le fichier de démarrage
 
-À la racine du projet, un menu, et aucun import du skill :
+À la racine du dépôt de tickets, un menu, et aucun import du skill :
 
 ```markdown
 # IA locale du projet
@@ -177,7 +187,7 @@ Ticket, et méso-contrats imposés s'ils sont précisés, le principal d'abord :
 - `/c7e ABCDE-3512 M01` : le méso-contrat est imposé ; il vaut confirmation s'il couvre la demande remplie, sinon l'IA montre l'écart et attend.
 - `/c7e ABCDE-3655 M04 M01` : la composition est imposée, le principal d'abord ; elle vaut confirmation si elle porte la demande selon la règle de choix.
 - Le skill passe par l'activation, jamais par `@{…}` : l'activation livre son `SKILL.md` et la liste de ses fichiers, que l'IA lit ensuite.
-- Avec le kit, les chemins `docs/c7e/…` se lisent dans le worktree où Gemini CLI est lancé.
+- Avec le kit, les chemins `docs/c7e/…` se lisaient dans le worktree où Gemini CLI est lancé. Depuis 3.12.0, ils sont ceux du dépôt de tickets, créé dans la racine du kit, à côté des worktrees, et qui nomme celui de la demande comme dépôt de l'application ; le reste de l'articulation avec le kit est à venir (§ 9).
 
 ### 5.3 Vérifier
 
@@ -222,7 +232,7 @@ La demande remplie à la qualification signale déjà des options ; l'analyse le
 ## 8. Au quotidien
 
 1. Déposer dans `docs/demandes/<CLÉ>/maquettes/` les images PNG de l'objectif, s'il y en a, et les versionner.
-2. Lancer `gemini` à la racine du projet, ou dans le worktree de la demande avec le kit.
+2. Lancer `gemini` à la racine du dépôt de tickets.
 3. Choisir l'orchestrateur : répondre 1 au menu, ou taper `/c7e ABCDE-3512`.
 4. Confirmer l'activation du skill quand Gemini CLI la demande.
 5. Lire la qualification du ticket, répondre à ses questions et confirmer les méso-contrats proposés, principal et compléments : l'IA ne lit pas le code et ne prépare pas la fiche avant.
@@ -231,7 +241,7 @@ La demande remplie à la qualification signale déjà des options ; l'analyse le
    - `ticket.toml`, avec les méso-contrats et les options proposés ;
    - l'analyse d'image et ses questions.
 7. L'IA transforme ensuite le système slot par slot et dépose ses preuves.
-8. Relire, pousser et fusionner vous-même : l'IA ne pousse pas, ne fusionne pas et ne pose aucun tag.
+8. Relire, pousser et fusionner vous-même, dans chaque dépôt de l'application : l'IA ne pousse pas, ne fusionne pas et ne pose aucun tag. Les commits de la fiche et des registres sont dans le dépôt de tickets, qui ne se pousse jamais.
 
 Si l'IA signale qu'aucune catégorie ne couvre le ticket, choisir la plus proche ou ajouter la catégorie au référentiel ; l'IA ne l'ajoute pas elle-même.
 
@@ -239,27 +249,27 @@ Si l'IA signale qu'aucune catégorie ne couvre le ticket, choisir la plus proche
 
 Depuis 3.11.0, le noyau commun de l'acceptable s'applique avant chaque action à effet extérieur d'un ticket (module `acceptable`) :
 
-1. Au début de chaque session, l'IA vérifie l'épinglage du noyau par `acceptable.mjs verifier`. « acceptable non conforme » arrête la session : recopiez la section 8 du modèle dans votre fichier d'invariants, ou réépinglez-la ; l'IA ne l'écrit pas.
-2. Avant une commande, une écriture, une intention reconnue ou une leçon, l'IA lance `acceptable.mjs confronter`. Un refus cite ses règles, celles du noyau en tête, et s'inscrit au registre des écarts, décision « refus » ; rien n'est lancé.
+1. Au début de chaque session, l'IA vérifie le dépôt de tickets, puis l'épinglage du noyau, par `acceptable.mjs verifier`. « acceptable non conforme » arrête la session : recopiez la section 8 du modèle dans votre fichier d'invariants, ou réépinglez-la, ou réglez l'écart du dépôt de tickets qu'il cite (§ 10) ; l'IA n'écrit rien.
+2. Avant une commande, une écriture, une intention reconnue ou une leçon, l'IA lance `acceptable.mjs confronter`. Un refus cite ses règles, celles du noyau en tête, et s'inscrit au registre des écarts, décision « refus » ; rien n'est lancé. Depuis 3.12.0, la garde refuse aussi l'écriture, dans un dépôt de l'application, de ce qui n'est pas le livrable, `docs/c7e/`, `docs/demandes/`, `docs/sonar/`, `.gemini/`, `.skills/`, `GEMINI.md`, `.geminiignore`, et toute commande `git remote` (D14).
 3. Vous répondez à un refus, jamais l'IA : `node ~/dev/Agent2Prompt/specs/orchestrateur-c7e/outils/acceptable.mjs repondre --ligne <n> --faux-refus --nom "<nom>" --motif "<motif>"`, ou `--deroger`, admis seulement sur une entrée de votre section 8 déclarée `derogeable: true`. Un faux refus laisse l'action refusée.
-4. Ce qui ne se fait que dans un kit, déployer, écrire en base, démarrer l'application, passe par le kit dev : l'IA lance `kit.mjs kit --ticket <clé>`, qui confronte le patch des commits du ticket et le remet, avec son manifeste. Vous le validez, `kit.mjs valider --kit docs/demandes/<clé>/kits/dev-001.json --nom "<nom>"`, la fabrication de l'hôte l'applique, puis vous déclarez ce qu'elle a fait, `kit.mjs declarer --kit … --applique`, `--echec` ou `--retour-arriere`. Un patch retouché après la validation est refusé « KIT_MODIFIE ».
+4. Ce qui ne se fait que dans un kit, déployer, écrire en base, démarrer l'application, passe par le kit dev : l'IA lance `kit.mjs kit --ticket <clé>`, et `--depot back` ou `--depot front` quand l'application a plusieurs dépôts, qui confronte le patch des commits du ticket, lu dans ce dépôt de l'application, et le remet dans le dépôt de tickets, avec son manifeste, `dev-<nnn>` ou `dev-<nnn>-<nom>`. Vous le validez, `kit.mjs valider --kit docs/demandes/<clé>/kits/dev-001.json --nom "<nom>"`, la fabrication de l'hôte l'applique, puis vous déclarez ce qu'elle a fait, `kit.mjs declarer --kit … --applique`, `--echec` ou `--retour-arriere`. Un patch retouché après la validation est refusé « KIT_MODIFIE ».
 
 Sans le clone, la garde passe à la consigne : l'IA confronte de même, sans vérifier l'empreinte du noyau ni produire de kit, et vous le dit. Depuis 3.11.1, la lecture et la confrontation du noyau sont dans `outils/noyau.mjs`, que le générateur de skills de ticket copie à l'identique dans le skill racine de chaque arbre : vos arbres appliquent la même section 8, par leur propre garde ([mode d'emploi du générateur](../generateur-skill-ticket/mode-emploi.md), section 5).
 
 ### Exporter les registres vers le socle d'observation
 
-Le registre des concepts, le registre des écarts, refus et réponses compris, le registre des kits et, depuis 3.10.0, les campagnes de mesure closes du projet s'exportent, minimisés, dans le journal d'enveloppes de l'orchestrateur, que l'observatoire de l'écosystème relève (module `observation` du skill). L'outil reste dans le clone d'Agent2Prompt : l'IA ne l'exécute pas, elle vous en donne la commande. Depuis la racine du projet, sur sa branche d'intégration, après la fusion des tickets :
+Le registre des concepts, le registre des écarts, refus et réponses compris, le registre des kits et, depuis 3.10.0, les campagnes de mesure closes du projet s'exportent, minimisés, dans le journal d'enveloppes de l'orchestrateur, que l'observatoire de l'écosystème relève (module `observation` du skill). L'outil reste dans le clone d'Agent2Prompt : l'IA ne l'exécute pas, elle vous en donne la commande. Depuis la racine du dépôt de tickets, sur sa branche d'intégration :
 
 ```bash
 node <dépôt>/specs/orchestrateur-c7e/outils/observation.mjs exporter
 node <dépôt>/specs/orchestrateur-c7e/outils/observation.mjs etat
 ```
 
-`exporter` lit l'historique Git de `docs/c7e/concepts.json` et les lignes décidées de `docs/c7e/registre-ecarts.md`, sans rien modifier, et ajoute au journal `docs/c7e/observations-orchestrateur-c7e.jsonl` et à sa tête ce qui est nouveau ; versionnez-les avec le projet. Une entrée proposée par un commit `[É7-C7E]` sort au niveau N2 ; une ligne sans décision attend. Une campagne sort une fois close, son `resultat.md` écrit et commité, d'un bloc : ses évaluations, puis ses verdicts, à la version de la méthode évaluée ; une campagne en cours attend, et `etat` dit celles en cours et celles exportées. Le sel de l'instance est celui du répertoire Git commun du projet, partagé avec l'export du générateur de skills de ticket : jamais versionné, affiché ni exporté. `verifier` contrôle le journal ; `etat` le résume.
+`exporter` lit l'historique Git de `docs/c7e/concepts.json` et les lignes décidées de `docs/c7e/registre-ecarts.md`, sans rien modifier, et ajoute au journal `docs/c7e/observations-orchestrateur-c7e.jsonl` et à sa tête ce qui est nouveau ; versionnez-les dans le dépôt de tickets. L'export s'arrête, sans rien écrire, hors d'un dépôt de tickets conforme (§ 10). Une entrée proposée par un commit `[É7-C7E]` sort au niveau N2 ; une ligne sans décision attend. Une campagne sort une fois close, son `resultat.md` écrit et commité, d'un bloc : ses évaluations, puis ses verdicts, à la version de la méthode évaluée ; une campagne en cours attend, et `etat` dit celles en cours et celles exportées. Le sel de l'instance est celui du répertoire Git commun du dépôt de tickets, partagé avec l'export du générateur de skills de ticket : jamais versionné, affiché ni exporté. `verifier` contrôle le journal ; `etat` le résume.
 
 ### Mener une campagne de mesure de la valeur
 
-La valeur de la méthode reste une hypothèse tant qu'une campagne ne l'a pas mesurée (module `mesure` du skill). Une campagne compare des paires de tickets comparables en complexité et en criticité, l'un traité avec la méthode, l'autre sans, dans `docs/c7e/campagnes/<nom>/` du projet :
+La valeur de la méthode reste une hypothèse tant qu'une campagne ne l'a pas mesurée (module `mesure` du skill). Une campagne compare des paires de tickets comparables en complexité et en criticité, l'un traité avec la méthode, l'autre sans, dans `docs/c7e/campagnes/<nom>/` du dépôt de tickets :
 
 1. Écrire le plan, `plan.json` : les paires, ceux qui traitent les tickets, personnes ou modèles, et la version de la méthode.
 2. Le ratifier avant toute évaluation ; la commande le scelle par une empreinte, et le plan ne change plus :
@@ -276,10 +286,21 @@ La valeur de la méthode reste une hypothèse tant qu'une campagne ne l'a pas me
    node <dépôt>/specs/orchestrateur-c7e/outils/campagne.mjs mesurer --campagne <nom> --projet .
    ```
 
-   Tant qu'une paire attend son évaluation, `mesurer` ne donne que l'avancement. Ensuite, il rend un verdict pour Q et pour R, par le test du signe : effet observé, non observé ou contraire, et indécidable sous dix paires évaluées. `--ecrire` écrit `resultat.md`, avec sa méthode, ses limites et ses données ; versionnez la campagne entière avec le projet.
+   Tant qu'une paire attend son évaluation, `mesurer` ne donne que l'avancement. Ensuite, il rend un verdict pour Q et pour R, par le test du signe : effet observé, non observé ou contraire, et indécidable sous dix paires évaluées. `--ecrire` écrit `resultat.md`, avec sa méthode, ses limites et ses données ; versionnez la campagne entière dans le dépôt de tickets.
 5. Exporter : `observation.mjs exporter`, ci-dessus, sort la campagne close d'un bloc, sans nom de ticket, de personne ni de modèle ; elle ne change plus ensuite, et sa réécriture arrête l'export. L'observatoire du dépôt la confronte, et tire d'un verdict non observé ou contraire une proposition à l'orchestrateur, que la campagne suivante jugera.
 
 L'IA prépare le plan avec vous et vous donne ces commandes ; elle n'évalue aucun ticket de la campagne et n'annonce comme acquise que la valeur qu'une campagne close a observée.
+
+### Reprendre une installation antérieure à 3.12.0
+
+Avant 3.12.0, les fichiers des systèmes se versionnaient dans le dépôt de l'application. Une fois le dépôt de tickets créé (§ 1), l'export et les autres outils s'arrêtent tant qu'un dépôt de l'application suit ou porte un fichier de `docs/c7e/`, `docs/demandes/` ou `docs/sonar/`. Pour chaque dépôt de l'application qui en porte, sur sa branche d'intégration, ses fichiers des systèmes tous commités :
+
+```bash
+node <Agent2Prompt>/specs/orchestrateur-c7e/outils/depot-tickets.mjs reprendre --projet tickets --depuis back --essai
+node <Agent2Prompt>/specs/orchestrateur-c7e/outils/depot-tickets.mjs reprendre --projet tickets --depuis back
+```
+
+La reprise recopie ces fichiers, tels que le dernier commit du dépôt de l'application les porte, dans le dépôt de tickets, avec le sel de l'instance ; elle complète le journal d'enveloppes de ce que l'historique n'avait pas encore exporté, pose le point de reprise, `docs/c7e/reprise.json`, et commite le tout dans le dépôt de tickets. Elle ne change rien dans le dépôt de l'application et liste les chemins à en retirer : ce retrait est votre commit, que vous poussez selon les règles de l'équipe. Réinstallez ensuite le skill, le fichier de démarrage et la commande dans le dépôt de tickets (§ 2 à § 5), et retirez ceux du dépôt de l'application. L'essai dit les comptes, sans rien écrire.
 
 ## 9. Limites connues
 
@@ -288,6 +309,7 @@ L'IA prépare le plan avec vous et vous donne ces commandes ; elle n'évalue auc
 - **Images.** Les tailles et les couleurs lues sur une image sont des estimations, à confirmer avec le système de design. Ce qu'une image ne montre pas (focus, annonces aux technologies d'assistance, comportement) se prouve par les tests.
 - **Coût du chargement permanent.** Le skill entier entre dans le contexte de chaque session, même sans ticket.
 - **Garde par la consigne.** L'outil de garde ne voit que ce que l'IA lui soumet ; l'hôte d'IA ne l'impose pas. Sans le clone d'Agent2Prompt, la garde passe à la consigne seule.
+- **Dépôt de tickets.** Il n'existe que sur votre poste : un poste perdu l'emporte, et sa sauvegarde vous revient, hors de tout dépôt distant. La règle ne couvre que ce que font les systèmes ; un commit de votre main reste le vôtre. Le générateur de skills de ticket, `agent-tdd-jira`, `sonarqube` et le binôme la suivront à leurs versions suivantes ; avec le kit `agents-paralleles-gitlab`, seul le nommage d'un worktree comme dépôt de l'application est en place.
 
 ## 10. Dépannage
 
@@ -298,10 +320,14 @@ L'IA prépare le plan avec vous et vous donne ces commandes ; elle n'évalue auc
 | le skill s'active, mais ses modules sont refusés (« ignored by configured ignore patterns ») | skill exclu de Git sans négation dans `.geminiignore` | relancer l'installateur, ou ajouter les négations du § 2, point 4 |
 | l'installateur refuse : « il n'a pas été installé par cet outil » | skill collé par l'IA, sans `integrite.sha256` | relancer avec `--forcer` |
 | l'installateur refuse : fichiers changés depuis l'installation | skill retouché, ou scripts ajoutés dans son dossier | relancer avec `--forcer`, après avoir mis de côté ce qui doit l'être |
-| un fichier de `docs/c7e/` introuvable | cherché dans Agent2Prompt, ou étape 2 de la consigne pas encore faite | ces fichiers sont dans le dépôt du projet ; demander à l'IA de faire l'étape 2 |
+| un fichier de `docs/c7e/` introuvable | cherché dans Agent2Prompt ou dans un dépôt de l'application, ou étape 2 de la consigne pas encore faite | ces fichiers sont dans le dépôt de tickets ; demander à l'IA de faire l'étape 2 |
+| « pas un dépôt de tickets : docs/c7e/depots.json absent » | Gemini CLI ou l'outil lancé ailleurs que dans le dépôt de tickets, ou dépôt de tickets pas encore créé | lancer depuis le dépôt de tickets ; sinon le créer, `depot-tickets.mjs creer` (§ 1) |
+| « le dépôt de tickets a un dépôt distant » | `git remote add` dans le dépôt de tickets | `git remote remove <nom>` : il reste sur le poste |
+| « le dépôt de l'application … suit ou porte N fichier(s) des systèmes » | installation antérieure à 3.12.0, ou fichier écrit à la main dans un dépôt de l'application | `depot-tickets.mjs reprendre`, puis retirer ces fichiers du dépôt de l'application par un commit (§ 8) |
+| « plusieurs dépôts de l'application, … : --depot <nom> requis » | kit demandé sans nommer le dépôt de l'application | `kit.mjs kit --ticket <clé> --depot back` |
 | le menu n'apparaît pas | fichier de démarrage non déclaré, ou casse différente | § 6, puis `/memory show` |
 | `/memory show` montre les lignes `@` sans le contenu | chemin faux, ou fichier envoyé comme message | chemins relatifs au fichier de démarrage ; le charger comme fichier de contexte |
-| la commande ne trouve pas le référentiel ou les invariants | fichier absent ou exclu de Git | les fichiers de `docs/c7e/` doivent exister et être versionnés |
+| la commande ne trouve pas le référentiel ou les invariants | fichier absent ou exclu de Git | les fichiers de `docs/c7e/` doivent exister et être versionnés, dans le dépôt de tickets |
 | l'empreinte du référentiel diffère à l'installation | fichier recopié à la main ou retouché | le réécrire par la commande du module `referentiel`, § 6 |
 | « acceptable non conforme » au début de la session | section 8 absente du fichier d'invariants, ou épinglage différent du noyau inclus | recopier la section 8 du modèle, ou réépingler sa version et son empreinte |
 | « NON_DEROGEABLE » | dérogation demandée sur une règle du noyau ou de la méthode, ou sur une entrée du projet sans `derogeable: true` | déclarer un faux refus, ou laisser l'action au développeur |
@@ -313,7 +339,7 @@ L'IA prépare le plan avec vous et vous donne ces commandes ; elle n'évalue auc
 | la qualification dit prendre le modèle de la demande du skill | référentiel installé avant la 3.3.0, sans section `[modele_demande]` | copier la section 0 du modèle (module `referentiel`, § 6) dans le référentiel du projet, et changer `meta.version` |
 | un ticket de variante de représentation ne trouve pas de catégorie | référentiel installé avant la 3.4.0, sans M04 | copier du modèle (module `referentiel`, § 6) le bloc M04, les options `representations` et `evenements`, les possibilités `variante_representation` et `temps_reel` et la règle de choix sur les possibilités requises, et changer `meta.version` ; pour le temps réel, renseigner le courtier dans la section 2 du fichier d'invariants |
 | un ticket temps réel sans variante de représentation ne trouve pas de catégorie | seul M04 permet l'option `evenements` | permettre `evenements` dans une autre catégorie de votre référentiel, ou en créer une |
-| l'export refuse : sel de l'instance absent alors qu'un journal existe | autre clone du projet, ou sel supprimé | recopier, au même emplacement, `<git-common-dir>/agent2prompt/sel` du clone qui a commencé les journaux |
+| l'export refuse : sel de l'instance absent alors qu'un journal existe | autre clone du dépôt de tickets, ou sel supprimé | recopier, au même emplacement, `<git-common-dir>/agent2prompt/sel` du clone qui a commencé les journaux |
 | l'export refuse : registre des écarts réécrit | une ligne exportée a changé, ou n'est plus décidée | la rétablir telle qu'elle a été exportée ; une décision nouvelle s'inscrit sur une ligne nouvelle |
 | l'export refuse : historique du registre des concepts réécrit | historique de la branche réécrit, ou export lancé depuis une autre branche | exporter depuis la branche d'intégration, celle où le journal a été commencé |
 | l'IA refuse le remplacement de la réponse actuelle | version d'API publiée : retirer un champ y est cassant (socle, SC1.INV-2) | choisir le paramètre de vue ou la négociation de contenu, ou une version `v2` |

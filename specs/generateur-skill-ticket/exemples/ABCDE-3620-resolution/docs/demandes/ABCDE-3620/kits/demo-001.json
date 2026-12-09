@@ -2,7 +2,7 @@
   "format": "socle-acceptable.kit/1",
   "systeme": {
     "nom": "generateur-skill-ticket",
-    "version": "1.8.1"
+    "version": "1.8.2"
   },
   "environnement": "demo",
   "patch": {

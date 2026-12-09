@@ -49,7 +49,7 @@ Depuis le clone. `inscrire` enregistre le projet et son instance, l'empreinte qu
 
 ### 3.1 Mettre en service des instances réelles
 
-Les recettes jouent sur des instances d'épreuve. Une instance réelle est un projet de ton poste où un système exporte déjà : un projet de la mission où tournent l'orchestrateur ou le générateur, ou l'application du binôme. Inscris tout ce qui tourne, sans viser : les récurrences viendront quand deux projets porteront un même système. Rien de brut ne quitte le poste.
+Les recettes jouent sur des instances d'épreuve. Une instance réelle est un projet de ton poste où un système exporte déjà : un projet de la mission où tournent l'orchestrateur ou le générateur, ou l'application du binôme. Inscris tout ce qui tourne, sans viser : les récurrences viendront quand deux projets porteront un même système. Rien de brut ne quitte le poste. Depuis l'orchestrateur 3.12.0, le projet où il exporte est le dépôt de tickets de l'application, local et sans dépôt distant : c'est lui qu'on inscrit, jamais un dépôt de l'application (module `depot-tickets` de l'orchestrateur).
 
 Pour chaque projet :
 

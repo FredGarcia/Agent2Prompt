@@ -11,13 +11,13 @@ Le registre des concepts borne le second ordre de l'orchestrateur dans chaque pr
 
 ## 1. Qui exporte
 
-L'outil d'export, `outils/observation.mjs`, reste dans le clone du dépôt Agent2Prompt : la transmission du skill ne le porte pas. L'IA n'exporte pas d'elle-même : à la demande du développeur, elle lui donne la commande de la section 6, qu'il lance depuis la branche d'intégration du projet, et lui rappelle de versionner le journal et sa tête (D12.INV-1, scénario R23).
+L'outil d'export, `outils/observation.mjs`, reste dans le clone du dépôt Agent2Prompt : la transmission du skill ne le porte pas. L'IA n'exporte pas d'elle-même : à la demande du développeur, elle lui donne la commande de la section 6, qu'il lance depuis la branche d'intégration du dépôt de tickets, et lui rappelle de versionner le journal et sa tête dans ce dépôt, jamais dans celui de l'application (D12.INV-1, D14.INV-1, scénario R23). Depuis 3.12.0, l'export passe d'abord la garde du dépôt de tickets, et s'arrête sans rien écrire sur un écart (D14.INV-3, module `depot-tickets`).
 
 ## 2. Ce que l'export lit et écrit
 
-- Il lit ce qui est commité, sans rien modifier, ni registre, ni campagne, ni historique : le registre des concepts, `docs/c7e/concepts.json`, dans son historique Git, au premier parent de la branche courante, qui doit être la branche d'intégration du projet, le registre des écarts, `docs/c7e/registre-ecarts.md`, le registre des kits, `docs/c7e/registre-kits.md`, et les campagnes de mesure, `docs/c7e/campagnes/<nom>/`, à leur dernier commit (D12.INV-1).
+- Il lit ce qui est commité, sans rien modifier, ni registre, ni campagne, ni historique : le registre des concepts, `docs/c7e/concepts.json`, dans son historique Git, au premier parent de la branche courante, qui doit être la branche d'intégration du dépôt de tickets, depuis son point de reprise s'il en a un (section 5), le registre des écarts, `docs/c7e/registre-ecarts.md`, le registre des kits, `docs/c7e/registre-kits.md`, et les campagnes de mesure, `docs/c7e/campagnes/<nom>/`, à leur dernier commit (D12.INV-1).
 - Il traduit chaque événement du registre des concepts et chaque ligne décidée du registre des écarts en une enveloppe `socle-observation.enveloppe/1`, selon les correspondances du socle, sections 6.3 et 6.4, et leurs précisions de la section 3 : un événement ou une ligne, une enveloppe. Depuis 3.11.0, chaque refus de la garde et chaque réponse, au registre des écarts, selon la section 6.4 du socle, et chaque étape d'un kit, selon sa section 6.10. D'une campagne close, il traduit, selon la section 6.9 du socle, chaque indicateur défini de chaque évaluation, puis le verdict de chaque indicateur (D12.INV-4).
-- Il n'écrit dans le projet que le journal d'enveloppes de l'orchestrateur, `docs/c7e/observations-orchestrateur-c7e.jsonl`, en ajout seul et chaîné, et sa tête, `docs/c7e/observations-orchestrateur-c7e.tete`, qui porte le numéro et l'empreinte de sa dernière ligne. Le développeur les versionne avec le projet, sur la branche d'intégration ; l'outil ne commite rien.
+- Il n'écrit dans le dépôt de tickets que le journal d'enveloppes de l'orchestrateur, `docs/c7e/observations-orchestrateur-c7e.jsonl`, en ajout seul et chaîné, et sa tête, `docs/c7e/observations-orchestrateur-c7e.tete`, qui porte le numéro et l'empreinte de sa dernière ligne. Le développeur les versionne dans le dépôt de tickets, sur sa branche d'intégration ; l'outil ne commite rien.
 - Chaque enveloppe porte l'orchestrateur et sa version, `systeme`, et l'empreinte du sel de l'instance, `instance`. Aucun texte ne sort, ni nom de concept, ni constat d'écart, ni message de commit (`socle-observation:SO3.INV-1`) ; une clé de ticket ou l'identifiant d'un concept du projet sort par son empreinte salée, seul l'identifiant d'un concept du registre de départ en clair ; le sujet est un rôle, jamais un nom : le nom qui valide une dérogation reste dans le registre (`socle-observation:SO3.INV-2`).
 
 ## 3. Précisions des correspondances
@@ -58,7 +58,7 @@ Le socle fixe les correspondances des deux registres ; l'orchestrateur les préc
 
 ## 4. Le sel de l'instance
 
-Le sel est celui de l'instance, que garde le répertoire Git commun du projet, `<git-common-dir>/agent2prompt/sel`, hors de l'arbre de travail, et que partagent les systèmes qui exportent dans le projet, comme le générateur de skills de ticket : leurs journaux désignent l'instance par la même empreinte (D12.INV-2). Le premier export du projet, de quelque système qu'il soit, le tire ; il n'est jamais versionné, affiché, exporté ni passé en argument. Sans lui, un journal d'enveloppes du projet, celui de l'orchestrateur ou celui d'un autre système, arrête l'export, comme un sel étranger à l'un d'eux : un nouveau sel changerait l'identité de l'instance au milieu de ses journaux. Un autre clone du projet a besoin du même sel : le développeur l'y recopie lui-même, au même emplacement.
+Le sel est celui de l'instance, que garde le répertoire Git commun du dépôt de tickets, `<git-common-dir>/agent2prompt/sel`, hors de l'arbre de travail, et que partagent les systèmes qui exportent dans le projet, comme le générateur de skills de ticket : leurs journaux désignent l'instance par la même empreinte (D12.INV-2). Le premier export du projet, de quelque système qu'il soit, le tire ; il n'est jamais versionné, affiché, exporté ni passé en argument. Sans lui, un journal d'enveloppes du projet, celui de l'orchestrateur ou celui d'un autre système, arrête l'export, comme un sel étranger à l'un d'eux : un nouveau sel changerait l'identité de l'instance au milieu de ses journaux. Un autre clone du projet a besoin du même sel : le développeur l'y recopie lui-même, au même emplacement.
 
 ## 5. Export incrémental
 
@@ -67,10 +67,11 @@ Le sel est celui de l'instance, que garde le répertoire Git commun du projet, `
 - Une ligne décidée après d'autres enveloppes, plus récentes, prend la date de la dernière : le journal reste dans l'ordre du temps (`socle-observation:SO2.INV-1`).
 - Un enregistrement exporté qui change ensuite arrête l'export, sans rien écrire : une ligne d'écart modifiée ou qui n'est plus décidée, un événement du registre des concepts qui n'est plus le même, après une réécriture de l'historique ou un export lancé depuis une autre branche que celle de l'intégration, une campagne exportée dont une évaluation ou le résultat ont changé, ou qui n'est plus close, une étape de kit modifiée (D12.INV-3). Une décision nouvelle s'inscrit sur une ligne nouvelle du registre des écarts.
 - Tout ou rien : un journal altéré, une source illisible, un sel absent ou étranger, une enveloppe mal formée arrêtent l'export, et rien n'est écrit, ni journal, ni tête, ni sel (`socle-observation:SO1.INV-1`).
+- Depuis 3.12.0, un point de reprise, `docs/c7e/reprise.json` (module `depot-tickets`, section 5), est la base du registre des concepts : l'historique se lit à partir du commit qui l'a posé, le registre repris n'est pas un événement, et les événements suivants se numérotent après les `concepts` que l'historique du dépôt de l'application avait donnés. Les événements d'avant, exportés depuis le dépôt de l'application, ne se recalculent plus ; une décision qui suit vise la dernière proposition de son entrée que le journal porte d'avant la reprise (D12.INV-3).
 
 ## 6. Commandes
 
-Depuis le projet, sur sa branche d'intégration, avec Node 20 ou plus récent :
+Depuis le dépôt de tickets, sur sa branche d'intégration, avec Node 20 ou plus récent :
 
 | Commande | Effet |
 |---|---|
@@ -78,7 +79,7 @@ Depuis le projet, sur sa branche d'intégration, avec Node 20 ou plus récent :
 | `observation.mjs verifier [--projet <dossier>]` | vérifie le journal : schéma fermé, numéros, dates, chaîne, tête, et son instance quand le sel est là |
 | `observation.mjs etat [--projet <dossier>] [--json]` | enveloppes par type, par ordre et niveau, par sujet ; enregistrements en attente d'export ; chaque campagne et son état, close, exportée ou à exporter, en cours avec ses paires évaluées, résultat à écrire, plan non ratifié ou fautive |
 
-`<dépôt>` est le clone du dépôt Agent2Prompt ; `<dossier>`, la racine du projet, un dépôt Git, par défaut le dossier courant. Codes de sortie : 0 ; 1 pour un refus ou un journal altéré ; 2 pour un usage incorrect.
+`<dépôt>` est le clone du dépôt Agent2Prompt ; `<dossier>`, le dépôt de tickets, par défaut le dossier courant. Codes de sortie : 0 ; 1 pour un refus ou un journal altéré ; 2 pour un usage incorrect.
 
 ## 7. Point d'extension
 

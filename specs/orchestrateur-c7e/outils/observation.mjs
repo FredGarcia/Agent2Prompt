@@ -33,6 +33,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAMPAGNES, FORMAT_EVALUATION, FORMAT_RESULTAT, RESULTAT, campagnes, indicateurs, lireCampagne, mesurer, milliemes, verifier as verifierCampagne } from './campagne.mjs';
+import { verifierDepotDeTickets } from './depots.mjs';
 import { ETAPES, REGLE_DU_DEPOT, ecartDOrdre } from './noyau.mjs';
 
 export { ETAPES, REGLE_DU_DEPOT, ecartDOrdre } from './noyau.mjs';
@@ -325,27 +326,80 @@ function ajouteeAuSecondOrdre(projet, commit, parent, id) {
   return git(projet, 'log', '-1', '--format=%B', qui).includes(SECOND_ORDRE);
 }
 
+// ---- Point de reprise (D14.INV-4, depuis 3.12.0) ----
+
+export const REPRISE = 'docs/c7e/reprise.json';
+export const FORMAT_REPRISE = 'orchestrateur-c7e.reprise/1';
+
+/** Écarts d'un point de reprise à son format fermé : { format, depuis: { depot, commit }, concepts }. */
+export function ecartsDeReprise(x) {
+  if (!estObjet(x)) return [`${REPRISE} : objet JSON attendu`];
+  const e = [];
+  for (const k of Object.keys(x)) if (!['format', 'depuis', 'concepts'].includes(k)) e.push(`${REPRISE} : clé inconnue ${k}`);
+  if (x.format !== FORMAT_REPRISE) e.push(`${REPRISE} : format « ${x.format} », attendu ${FORMAT_REPRISE}`);
+  if (!estObjet(x.depuis) || Object.keys(x.depuis).length !== 2 || typeof x.depuis.depot !== 'string' || !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(x.depuis.commit ?? '')) e.push(`${REPRISE} : depuis, { depot, commit } : le nom du dépôt de l'application et son commit repris, en entier`);
+  if (!Number.isInteger(x.concepts) || x.concepts < 0) e.push(`${REPRISE} : concepts, le nombre des événements du registre des concepts lus dans l'historique du dépôt de l'application`);
+  return e;
+}
+
+/**
+ * Le point de reprise du dépôt de tickets : le premier commit, au premier parent de la branche courante, qui porte
+ * docs/c7e/reprise.json, et ce fichier tel qu'il l'a écrit ; null sans reprise ; { erreur } s'il est illisible.
+ */
+export function pointDeReprise(projet = '.') {
+  let premiers = [];
+  try {
+    premiers = git(projet, 'log', '--first-parent', '--reverse', '--format=%H', 'HEAD', '--', REPRISE).split('\n').filter(Boolean);
+  } catch {
+    return null;
+  }
+  if (premiers.length === 0) return null;
+  let x;
+  try {
+    x = JSON.parse(contenuA(projet, premiers[0], REPRISE));
+  } catch (err) {
+    return { erreur: `${REPRISE} illisible au commit ${premiers[0].slice(0, 12)} : ${err.message}` };
+  }
+  const e = ecartsDeReprise(x);
+  return e.length > 0 ? { erreur: e.join(' ; ') } : { commit: premiers[0], concepts: x.concepts, depuis: x.depuis };
+}
+
 /**
  * Événements du registre des concepts, dans l'ordre de l'historique : au premier parent de la branche courante, la
- * branche d'intégration du projet, chaque commit qui change le fichier, comparé au précédent état lisible, daté par
- * ce commit. Le premier état est la base : seules ses entrées `proposed` en sont des événements. Avertit d'un état
- * absent ou illisible, sans s'y arrêter.
+ * branche d'intégration du dépôt de tickets, chaque commit qui change le fichier, comparé au précédent état lisible,
+ * daté par ce commit. Le premier état est la base : seules ses entrées `proposed` en sont des événements. Depuis
+ * 3.12.0, un point de reprise est la base : l'historique part de lui, et ses événements suivent, numérotés après ceux
+ * que le dépôt de l'application avait lus (D14.INV-4). Avertit d'un état absent ou illisible, sans s'y arrêter.
  */
 export function evenementsDesConcepts(projet) {
   const avertissements = [];
+  const reprise = pointDeReprise(projet);
+  if (reprise?.erreur) return { evenements: [], avertissements, erreurs: [reprise.erreur], reprise: null };
   let historique = '';
+  let depuisLaReprise = null;
   try {
     historique = git(projet, 'log', '--first-parent', '--reverse', '--format=%H%x09%P%x09%ct', 'HEAD', '--', CONCEPTS);
+    if (reprise) {
+      const premiers = git(projet, 'rev-list', '--first-parent', '--reverse', 'HEAD').split('\n').filter(Boolean);
+      const i = premiers.indexOf(reprise.commit);
+      if (i === -1) return { evenements: [], avertissements, erreurs: [`point de reprise ${reprise.commit.slice(0, 12)} hors du premier parent de la branche courante`], reprise };
+      depuisLaReprise = new Set(premiers.slice(i));
+    }
   } catch {
-    return { evenements: [], avertissements };
+    return { evenements: [], avertissements, erreurs: [], reprise };
   }
   const evenements = [];
   let precedent = null;
   for (const ligne of historique.split('\n').filter(Boolean)) {
     const [commit, parents, secondes] = ligne.split('\t');
+    if (depuisLaReprise && !depuisLaReprise.has(commit)) continue;
     const registre = registreA(projet, commit);
     if (registre === null) {
       avertissements.push(`${CONCEPTS} absent ou illisible au commit ${commit.slice(0, 12)} : cet état est ignoré`);
+      continue;
+    }
+    if (reprise && commit === reprise.commit) {
+      precedent = registre; // le registre repris : la base, que le dépôt de l'application a déjà lue
       continue;
     }
     const date = dateUtc(secondes);
@@ -362,7 +416,8 @@ export function evenementsDesConcepts(projet) {
     }
     precedent = registre;
   }
-  return { evenements: evenements.map((e, i) => ({ ...e, n: i + 1 })), avertissements };
+  const decalage = reprise ? reprise.concepts : 0;
+  return { evenements: evenements.map((e, i) => ({ ...e, n: decalage + i + 1 })), avertissements, erreurs: [], reprise };
 }
 
 const ORDRE_DES_STATUTS = ['proposed', 'experimental', 'validated'];
@@ -666,15 +721,23 @@ export function lireSel(projet = '.') {
 const refus = (erreurs) => ({ erreurs, avertissements: [], ajoutees: 0, total: null, selTire: false });
 
 /** Sources traduites : événements des concepts, lignes des écarts, puis campagnes closes, chacune avec sa clé. */
-function sourcesTraduites(projet, sel, { depart, invariants, numeros }) {
-  const erreurs = [];
-  const { evenements, avertissements } = evenementsDesConcepts(projet);
+function sourcesTraduites(projet, sel, { depart, invariants, numeros, enveloppes = [] }) {
+  const lus = evenementsDesConcepts(projet);
+  const { evenements, avertissements, reprise } = lus;
+  const erreurs = [...(lus.erreurs ?? [])];
   const propositions = new Map();
+  // Depuis une reprise, la proposition d'une entrée peut être d'avant elle : la dernière que le journal en porte.
+  const avantLaReprise = (id) => {
+    if (!reprise) return null;
+    const ref = depart.has(id) ? id : empreinteSalee(sel, id);
+    const x = enveloppes.filter((y) => y.source?.format === FORMAT_CONCEPTS && y.type === 'proposition' && y.source.numero <= reprise.concepts && y.ancre?.ref === ref).at(-1);
+    return x ? cleDe(x) : null;
+  };
   const concepts = [];
   for (const e of evenements) {
     const cle = cleSource({ format: FORMAT_CONCEPTS, numero: e.n });
     // La proposition que vise une décision est la dernière proposition de l'entrée avant elle.
-    const visee = e.sorte === 'proposition' ? null : propositions.get(e.id) ?? null;
+    const visee = e.sorte === 'proposition' ? null : propositions.get(e.id) ?? avantLaReprise(e.id);
     if (e.sorte === 'proposition') propositions.set(e.id, cle);
     const numeroDeProposition = () => (visee ? numeros.get(visee) ?? null : null);
     concepts.push({ cle, e, traduire: () => traduireConcept(e, { sel, depart, numeroDeProposition }) });
@@ -726,7 +789,7 @@ function sourcesTraduites(projet, sel, { depart, invariants, numeros }) {
   const etats = campagnesCommitees(projet);
   for (const c of etats) erreurs.push(...c.erreurs);
   const parCampagne = etats.filter((c) => c.etat === 'close').map((c) => traduireCampagne(c, { sel }).map((x) => ({ cle: cleDe(x), e: { date: x.date, n: x.source.numero, campagne: c.nom }, traduire: () => x })));
-  return { erreurs, avertissements, concepts, ecarts, kits, campagnes: parCampagne, etats };
+  return { erreurs, avertissements, concepts, ecarts, kits, campagnes: parCampagne, etats, reprise };
 }
 
 // Ce qu'une source réécrite depuis son export changerait ; pour une campagne, aussi sa mesure et la version évaluée.
@@ -741,7 +804,11 @@ const empreinteDeTraduction = (x) => JSON.stringify([
  * journal d'enveloppes du projet existe, un sel étranger à l'un d'eux, une enveloppe mal formée arrêtent l'export,
  * et rien n'est écrit. Les options `sel` et `version` ne servent qu'aux tests.
  */
-export function exporter({ projet = '.', sel, version = versionDuSysteme(), depot = RACINE } = {}) {
+export function exporter({ projet = '.', source = projet, sel, version = versionDuSysteme(), depot = RACINE, garde = true } = {}) {
+  if (garde) {
+    const d = verifierDepotDeTickets(projet);
+    if (d.ecarts.length > 0) return refus(d.ecarts.map((e) => `${e} : rien n'est exporté`));
+  }
   const alteration = verifierJournal(projet);
   if (alteration.length > 0) return refus(alteration.map((e) => `journal altéré, ${e} : rien n'est exporté`));
   const { lignes, enveloppes } = lireJournal(projet);
@@ -768,7 +835,7 @@ export function exporter({ projet = '.', sel, version = versionDuSysteme(), depo
   const invariants = invariantsDuDepot(depot);
   const numeros = new Map(enveloppes.map((x) => [cleDe(x), x.numero]));
   const deja = new Map(enveloppes.map((x) => [cleDe(x), x]));
-  const sources = sourcesTraduites(projet, sel, { depart, invariants, numeros });
+  const sources = sourcesTraduites(source, sel, { depart, invariants, numeros, enveloppes });
   if (sources.erreurs.length > 0) return { ...refus(sources.erreurs.map((e) => `source illisible, ${e} : rien n'est exporté`)), avertissements: sources.avertissements };
 
   // Une source déjà exportée doit se traduire comme à son export : sinon elle a été réécrite depuis.
@@ -779,7 +846,9 @@ export function exporter({ projet = '.', sel, version = versionDuSysteme(), depo
     const exportee = deja.get(s.cle);
     if (exportee && empreinteDeTraduction(s.traduire()) !== empreinteDeTraduction(exportee)) reecritures.push(s);
   }
-  for (const [cle, x] of deja) if (!presentes.has(cle)) reecritures.push({ cle, e: { n: x.source.numero }, absente: true, format: x.source.format });
+  // Un événement d'avant le point de reprise, exporté depuis le dépôt de l'application, ne se recalcule plus.
+  const repris = (x) => sources.reprise && x.source.format === FORMAT_CONCEPTS && x.source.numero <= sources.reprise.concepts;
+  for (const [cle, x] of deja) if (!presentes.has(cle) && !repris(x)) reecritures.push({ cle, e: { n: x.source.numero }, absente: true, format: x.source.format });
   if (reecritures.length > 0) {
     return refus([...new Set(reecritures.map((s) => {
       if (estDeCampagne(s.cle)) {

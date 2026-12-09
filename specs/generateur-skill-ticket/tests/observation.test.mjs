@@ -203,7 +203,13 @@ test('D9 : le journal d\'un autre système du projet compte aussi : sans le sel,
   const registre = '# Registre des écarts\n\n| Date | Ticket | Invariant concerné | Écart constaté | Décision (respecter, ou dérogation validée par) |\n|---|---|---|---|---|\n| 2026-11-04 | ABCDE-3620 | java:D4.INV-1 | changeset modifié en place | respecter : un nouveau changeset |\n';
   mkdirSync(join(p, 'docs', 'c7e'), { recursive: true });
   writeFileSync(join(p, 'docs', 'c7e', 'registre-ecarts.md'), registre);
-  git(p, 'add', '--', 'docs/c7e/registre-ecarts.md');
+  // Depuis l'orchestrateur 3.12.0, son export ne travaille que dans un dépôt de tickets, qui nomme ses dépôts de
+  // l'application, côte à côte avec lui (orchestrateur-c7e, D14.INV-3).
+  const application = `${p}-application`;
+  mkdirSync(application);
+  git(application, 'init', '-q');
+  writeFileSync(join(p, 'docs', 'c7e', 'depots.json'), `${JSON.stringify({ format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'application', chemin: relative(p, application).split(sep).join('/') }] }, null, 2)}\n`);
+  git(p, 'add', '--', 'docs/c7e/registre-ecarts.md', 'docs/c7e/depots.json');
   git(p, '-c', 'user.name=Epreuve', '-c', 'user.email=epreuve@exemple.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'registre des ecarts');
   const selOrchestrateur = 'e'.repeat(64);
   assert.deepStrictEqual(exporterOrchestrateur({ projet: p, sel: selOrchestrateur }).erreurs, [], 'l\'orchestrateur a exporté d\'abord, avec le sel d\'un autre clone');
