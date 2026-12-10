@@ -124,7 +124,7 @@ Valider les US, les critères d'acceptation et les scénarios ?
 
 ## 7. Contrôler par script
 
-L'agent écrit ce script dans son dossier de travail (par exemple `outils/controler-criteres.mjs`), à l'identique, et le lance :
+L'agent écrit ce script dans son dossier de travail (par exemple `docs/demandes/ECR-77/travail/outils/controler-criteres.mjs`, dans le dépôt de tickets, depuis 1.4.0), à l'identique, et le lance depuis la racine du dépôt de tickets :
 
 - avant de présenter V2, puis après chaque modification de `us.md` ou du fichier Gherkin ; la deuxième ligne de sa sortie donne les CA prêts pour la réalisation (section 6) ;
 - avant V5, avec `--depuis` sur le commit qui a ajouté `us.md`, pour vérifier qu'aucun identifiant n'a été renuméroté depuis.
@@ -132,8 +132,8 @@ L'agent écrit ce script dans son dossier de travail (par exemple `outils/contro
 Un écart se corrige avant de continuer, ou devient une question au développeur. Le script ne modifie aucun fichier. Il n'a besoin que de Node.js 20 ou plus récent, et de git pour `--depuis`.
 
 ```bash
-node outils/controler-criteres.mjs docs/demandes/ECR-77
-node outils/controler-criteres.mjs docs/demandes/ECR-77 --depuis "$(git log --diff-filter=A --format=%h -- docs/demandes/ECR-77/us.md | tail -n 1)"
+node docs/demandes/ECR-77/travail/outils/controler-criteres.mjs docs/demandes/ECR-77
+node docs/demandes/ECR-77/travail/outils/controler-criteres.mjs docs/demandes/ECR-77 --depuis "$(git log --diff-filter=A --format=%h -- docs/demandes/ECR-77/us.md | tail -n 1)"
 ```
 
 ```js

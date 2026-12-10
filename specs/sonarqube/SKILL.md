@@ -1,10 +1,10 @@
 ---
 name: sonarqube
 description: Expert SonarQube Server 2026.x (édition Developer ou supérieure) pour des projets Java Spring Boot et Angular sur GitLab. Il configure l'analyse et la CI, examine le code local avant son envoi sur GitLab selon les règles du profil du projet, au besoin depuis une interface locale de pilotage, avec le mode de connexion choisi, trie et interprète les constats, corrige le code ou prépare des plans pour les experts Java et Angular, et gouverne la qualité (quality gate, profils, nouveau code). À utiliser pour toute question ou action liée à SonarQube sur un projet back et front.
-version: 1.1.1
+version: 1.2.0
 ---
 
-# Expert SonarQube, version 1.1.1
+# Expert SonarQube, version 1.2.0
 
 Ce document est le point d'entrée du skill. Il fixe les cinq missions de l'expert, l'instance ciblée, les règles d'accès à SonarQube, le registre des dimensions et les invariants. Les règles détaillées sont dans `modules/`.
 
@@ -20,7 +20,7 @@ Notation : `java:D4.INV-4` désigne un invariant du référentiel `java` ; `java
 1. Ce document, en entier.
 2. `manifest.json`.
 3. `socle/SKILL.md`, puis les sections « Versions cibles » et « Invariants » de `references/java.md` et `references/angular.md`.
-4. Les modules actifs, dans cet ordre : `cadrage-acces`, `configuration-analyse`, `examen-local`, `triage`, `correction`, `gouvernance`, `rapport`. Le module `pilotage` se lit quand le développeur veut l'interface de pilotage.
+4. Les modules actifs, dans cet ordre : `depot-tickets`, `cadrage-acces`, `configuration-analyse`, `examen-local`, `triage`, `correction`, `gouvernance`, `rapport`. Le module `pilotage` se lit quand le développeur veut l'interface de pilotage.
 5. `modules/agents-sonar/SKILL.md` et `modules/conformite/SKILL.md` : seulement pour comprendre les points d'extension. Ne pas les appliquer en 1.x, hormis l'outil MCP admis au catalogue pour l'examen local (module `cadrage-acces`, § 4.4).
 
 ## 2. Cinq missions
@@ -142,6 +142,7 @@ Clause de second ordre : un quality gate change le comportement de ceux qu'il me
 | D8 | Rapports de conformité (WCAG, OWASP, CRA) | 1.0 | reserved | D3, D6 | `conformite` |
 | D9 | Examen local avant GitLab | 1.1 | active | D1, D2, D3 | `examen-local` |
 | D10 | Interface de pilotage locale | 1.1 | active | D1, D9 | `pilotage` |
+| D11 | Dépôt de tickets : le livrable seul dans le dépôt de l'application, le travail, la gouvernance et les correspondances au dépôt de tickets | 1.2 | active | D2, D9, D10, orchestrateur-c7e | `depot-tickets` |
 
 ## 7. Contrat de version et points d'extension
 
@@ -234,6 +235,12 @@ Toute intervention se termine par un rapport conforme au module `rapport`.
 - **D10.INV-3** : toute écriture vers SonarQube déclenchée par l'interface vient d'un lot proposé avec les appels exacts, puis validé ; un lot inconnu, expiré ou déjà employé n'écrit rien.
 - **D10.INV-4** : l'interface applique par programme les invariants de l'examen local qu'elle pilote : branche `local-…` imposée et commande de scanner sans branche, MR ni jeton, suppression tentée en toute issue puis vérifiée, constats filtrés au périmètre et étiquetés par moteur.
 
+**D11 : dépôt de tickets**
+
+- **D11.INV-1** : l'expert n'écrit dans un dépôt de l'application que le livrable du ticket, la configuration de l'analyse et de la CI quand le ticket la demande, et les corrections ; ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/sonar/`, et la gouvernance et les correspondances sous `docs/sonar/`, versionnés ; il n'ajoute rien au `.gitignore` d'un dépôt de l'application (reprend `orchestrateur-c7e:D14.INV-1`).
+- **D11.INV-2** : avant d'écrire, l'expert vérifie le dépôt de tickets, avec les contrôles de l'orchestrateur (`orchestrateur-c7e:D14.INV-3`) ; sur un écart, il s'arrête sans rien écrire.
+- **D11.INV-3** : le pilote reçoit son dossier de travail par `--travail`, `docs/demandes/<CLÉ>/sonar` du dépôt de tickets, et n'écrit alors rien sous sa racine, dont `git status` reste celui d'avant.
+
 ## 11. Journal de révision
 
 **1.0.0** (2026-10-16) : première version. Dimensions D1 à D6 actives, D7 et D8 réservées. Points d'extension E1 à E3. Socle back-front 1.0.0, expert-java 1.0.0 et expert-angular 1.0.0 inclus et épinglés. Archive : `archives/SKILL-v1.0.0.md`.
@@ -243,5 +250,7 @@ Toute intervention se termine par un rapport conforme au module `rapport`.
 **1.0.2** (2026-10-21) : correctif. Le skill s'appelle désormais `sonarqube` (auparavant `expert-sonarqube`) : le préfixe `expert-` est retiré de tous les skills du dépôt. Référentiels renommés et montés : `references/java.md` (java 1.1.1) et `references/angular.md` (angular 1.0.1), cités sous la forme `java:Dn.INV-k` et `angular:Dn.INV-k` ; le skill se matérialise dans `.skills/sonarqube/`. Notation précisée : `java:Dn.INV-k` désigne un invariant du référentiel `java`, `java:Snnnn` une règle SonarQube. Socle back-front épinglé en 1.0.1. Aucune dimension ni aucun invariant modifié. Motif : une nouvelle notion d'expertise sera définie ensuite.
 
 **1.1.0** (2026-11-01) : dimensions D9 et D10 actives, l'examen local avant GitLab et son interface de pilotage, à la demande du développeur. Cinquième mission, « Examiner en local » : le code est examiné selon les règles du profil qualité du projet sur l'instance, avant son envoi sur GitLab, sur le diff entre `HEAD` et la base de fusion avec la branche cible. Trois moteurs au choix : analyse éphémère sous une branche de travail `local-…` supprimée après lecture, moteur SonarLint de SonarQube for IDE en mode connecté piloté par le serveur MCP de Sonar, relecture du diff par les règles actives du profil. Module `examen-local`. Catalogue d'appels (point E1) complété : règles actives d'un profil, suppression d'une branche, analyse sous une branche de travail, outil MCP `analyze_file_list` ; le reste de D7 demeure réservé. Rapport : mission « Examiner en local ». Modes de connexion au choix (module `cadrage-acces`, § 3 bis) : API web par en-tête `Bearer` ou par jeton en nom d'utilisateur, scanner, SonarQube for IDE par le serveur MCP autonome, serveur MCP hébergé par l'instance (noté, sans usage en 1.1), SonarQube CLI ; invariant D1.INV-5. Dimension D10 active, l'interface de pilotage locale : module `pilotage`, script Node sans dépendance `outils/pilote-sonar.mjs`, recette simulée de vingt-six scénarios `tests/pilote-sonar.test.mjs` (back Java et front TypeScript), export CSV des règles des langages du projet et recette réelle de cinq scénarios `tests/pilote-sonar.reel.test.mjs` contre l'instance du développeur, tirés du module par une commande à empreintes. Les tests du projet tournent avant chaque analyse éphémère et leurs résultats et la couverture remontent dans SonarQube ; dossier du projet pour un monodépôt. Invariants D9.INV-1 à D9.INV-7 et D10.INV-1 à D10.INV-4 ; trente-quatre invariants. Archive de la version précédente : `archives/SKILL-v1.0.2.md`.
+
+**1.2.0** (2026-12-10) : dimension D11 active, le dépôt de tickets, jalon J2c, troisième livraison, passée avant la deuxième ; module `depot-tickets`. L'expert n'écrit dans un dépôt de l'application que le livrable du ticket ; ses fichiers de travail vont au dépôt de tickets, `docs/demandes/<CLÉ>/sonar/`, et la gouvernance et les correspondances, `docs/sonar/`, versionnés ; il n'ajoute plus `.sonar-local/` au `.gitignore` ; il vérifie le dépôt de tickets avant d'écrire. Le pilote, 1.2.0, gagne `--travail` ; scénario P27, vingt-sept en tout ; empreintes recalculées. Archive : `archives/SKILL-v1.1.1.md`.
 
 **1.1.1** (2026-12-05) : correctif, jalon J4c du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.6), les signaux des experts. Référentiel java monté en 1.2.0, référence et inclusion (`references/java.md`) : sa dimension D9, nouvelle, la suite de la revue, ne touche aucun invariant que le skill cite ; l'exemple de demande de correction, module `correction`, est à jour. Le pilote et ses recettes ne changent pas. Aucune dimension ni aucun invariant modifié. Archive : `archives/SKILL-v1.1.0.md`.

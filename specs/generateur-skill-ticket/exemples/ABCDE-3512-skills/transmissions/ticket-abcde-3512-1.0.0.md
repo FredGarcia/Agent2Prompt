@@ -48,13 +48,13 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "modules/invariants/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.12.0",
+        "version": "3.12.1",
         "invariants": 33
       },
       {
         "path": "modules/methode/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.12.0",
+        "version": "3.12.1",
         "sections": [
           "2",
           "5.1",
@@ -154,30 +154,30 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "references/agent-tdd-jira.md",
         "from": "specs/agent-tdd-jira/SKILL.md",
-        "version": "1.3.12",
-        "sha256": "7787320aad906dd959e44337f03cdb26b06152fb4d06a56d41a400fd011303a7"
+        "version": "1.4.0",
+        "sha256": "de5a8d530a49a2b017e8939ed968afbb18994e5606057dd806981ea36ae95cc4"
       },
       {
         "path": "references/agent-tdd-jira/parcours-regles-invariants.md",
         "from": "specs/agent-tdd-jira/SKILL.md",
-        "version": "1.3.12",
+        "version": "1.4.0",
         "sections": [
           "2",
           "7",
           "9"
         ],
-        "sha256": "c6e03ab8d547f474502904d71aa206fd51a8191f24c11bb02df3dfef6a7cd4ae"
+        "sha256": "1ccde0271736dcbffee0e8484045052bbdcc077c945220bafb6ab759019ff49e"
       },
       {
         "path": "references/agent-tdd-jira/ingestion-jira.md",
         "from": "specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md",
-        "version": "1.3.12",
-        "sha256": "0f764ee60e5818cb50f4b076ca2528d46f893b553957b023b1fac7f13386be6a"
+        "version": "1.4.0",
+        "sha256": "cac2d26cf75b463ede860e2b41cfcf18ab4cd9c45e328487ea5d07817b63e9e2"
       },
       {
         "path": "references/agent-tdd-jira/ingestion-jira-etapes.md",
         "from": "specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md",
-        "version": "1.3.12",
+        "version": "1.4.0",
         "sections": [
           "2",
           "3",
@@ -185,18 +185,18 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
           "5",
           "6"
         ],
-        "sha256": "a76144f4a73a631229b9f4ac800be814ab52f409f32da4a08829c918ae6c1687"
+        "sha256": "617ba39916bcdd933004b00042427f04e5a6096d7e74be1dea38ab614bd1d10e"
       },
       {
         "path": "references/agent-tdd-jira/us-criteres.md",
         "from": "specs/agent-tdd-jira/modules/us-criteres/SKILL.md",
-        "version": "1.3.12",
-        "sha256": "ed5a9c72063718929b12f68130ce5e477a0624a1f14bcb96df065d633f496acd"
+        "version": "1.4.0",
+        "sha256": "8a6d365ae30252cc13496d78f876f6c9a5d6ed8e55f4f58ae90dfdc7baf0e157"
       },
       {
         "path": "references/agent-tdd-jira/us-criteres-etapes.md",
         "from": "specs/agent-tdd-jira/modules/us-criteres/SKILL.md",
-        "version": "1.3.12",
+        "version": "1.4.0",
         "sections": [
           "1",
           "2",
@@ -205,18 +205,18 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
           "5",
           "6"
         ],
-        "sha256": "de1230511fa77bde762c5006f02a84841d9ee54e71f49067db0937930f87bac7"
+        "sha256": "1a2f6591a1942aeda2d708926fe83b8394f8774e880ed5f0fda54d9baa0871b3"
       },
       {
         "path": "references/agent-tdd-jira/analyse-demande.md",
         "from": "specs/agent-tdd-jira/modules/analyse-demande/SKILL.md",
-        "version": "1.3.12",
-        "sha256": "2b68bd4b7f3d2f27cdb218ac73c75e4628e5a7985c0dcfb0633e084cfc65b32a"
+        "version": "1.4.0",
+        "sha256": "8d49b30a88424c8929bd1c609ef03eaa6c179dff1b331d715e55c45cbb9c0a71"
       },
       {
         "path": "references/agent-tdd-jira/analyse-demande-etapes.md",
         "from": "specs/agent-tdd-jira/modules/analyse-demande/SKILL.md",
-        "version": "1.3.12",
+        "version": "1.4.0",
         "sections": [
           "2",
           "3",
@@ -224,47 +224,47 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
           "5",
           "6"
         ],
-        "sha256": "512c24f7a5706cd6a3faf023bc05f6759e880827deea313bdcda71b5eea01ed6"
+        "sha256": "4f22159497dc0f08fb59ec9e08538f6712b6ce43e99a06a3bd9f14b350a344ed"
       },
       {
         "path": "references/agent-tdd-jira/cycle-tdd.md",
         "from": "specs/agent-tdd-jira/modules/cycle-tdd/SKILL.md",
-        "version": "1.3.12",
+        "version": "1.4.0",
         "sha256": "a5ba1475936065ca1fb846506af998343ce55690e4aa798d39c5321d44ef1fcb"
       },
       {
         "path": "references/agent-tdd-jira/tracabilite.md",
         "from": "specs/agent-tdd-jira/modules/tracabilite/SKILL.md",
-        "version": "1.3.12",
-        "sha256": "2657a6d1187c1b58011abac95b19365a6316629318770cff4006d2b1c9551492"
+        "version": "1.4.0",
+        "sha256": "dd38d3cbc7b44a0fab4b3f6ff0ae513e583070bb4320f18aa2e31333e1546070"
       },
       {
         "path": "references/agent-tdd-jira/binome-agent2test.md",
         "from": "specs/agent-tdd-jira/modules/binome-agent2test/SKILL.md",
-        "version": "1.3.12",
+        "version": "1.4.0",
         "sections": [
           "3",
           "4"
         ],
-        "sha256": "ec671af327662bf240f0351ec5c20d9f179b7be5ef85dad2a3ff7f7ac86534e4"
+        "sha256": "0275d3e5a8d8478c474ac9371bc34b8dbc9868e063ac623a2581939100a27230"
       },
       {
         "path": "references/agent2test/plan.md",
         "from": "specs/agent2test/modules/plan/SKILL.md",
-        "version": "1.7.1",
+        "version": "1.7.2",
         "sections": [
           "2"
         ],
-        "sha256": "b34cd1328f75d59c9aba1a8fb58b46ad14bb8cfd0d93baf3c386dffceb52ce9a"
+        "sha256": "c57b89e8a16a99dad19b8e6d55ce90a0e205dc3985625f7ae5fb167d119818fc"
       },
       {
         "path": "references/agent2test/remise.md",
         "from": "specs/agent2test/modules/echange/SKILL.md",
-        "version": "1.7.1",
+        "version": "1.7.2",
         "sections": [
           "3"
         ],
-        "sha256": "61f2c0d2cbe06f5dd08ccf7dde2d1f2103ad4d4295c14e5a45ea07f1f913a0c1"
+        "sha256": "381b0ccbf878dd4d2ba3f4b845a1cf9dbf16f57bcad3ae628ace8fe1e3bd5833"
       },
       {
         "path": "references/analyse-projet.md",
@@ -303,30 +303,30 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "references/sonarqube.md",
         "from": "specs/sonarqube/SKILL.md",
-        "version": "1.1.1",
-        "sha256": "651be31fa44d7c986984694a8eb28887c2a40c19114afe6aa49e91c148cd8abe"
+        "version": "1.2.0",
+        "sha256": "799bdb91b87a845e4675976af3c172a1377fadce440baaa9b02d4ebbdf285221"
       },
       {
         "path": "references/sonarqube/instance-regles-invariants.md",
         "from": "specs/sonarqube/SKILL.md",
-        "version": "1.1.1",
+        "version": "1.2.0",
         "sections": [
           "3",
           "8",
           "10"
         ],
-        "sha256": "4f0d9a02ef856dd796227d1b0de2e76ae6aad426109fd3e405fbb839f3561daa"
+        "sha256": "e87e3211cc088cf81242cad7dc64039fcf82a0c1f8108af977d4bb9921ff6c63"
       },
       {
         "path": "references/sonarqube/examen-local.md",
         "from": "specs/sonarqube/modules/examen-local/SKILL.md",
-        "version": "1.1.1",
-        "sha256": "996465b1319a0fe5e1096bd354077af8d3d358a4d75dddb73e6350c5c9c027b7"
+        "version": "1.2.0",
+        "sha256": "8985681accf28152ad43930a79d0d42201a7cc69730665a2e02f3e6d33ccf0f2"
       },
       {
         "path": "outils/extraire-jira.mjs",
         "from": "specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md",
-        "version": "1.3.12",
+        "version": "1.4.0",
         "bloc": {
           "section": "3",
           "langage": "js"
@@ -336,7 +336,7 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "outils/controler-criteres.mjs",
         "from": "specs/agent-tdd-jira/modules/us-criteres/SKILL.md",
-        "version": "1.3.12",
+        "version": "1.4.0",
         "bloc": {
           "section": "7",
           "langage": "js"
@@ -392,9 +392,9 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.8.2",
+      "version": "1.8.3",
       "fabrique": "java-angular-postgresql",
-      "orchestrateur": "3.12.0"
+      "orchestrateur": "3.12.1"
     }
   },
   "modules": [
@@ -771,7 +771,7 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3512
 
-> Produit par generateur-skill-ticket 1.8.2, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.12.0. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.8.3, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.12.1. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
@@ -912,29 +912,29 @@ Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le
 | `references/angular.md` | référentiel de la pile, en entier ; ses versions cibles et ses invariants se lisent dans son extrait |
 | `references/angular/cibles-invariants.md` | référentiel angular 1.0.1, extrait (§ 3, § 10) : versions cibles et invariants, pour l'agent de la couche et son relecteur |
 | `projet/meso-contrats.md` | invariants du projet, dans l'état où ce skill a été produit |
-| `references/agent-tdd-jira.md` | agent-tdd-jira 1.3.12 : point d'entrée en entier, pour qui en a besoin ; le rédacteur en lit l'extrait |
-| `references/agent-tdd-jira/parcours-regles-invariants.md` | agent-tdd-jira 1.3.12, extrait (§ 2, § 7, § 9) : parcours et points de validation, règles globales et invariants, pour le rédacteur |
-| `references/agent-tdd-jira/ingestion-jira.md` | agent-tdd-jira 1.3.12 : module en entier, pour qui en a besoin ; le rédacteur en lit les étapes |
-| `references/agent-tdd-jira/ingestion-jira-etapes.md` | agent-tdd-jira 1.3.12, extrait (§ 2, § 3, § 4, § 5, § 6) : demande.json au schéma version 1, pour le rédacteur |
-| `references/agent-tdd-jira/us-criteres.md` | agent-tdd-jira 1.3.12 : module en entier, avec le script de contrôle, pour qui en a besoin ; le rédacteur en lit les étapes |
-| `references/agent-tdd-jira/us-criteres-etapes.md` | agent-tdd-jira 1.3.12, extrait (§ 1, § 2, § 3, § 4, § 5, § 6) : US et critères d'acceptation numérotés, us.md, pour le rédacteur |
-| `references/agent-tdd-jira/analyse-demande.md` | agent-tdd-jira 1.3.12 : module en entier, pour qui en a besoin ; le rédacteur en lit les étapes |
-| `references/agent-tdd-jira/analyse-demande-etapes.md` | agent-tdd-jira 1.3.12, extrait (§ 2, § 3, § 4, § 5, § 6) : exigences, questions et scénarios Gherkin, pour le rédacteur |
-| `references/agent-tdd-jira/cycle-tdd.md` | agent-tdd-jira 1.3.12 : cycle rouge, vert, remanié, pour les agents de couche des feuilles |
-| `references/agent-tdd-jira/tracabilite.md` | agent-tdd-jira 1.3.12 : matrice de traçabilité, pour le kit test |
-| `references/agent-tdd-jira/binome-agent2test.md` | agent-tdd-jira 1.3.12, extrait (§ 3, § 4) : étiquettes du binôme et remise du plan, pour le rédacteur et la remise à Agent2Test |
-| `references/agent2test/plan.md` | agent2test 1.7.1, extrait (§ 2) : jouabilité des scénarios selon Agent2Test, pour la remise |
-| `references/agent2test/remise.md` | agent2test 1.7.1, extrait (§ 3) : format agent2test.remise/1, pour la remise |
+| `references/agent-tdd-jira.md` | agent-tdd-jira 1.4.0 : point d'entrée en entier, pour qui en a besoin ; le rédacteur en lit l'extrait |
+| `references/agent-tdd-jira/parcours-regles-invariants.md` | agent-tdd-jira 1.4.0, extrait (§ 2, § 7, § 9) : parcours et points de validation, règles globales et invariants, pour le rédacteur |
+| `references/agent-tdd-jira/ingestion-jira.md` | agent-tdd-jira 1.4.0 : module en entier, pour qui en a besoin ; le rédacteur en lit les étapes |
+| `references/agent-tdd-jira/ingestion-jira-etapes.md` | agent-tdd-jira 1.4.0, extrait (§ 2, § 3, § 4, § 5, § 6) : demande.json au schéma version 1, pour le rédacteur |
+| `references/agent-tdd-jira/us-criteres.md` | agent-tdd-jira 1.4.0 : module en entier, avec le script de contrôle, pour qui en a besoin ; le rédacteur en lit les étapes |
+| `references/agent-tdd-jira/us-criteres-etapes.md` | agent-tdd-jira 1.4.0, extrait (§ 1, § 2, § 3, § 4, § 5, § 6) : US et critères d'acceptation numérotés, us.md, pour le rédacteur |
+| `references/agent-tdd-jira/analyse-demande.md` | agent-tdd-jira 1.4.0 : module en entier, pour qui en a besoin ; le rédacteur en lit les étapes |
+| `references/agent-tdd-jira/analyse-demande-etapes.md` | agent-tdd-jira 1.4.0, extrait (§ 2, § 3, § 4, § 5, § 6) : exigences, questions et scénarios Gherkin, pour le rédacteur |
+| `references/agent-tdd-jira/cycle-tdd.md` | agent-tdd-jira 1.4.0 : cycle rouge, vert, remanié, pour les agents de couche des feuilles |
+| `references/agent-tdd-jira/tracabilite.md` | agent-tdd-jira 1.4.0 : matrice de traçabilité, pour le kit test |
+| `references/agent-tdd-jira/binome-agent2test.md` | agent-tdd-jira 1.4.0, extrait (§ 3, § 4) : étiquettes du binôme et remise du plan, pour le rédacteur et la remise à Agent2Test |
+| `references/agent2test/plan.md` | agent2test 1.7.2, extrait (§ 2) : jouabilité des scénarios selon Agent2Test, pour la remise |
+| `references/agent2test/remise.md` | agent2test 1.7.2, extrait (§ 3) : format agent2test.remise/1, pour la remise |
 | `references/analyse-projet.md` | analyse-projet 1.1.0 : point d'entrée en entier, pour qui en a besoin ; l'analyste en lit l'extrait |
 | `references/analyse-projet/regles-invariants.md` | analyse-projet 1.1.0, extrait (§ 7, § 9) : règles globales et invariants, pour l'analyste |
 | `references/analyse-projet/cartographie.md` | analyse-projet 1.1.0 : cartographie du projet, pour l'analyste |
 | `references/java/revue.md` | java 1.2.0 : mode revue du référentiel Java, pour le relecteur d'une couche persistance ou back |
 | `references/angular/revue.md` | angular 1.0.1 : mode revue du référentiel Angular, pour le relecteur d'une couche front |
-| `references/sonarqube.md` | sonarqube 1.1.1 : point d'entrée en entier, pour qui en a besoin ; l'agent qualité en lit l'extrait |
-| `references/sonarqube/instance-regles-invariants.md` | sonarqube 1.1.1, extrait (§ 3, § 8, § 10) : instance ciblée, règles globales, jeton compris, et invariants, pour l'agent qualité |
-| `references/sonarqube/examen-local.md` | sonarqube 1.1.1 : examen local de la qualité, pour l'agent qualité |
-| `outils/extraire-jira.mjs` | agent-tdd-jira 1.3.12, bloc de code du § 3 : script d'extraction d'une capture MHTML de Jira, pour le rédacteur |
-| `outils/controler-criteres.mjs` | agent-tdd-jira 1.3.12, bloc de code du § 7 : script de contrôle des US, des critères et des scénarios |
+| `references/sonarqube.md` | sonarqube 1.2.0 : point d'entrée en entier, pour qui en a besoin ; l'agent qualité en lit l'extrait |
+| `references/sonarqube/instance-regles-invariants.md` | sonarqube 1.2.0, extrait (§ 3, § 8, § 10) : instance ciblée, règles globales, jeton compris, et invariants, pour l'agent qualité |
+| `references/sonarqube/examen-local.md` | sonarqube 1.2.0 : examen local de la qualité, pour l'agent qualité |
+| `outils/extraire-jira.mjs` | agent-tdd-jira 1.4.0, bloc de code du § 3 : script d'extraction d'une capture MHTML de Jira, pour le rédacteur |
+| `outils/controler-criteres.mjs` | agent-tdd-jira 1.4.0, bloc de code du § 7 : script de contrôle des US, des critères et des scénarios |
 | `outils/verifier-documents.mjs` | generateur-skill-ticket : script de contrôle des documents de la clé contre le rattachement de l'arbre, et des scénarios d'un nœud, par la commande scenarios |
 | `outils/verifier-kits.mjs` | generateur-skill-ticket : script de contrôle des kits dev, test et démo et de la remise à Agent2Test |
 | `outils/champ.mjs` | generateur-skill-ticket : script du champ d'observation : dépôt, vérification et état |
@@ -1430,12 +1430,12 @@ Dans `docs/demandes/ABCDE-3512/remise.md` : test, scénario, critère ou risque,
 <<<FICHIER modules/documents/SKILL.md>>>
 ---
 name: documents
-description: Documents de la clé Jira ABCDE-3512 selon agent-tdd-jira 1.3.12, demande.json, us.md et ABCDE-3512.feature, rédigés par le sous-agent rédacteur avant la ratification de l'arbre, avec le rattachement des critères des sous-tickets et les contrôles par script.
+description: Documents de la clé Jira ABCDE-3512 selon agent-tdd-jira 1.4.0, demande.json, us.md et ABCDE-3512.feature, rédigés par le sous-agent rédacteur avant la ratification de l'arbre, avec le rattachement des critères des sous-tickets et les contrôles par script.
 ---
 
 # Documents de la clé ABCDE-3512
 
-Avant la ratification de l'arbre, les documents de la clé Jira se rédigent dans `docs/demandes/ABCDE-3512/`, avec la méthode d'agent-tdd-jira 1.3.12, incluse dans ce skill (`references/agent-tdd-jira/` ; son parcours, ses règles globales et ses invariants dans `references/agent-tdd-jira/parcours-regles-invariants.md`). Ils sont le plan commun de l'arbre : chaque sous-ticket prouve ses critères par leurs scénarios, et Agent2Test les reçoit tels quels à la remise. Ils se ratifient avec l'arbre, ce qui tient lieu de la validation V2 d'agent-tdd-jira.
+Avant la ratification de l'arbre, les documents de la clé Jira se rédigent dans `docs/demandes/ABCDE-3512/`, avec la méthode d'agent-tdd-jira 1.4.0, incluse dans ce skill (`references/agent-tdd-jira/` ; son parcours, ses règles globales et ses invariants dans `references/agent-tdd-jira/parcours-regles-invariants.md`). Ils sont le plan commun de l'arbre : chaque sous-ticket prouve ses critères par leurs scénarios, et Agent2Test les reçoit tels quels à la remise. Ils se ratifient avec l'arbre, ce qui tient lieu de la validation V2 d'agent-tdd-jira.
 
 ## 1. Les trois documents
 
@@ -2038,7 +2038,7 @@ description: Acceptable de l'arbre ABCDE-3512, l'épinglage du noyau vérifié a
 
 # Acceptable de l'arbre ABCDE-3512
 
-L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` de la section 8 de son fichier d'invariants, `docs/c7e/meso-contrats.md`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde lit. La garde, `outils/acceptable.mjs`, confronte avec le noyau commun de l'orchestrateur C7E 3.12.0, `outils/noyau.mjs`, copie identique, et dépose au champ de l'arbre par `champ.mjs`. Ses commandes se lancent depuis la racine du projet ; elles sortent en code 1 sur un refus ou un écart.
+L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` de la section 8 de son fichier d'invariants, `docs/c7e/meso-contrats.md`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde lit. La garde, `outils/acceptable.mjs`, confronte avec le noyau commun de l'orchestrateur C7E 3.12.1, `outils/noyau.mjs`, copie identique, et dépose au champ de l'arbre par `champ.mjs`. Ses commandes se lancent depuis la racine du projet ; elles sortent en code 1 sur un refus ou un écart.
 
 ## 1. Vérification, au lancement de chaque nœud
 
@@ -2169,12 +2169,12 @@ Seul le développeur répond à un refus, une fois : il lance lui-même la comma
 <<<FICHIER modules/methode/SKILL.md>>>
 ---
 name: methode
-description: Sections de la méthode de l'orchestrateur C7E 3.12.0 dont le skill de ticket ABCDE-3512 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 7.2, § 8, § 11.5).
+description: Sections de la méthode de l'orchestrateur C7E 3.12.1 dont le skill de ticket ABCDE-3512 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 7.2, § 8, § 11.5).
 ---
 
 # Méthode C7E pour ABCDE-3512
 
-Sections recopiées mot pour mot de l'orchestrateur C7E 3.12.0 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 7.2, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
+Sections recopiées mot pour mot de l'orchestrateur C7E 3.12.1 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 7.2, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
 
 ## 2. Matrice d'activation (mixage paramétrique par défaut)
 
@@ -2363,7 +2363,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 <<<FICHIER modules/invariants/SKILL.md>>>
 ---
 name: invariants
-description: Invariants dont hérite le skill de ticket ABCDE-3512, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.12.0 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
+description: Invariants dont hérite le skill de ticket ABCDE-3512, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.12.1 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
 ---
 
 # Invariants hérités par ABCDE-3512
@@ -2375,8 +2375,8 @@ Ce skill hérite, sans affaiblissement :
 - du noyau du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde de l'arbre lit : épinglé par la section 8 du fichier d'invariants du projet, il s'applique, avec les entrées du projet, à toute action de l'arbre, avant son exécution (module `acceptable`) ;
 - du référentiel `references/java.md` (java 1.2.0), pour ses sections « Versions cibles » et « Invariants », sans adopter son mode de travail ;
 - du référentiel `references/angular.md` (angular 1.0.1), pour ses sections « Versions cibles » et « Invariants », sans adopter son mode de travail ;
-- des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans `references/` et `outils/` à leur version épinglée (agent-tdd-jira 1.3.12, agent2test 1.7.1, java 1.2.0, angular 1.0.1, analyse-projet 1.1.0, sonarqube 1.1.1) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (`agent-tdd-jira:D10.INV-1`) ;
-- des invariants de l'orchestrateur C7E 3.12.0 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, pas encore : le générateur les appliquera à sa version suivante.
+- des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans `references/` et `outils/` à leur version épinglée (agent-tdd-jira 1.4.0, agent2test 1.7.2, java 1.2.0, angular 1.0.1, analyse-projet 1.1.0, sonarqube 1.2.0) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (`agent-tdd-jira:D10.INV-1`) ;
+- des invariants de l'orchestrateur C7E 3.12.1 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, pas encore : le générateur les appliquera à sa version suivante.
 
 Un invariant ne s'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s'inscrit au registre des écarts, avec sa décision (D6.INV-3).
 
@@ -2397,7 +2397,7 @@ Les invariants de l'orchestrateur parlent de sa fiche de transformation. Dans un
 | la qualification et la confirmation de la composition (D10.INV-1, D11) | faites avant la génération de ce skill ; si l'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4) |
 | un paragraphe de l'orchestrateur (§ n) | le texte recopié dans le module `methode` s'il y figure ; sinon un renvoi informatif |
 
-## Invariants de l'orchestrateur C7E 3.12.0
+## Invariants de l'orchestrateur C7E 3.12.1
 
 - **D1.INV-1** : chaque modification du ticket est rattachée à un slot (É1 à É7) et à une profondeur (d=0 à d=3), dans la fiche et dans le message de son commit.
 - **D1.INV-2** : les slots É1 à É7 portent les sept termes de l'Axiome 7E, dans leur ordre ; É0, l'Outillage, est une précondition hors axiome, qui ne livre rien.
@@ -4136,10 +4136,10 @@ La garde inscrit ses refus au registre des écarts, décision « refus », et le
 ---
 name: agent-tdd-jira
 description: Agent de développement TDD qui part d'une demande Jira enregistrée en MHTML, l'analyse avec ses commentaires, établit les US et leurs critères d'acceptation numérotés, décline chaque critère en scénarios Gherkin, propose au développeur des variantes de réalisation back Java et front Angular pour chaque scénario, puis réalise les scénarios choisis un par un en cycle rouge, vert, remanié, avec traçabilité de la demande jusqu'aux commits ; en binôme avec Agent2Test, il reçoit un verdict d'acceptation par critère et corrige en TDD les défauts applicatifs confirmés ; en mode parallèle, il travaille dans un worktree géré par le kit agents-paralleles-gitlab.
-version: 1.3.12
+version: 1.4.0
 ---
 
-# Agent de développement TDD à partir d'une demande Jira, version 1.3.12
+# Agent de développement TDD à partir d'une demande Jira, version 1.4.0
 
 Ce document est le point d'entrée du skill. Il fixe le parcours de l'agent, ses points de validation, le registre des dimensions et les invariants. Les règles détaillées sont dans `modules/`.
 
@@ -4154,7 +4154,7 @@ Fichiers inclus à des versions épinglées (voir `manifest.json`) :
 1. Ce document, en entier.
 2. `manifest.json`.
 3. `socle/SKILL.md`, puis les sections « Versions cibles » et « Invariants » des référentiels Java et Angular.
-4. Les modules actifs, dans l'ordre du parcours : `ingestion-jira`, `us-criteres`, `analyse-demande`, `impact`, `variantes`, `cycle-tdd`, `tracabilite`.
+4. Les modules actifs, dans l'ordre du parcours : `depot-tickets`, `ingestion-jira`, `us-criteres`, `analyse-demande`, `impact`, `variantes`, `cycle-tdd`, `tracabilite`.
 5. En mode parallèle seulement : les sections « Invariant d'organisation » et « Invariants » de `references/agents-paralleles-gitlab.md`, puis `modules/parallele/SKILL.md`, qui s'ajoute aux autres modules.
 6. En binôme avec Agent2Test : `modules/binome-agent2test/SKILL.md`, qui s'ajoute aux autres modules.
 7. `modules/connecteur-jira/SKILL.md` : seulement pour comprendre le point d'extension E1. Ne pas l'appliquer en 1.x.
@@ -4234,6 +4234,7 @@ Clause de second ordre : l'agent interprète une demande écrite par d'autres. S
 | D8 | Connecteur Jira (API ou MCP) à la place du MHTML | 1.0 | reserved | D1 | `connecteur-jira` |
 | D9 | Travail dans un worktree géré, en parallèle d'autres demandes | 1.1 | active | D1, D3, D5, D6, référentiel du kit | `parallele` |
 | D10 | US et critères d'acceptation numérotés | 1.2 | active | D1 | `us-criteres` |
+| D11 | Dépôt de tickets : le livrable seul dans le dépôt de l'application, le plan, le suivi et le travail au dépôt de tickets, la remise multi-dépôts | 1.4 | active | D3, D7, D9, orchestrateur-c7e | `depot-tickets` |
 
 ## 6. Contrat de version et points d'extension
 
@@ -4269,7 +4270,7 @@ Point d'extension ajouté en 1.2.0 :
 - Pour chaque scénario réalisé : test rouge observé pour la bonne raison, test vert, remaniement, suites back et front vertes, scénario accepté (V4).
 - Matrice de traçabilité complète et rapport final (V5), avec projet de commentaire Jira.
 - En binôme : chaque critère d'acceptation porte le verdict d'Agent2Test valable pour le plan et le code courants, établi par le script `lire-acceptation.mjs`, ou « non joué » avec sa raison ; chaque défaut applicatif confirmé est corrigé en cycle TDD (D7).
-- En mode parallèle : `travail/<CLÉ>/impact.txt` et `travail/<CLÉ>/rapport.md` produits, chaque commit au format de la demande, aucun refus de garde-fou contourné (D9).
+- En mode parallèle : `docs/demandes/<CLÉ>/travail/impact.txt` et `docs/demandes/<CLÉ>/travail/rapport.md` produits dans le dépôt de tickets, chaque commit au format de la demande, aucun refus de garde-fou contourné (D9).
 
 ## 9. Invariants
 
@@ -4325,11 +4326,11 @@ Point d'extension ajouté en 1.2.0 :
 
 **D9 : travail en parallèle**
 
-- **D9.INV-1** : en mode parallèle, l'agent n'écrit que dans le worktree de sa demande ; ses fichiers de travail (demande enregistrée, `demande.json`, images, script d'extraction, `impact.txt`, `rapport.md`) vont dans `travail/`.
+- **D9.INV-1** : en mode parallèle, l'agent n'écrit, dans le dépôt de l'application, que dans le worktree de sa demande ; ses fichiers de travail (demande enregistrée, `demande.json`, images, script d'extraction, `impact.txt`, `rapport.md`) vont, depuis 1.4.0, dans `docs/demandes/<CLÉ>/travail/` du dépôt de tickets, où il n'écrit que sous le dossier de sa demande (D11.INV-1) ; plus rien ne va dans `travail/` du worktree.
 - **D9.INV-2** : en mode parallèle, l'agent ne pousse pas, ne fusionne pas, ne rebase pas et ne change pas de branche ; il n'emploie ni `--no-verify`, ni `--force`, ni `--force-with-lease`, ni `git config`, ni `git -c`, ni `reset --hard`, ni `stash drop`, ni `stash clear`, ni `branch -D`, ni `git worktree`.
 - **D9.INV-3** : en mode parallèle, chaque commit commence par `<CLÉ> Snn : ` pour un scénario, ou `<CLÉ> : ` hors scénario.
 - **D9.INV-4** : un refus d'un garde-fou du kit arrête l'action en cours ; l'agent le cite au développeur et ne le contourne jamais.
-- **D9.INV-5** : à l'étape d'impact, l'agent écrit les chemins impactés dans `travail/<CLÉ>/impact.txt`, un chemin relatif par ligne, et signale dans la fiche ceux qui relèvent d'un point chaud.
+- **D9.INV-5** : à l'étape d'impact, l'agent écrit les chemins impactés dans `docs/demandes/<CLÉ>/travail/impact.txt` du dépôt de tickets, depuis 1.4.0, un chemin relatif par ligne, et signale dans la fiche ceux qui relèvent d'un point chaud.
 - **D9.INV-6** : le skill partagé est vérifié avec la table d'intégrité de la transmission et n'est jamais réécrit.
 - **D9.INV-7** : après une synchronisation annoncée par le développeur, l'agent relance les suites back et front avant le scénario suivant et signale toute régression.
 
@@ -4342,6 +4343,12 @@ Point d'extension ajouté en 1.2.0 :
 - **D10.INV-5** : chaque critère d'acceptation validé est décliné en au moins un scénario Gherkin, et chaque scénario porte l'étiquette `@<CLÉ>-CAnn` d'au moins un critère qu'il illustre.
 - **D10.INV-6** : un critère d'acceptation n'entre en réalisation (choix des variantes V3, cycle TDD V4) que s'il est validé, décliné en scénarios validés, et qu'aucune question ouverte ne le concerne.
 - **D10.INV-7** : la matrice de traçabilité relie chaque US à ses critères d'acceptation, et chaque critère à ses scénarios, tests et commits, ou à un statut « non réalisé » avec sa raison ; le rapport final donne l'état de chaque critère.
+
+**D11 : dépôt de tickets**
+
+- **D11.INV-1** : l'agent n'écrit dans un dépôt de l'application que le livrable de la demande, son code et ses tests, sur la branche de la demande ; le plan, `us.md` et le fichier Gherkin, le suivi et ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/`, versionnés (reprend `orchestrateur-c7e:D14.INV-1`).
+- **D11.INV-2** : avant sa première écriture d'une demande, l'agent vérifie le dépôt de tickets, avec les contrôles de l'orchestrateur (`orchestrateur-c7e:D14.INV-3`) ; sur un écart, il s'arrête sans rien écrire.
+- **D11.INV-3** : la remise qu'il rédige pour Agent2Test nomme le dépôt de tickets, où le plan est commité, et chaque dépôt de l'application à son commit, avec la plage de changements de ceux que la demande touche.
 
 ## 10. Journal de révision
 
@@ -4379,13 +4386,15 @@ Point d'extension ajouté en 1.2.0 :
 
 **1.3.11** (2026-11-26) : correctif, jalon J5b du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.7), la révision dans l'instance. Référence à agent2test 1.7.0, dont la constitution se révise désormais dans l'instance, examinée et prouvée quand elle se relâche (D28), et dont le journal de tests porte une rubrique facultative `revisions` ; le format `agent2test.journal-de-tests/1` garde son nom, et `lire-acceptation.mjs` le lit comme avant. Le module `binome-agent2test` cite la 1.7.0. Aucune dimension ni aucun invariant modifié ; `lire-acceptation.mjs` inchangé. Archive : `archives/SKILL-v1.3.10.md`.
 
+**1.4.0** (2026-12-10) : dimension D11 active, le dépôt de tickets, jalon J2c, troisième livraison, passée avant la deuxième ; module `depot-tickets`. L'agent n'écrit dans un dépôt de l'application que le livrable de la demande ; le plan, le suivi et ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/`, versionnés, et plus dans `travail/` du worktree ; il vérifie ce dépôt avant d'écrire ; ses scripts se lancent depuis la racine du dépôt de tickets, `lire-acceptation.mjs` depuis le dépôt de l'application relevé par la campagne ; sa remise nomme chaque dépôt à son commit, celle que porte `agent2test.remise/2`. D9.INV-1 et D9.INV-5 au dépôt de tickets, sans rien relâcher de la zone d'écriture. Référence à agent2test 1.7.2. Archive : `archives/SKILL-v1.3.12.md`.
+
 **1.3.12** (2026-12-05) : correctif, jalon J4c du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.6), les signaux des experts. Référentiel java monté en 1.2.0, référence et inclusion (`references/java.md`) : sa dimension D9, nouvelle, la suite de la revue, ne touche aucun invariant que le skill cite. Référence à agent2test 1.7.1, même correctif ; le module `binome-agent2test` cite la 1.7.1. Aucune dimension ni aucun invariant modifié ; `lire-acceptation.mjs` inchangé. Archive : `archives/SKILL-v1.3.11.md`.
 <<<FIN references/agent-tdd-jira.md>>>
 
 <<<FICHIER references/agent-tdd-jira/parcours-regles-invariants.md>>>
-# Extrait de agent-tdd-jira 1.3.12, point d'entrée : § 2, § 7 et § 9
+# Extrait de agent-tdd-jira 1.4.0, point d'entrée : § 2, § 7 et § 9
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/SKILL.md`, version 1.4.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 2. Parcours et points de validation
 
@@ -4485,11 +4494,11 @@ flowchart TD
 
 **D9 : travail en parallèle**
 
-- **D9.INV-1** : en mode parallèle, l'agent n'écrit que dans le worktree de sa demande ; ses fichiers de travail (demande enregistrée, `demande.json`, images, script d'extraction, `impact.txt`, `rapport.md`) vont dans `travail/`.
+- **D9.INV-1** : en mode parallèle, l'agent n'écrit, dans le dépôt de l'application, que dans le worktree de sa demande ; ses fichiers de travail (demande enregistrée, `demande.json`, images, script d'extraction, `impact.txt`, `rapport.md`) vont, depuis 1.4.0, dans `docs/demandes/<CLÉ>/travail/` du dépôt de tickets, où il n'écrit que sous le dossier de sa demande (D11.INV-1) ; plus rien ne va dans `travail/` du worktree.
 - **D9.INV-2** : en mode parallèle, l'agent ne pousse pas, ne fusionne pas, ne rebase pas et ne change pas de branche ; il n'emploie ni `--no-verify`, ni `--force`, ni `--force-with-lease`, ni `git config`, ni `git -c`, ni `reset --hard`, ni `stash drop`, ni `stash clear`, ni `branch -D`, ni `git worktree`.
 - **D9.INV-3** : en mode parallèle, chaque commit commence par `<CLÉ> Snn : ` pour un scénario, ou `<CLÉ> : ` hors scénario.
 - **D9.INV-4** : un refus d'un garde-fou du kit arrête l'action en cours ; l'agent le cite au développeur et ne le contourne jamais.
-- **D9.INV-5** : à l'étape d'impact, l'agent écrit les chemins impactés dans `travail/<CLÉ>/impact.txt`, un chemin relatif par ligne, et signale dans la fiche ceux qui relèvent d'un point chaud.
+- **D9.INV-5** : à l'étape d'impact, l'agent écrit les chemins impactés dans `docs/demandes/<CLÉ>/travail/impact.txt` du dépôt de tickets, depuis 1.4.0, un chemin relatif par ligne, et signale dans la fiche ceux qui relèvent d'un point chaud.
 - **D9.INV-6** : le skill partagé est vérifié avec la table d'intégrité de la transmission et n'est jamais réécrit.
 - **D9.INV-7** : après une synchronisation annoncée par le développeur, l'agent relance les suites back et front avant le scénario suivant et signale toute régression.
 
@@ -4502,6 +4511,12 @@ flowchart TD
 - **D10.INV-5** : chaque critère d'acceptation validé est décliné en au moins un scénario Gherkin, et chaque scénario porte l'étiquette `@<CLÉ>-CAnn` d'au moins un critère qu'il illustre.
 - **D10.INV-6** : un critère d'acceptation n'entre en réalisation (choix des variantes V3, cycle TDD V4) que s'il est validé, décliné en scénarios validés, et qu'aucune question ouverte ne le concerne.
 - **D10.INV-7** : la matrice de traçabilité relie chaque US à ses critères d'acceptation, et chaque critère à ses scénarios, tests et commits, ou à un statut « non réalisé » avec sa raison ; le rapport final donne l'état de chaque critère.
+
+**D11 : dépôt de tickets**
+
+- **D11.INV-1** : l'agent n'écrit dans un dépôt de l'application que le livrable de la demande, son code et ses tests, sur la branche de la demande ; le plan, `us.md` et le fichier Gherkin, le suivi et ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/`, versionnés (reprend `orchestrateur-c7e:D14.INV-1`).
+- **D11.INV-2** : avant sa première écriture d'une demande, l'agent vérifie le dépôt de tickets, avec les contrôles de l'orchestrateur (`orchestrateur-c7e:D14.INV-3`) ; sur un écart, il s'arrête sans rien écrire.
+- **D11.INV-3** : la remise qu'il rédige pour Agent2Test nomme le dépôt de tickets, où le plan est commité, et chaque dépôt de l'application à son commit, avec la plage de changements de ceux que la demande touche.
 <<<FIN references/agent-tdd-jira/parcours-regles-invariants.md>>>
 
 <<<FICHIER references/agent-tdd-jira/ingestion-jira.md>>>
@@ -4538,10 +4553,10 @@ flowchart LR
 
 ## 3. Script d'extraction
 
-L'agent écrit ce script dans son dossier de travail (par exemple `outils/extraire-jira.mjs`), à l'identique, puis l'exécute. Il n'a besoin que de Node.js 20 ou plus récent.
+L'agent écrit ce script dans son dossier de travail, depuis 1.4.0 `docs/demandes/<CLÉ>/travail/` du dépôt de tickets (module `depot-tickets`), par exemple `docs/demandes/ECR-77/travail/outils/extraire-jira.mjs`, à l'identique, puis l'exécute depuis la racine du dépôt de tickets. Il n'a besoin que de Node.js 20 ou plus récent.
 
 ```bash
-node outils/extraire-jira.mjs ECR-77.mhtml --sortie travail/ECR-77/demande.json --images travail/ECR-77/images
+node docs/demandes/ECR-77/travail/outils/extraire-jira.mjs docs/demandes/ECR-77/travail/ECR-77.mhtml --sortie docs/demandes/ECR-77/travail/demande.json --images docs/demandes/ECR-77/travail/images
 ```
 
 ```js
@@ -4828,9 +4843,9 @@ Cette extraction est-elle complète et fidèle à la demande ?
 <<<FIN references/agent-tdd-jira/ingestion-jira.md>>>
 
 <<<FICHIER references/agent-tdd-jira/ingestion-jira-etapes.md>>>
-# Extrait de agent-tdd-jira 1.3.12, module `ingestion-jira` : § 2, § 3, § 4, § 5 et § 6
+# Extrait de agent-tdd-jira 1.4.0, module `ingestion-jira` : § 2, § 3, § 4, § 5 et § 6
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/ingestion-jira/SKILL.md`, version 1.4.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 2. Enregistrer la page (consigne pour le développeur)
 
@@ -4841,10 +4856,10 @@ Cette extraction est-elle complète et fidèle à la demande ?
 
 ## 3. Script d'extraction
 
-L'agent écrit ce script dans son dossier de travail (par exemple `outils/extraire-jira.mjs`), à l'identique, puis l'exécute. Il n'a besoin que de Node.js 20 ou plus récent.
+L'agent écrit ce script dans son dossier de travail, depuis 1.4.0 `docs/demandes/<CLÉ>/travail/` du dépôt de tickets (module `depot-tickets`), par exemple `docs/demandes/ECR-77/travail/outils/extraire-jira.mjs`, à l'identique, puis l'exécute depuis la racine du dépôt de tickets. Il n'a besoin que de Node.js 20 ou plus récent.
 
 ```bash
-node outils/extraire-jira.mjs ECR-77.mhtml --sortie travail/ECR-77/demande.json --images travail/ECR-77/images
+node docs/demandes/ECR-77/travail/outils/extraire-jira.mjs docs/demandes/ECR-77/travail/ECR-77.mhtml --sortie docs/demandes/ECR-77/travail/demande.json --images docs/demandes/ECR-77/travail/images
 ```
 
 ```js
@@ -5244,7 +5259,7 @@ Valider les US, les critères d'acceptation et les scénarios ?
 
 ## 7. Contrôler par script
 
-L'agent écrit ce script dans son dossier de travail (par exemple `outils/controler-criteres.mjs`), à l'identique, et le lance :
+L'agent écrit ce script dans son dossier de travail (par exemple `docs/demandes/ECR-77/travail/outils/controler-criteres.mjs`, dans le dépôt de tickets, depuis 1.4.0), à l'identique, et le lance depuis la racine du dépôt de tickets :
 
 - avant de présenter V2, puis après chaque modification de `us.md` ou du fichier Gherkin ; la deuxième ligne de sa sortie donne les CA prêts pour la réalisation (section 6) ;
 - avant V5, avec `--depuis` sur le commit qui a ajouté `us.md`, pour vérifier qu'aucun identifiant n'a été renuméroté depuis.
@@ -5252,8 +5267,8 @@ L'agent écrit ce script dans son dossier de travail (par exemple `outils/contro
 Un écart se corrige avant de continuer, ou devient une question au développeur. Le script ne modifie aucun fichier. Il n'a besoin que de Node.js 20 ou plus récent, et de git pour `--depuis`.
 
 ```bash
-node outils/controler-criteres.mjs docs/demandes/ECR-77
-node outils/controler-criteres.mjs docs/demandes/ECR-77 --depuis "$(git log --diff-filter=A --format=%h -- docs/demandes/ECR-77/us.md | tail -n 1)"
+node docs/demandes/ECR-77/travail/outils/controler-criteres.mjs docs/demandes/ECR-77
+node docs/demandes/ECR-77/travail/outils/controler-criteres.mjs docs/demandes/ECR-77 --depuis "$(git log --diff-filter=A --format=%h -- docs/demandes/ECR-77/us.md | tail -n 1)"
 ```
 
 ```js
@@ -5522,9 +5537,9 @@ Ce que contrôle le script :
 <<<FIN references/agent-tdd-jira/us-criteres.md>>>
 
 <<<FICHIER references/agent-tdd-jira/us-criteres-etapes.md>>>
-# Extrait de agent-tdd-jira 1.3.12, module `us-criteres` : § 1, § 2, § 3, § 4, § 5 et § 6
+# Extrait de agent-tdd-jira 1.4.0, module `us-criteres` : § 1, § 2, § 3, § 4, § 5 et § 6
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/us-criteres/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/us-criteres/SKILL.md`, version 1.4.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 1. Trouver les US et les CA dans la demande
 
@@ -5699,7 +5714,7 @@ Une question non tranchée au moment de V2 laisse les scénarios qui en dépende
 
 ## 5. Scénarios Gherkin (D2.INV-3)
 
-Fichier par demande, en français, versionné dans le dépôt du projet (par exemple `docs/demandes/ECR-77/ECR-77.feature`) :
+Fichier par demande, en français, versionné dans le dépôt de tickets depuis 1.4.0 (par exemple `docs/demandes/ECR-77/ECR-77.feature`), jamais dans le dépôt de l'application (module `depot-tickets`) :
 
 ```gherkin
 # language: fr
@@ -5791,9 +5806,9 @@ L'agent présente : les US et les critères d'acceptation (`us.md`, module `us-c
 <<<FIN references/agent-tdd-jira/analyse-demande.md>>>
 
 <<<FICHIER references/agent-tdd-jira/analyse-demande-etapes.md>>>
-# Extrait de agent-tdd-jira 1.3.12, module `analyse-demande` : § 2, § 3, § 4, § 5 et § 6
+# Extrait de agent-tdd-jira 1.4.0, module `analyse-demande` : § 2, § 3, § 4, § 5 et § 6
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/analyse-demande/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/analyse-demande/SKILL.md`, version 1.4.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 2. Exigences (D2.INV-1)
 
@@ -5840,7 +5855,7 @@ Une question non tranchée au moment de V2 laisse les scénarios qui en dépende
 
 ## 5. Scénarios Gherkin (D2.INV-3)
 
-Fichier par demande, en français, versionné dans le dépôt du projet (par exemple `docs/demandes/ECR-77/ECR-77.feature`) :
+Fichier par demande, en français, versionné dans le dépôt de tickets depuis 1.4.0 (par exemple `docs/demandes/ECR-77/ECR-77.feature`), jamais dans le dépôt de l'application (module `depot-tickets`) :
 
 ```gherkin
 # language: fr
@@ -6088,9 +6103,9 @@ grep -rn "describe('ECR-77-S" src/app --include=*.spec.ts
 # commits de la demande
 git log --oneline --grep='^ECR-77 '
 # US, critères et scénarios cohérents, aucun identifiant renuméroté depuis l'ajout de us.md (module us-criteres, section 7)
-node outils/controler-criteres.mjs docs/demandes/ECR-77 --depuis "$(git log --diff-filter=A --format=%h -- docs/demandes/ECR-77/us.md | tail -n 1)"
+node docs/demandes/ECR-77/travail/outils/controler-criteres.mjs docs/demandes/ECR-77 --depuis "$(git log --diff-filter=A --format=%h -- docs/demandes/ECR-77/us.md | tail -n 1)"
 # en binôme : verdict d'acceptation de chaque critère, d'après le journal de la dernière campagne (module binome-agent2test, section 6)
-node outils/lire-acceptation.mjs docs/demandes/ECR-77 ../agent2test/rapports/C-20261021-002/journal-de-tests.json
+node ../tickets/docs/demandes/ECR-77/travail/outils/lire-acceptation.mjs ../tickets/docs/demandes/ECR-77 ../agent2test/rapports/C-20261021-002/journal-de-tests.json
 ```
 
 ## 3. Matrice (D6.INV-1, D6.INV-2, D10.INV-7, D7.INV-3)
@@ -6162,9 +6177,9 @@ Tests : back et front verts. Commits : a1b2c3d, d4e5f6a, b7c8d9e, f0a1b2c.
 <<<FIN references/agent-tdd-jira/tracabilite.md>>>
 
 <<<FICHIER references/agent-tdd-jira/binome-agent2test.md>>>
-# Extrait de agent-tdd-jira 1.3.12, module `binome-agent2test` : § 3 et § 4
+# Extrait de agent-tdd-jira 1.4.0, module `binome-agent2test` : § 3 et § 4
 
-> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/binome-agent2test/SKILL.md`, version 1.3.12, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent-tdd-jira/modules/binome-agent2test/SKILL.md`, version 1.4.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 3. Étiquettes du binôme (D7.INV-5)
 
@@ -6188,35 +6203,37 @@ Elles s'ajoutent à celles du module `analyse-demande` (section 5). Une étiquet
 
 Après V4 du dernier scénario prêt pour la réalisation :
 
-1. `node outils/controler-criteres.mjs docs/demandes/ECR-77` ne signale aucun écart (module `us-criteres`, section 7).
+1. `node docs/demandes/ECR-77/travail/outils/controler-criteres.mjs docs/demandes/ECR-77`, depuis le dépôt de tickets, ne signale aucun écart (module `us-criteres`, section 7).
 2. `git status --porcelain` ne liste aucun fichier suivi modifié : chaque scénario accepté est commité (module `cycle-tdd`, section 7), et le verdict d'Agent2Test se rattachera à ce commit.
 3. L'agent rédige la remise pour le développeur ; il ne la transmet pas lui-même à Agent2Test :
 
 ```text
-Remise à Agent2Test : ECR-77, commit b7c8d9e
+Remise à Agent2Test : ECR-77
+Dépôt de tickets : commit a1b2c3d ; back : commit b7c8d9e ; front : commit e4f5a6b
 
-Plan validé à V2 et commité, à prendre tel quel :
+Plan validé à V2 et commité dans le dépôt de tickets, à prendre tel quel :
   docs/demandes/ECR-77/us.md
   docs/demandes/ECR-77/ECR-77.feature
 Critères : CA01, CA02, CA04 validés ; CA03 en attente de Q1
 Jouables, sous réserve d'Agent2Test : S01, S04 (rôle LECTEUR)
 Non jouables : S02 (@back seul, couvert par les tests back), S03 (@en-attente, Q1)
 Préalables : aucun batch ; aucun scénario @redemarrage ni @ecriture-base
-Changements : origin/develop...HEAD
+Changements : back, origin/develop...HEAD ; front, aucun
 
 À faire : redémarrer l'application sur le Tomcat local, puis ouvrir la campagne
 (adaptateur agent-tdd-jira, dossier docs/demandes/ECR-77). Une fois la campagne close,
 me donner le chemin de son journal-de-tests.json.
 ```
 
+- Depuis 1.4.0, la remise nomme le dépôt de tickets, où le plan est commité, et chaque dépôt de l'application, à son commit, avec la plage de changements de ceux que la demande touche : celle que porte la remise `agent2test.remise/2` (agent2test, module `echange`, section 3.1 ; module `depot-tickets`).
 - La liste des scénarios jouables est une prévision : Agent2Test en décide (`agent2test:D3.INV-5`).
 - L'agent ne retouche ni `us.md` ni le fichier Gherkin pour Agent2Test. Toute modification du plan après V2 repasse par V2, puis appelle une nouvelle remise.
 <<<FIN references/agent-tdd-jira/binome-agent2test.md>>>
 
 <<<FICHIER references/agent2test/plan.md>>>
-# Extrait de agent2test 1.7.1, module `plan` : § 2
+# Extrait de agent2test 1.7.2, module `plan` : § 2
 
-> Sections recopiées mot pour mot de `specs/agent2test/modules/plan/SKILL.md`, version 1.7.1, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent2test/modules/plan/SKILL.md`, version 1.7.2, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 2. Jouabilité et marques (D3.INV-1, D3.INV-3, D3.INV-5)
 
@@ -6238,9 +6255,9 @@ Est jouable un scénario qui n'a aucune des marques bloquantes ci-dessus et qui 
 <<<FIN references/agent2test/plan.md>>>
 
 <<<FICHIER references/agent2test/remise.md>>>
-# Extrait de agent2test 1.7.1, module `echange` : § 3
+# Extrait de agent2test 1.7.2, module `echange` : § 3
 
-> Sections recopiées mot pour mot de `specs/agent2test/modules/echange/SKILL.md`, version 1.7.1, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/agent2test/modules/echange/SKILL.md`, version 1.7.2, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 3. Remise `agent2test.remise/1` (D24.INV-3)
 
@@ -6283,6 +6300,42 @@ Est jouable un scénario qui n'a aucune des marques bloquantes ci-dessus et qui 
 - `plan.dossier` vaut `docs/demandes/<CLÉ>`, et chaque source est un chemin relatif sous ce dossier, sans `..` ; `plan` applique ensuite son propre confinement (module `plan`).
 - `criteres`, `jouables`, `nonJouables`, `roles` et `prealables` sont la prévision de la tête de développement. La vue des remises les montre à côté de ce qu'Agent2Test établit à l'ouverture, écarts signalés ; Agent2Test décide (D3.INV-5).
 - Une remise reçue est gardée par l'`orchestrateur`, dans la table `orchestration__remises`, à l'état « reçue », et s'inscrit au journal (`remise.recue`).
+
+### 3.1 Remise `agent2test.remise/2`, multi-dépôts (depuis 1.7.2)
+
+Quand l'application a un dépôt de tickets (orchestrateur C7E, D14), le plan est dans le dépôt de tickets et le code dans les dépôts de l'application, le back et le front : une seule racine ne suffit plus. La remise `/2` les nomme tous :
+
+```json
+{
+  "format": "agent2test.remise/2",
+  "id": "R-ECR-77-1",
+  "date": "2026-12-10T16:02:00Z",
+  "demande": { "cle": "ECR-77", "texte": "Export des retours d'expérience en CSV" },
+  "tickets": { "racine": "/home/fred/projets/ecr-tickets", "commit": "<sha1 de HEAD du dépôt de tickets>" },
+  "plan": {
+    "adaptateur": "agent-tdd-jira",
+    "dossier": "docs/demandes/ECR-77",
+    "sources": [
+      { "chemin": "docs/demandes/ECR-77/us.md", "empreinte": "<sha256>" },
+      { "chemin": "docs/demandes/ECR-77/ECR-77.feature", "empreinte": "<sha256>" }
+    ]
+  },
+  "depots": [
+    { "nom": "back", "racine": "/home/fred/projets/ecr-back", "commit": "<sha1 de HEAD>", "changements": { "git": "origin/develop...HEAD" } },
+    { "nom": "front", "racine": "/home/fred/projets/ecr-front", "commit": "<sha1 de HEAD>" }
+  ],
+  "criteres": [ { "id": "ECR-77-CA01", "statut": "validé" } ],
+  "jouables": ["ECR-77-S01"],
+  "nonJouables": [],
+  "roles": ["LECTEUR"],
+  "prealables": []
+}
+```
+
+- `schemas/remise-2.json` est fermé, comme `schemas/remise.json` pour la `/1`, qui reste lue, à l'identique : un champ inconnu, absent ou mal formé fait refuser la remise `REMISE_NON_CONFORME`.
+- `tickets` nomme le dépôt de tickets : sa `racine`, affichée et jamais ouverte, et son `commit`, celui de `HEAD`, où le plan est commité. `plan.dossier` et ses sources sont relatifs au dépôt de tickets.
+- `depots` nomme tous les dépôts de l'application, chacun une fois, du nom que lui donne le dépôt de tickets (`docs/c7e/depots.json`), avec sa `racine`, affichée et jamais ouverte, et son `commit`, celui de `HEAD`, que le ticket les touche ou non : l'application tourne entière, et la campagne se rejoue à l'identique. `changements` n'est porté que par les dépôts que le ticket touche, avec leur plage ; il y en a au moins un.
+- Le reste se lit comme dans la `/1`.
 <<<FIN references/agent2test/remise.md>>>
 
 <<<FICHIER references/analyse-projet.md>>>
@@ -6878,10 +6931,10 @@ Avant de remettre le rapport, l'expert vérifie :
 ---
 name: sonarqube
 description: Expert SonarQube Server 2026.x (édition Developer ou supérieure) pour des projets Java Spring Boot et Angular sur GitLab. Il configure l'analyse et la CI, examine le code local avant son envoi sur GitLab selon les règles du profil du projet, au besoin depuis une interface locale de pilotage, avec le mode de connexion choisi, trie et interprète les constats, corrige le code ou prépare des plans pour les experts Java et Angular, et gouverne la qualité (quality gate, profils, nouveau code). À utiliser pour toute question ou action liée à SonarQube sur un projet back et front.
-version: 1.1.1
+version: 1.2.0
 ---
 
-# Expert SonarQube, version 1.1.1
+# Expert SonarQube, version 1.2.0
 
 Ce document est le point d'entrée du skill. Il fixe les cinq missions de l'expert, l'instance ciblée, les règles d'accès à SonarQube, le registre des dimensions et les invariants. Les règles détaillées sont dans `modules/`.
 
@@ -6897,7 +6950,7 @@ Notation : `java:D4.INV-4` désigne un invariant du référentiel `java` ; `java
 1. Ce document, en entier.
 2. `manifest.json`.
 3. `socle/SKILL.md`, puis les sections « Versions cibles » et « Invariants » de `references/java.md` et `references/angular.md`.
-4. Les modules actifs, dans cet ordre : `cadrage-acces`, `configuration-analyse`, `examen-local`, `triage`, `correction`, `gouvernance`, `rapport`. Le module `pilotage` se lit quand le développeur veut l'interface de pilotage.
+4. Les modules actifs, dans cet ordre : `depot-tickets`, `cadrage-acces`, `configuration-analyse`, `examen-local`, `triage`, `correction`, `gouvernance`, `rapport`. Le module `pilotage` se lit quand le développeur veut l'interface de pilotage.
 5. `modules/agents-sonar/SKILL.md` et `modules/conformite/SKILL.md` : seulement pour comprendre les points d'extension. Ne pas les appliquer en 1.x, hormis l'outil MCP admis au catalogue pour l'examen local (module `cadrage-acces`, § 4.4).
 
 ## 2. Cinq missions
@@ -7019,6 +7072,7 @@ Clause de second ordre : un quality gate change le comportement de ceux qu'il me
 | D8 | Rapports de conformité (WCAG, OWASP, CRA) | 1.0 | reserved | D3, D6 | `conformite` |
 | D9 | Examen local avant GitLab | 1.1 | active | D1, D2, D3 | `examen-local` |
 | D10 | Interface de pilotage locale | 1.1 | active | D1, D9 | `pilotage` |
+| D11 | Dépôt de tickets : le livrable seul dans le dépôt de l'application, le travail, la gouvernance et les correspondances au dépôt de tickets | 1.2 | active | D2, D9, D10, orchestrateur-c7e | `depot-tickets` |
 
 ## 7. Contrat de version et points d'extension
 
@@ -7111,6 +7165,12 @@ Toute intervention se termine par un rapport conforme au module `rapport`.
 - **D10.INV-3** : toute écriture vers SonarQube déclenchée par l'interface vient d'un lot proposé avec les appels exacts, puis validé ; un lot inconnu, expiré ou déjà employé n'écrit rien.
 - **D10.INV-4** : l'interface applique par programme les invariants de l'examen local qu'elle pilote : branche `local-…` imposée et commande de scanner sans branche, MR ni jeton, suppression tentée en toute issue puis vérifiée, constats filtrés au périmètre et étiquetés par moteur.
 
+**D11 : dépôt de tickets**
+
+- **D11.INV-1** : l'expert n'écrit dans un dépôt de l'application que le livrable du ticket, la configuration de l'analyse et de la CI quand le ticket la demande, et les corrections ; ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/sonar/`, et la gouvernance et les correspondances sous `docs/sonar/`, versionnés ; il n'ajoute rien au `.gitignore` d'un dépôt de l'application (reprend `orchestrateur-c7e:D14.INV-1`).
+- **D11.INV-2** : avant d'écrire, l'expert vérifie le dépôt de tickets, avec les contrôles de l'orchestrateur (`orchestrateur-c7e:D14.INV-3`) ; sur un écart, il s'arrête sans rien écrire.
+- **D11.INV-3** : le pilote reçoit son dossier de travail par `--travail`, `docs/demandes/<CLÉ>/sonar` du dépôt de tickets, et n'écrit alors rien sous sa racine, dont `git status` reste celui d'avant.
+
 ## 11. Journal de révision
 
 **1.0.0** (2026-10-16) : première version. Dimensions D1 à D6 actives, D7 et D8 réservées. Points d'extension E1 à E3. Socle back-front 1.0.0, expert-java 1.0.0 et expert-angular 1.0.0 inclus et épinglés. Archive : `archives/SKILL-v1.0.0.md`.
@@ -7121,13 +7181,15 @@ Toute intervention se termine par un rapport conforme au module `rapport`.
 
 **1.1.0** (2026-11-01) : dimensions D9 et D10 actives, l'examen local avant GitLab et son interface de pilotage, à la demande du développeur. Cinquième mission, « Examiner en local » : le code est examiné selon les règles du profil qualité du projet sur l'instance, avant son envoi sur GitLab, sur le diff entre `HEAD` et la base de fusion avec la branche cible. Trois moteurs au choix : analyse éphémère sous une branche de travail `local-…` supprimée après lecture, moteur SonarLint de SonarQube for IDE en mode connecté piloté par le serveur MCP de Sonar, relecture du diff par les règles actives du profil. Module `examen-local`. Catalogue d'appels (point E1) complété : règles actives d'un profil, suppression d'une branche, analyse sous une branche de travail, outil MCP `analyze_file_list` ; le reste de D7 demeure réservé. Rapport : mission « Examiner en local ». Modes de connexion au choix (module `cadrage-acces`, § 3 bis) : API web par en-tête `Bearer` ou par jeton en nom d'utilisateur, scanner, SonarQube for IDE par le serveur MCP autonome, serveur MCP hébergé par l'instance (noté, sans usage en 1.1), SonarQube CLI ; invariant D1.INV-5. Dimension D10 active, l'interface de pilotage locale : module `pilotage`, script Node sans dépendance `outils/pilote-sonar.mjs`, recette simulée de vingt-six scénarios `tests/pilote-sonar.test.mjs` (back Java et front TypeScript), export CSV des règles des langages du projet et recette réelle de cinq scénarios `tests/pilote-sonar.reel.test.mjs` contre l'instance du développeur, tirés du module par une commande à empreintes. Les tests du projet tournent avant chaque analyse éphémère et leurs résultats et la couverture remontent dans SonarQube ; dossier du projet pour un monodépôt. Invariants D9.INV-1 à D9.INV-7 et D10.INV-1 à D10.INV-4 ; trente-quatre invariants. Archive de la version précédente : `archives/SKILL-v1.0.2.md`.
 
+**1.2.0** (2026-12-10) : dimension D11 active, le dépôt de tickets, jalon J2c, troisième livraison, passée avant la deuxième ; module `depot-tickets`. L'expert n'écrit dans un dépôt de l'application que le livrable du ticket ; ses fichiers de travail vont au dépôt de tickets, `docs/demandes/<CLÉ>/sonar/`, et la gouvernance et les correspondances, `docs/sonar/`, versionnés ; il n'ajoute plus `.sonar-local/` au `.gitignore` ; il vérifie le dépôt de tickets avant d'écrire. Le pilote, 1.2.0, gagne `--travail` ; scénario P27, vingt-sept en tout ; empreintes recalculées. Archive : `archives/SKILL-v1.1.1.md`.
+
 **1.1.1** (2026-12-05) : correctif, jalon J4c du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.6), les signaux des experts. Référentiel java monté en 1.2.0, référence et inclusion (`references/java.md`) : sa dimension D9, nouvelle, la suite de la revue, ne touche aucun invariant que le skill cite ; l'exemple de demande de correction, module `correction`, est à jour. Le pilote et ses recettes ne changent pas. Aucune dimension ni aucun invariant modifié. Archive : `archives/SKILL-v1.1.0.md`.
 <<<FIN references/sonarqube.md>>>
 
 <<<FICHIER references/sonarqube/instance-regles-invariants.md>>>
-# Extrait de sonarqube 1.1.1, point d'entrée : § 3, § 8 et § 10
+# Extrait de sonarqube 1.2.0, point d'entrée : § 3, § 8 et § 10
 
-> Sections recopiées mot pour mot de `specs/sonarqube/SKILL.md`, version 1.1.1, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
+> Sections recopiées mot pour mot de `specs/sonarqube/SKILL.md`, version 1.2.0, pour le skill racine d'un arbre de skills de ticket. Un renvoi à une section absente de cet extrait est informatif.
 
 ## 3. Instance ciblée
 
@@ -7218,6 +7280,12 @@ Examiner en local demande les mêmes éléments, et deux de plus pour l'analyse 
 - **D10.INV-2** : le jeton ne quitte jamais le processus du pilote et celui du scanner qu'il lance : ni réponse au navigateur, ni journal, ni message d'erreur, ni sortie du scanner ne le contient ; le navigateur n'en connaît que la présence.
 - **D10.INV-3** : toute écriture vers SonarQube déclenchée par l'interface vient d'un lot proposé avec les appels exacts, puis validé ; un lot inconnu, expiré ou déjà employé n'écrit rien.
 - **D10.INV-4** : l'interface applique par programme les invariants de l'examen local qu'elle pilote : branche `local-…` imposée et commande de scanner sans branche, MR ni jeton, suppression tentée en toute issue puis vérifiée, constats filtrés au périmètre et étiquetés par moteur.
+
+**D11 : dépôt de tickets**
+
+- **D11.INV-1** : l'expert n'écrit dans un dépôt de l'application que le livrable du ticket, la configuration de l'analyse et de la CI quand le ticket la demande, et les corrections ; ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/sonar/`, et la gouvernance et les correspondances sous `docs/sonar/`, versionnés ; il n'ajoute rien au `.gitignore` d'un dépôt de l'application (reprend `orchestrateur-c7e:D14.INV-1`).
+- **D11.INV-2** : avant d'écrire, l'expert vérifie le dépôt de tickets, avec les contrôles de l'orchestrateur (`orchestrateur-c7e:D14.INV-3`) ; sur un écart, il s'arrête sans rien écrire.
+- **D11.INV-3** : le pilote reçoit son dossier de travail par `--travail`, `docs/demandes/<CLÉ>/sonar` du dépôt de tickets, et n'écrit alors rien sous sa racine, dont `git status` reste celui d'avant.
 <<<FIN references/sonarqube/instance-regles-invariants.md>>>
 
 <<<FICHIER references/sonarqube/examen-local.md>>>
@@ -7283,20 +7351,21 @@ La ligne « Où part le code » est obligatoire (D9.INV-5) : le développeur sai
 
 ```bash
 CIBLE=develop                                   # confirmée au cadrage
-mkdir -p .sonar-local
+TRAVAIL=../tickets/docs/demandes/ECR-77/sonar    # dépôt de tickets, depuis 1.2.0 (D11)
+mkdir -p "$TRAVAIL"
 git fetch --quiet origin "$CIBLE"
 BASE=$(git merge-base HEAD "origin/$CIBLE")
 # Fichiers ajoutés, copiés, modifiés ou renommés depuis la base de fusion
-git diff --name-only --diff-filter=ACMR "$BASE"...HEAD > .sonar-local/perimetre.txt
+git diff --name-only --diff-filter=ACMR "$BASE"...HEAD > "$TRAVAIL/perimetre.txt"
 # Lignes modifiées, pour filtrer les constats au nouveau code
-git diff --unified=0 "$BASE"...HEAD > .sonar-local/perimetre.diff
+git diff --unified=0 "$BASE"...HEAD > "$TRAVAIL/perimetre.diff"
 # Modifications non commitées : signalées, jamais mêlées en silence
 git status --porcelain
 ```
 
 - Le périmètre est calculé contre `origin/<cible>`, après `git fetch`, et non contre une branche locale qui peut être en retard.
 - Les modifications non commitées ne sont pas dans `HEAD`. L'expert les signale et propose un commit local avant l'examen ; s'il examine l'arbre de travail tel quel, il le note dans le rapport.
-- `.sonar-local/` est un dossier de travail. L'expert propose de l'ajouter à `.gitignore` s'il ne l'est pas : son contenu ne doit jamais être versionné.
+- Le dossier de travail, depuis 1.2.0, est `docs/demandes/<CLÉ>/sonar/` du dépôt de tickets, versionné dans ce dépôt, jamais dans le dépôt de l'application (module `depot-tickets`) : les commandes se lancent dans le dépôt de l'application, et leurs sorties vont au dépôt de tickets. L'expert n'ajoute rien au `.gitignore` du dépôt de l'application.
 
 ## 4. Les règles du profil (D9.INV-4)
 
@@ -7315,7 +7384,7 @@ sonar_get "/api/rules/search?qprofile=<clé du profil>&activation=true&ps=500&p=
 sonar_get "/api/rules/show?key=java:S2077" | jq '.rule | {key, name, htmlDesc, descriptionSections}'
 ```
 
-Cache : l'expert peut garder la liste des règles actives dans `.sonar-local/regles-<clé du profil>.json`. Avant chaque examen, il relit `rulesUpdatedAt` du profil : si la date a changé, le cache est refait. Un cache dont la fraîcheur n'a pas été vérifiée n'est pas utilisé. Les noms des champs renvoyés sont à vérifier dans la documentation `/web_api` de l'instance.
+Cache : l'expert peut garder la liste des règles actives dans `docs/demandes/<CLÉ>/sonar/regles-<clé du profil>.json, dans le dépôt de tickets`. Avant chaque examen, il relit `rulesUpdatedAt` du profil : si la date a changé, le cache est refait. Un cache dont la fraîcheur n'a pas été vérifiée n'est pas utilisé. Les noms des champs renvoyés sont à vérifier dans la documentation `/web_api` de l'instance.
 
 ## 5. Moteur 1 : analyse éphémère (D9.INV-2)
 
@@ -12484,7 +12553,7 @@ Tu réalises un à un tes scénarios, ceux du fichier Gherkin de la clé qui por
 <<<FICHIER agents/ticket-abcde-3512-redacteur.md>>>
 ---
 name: ticket-abcde-3512-redacteur
-description: Rédacteur des documents de la clé Jira ABCDE-3512, demande.json, us.md et fichier Gherkin, selon agent-tdd-jira 1.3.12, invoqué par le skill racine avant la ratification de l'arbre, et du nettoyage des données de démonstration à sa clôture.
+description: Rédacteur des documents de la clé Jira ABCDE-3512, demande.json, us.md et fichier Gherkin, selon agent-tdd-jira 1.4.0, invoqué par le skill racine avant la ratification de l'arbre, et du nettoyage des données de démonstration à sa clôture.
 kind: local
 tools:
   - read_file
@@ -12498,7 +12567,7 @@ tools:
 
 # Rédacteur des documents de ABCDE-3512
 
-Tu rédiges les documents de la clé Jira ABCDE-3512 dans `docs/demandes/ABCDE-3512/`, avec la méthode d'agent-tdd-jira 1.3.12. Ton contexte est le tien : le skill racine `ticket-abcde-3512` te confie ce travail et reçoit ton rapport. Commence par lire `.gemini/skills/ticket-abcde-3512/modules/documents/SKILL.md`, qui fixe les trois documents, les critères à reprendre et leur rattachement.
+Tu rédiges les documents de la clé Jira ABCDE-3512 dans `docs/demandes/ABCDE-3512/`, avec la méthode d'agent-tdd-jira 1.4.0. Ton contexte est le tien : le skill racine `ticket-abcde-3512` te confie ce travail et reçoit ton rapport. Commence par lire `.gemini/skills/ticket-abcde-3512/modules/documents/SKILL.md`, qui fixe les trois documents, les critères à reprendre et leur rattachement.
 
 ## Références
 
@@ -12604,7 +12673,7 @@ Tu relis, pour une feuille de l'arbre ABCDE-3512, les commits de sa couche, avec
 <<<FICHIER agents/ticket-abcde-3512-qualite.md>>>
 ---
 name: ticket-abcde-3512-qualite
-description: Agent qualité de l'arbre ABCDE-3512, qui examine le diff d'une feuille avec la branche cible selon le module examen-local de sonarqube 1.1.1, sans écriture vers SonarQube sans validation explicite.
+description: Agent qualité de l'arbre ABCDE-3512, qui examine le diff d'une feuille avec la branche cible selon le module examen-local de sonarqube 1.2.0, sans écriture vers SonarQube sans validation explicite.
 kind: local
 tools:
   - read_file
@@ -12616,7 +12685,7 @@ tools:
 
 # Agent qualité de l'arbre ABCDE-3512
 
-Tu examines la qualité des modifications d'une feuille de l'arbre ABCDE-3512, avec le module examen-local de sonarqube 1.1.1 : le périmètre est le diff entre `HEAD` et la base de fusion avec la branche cible (sonarqube:D9.INV-3), les règles sont celles du profil qualité du projet. Ton contexte est le tien : le skill de la feuille qui t'invoque te donne sa référence et la branche cible, et reçoit ton rapport.
+Tu examines la qualité des modifications d'une feuille de l'arbre ABCDE-3512, avec le module examen-local de sonarqube 1.2.0 : le périmètre est le diff entre `HEAD` et la base de fusion avec la branche cible (sonarqube:D9.INV-3), les règles sont celles du profil qualité du projet. Ton contexte est le tien : le skill de la feuille qui t'invoque te donne sa référence et la branche cible, et reçoit ton rapport.
 
 ## Références
 
@@ -12736,8 +12805,8 @@ Lis d'abord la vue entière de l'arbre, `node .gemini/skills/ticket-abcde-3512/o
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    b30dafd339f84955464ce6295ca84eb6c56d9ff93bc39fd80157178ffe76e135  manifest.json
-    e2013b731eebfa3923d66a34da6b2cbc8d99302d365f9c3437805e6a4d4dde49  SKILL.md
+    423c4018d0d288c5a3fa786134efbbc0e9bc8603b770b62bbb03d5123b96f6eb  manifest.json
+    7774d08448fd25a6b7e773ce17c202b03c74e9ef043caf3108bdc0f07d0b162b  SKILL.md
     7a6a452a94a9da17762e361f2cc5786f4cc8f5758f46aaf139cb1d4b75d779e6  ticket.toml
     ce951fe7a03b3fd6647efe36561f87ab4543d7e5099967afcf303072cb3d77cd  modules/meso-contrats/SKILL.md
     c61356a0950ba6abfaffc1a04cedb652fa78cf73df8891cd319d64012e154a69  modules/option-persistance-schema/SKILL.md
@@ -12748,17 +12817,17 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     559e99c86f557181a983cf11907b4044f0e9099318e841c44008eebc8742c421  modules/option-frontend-elements_graphiques/SKILL.md
     eadb45d7e346538e497d5808f89211624f2191b917ae66d7b7b7273531135198  modules/option-frontend-fonctionnalites/SKILL.md
     01ceb03924eea81820f3a7f79e625c90bba86552cf9a1af08f861273947863fb  modules/recette/SKILL.md
-    6acc38f7f10d92fc01d51f860d11ad4dcd7f5ee052fcc5caa9c9f501645e898e  modules/documents/SKILL.md
+    b506e8c992b64a328f999cb08466cae6fc84b0214e03dac231fb41fbd0f7fdbe  modules/documents/SKILL.md
     6201aff204519f9f3d1fede185dae45c86e0219837d93a28575baa39252d1ee4  outils/rattachement.json
     4c9510252fd21771c3a66f52a597152b8257852e0fd245807289825fa7390496  modules/kits/SKILL.md
     741e948927f67eb7f66662c13d5d2fe17701985a97c10f5f2888605597a12410  modules/champ/SKILL.md
     252539391df1e29e4fbb35a94a61dc84d2ced8761fa289990f8550268ba45eb6  modules/champ-depot/SKILL.md
     47c6b9702e6b29512baf9904bbf9ec7524c3b1f4bd0a821ddba56a315da67b2e  modules/vue/SKILL.md
     593e7742ede810a062b883665f650bf2c7b49f558fb7b6162ea74ab5591d3447  modules/vue-noeud/SKILL.md
-    2a5d08aa0154977f19b1f0c928532b4256d49247fdb20883812d8d9d7d5b533c  modules/acceptable/SKILL.md
+    39cb48e03c87885e6ca94aa0520bdd05b8815fe8b519b54fd5f93dabe4990484  modules/acceptable/SKILL.md
     b21c7f026def0ebfdb80f75143195ee6abe494cbc75d0211686004bc10cbba42  modules/garde/SKILL.md
-    b071c2067152d0a369e313970b8d1803b1a9c4b3a0e48014c485e78bcc38cec0  modules/methode/SKILL.md
-    556d2633bca38537d38837414c4dac36fb1fadcd4e7af919f46cc1ecfe0ddb0b  modules/invariants/SKILL.md
+    c6c2d7e6fe52e1b7ccd0e1c280e1ce3440b4b9ba236cb31fd388d23fd461732e  modules/methode/SKILL.md
+    e6d6d3ad926be3d734d965a4c1744073b058ef02d385285ea96ae2ae887cfc67  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
     88b4225f0bff3b69a82c62be1a4a6439ecc5e2cb86f5735a635ac5e89a9897c8  socle/couche-persistance.md
     c11fffd5b78c04b26a172347ec68362698e8fc60f5c6ce6ad54ce09086c642bb  socle/couche-backend.md
@@ -12768,27 +12837,27 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     28e0a697773aaf205f024e3fa0a0d99c43bbaf86fb7a56c954c9964e67d22d16  references/angular.md
     23eec517b2239b7067e68dc244e9ac77e00177c7f96177ccfb74b447783867ac  references/angular/cibles-invariants.md
     9b75a48d578bd69d55782cb5e0ad6eb0ad40095696cfe4119e9ebe4513c8132c  projet/meso-contrats.md
-    7787320aad906dd959e44337f03cdb26b06152fb4d06a56d41a400fd011303a7  references/agent-tdd-jira.md
-    c6e03ab8d547f474502904d71aa206fd51a8191f24c11bb02df3dfef6a7cd4ae  references/agent-tdd-jira/parcours-regles-invariants.md
-    0f764ee60e5818cb50f4b076ca2528d46f893b553957b023b1fac7f13386be6a  references/agent-tdd-jira/ingestion-jira.md
-    a76144f4a73a631229b9f4ac800be814ab52f409f32da4a08829c918ae6c1687  references/agent-tdd-jira/ingestion-jira-etapes.md
-    ed5a9c72063718929b12f68130ce5e477a0624a1f14bcb96df065d633f496acd  references/agent-tdd-jira/us-criteres.md
-    de1230511fa77bde762c5006f02a84841d9ee54e71f49067db0937930f87bac7  references/agent-tdd-jira/us-criteres-etapes.md
-    2b68bd4b7f3d2f27cdb218ac73c75e4628e5a7985c0dcfb0633e084cfc65b32a  references/agent-tdd-jira/analyse-demande.md
-    512c24f7a5706cd6a3faf023bc05f6759e880827deea313bdcda71b5eea01ed6  references/agent-tdd-jira/analyse-demande-etapes.md
+    de5a8d530a49a2b017e8939ed968afbb18994e5606057dd806981ea36ae95cc4  references/agent-tdd-jira.md
+    1ccde0271736dcbffee0e8484045052bbdcc077c945220bafb6ab759019ff49e  references/agent-tdd-jira/parcours-regles-invariants.md
+    cac2d26cf75b463ede860e2b41cfcf18ab4cd9c45e328487ea5d07817b63e9e2  references/agent-tdd-jira/ingestion-jira.md
+    617ba39916bcdd933004b00042427f04e5a6096d7e74be1dea38ab614bd1d10e  references/agent-tdd-jira/ingestion-jira-etapes.md
+    8a6d365ae30252cc13496d78f876f6c9a5d6ed8e55f4f58ae90dfdc7baf0e157  references/agent-tdd-jira/us-criteres.md
+    1a2f6591a1942aeda2d708926fe83b8394f8774e880ed5f0fda54d9baa0871b3  references/agent-tdd-jira/us-criteres-etapes.md
+    8d49b30a88424c8929bd1c609ef03eaa6c179dff1b331d715e55c45cbb9c0a71  references/agent-tdd-jira/analyse-demande.md
+    4f22159497dc0f08fb59ec9e08538f6712b6ce43e99a06a3bd9f14b350a344ed  references/agent-tdd-jira/analyse-demande-etapes.md
     a5ba1475936065ca1fb846506af998343ce55690e4aa798d39c5321d44ef1fcb  references/agent-tdd-jira/cycle-tdd.md
-    2657a6d1187c1b58011abac95b19365a6316629318770cff4006d2b1c9551492  references/agent-tdd-jira/tracabilite.md
-    ec671af327662bf240f0351ec5c20d9f179b7be5ef85dad2a3ff7f7ac86534e4  references/agent-tdd-jira/binome-agent2test.md
-    b34cd1328f75d59c9aba1a8fb58b46ad14bb8cfd0d93baf3c386dffceb52ce9a  references/agent2test/plan.md
-    61f2c0d2cbe06f5dd08ccf7dde2d1f2103ad4d4295c14e5a45ea07f1f913a0c1  references/agent2test/remise.md
+    dd38d3cbc7b44a0fab4b3f6ff0ae513e583070bb4320f18aa2e31333e1546070  references/agent-tdd-jira/tracabilite.md
+    0275d3e5a8d8478c474ac9371bc34b8dbc9868e063ac623a2581939100a27230  references/agent-tdd-jira/binome-agent2test.md
+    c57b89e8a16a99dad19b8e6d55ce90a0e205dc3985625f7ae5fb167d119818fc  references/agent2test/plan.md
+    381b0ccbf878dd4d2ba3f4b845a1cf9dbf16f57bcad3ae628ace8fe1e3bd5833  references/agent2test/remise.md
     426a4e0b84a27ad6e1b5c9a1aa5e4f6162a60c8d984e0ec2a31c216f66a7a0ef  references/analyse-projet.md
     5481f97d5e2771e2ea692133825311e899e51c1d9f3aa387f09c8fb6f45b7560  references/analyse-projet/regles-invariants.md
     d69f912a83018be9da1b48a10f2d241c458d22728bf6af04933e4d29dfb71831  references/analyse-projet/cartographie.md
     43054111c39f8fe8f8ed59613f6dc1b21d9f8e00d6f5bcc16bf436bd6b317f19  references/java/revue.md
     3457bab2b97300707b0bd512833ca97267af999eac43ff5778bc422dc9afedef  references/angular/revue.md
-    651be31fa44d7c986984694a8eb28887c2a40c19114afe6aa49e91c148cd8abe  references/sonarqube.md
-    4f0d9a02ef856dd796227d1b0de2e76ae6aad426109fd3e405fbb839f3561daa  references/sonarqube/instance-regles-invariants.md
-    996465b1319a0fe5e1096bd354077af8d3d358a4d75dddb73e6350c5c9c027b7  references/sonarqube/examen-local.md
+    799bdb91b87a845e4675976af3c172a1377fadce440baaa9b02d4ebbdf285221  references/sonarqube.md
+    e87e3211cc088cf81242cad7dc64039fcf82a0c1f8108af977d4bb9921ff6c63  references/sonarqube/instance-regles-invariants.md
+    8985681accf28152ad43930a79d0d42201a7cc69730665a2e02f3e6d33ccf0f2  references/sonarqube/examen-local.md
     7b9806cfda2b1fbe83c7f1faca170992ceb9d52b0bfde1bbbefbf6fbf238d63f  outils/extraire-jira.mjs
     c2410a4a5d48acd077ae1df9e6e090d278b62927e623b7a9abfabe5dbbd16bc8  outils/controler-criteres.mjs
     67b7e6eb690b6165d768681203e695839b7c5c42c2fc58f72ff017a8215a02b1  outils/verifier-documents.mjs
@@ -12803,10 +12872,10 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     aee0544343a8c4f64a24da1a7d5caface99c32c2c12efe58449fbfe4335adc05  agents/ticket-abcde-3512-persistance.md
     da3ec25ff509e12f8811157d27f5c3640cae3ea57f9257cdaa4cd899d4d27bac  agents/ticket-abcde-3512-back.md
     551ac080459bba55ce42027ecd9357c797f9baba8233cdc4278af0d9f2cf9477  agents/ticket-abcde-3512-front.md
-    989efd2f85b51fc81a117b70a9465a179e3936fe4b30d5a64bcc8525d0fa3a62  agents/ticket-abcde-3512-redacteur.md
+    ab98e19f91294a5e0101fb40ddb64a87ebb0f9d42b0ac51f866534e0774ce8ed  agents/ticket-abcde-3512-redacteur.md
     8633588c106017276ec5c52782b7dfc72907c414e93b0a1a631dc6f69729f39e  agents/ticket-abcde-3512-analyste.md
     f7e1ea0f05c4307f4436b3741ff9a0df207d23cc33a60fed1e15c363606eb146  agents/ticket-abcde-3512-relecteur.md
-    e3b97e3637d16a1e04d578d3f381d208677cbebe3469eb42cfd4248269dfe882  agents/ticket-abcde-3512-qualite.md
+    8fe36fa7cc585533edcd4f76c5f399f5cd719136df8fce4141860a4f868e1d02  agents/ticket-abcde-3512-qualite.md
     82ad9ab890158c3eacda2110f80f8d412aabfc711354e6f9881bd3d168dfcbd8  commandes/ticket/abcde-3512.toml
     f11149668dcdadfed9868ec52208dca572e1f339f42aaa9f8dce01ed2fc8e974  agents/ticket-abcde-3512-observateur-2.md
     eea29bd2841750810a521354d95cd74ad969000cbe9b33881175a66cde53d5c6  agents/ticket-abcde-3512-observateur-3.md

@@ -74,7 +74,7 @@ Une règle SonarQube recoupe souvent un invariant du socle ou d'un expert. La co
 | `Web:ImgWithoutAltCheck` | image sans alternative textuelle | `angular:D6.INV-1` |
 | `java:S3776`, `typescript:S3776` | complexité cognitive | hors invariant, maintenabilité |
 
-Cette table est un point de départ. Avant de l'utiliser, l'expert confirme chaque clé et son intitulé sur l'instance (`/api/rules/show?key=…`), puis la versionne dans le dépôt du projet (par exemple `docs/sonar/correspondances.md`), où l'équipe la complète. Une règle sans correspondance reste valable : elle est simplement « hors invariant ».
+Cette table est un point de départ. Avant de l'utiliser, l'expert confirme chaque clé et son intitulé sur l'instance (`/api/rules/show?key=…`), puis la versionne dans le dépôt de tickets, depuis 1.2.0 (par exemple `docs/sonar/correspondances.md`), où l'équipe la complète. Une règle sans correspondance reste valable : elle est simplement « hors invariant ».
 
 ## 6. Décisions et justifications (D3.INV-1)
 

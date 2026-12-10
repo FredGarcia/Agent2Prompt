@@ -15,7 +15,7 @@ status: active
 {
   "n": 1234,
   "horodatage": "2026-10-21T10:15:02.123Z",
-  "specVersion": "1.7.1",
+  "specVersion": "1.7.2",
   "campagne": "C-20261021-001",
   "correlation": "8f2c…",
   "parent": "77a1…",
@@ -72,7 +72,7 @@ Format JSON, `agent2test.journal-de-tests/1`, celui que lit agent-tdd-jira (`age
   "campagne": "C-20261021-001",
   "demande": { "cle": "ECR-77", "texte": "Export des retours d'expérience en CSV" },
   "versions": {
-    "specification": "1.7.1", "plan": "P-14", "referentiel": "R-9", "constitution": "<sha256>",
+    "specification": "1.7.2", "plan": "P-14", "referentiel": "R-9", "constitution": "<sha256>",
     "sources": [{ "chemin": "docs/demandes/ECR-77/us.md", "empreinte": "<sha256>" }, { "chemin": "docs/demandes/ECR-77/ECR-77.feature", "empreinte": "<sha256>" }],
     "application": { "commit": "<sha1 de HEAD>", "fichiersModifies": [] }
   },

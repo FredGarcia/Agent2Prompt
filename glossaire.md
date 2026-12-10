@@ -24,29 +24,29 @@ La colonne « Repris dans » cite les modules de la spécification qui reprennen
 
 | Spécification | Version | Dimensions actives | Dimensions réservées | Invariants |
 |---|---|---|---|---|
-| [`agent-tdd-jira`](#agent-tdd-jira-1312) | 1.3.12 | 9 | 1 | 43 |
-| [`agent2dev`](#agent2dev-151) | 1.5.1 | 24 | 2 | 106 |
-| [`agent2test`](#agent2test-171) | 1.7.1 | 23 | 2 | 126 |
+| [`agent-tdd-jira`](#agent-tdd-jira-140) | 1.4.0 | 10 | 1 | 46 |
+| [`agent2dev`](#agent2dev-160) | 1.6.0 | 25 | 2 | 109 |
+| [`agent2test`](#agent2test-172) | 1.7.2 | 23 | 2 | 126 |
 | [`agents-paralleles-gitlab`](#agents-paralleles-gitlab-101) | 1.0.1 | 5 | 2 | 20 |
 | [`analyse-projet`](#analyse-projet-110) | 1.1.0 | 6 | 0 | 20 |
 | [`angular`](#angular-101) | 1.0.1 | 8 | 2 | 30 |
 | [`capture-sprint-jira`](#capture-sprint-jira-122) | 1.2.2 | 9 | 2 | 39 |
 | [`explication-hote-ia`](#explication-hote-ia-110) | 1.1.0 | 10 | 2 | 37 |
-| [`generateur-skill-ticket`](#generateur-skill-ticket-182) | 1.8.2 | 11 | 0 | 40 |
+| [`generateur-skill-ticket`](#generateur-skill-ticket-183) | 1.8.3 | 11 | 0 | 40 |
 | [`java`](#java-120) | 1.2.0 | 8 | 1 | 32 |
 | [`observatoire`](#observatoire-1150) | 1.15.0 | 14 | 0 | 35 |
-| [`orchestrateur-c7e`](#orchestrateur-c7e-3120) | 3.12.0 | 14 | 0 | 49 |
-| [`scenario-playwright`](#scenario-playwright-172) | 1.7.2 | 18 | 4 | 79 |
+| [`orchestrateur-c7e`](#orchestrateur-c7e-3121) | 3.12.1 | 14 | 0 | 49 |
+| [`scenario-playwright`](#scenario-playwright-173) | 1.7.3 | 18 | 4 | 79 |
 | [`skill4appli`](#skill4appli-111) | 1.1.1 | 9 | 3 | 34 |
 | [`socle-acceptable`](#socle-acceptable-120) | 1.2.0 | 8 | 0 | 14 |
 | [`socle-back-front`](#socle-back-front-110) | 1.1.0 | 7 | 0 | 21 |
 | [`socle-observation`](#socle-observation-180) | 1.8.0 | 4 | 0 | 7 |
-| [`sonarqube`](#sonarqube-111) | 1.1.1 | 8 | 2 | 34 |
+| [`sonarqube`](#sonarqube-120) | 1.2.0 | 9 | 2 | 37 |
 | [`tension-dashboard-gitlab-agent`](#tension-dashboard-gitlab-agent-220) | 2.2.0 | 7 | 3 | 17 |
 
-## agent-tdd-jira 1.3.12
+## agent-tdd-jira 1.4.0
 
-Agent de développement TDD : demande Jira en MHTML, analyse avec commentaires, US et critères d'acceptation numérotés, scénarios Gherkin par critère, variantes back Java et front Angular, cycle rouge, vert, remanié scénario par scénario, traçabilité ; binôme avec Agent2Test, verdict d'acceptation par critère ; mode parallèle dans un worktree géré par agents-paralleles-gitlab. Point d'entrée : [`specs/agent-tdd-jira/SKILL.md`](specs/agent-tdd-jira/SKILL.md).
+Agent de développement TDD : demande Jira en MHTML, analyse avec commentaires, US et critères d'acceptation numérotés, scénarios Gherkin par critère, variantes back Java et front Angular, cycle rouge, vert, remanié scénario par scénario, traçabilité ; binôme avec Agent2Test, verdict d'acceptation par critère ; mode parallèle dans un worktree géré par agents-paralleles-gitlab ; le livrable seul dans le dépôt de l'application, le plan, le suivi et le travail au dépôt de tickets. Point d'entrée : [`specs/agent-tdd-jira/SKILL.md`](specs/agent-tdd-jira/SKILL.md).
 
 ### D1 : Ingestion d'une demande Jira en MHTML (active)
 
@@ -120,11 +120,11 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D9.INV-1** | en mode parallèle, l'agent n'écrit que dans le worktree de sa demande ; ses fichiers de travail (demande enregistrée, `demande.json`, images, script d'extraction, `impact.txt`, `rapport.md`) vont dans `travail/`. | `parallele`, `agent2dev/methode`, `agent2dev/depot` |
+| **D9.INV-1** | en mode parallèle, l'agent n'écrit, dans le dépôt de l'application, que dans le worktree de sa demande ; ses fichiers de travail (demande enregistrée, `demande.json`, images, script d'extraction, `impact.txt`, `rapport.md`) vont, depuis 1.4.0, dans `docs/demandes/<CLÉ>/travail/` du dépôt de tickets, où il n'écrit que sous le dossier de sa demande (D11.INV-1) ; plus rien ne va dans `travail/` du worktree. | `parallele` |
 | **D9.INV-2** | en mode parallèle, l'agent ne pousse pas, ne fusionne pas, ne rebase pas et ne change pas de branche ; il n'emploie ni `--no-verify`, ni `--force`, ni `--force-with-lease`, ni `git config`, ni `git -c`, ni `reset --hard`, ni `stash drop`, ni `stash clear`, ni `branch -D`, ni `git worktree`. | `parallele`, `binome-agent2test`, `agent2dev`, `agent2dev/depot`, `agents-paralleles-gitlab/hooks` |
 | **D9.INV-3** | en mode parallèle, chaque commit commence par `<CLÉ> Snn : ` pour un scénario, ou `<CLÉ> : ` hors scénario. | `parallele`, `binome-agent2test`, `agent2dev/depot` |
 | **D9.INV-4** | un refus d'un garde-fou du kit arrête l'action en cours ; l'agent le cite au développeur et ne le contourne jamais. | `parallele`, `agent2dev/depot`, `agents-paralleles-gitlab` |
-| **D9.INV-5** | à l'étape d'impact, l'agent écrit les chemins impactés dans `travail/<CLÉ>/impact.txt`, un chemin relatif par ligne, et signale dans la fiche ceux qui relèvent d'un point chaud. | `parallele`, `agent2dev/conception`, `agents-paralleles-gitlab/orchestration`, `agents-paralleles-gitlab/distribution` |
+| **D9.INV-5** | à l'étape d'impact, l'agent écrit les chemins impactés dans `docs/demandes/<CLÉ>/travail/impact.txt` du dépôt de tickets, depuis 1.4.0, un chemin relatif par ligne, et signale dans la fiche ceux qui relèvent d'un point chaud. | `parallele`, `agent2dev/conception`, `agents-paralleles-gitlab/orchestration`, `agents-paralleles-gitlab/distribution` |
 | **D9.INV-6** | le skill partagé est vérifié avec la table d'intégrité de la transmission et n'est jamais réécrit. | `parallele`, `agent2dev`, `agent2dev/methode` |
 | **D9.INV-7** | après une synchronisation annoncée par le développeur, l'agent relance les suites back et front avant le scénario suivant et signale toute régression. | `parallele`, `agent2dev/depot`, `agent2dev/executant`, `agent2dev/orchestrateur`, `agents-paralleles-gitlab/distribution` |
 
@@ -140,9 +140,17 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D10.INV-6** | un critère d'acceptation n'entre en réalisation (choix des variantes V3, cycle TDD V4) que s'il est validé, décliné en scénarios validés, et qu'aucune question ouverte ne le concerne. | `us-criteres`, `variantes`, `agent2dev/cadrage` |
 | **D10.INV-7** | la matrice de traçabilité relie chaque US à ses critères d'acceptation, et chaque critère à ses scénarios, tests et commits, ou à un statut « non réalisé » avec sa raison ; le rapport final donne l'état de chaque critère. | `us-criteres`, `tracabilite`, `agent2dev`, `agent2dev/tracabilite` |
 
-## agent2dev 1.5.1
+### D11 : Dépôt de tickets : le livrable seul dans le dépôt de l'application, le plan, le suivi et le travail au dépôt de tickets, la remise multi-dépôts (active)
 
-Agent2Dev : système multi-agents de développement qui applique le skill agent-tdd-jira comme méthode, de la demande Jira en MHTML jusqu'au rapport, en cycle TDD scénario par scénario et en binôme avec Agent2Test ; le moteur rédige, des agents déterministes écrivent et exécutent, le développeur valide à chaque point ; journal chaîné, apprentissage sous gouvernance, constitution qui ne se relâche qu'examinée et prouvée, un fichier SQLite unique ouvert par un agent médiateur, binôme à la main ou par un échange par dossiers facultatif, exécution locale. Point d'entrée : [`specs/agent2dev/SKILL.md`](specs/agent2dev/SKILL.md).
+| Invariant | Énoncé | Repris dans |
+|---|---|---|
+| **D11.INV-1** | l'agent n'écrit dans un dépôt de l'application que le livrable de la demande, son code et ses tests, sur la branche de la demande ; le plan, `us.md` et le fichier Gherkin, le suivi et ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/`, versionnés (reprend `orchestrateur-c7e:D14.INV-1`). | `depot-tickets` |
+| **D11.INV-2** | avant sa première écriture d'une demande, l'agent vérifie le dépôt de tickets, avec les contrôles de l'orchestrateur (`orchestrateur-c7e:D14.INV-3`) ; sur un écart, il s'arrête sans rien écrire. | `depot-tickets` |
+| **D11.INV-3** | la remise qu'il rédige pour Agent2Test nomme le dépôt de tickets, où le plan est commité, et chaque dépôt de l'application à son commit, avec la plage de changements de ceux que la demande touche. | `depot-tickets` |
+
+## agent2dev 1.6.0
+
+Agent2Dev : système multi-agents de développement qui applique le skill agent-tdd-jira comme méthode, de la demande Jira en MHTML jusqu'au rapport, en cycle TDD scénario par scénario et en binôme avec Agent2Test ; le moteur rédige, des agents déterministes écrivent et exécutent, le développeur valide à chaque point ; journal chaîné, apprentissage sous gouvernance, constitution qui ne se relâche qu'examinée et prouvée, un fichier SQLite unique ouvert par un agent médiateur, binôme à la main ou par un échange par dossiers facultatif, remise multi-dépôts, fichiers de travail au dépôt de tickets, rien d'autre que le livrable dans le dépôt de l'application, exécution locale. Point d'entrée : [`specs/agent2dev/SKILL.md`](specs/agent2dev/SKILL.md).
 
 ### D1 : Noyau 7E, bus et constitution (active)
 
@@ -186,7 +194,7 @@ Agent2Dev : système multi-agents de développement qui applique le skill agent-
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D5.INV-1** | seul le `depot` écrit dans un arbre du projet, et seulement dans l'arbre de travail de la demande et, en mode parallèle, dans le dossier `travail/` de son worktree, sous leur racine, hors des fichiers protégés (`.git`, secrets, CI, fichiers du kit) ; un chemin qui sort de la racine, y compris par lien symbolique, est refusé. | `profil`, `depot`, `tracabilite` |
+| **D5.INV-1** | seul le `depot` écrit dans un arbre du projet, et seulement dans l'arbre de travail de la demande, sous sa racine ; depuis 1.6.0, ses fichiers de travail vont au dépôt de tickets, et plus dans `travail/` d'un worktree (D29.INV-1) ; hors des fichiers protégés (`.git`, secrets, CI, fichiers du kit) ; un chemin qui sort de la racine, y compris par lien symbolique, est refusé. | `profil`, `depot`, `tracabilite` |
 | **D5.INV-2** | une modification ne s'applique que si chaque bloc « avant » apparaît exactement une fois dans le fichier courant ; sinon rien n'est appliqué, et l'écart revient au moteur dans son budget. | `depot` |
 | **D5.INV-3** | toute écriture dans l'arbre de travail qui ne vient pas du `depot`, par l'IDE ou par un autre outil, est détectée avant le pas suivant et arrête la demande jusqu'à la décision du développeur. | `noyau`, `depot`, `mcp` |
 | **D5.INV-4** | dans l'arbre de la demande, un commit n'est fait qu'après l'acceptation du scénario à V4, si le développeur l'accepte, avec le message `<CLÉ> Snn : …`, ou `<CLÉ> : …` hors scénario, et le `depot` ne fusionne pas, ne rebase pas, ne change pas de branche et ne réécrit aucun historique (`agent-tdd-jira:D9.INV-2`) ; dans la copie de travail, chaque scénario accepté est commité avec ce message pour former son patch ; le `depot` ne pousse jamais. | `noyau`, `depot`, `apprenant` |
@@ -361,7 +369,7 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D25.INV-1** | Agent2Dev ne dépend jamais de l'échange : en mode `manuel`, le défaut, le binôme se fait à la main, à l'identique ; en mode `dossiers`, Agent2Dev n'ouvre aucune connexion vers Agent2Test, et l'échange n'écrit, par le `depot`, que dans la boîte de sortie de l'instance et dans le dossier de travail de la demande. | `echange`, `exploitation` |
 | **D25.INV-2** | de l'échange, Agent2Dev ne lit que la boîte de sortie d'Agent2Test déclarée dans la configuration humaine, en lecture seule, et n'y retient que le journal de tests nommé d'après la remise courante de la demande. | `echange` |
 | **D25.INV-3** | un journal relevé par l'échange est copié par le `depot` dans le dossier de travail de la demande, et `lire-acceptation.mjs` le lit comme un journal déposé à la main. | `echange` |
-| **D25.INV-4** | une remise publiée porte le format `agent2test.remise/1`, sans contenu de fichier ni secret ; elle s'écrit par un fichier provisoire renommé ensuite, et n'est jamais réécrite ; l'échange ne décide rien et n'ouvre aucune campagne. | `echange` |
+| **D25.INV-4** | une remise publiée porte le format `agent2test.remise/2` depuis 1.6.0, `agent2test.remise/1` avant (D29.INV-3), sans contenu de fichier ni secret ; elle s'écrit par un fichier provisoire renommé ensuite, et n'est jamais réécrite ; l'échange ne décide rien et n'ouvre aucune campagne. | `echange` |
 
 ### D26 : Acceptable partagé : noyau du socle de l'acceptable, refus, dérogations et faux refus (active)
 
@@ -388,9 +396,17 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D28.INV-2** | un relâchement ne se publie qu'avec l'examen de sa version, `constitution/examens/<version>.md`, au format `observatoire.examen/1`, d'objet `constitution`, d'un observateur sur un autre modèle, une réponse si l'avis est défavorable, et ses preuves : pour chaque entrée relâchée d'une liste, deux faux refus vérifiés, qui répondent à des refus de cette entrée, ou un incident déclaré, et un incident pour tout autre relâchement ; une entrée du noyau ne se relâche jamais ; à défaut, la publication est refusée, dit ce qui manque et n'écrit rien ; l'examen et la publication s'inscrivent ensemble au grand livre, `constitution.examinee` puis `constitution.publiee`. | `revision` |
 | **D28.INV-3** | le livrable porte la rubrique `revisions` dès que le grand livre porte une publication classée : chaque entrée `constitution.examinee` et `constitution.publiee`, avec son numéro et sa date au grand livre, la version et l'empreinte de la constitution, le sens et les relâchements et renforcements comptés d'une publication, l'avis d'un examen ; ni la constitution, ni l'examen, ni la réponse, ni les preuves. | `revision` |
 
-## agent2test 1.7.1
+### D29 : Dépôt de tickets : livrable seul dans le dépôt de l'application, fichiers de travail au dépôt de tickets, remise multi-dépôts (active)
 
-Agent2Test : système multi-agents qui choisit, prépare, exécute et journalise les tests essentiels d'une application Angular pour une demande, en pilotant Playwright comme une bibliothèque depuis Node, dans un projet séparé de l'application ; plan importé d'agent-tdd-jira, verdict par critère d'acceptation, navigateur qui regarde comme une personne et rend compte de ce qu'il voit et ne voit pas, points de contrôle humains, cybernétique de premier et de second ordre, constitution qui ne se relâche qu'examinée et prouvée, un fichier SQLite unique ouvert par un agent médiateur, remise d'Agent2Dev en fichier ou par un échange par dossiers facultatif, exécution locale. Point d'entrée : [`specs/agent2test/SKILL.md`](specs/agent2test/SKILL.md).
+| Invariant | Énoncé | Repris dans |
+|---|---|---|
+| **D29.INV-1** | Agent2Dev n'écrit dans un dépôt de l'application que le livrable de la demande, son code et ses tests, dans l'arbre de travail ; ses fichiers de travail, demande enregistrée, `demande.json`, images, scripts, `impact.txt`, patchs, journaux de tests relevés et rapport, vont au dépôt de tickets, dans `docs/demandes/<CLÉ>/travail/`, versionnés, dans les deux modes (reprend `orchestrateur-c7e:D14.INV-1`). | `methode`, `depot`, `tracabilite`, `depot-tickets` |
+| **D29.INV-2** | avant sa première écriture d'une demande, Agent2Dev vérifie le dépôt de tickets que nomme sa configuration humaine, avec les contrôles de l'orchestrateur (`orchestrateur-c7e:D14.INV-3`) : dépôt Git du poste, sans dépôt distant, `docs/c7e/depots.json` bien formé, dépôts de l'application côte à côte, aucun ne suivant ni ne portant un fichier des systèmes ; sur un écart, il s'arrête sans rien écrire. | `depot-tickets` |
+| **D29.INV-3** | la remise qu'Agent2Dev publie est au format `agent2test.remise/2` : le dépôt de tickets à son commit, le plan dans ce dépôt, tous les dépôts de l'application, chacun à son commit, et la plage de changements de ceux que la demande touche ; jamais une remise à une seule racine. | `binome`, `depot-tickets` |
+
+## agent2test 1.7.2
+
+Agent2Test : système multi-agents qui choisit, prépare, exécute et journalise les tests essentiels d'une application Angular pour une demande, en pilotant Playwright comme une bibliothèque depuis Node, dans un projet séparé de l'application ; plan importé d'agent-tdd-jira, verdict par critère d'acceptation, navigateur qui regarde comme une personne et rend compte de ce qu'il voit et ne voit pas, points de contrôle humains, cybernétique de premier et de second ordre, constitution qui ne se relâche qu'examinée et prouvée, un fichier SQLite unique ouvert par un agent médiateur, remise d'Agent2Dev en fichier ou par un échange par dossiers facultatif, sur une racine ou, depuis 1.7.2, multi-dépôts avec un dépôt de tickets, exécution locale. Point d'entrée : [`specs/agent2test/SKILL.md`](specs/agent2test/SKILL.md).
 
 ### D1 : Noyau 7E, bus et constitution (active)
 
@@ -614,8 +630,8 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
 | **D24.INV-1** | Agent2Test ne dépend jamais de l'échange : en mode `manuel`, le défaut, une campagne s'ouvre et se mène à la main, à l'identique ; en mode `dossiers`, Agent2Test n'ouvre aucune connexion vers Agent2Dev, ne lit que les boîtes de sortie d'Agent2Dev déclarées dans la configuration humaine, en lecture seule, et n'écrit que dans sa propre boîte de sortie. | `echange` |
-| **D24.INV-2** | une remise reçue, déposée par l'opérateur ou lue dans une boîte, n'ouvre aucune campagne : un testeur ou le développeur l'ouvre, depuis le tableau de bord ou par MCP ; à l'ouverture, un fichier suivi modifié ou une empreinte de source qui diffère de la remise la rend périmée, et aucune campagne ne s'ouvre. | `plan`, `orchestrateur`, `echange` |
-| **D24.INV-3** | une remise n'est reçue que conforme au schéma fermé `agent2test.remise/1`, sans contenu de fichier ni secret ; elle s'ouvre sur la racine admise, celle du profil ou de `remises.racines`, dont `HEAD` est le commit remis, et jamais sur le chemin qu'elle cite ; sans racine admise à ce commit, elle est périmée. | `plan`, `echange` |
+| **D24.INV-2** | une remise reçue, déposée par l'opérateur ou lue dans une boîte, n'ouvre aucune campagne : un testeur ou le développeur l'ouvre, depuis le tableau de bord ou par MCP ; à l'ouverture, un fichier suivi modifié ou une empreinte de source qui diffère de la remise la rend périmée, et aucune campagne ne s'ouvre ; pour une remise `agent2test.remise/2`, un fichier suivi modifié dans l'un quelconque des dépôts de l'application aussi. | `plan`, `orchestrateur`, `echange` |
+| **D24.INV-3** | une remise n'est reçue que conforme au schéma fermé `agent2test.remise/1`, sans contenu de fichier ni secret ; elle s'ouvre sur la racine admise, celle du profil ou de `remises.racines`, dont `HEAD` est le commit remis, et jamais sur le chemin qu'elle cite ; sans racine admise à ce commit, elle est périmée. Depuis 1.7.2, une remise conforme au schéma fermé `agent2test.remise/2`, qui nomme le dépôt de tickets et tous les dépôts de l'application, chacun à son commit, est reçue aux mêmes conditions : elle ne s'ouvre que si chacun de ces dépôts est, parmi les racines admises, à son commit, jamais par le chemin qu'elle cite ; le plan se lit dans le dépôt de tickets ; un seul dépôt manquant la rend périmée. | `plan`, `echange` |
 | **D24.INV-4** | en mode `dossiers`, Agent2Test ne dépose dans sa boîte de sortie que le journal de tests JSON clos d'une campagne issue d'une remise, octet pour octet, sous le nom de la remise et de la campagne, par un fichier provisoire renommé ensuite. | `echange` |
 
 ### D25 : Constat perceptif et témoignage (active)
@@ -1049,7 +1065,7 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D12.INV-4** | hors du dossier du skill, rien ne s'écrit sans la demande du développeur : le sous-agent et les commandes s'installent par une commande qu'il lance ou qu'il approuve, une commande de retrait les supprime, et, avec `gemini skills uninstall`, rien ne reste. | `agent`, `diffusion` |
 | **D12.INV-5** | le dépôt où le skill est maintenu se nomme comme son origine et le lieu de sa vérification, jamais comme une étape ; le contrat de version, les règles et la recette du skill sont écrits dans le skill. | `recette`, `diffusion` |
 
-## generateur-skill-ticket 1.8.2
+## generateur-skill-ticket 1.8.3
 
 Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tickets, produit pour chaque nœud un skill assemblé depuis le référentiel des méso-contrats, l'installe et le lance dans Gemini CLI ; chaque skill s'observe dans un champ partagé, et chaque niveau voit le ticket augmenté ; l'observateur d'ordre 3 peut juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt. Point d'entrée : [`specs/generateur-skill-ticket/SKILL.md`](specs/generateur-skill-ticket/SKILL.md).
 
@@ -1337,7 +1353,7 @@ Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux
 |---|---|---|
 | **D14.INV-1** | une campagne se confronte par les enveloppes de l'orchestrateur ancrées à elle : la version de la méthode évaluée, les tickets évalués, le verdict et les paires évaluées de chaque indicateur ; un verdict non observé ou contraire fait un candidat « valeur », un par indicateur, à l'orchestrateur, dès une instance, sans profondeur ni invariant, et un verdict observé ou indécidable n'en fait pas ; une proposition « valeur » refusée ne revient qu'avec une campagne nouvelle, absente de ses références. | `propositions`, `campagnes` |
 
-## orchestrateur-c7e 3.12.0
+## orchestrateur-c7e 3.12.1
 
 Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur, une campagne de mesure de la valeur sur un plan préenregistré, avec un évaluateur indépendant et un verdict par le test du signe, le noyau commun de l'acceptable appliqué avant chaque action à effet extérieur par un outil de garde, refus au registre des écarts, un kit dev remis à la fabrication de l'hôte, et des dépôts de l'application intègres, qui ne reçoivent que le livrable de chaque ticket, tout ce qu'écrivent les systèmes allant à un dépôt de tickets local, sans dépôt distant ; activé au démarrage de l'IA locale, lancée dans le dépôt de tickets, sur choix du développeur. Point d'entrée : [`specs/orchestrateur-c7e/SKILL.md`](specs/orchestrateur-c7e/SKILL.md).
 
@@ -1455,12 +1471,12 @@ Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformat
 
 | Invariant | Énoncé | Repris dans |
 |---|---|---|
-| **D14.INV-1** | les dépôts de l'application, objets des tickets, restent intègres : un système n'y écrit que le livrable d'un ticket, son code et ses tests, sur la branche du ticket, et jamais un fichier des systèmes, `docs/c7e/`, `docs/demandes/` ou `docs/sonar/`, ni le skill, ni un fichier de l'IA locale ; la garde refuse à l'IA ces écritures, au lieu `application-hors-livrable` ; le dépôt de tickets et eux se placent côte à côte, aucun dans l'arbre de l'autre. | `meso-contrats`, `observation`, `depot-tickets` |
+| **D14.INV-1** | les dépôts de l'application, objets des tickets, restent intègres : un système n'y écrit que le livrable d'un ticket, son code et ses tests, sur la branche du ticket, et jamais un fichier des systèmes, `docs/c7e/`, `docs/demandes/` ou `docs/sonar/`, ni le skill, ni un fichier de l'IA locale ; la garde refuse à l'IA ces écritures, au lieu `application-hors-livrable` ; le dépôt de tickets et eux se placent côte à côte, aucun dans l'arbre de l'autre. | `meso-contrats`, `observation`, `depot-tickets`, `agent-tdd-jira`, `agent2dev`, `sonarqube` |
 | **D14.INV-2** | le dépôt de tickets, un par application, son back et son front ensemble, est un dépôt Git du poste, reconnu par `docs/c7e/depots.json`, sans dépôt distant et jamais poussé ; il porte tous les fichiers des systèmes et leurs commits, le skill installé, les réglages de Gemini CLI, qui s'y lance avec les dépôts de l'application dans son espace de travail, et le sel de l'instance ; la garde refuse à l'IA toute commande `git remote`. | `depot-tickets` |
-| **D14.INV-3** | chaque outil qui écrit, l'export, le kit, la garde de l'acceptable et la campagne, vérifie d'abord le dépôt de tickets, et s'arrête sans rien écrire hors de Git, avec un dépôt distant, sans `docs/c7e/depots.json` bien formé, avec un dépôt de l'application introuvable, hors de Git ou dans l'arbre de l'autre, ou qui suit ou porte un fichier des systèmes ; au début de chaque session, la vérification de l'acceptable commence par elle. | `observation`, `depot-tickets` |
+| **D14.INV-3** | chaque outil qui écrit, l'export, le kit, la garde de l'acceptable et la campagne, vérifie d'abord le dépôt de tickets, et s'arrête sans rien écrire hors de Git, avec un dépôt distant, sans `docs/c7e/depots.json` bien formé, avec un dépôt de l'application introuvable, hors de Git ou dans l'arbre de l'autre, ou qui suit ou porte un fichier des systèmes ; au début de chaque session, la vérification de l'acceptable commence par elle. | `observation`, `depot-tickets`, `agent-tdd-jira`, `agent-tdd-jira/depot-tickets`, `agent2dev`, `agent2dev/depot-tickets`, `sonarqube`, `sonarqube/depot-tickets` |
 | **D14.INV-4** | la reprise ne change rien dans le dépôt de l'application : elle recopie dans le dépôt de tickets ses fichiers des systèmes, tous commités, tels que son dernier commit les porte, et le sel de l'instance ; le journal d'enveloppes de l'orchestrateur, vérifié et complété depuis l'historique du dépôt de l'application ; le point de reprise, qui nomme ce dépôt, son commit et le nombre des événements du registre des concepts exportés ; elle ne recouvre rien, ne reprend le registre des concepts qu'une fois et refuse deux sels ; le retrait de ces fichiers du dépôt de l'application est un commit du développeur. | `depot-tickets` |
 
-## scenario-playwright 1.7.2
+## scenario-playwright 1.7.3
 
 Scénarios côté utilisateur joués dans le Chrome du poste par Playwright : texte de départ inspiré de Gherkin, en français ou en anglais, écrit par le développeur ou importé sans IA d'une demande Jira (page enregistrée en MHTML ou adresse ouverte dans le navigateur du poste, connexion à la main ; Jira Cloud et Data Center ; description et champs de texte, commentaires sur demande), d'un fichier .feature ou d'une archive .zip d'un export, des tests de Xray et de Zephyr Scale lus par leur API REST, Cloud et Data Center, en lecture seule, jeton par variable d'environnement seulement, ou des pages de tests de Xray enregistrées par Chrome en HTML complet, lues sans rien exécuter, cadres compris, pas reconnus à leurs libellés en mode formulaire ou en tableau, diagnostic sans aucune valeur (test Cucumber ou BDD recopié, test manuel converti pas à pas en Quand puis Alors, clé du test pour identité ; provenance, étiquettes, comparaison et remplacement sur demande au réimport) ; traduction en scénario TOML exécutable par l'IA, sur un squelette produit sans IA, ratifiée par le développeur et contrôlée sans IA (empreinte, structure, lignes, marques, variables) ; jeu fermé de treize actions commun avec le navigateur d'Agent2Test, cibles par rôle et nom accessible, aucun code exécuté dans la page, attentes bornées, aucune étape rejouée ; origines gardées, mutations hors du poste sur autorisation explicite, connexion à la main dans un profil dédié ; rapport JSON et Markdown avec captures, instantanés ARIA et erreurs relevées ; index sans IA du code front et back du projet, sans rien exécuter (routes d'Angular, de Vue Router et de React Router, éléments d'interface et leurs noms accessibles possibles, identifiants de test, libellés traduits, endpoints de Spring et d'OpenAPI et appels du front, classes de leurs corps et leurs champs, contraintes de validation et leurs messages, chacun avec sa source ; lecture seule, empreinte et index périmé, bornes), lu par l'IA à la traduction, propositions en commentaire dans le squelette et notes du contrôle ; vérifications hors de l'écran : requêtes de la page (méthode, chemin, statut, champs JSON du corps et de la réponse), API en GET sur une origine déclarée avec la session du navigateur, sans redirection suivie, fichiers téléchargés (texte, lignes, colonne CSV), sans en-tête, cookie ni jeton relevé ; préparation et nettoyage des données depuis des lignes marquées du texte, hors du jeu d'actions : appels d'écriture vers une origine déclarée avec la session du navigateur et le jeton anti-CSRF recopié de son cookie, une fois, sans redirection suivie, valeurs gardées de la réponse et ${unique}, ou scénario ratifié joué dans le même onglet ; préparation à sa place, nettoyage même après un échec, garde des mutations ; export du scénario ratifié en test @playwright/test du projet, sans IA, dans le seul dossier de tests désigné, sans identifiant (un test par jeu, une étape par test.step avec son numéro et sa ligne, cibles en localisateurs de Playwright, étiquettes en tags, aides communes qui reprennent la sémantique du moteur, connexion laissée à l'équipe, garde des origines et des mutations là où le test joue, SCENARIO_ORIGINES, test périmé ou retouché, TypeScript ou JavaScript) ; campagne de plusieurs scénarios, contrôlés avant la première action, dans une seule fenêtre avec une seule connexion, un test en échec n'arrêtant pas les suivants ; copie d'écran à chaque vérification, à chaque échec et à la fin de chaque test ; verdict de chaque test, conforme, non conforme ou bloqué, avec sa cause ; rapport de conformité à coller dans Jira, en balisage wiki de Data Center et en page HTML pour Cloud, copies d'écran sous un nom stable sur demande ; résultats d'une exécution ou d'une campagne au format d'import de Xray Cloud ou Data Center (statut du verdict, statut et copies d'écran par pas d'un test manuel converti, exemples des jeux, exécution de test existante) ou de Zephyr Scale (format custom, JSON et archive .zip), sous la clé retenue à l'import, sans rien envoyer ; démo d'un arbre de skills de ticket de generateur-skill-ticket, jouée sur l'environnement de démonstration après l'application déclarée de son kit démo (parcours importé sans IA du fichier Gherkin de l'arbre, joué en campagne dans son ordre, chaque capture comparée à son image de l'objectif, écarts décrits par l'IA, jugement du développeur seul, comparaison au format skill-ticket.demo/1, rien d'écrit hors du dossier de la démo) ; désignation d'une cible à la souris ; agent pilote-scenario et commandes /scenario:importer, /scenario:indexer, /scenario:traduire, /scenario:jouer, /scenario:designer, /scenario:exporter, /scenario:resultats et /scenario:demo. Point d'entrée : [`specs/scenario-playwright/SKILL.md`](specs/scenario-playwright/SKILL.md).
 
@@ -1893,9 +1909,9 @@ Socle d'observation : l'enveloppe commune des observations, propositions, décis
 | **SO4.INV-1** | une correspondance traduit un format source sans le modifier : il garde ses champs, sa version et son emplacement, et chaque enveloppe désigne sans ambiguïté l'enregistrement dont elle provient, par son format, son numéro et, pour un format qui tient plusieurs journaux dans une instance, son journal. Contrôle : test de l'export, qui compare les sources avant et après, sur une instance à deux journaux du même format. | `generateur-skill-ticket/observation`, `orchestrateur-c7e/observation` |
 | **SO4.INV-2** | la même entrée source, avec le même sel d'instance, donne la même enveloppe, octet pour octet. Contrôle : test de l'export rejoué deux fois sur les exemples du système. | `generateur-skill-ticket/observation`, `orchestrateur-c7e/observation` |
 
-## sonarqube 1.1.1
+## sonarqube 1.2.0
 
-Expert SonarQube Server 2026.x : configurer l'analyse et la CI, examiner le code local avant GitLab selon les règles du profil, trier, corriger ou planifier, gouverner la qualité, pour des projets Java et Angular sur GitLab. Point d'entrée : [`specs/sonarqube/SKILL.md`](specs/sonarqube/SKILL.md).
+Expert SonarQube Server 2026.x : configurer l'analyse et la CI, examiner le code local avant GitLab selon les règles du profil, trier, corriger ou planifier, gouverner la qualité, pour des projets Java et Angular sur GitLab ; le livrable seul dans le dépôt de l'application, le travail au dépôt de tickets. Point d'entrée : [`specs/sonarqube/SKILL.md`](specs/sonarqube/SKILL.md).
 
 ### D1 : Cadrage, accès et sécurité du jeton (active)
 
@@ -1978,6 +1994,14 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D10.INV-2** | le jeton ne quitte jamais le processus du pilote et celui du scanner qu'il lance : ni réponse au navigateur, ni journal, ni message d'erreur, ni sortie du scanner ne le contient ; le navigateur n'en connaît que la présence. | `pilotage` |
 | **D10.INV-3** | toute écriture vers SonarQube déclenchée par l'interface vient d'un lot proposé avec les appels exacts, puis validé ; un lot inconnu, expiré ou déjà employé n'écrit rien. | `pilotage` |
 | **D10.INV-4** | l'interface applique par programme les invariants de l'examen local qu'elle pilote : branche `local-…` imposée et commande de scanner sans branche, MR ni jeton, suppression tentée en toute issue puis vérifiée, constats filtrés au périmètre et étiquetés par moteur. | `pilotage` |
+
+### D11 : Dépôt de tickets : le livrable seul dans le dépôt de l'application, le travail, la gouvernance et les correspondances au dépôt de tickets (active)
+
+| Invariant | Énoncé | Repris dans |
+|---|---|---|
+| **D11.INV-1** | l'expert n'écrit dans un dépôt de l'application que le livrable du ticket, la configuration de l'analyse et de la CI quand le ticket la demande, et les corrections ; ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/sonar/`, et la gouvernance et les correspondances sous `docs/sonar/`, versionnés ; il n'ajoute rien au `.gitignore` d'un dépôt de l'application (reprend `orchestrateur-c7e:D14.INV-1`). | `pilotage`, `depot-tickets` |
+| **D11.INV-2** | avant d'écrire, l'expert vérifie le dépôt de tickets, avec les contrôles de l'orchestrateur (`orchestrateur-c7e:D14.INV-3`) ; sur un écart, il s'arrête sans rien écrire. | `depot-tickets` |
+| **D11.INV-3** | le pilote reçoit son dossier de travail par `--travail`, `docs/demandes/<CLÉ>/sonar` du dépôt de tickets, et n'écrit alors rien sous sa racine, dont `git status` reste celui d'avant. | `pilotage`, `depot-tickets` |
 
 ## tension-dashboard-gitlab-agent 2.2.0
 

@@ -1,6 +1,6 @@
 ---
 name: methode
-description: La méthode d'Agent2Dev, le skill agent-tdd-jira 1.3.12 (lecture de sa transmission, vérification par sa table d'intégrité, version épinglée, table de correspondance entre ses modules et les étapes d'Agent2Dev vérifiée au démarrage, fiches composées à partir de ses sections citées telles quelles, plafond de contexte sans troncature, extraction de ses trois scripts). À implémenter au lot 2.
+description: La méthode d'Agent2Dev, le skill agent-tdd-jira 1.4.0 (lecture de sa transmission, vérification par sa table d'intégrité, version épinglée, table de correspondance entre ses modules et les étapes d'Agent2Dev vérifiée au démarrage, fiches composées à partir de ses sections citées telles quelles, plafond de contexte sans troncature, extraction de ses trois scripts). À implémenter au lot 2.
 dimensions: [D3]
 status: active
 ---
@@ -14,12 +14,12 @@ status: active
 La configuration humaine désigne la méthode :
 
 ```json
-{ "methode": { "skill": "agent-tdd-jira", "version": "1.3.12", "transmission": "/home/fred/agent2prompt/transmissions/agent-tdd-jira-1.3.12.md" } }
+{ "methode": { "skill": "agent-tdd-jira", "version": "1.4.0", "transmission": "/home/fred/agent2prompt/transmissions/agent-tdd-jira-1.4.0.md" } }
 ```
 
 Au démarrage, `methode.charger()` :
 
-1. refuse un autre skill ou une autre version que agent-tdd-jira 1.3.12, avec le motif « méthode non prise en charge » (point E2) ;
+1. refuse un autre skill ou une autre version que agent-tdd-jira 1.4.0, avec le motif « méthode non prise en charge » (point E2) ;
 2. lit la transmission en octets bruts et vérifie que son titre annonce la version épinglée (`… : skill 1.3.12, transmission texte`) ;
 3. découpe les blocs de fichiers, ouverts par une ligne `^<{3}FICHIER (.+)>{3}$` et fermés par la ligne `^<{3}FIN \1>{3}$` du même chemin, comme l'en-tête de la transmission les décrit : le contenu d'un fichier est exactement le texte compris entre les deux lignes délimitrices ;
 4. relit la table d'intégrité de fin de texte, une ligne `empreinte  chemin` par fichier, et vérifie que chaque fichier a sa ligne, que chaque ligne a son fichier, et que le SHA-256 de chaque contenu égale son empreinte ;
@@ -77,7 +77,7 @@ Une fiche est un fichier JSON de `fiches/`, versionné par le `referentiel`. Hui
 ```text
 <role de la fiche>
 
-## Méthode : agent-tdd-jira 1.3.12, sections citées telles quelles
+## Méthode : agent-tdd-jira 1.4.0, sections citées telles quelles
 <fichier> § <n>
 <texte de la section>
 …
@@ -91,7 +91,7 @@ Une fiche est un fichier JSON de `fiches/`, versionné par le `referentiel`. Hui
 
 Le message porte les entrées du pas, en JSON : extraits de `demande.json`, contenu courant des fichiers visés, décisions et commentaires du développeur, écarts d'un essai précédent. Il passe par le masque du noyau ; le texte du skill n'est pas masqué, il ne contient aucun secret.
 
-- Version composée : `<fiche>@<version>+agent-tdd-jira@1.3.12+L<n>`, où `n` compte les leçons actives injectées.
+- Version composée : `<fiche>@<version>+agent-tdd-jira@1.4.0+L<n>`, où `n` compte les leçons actives injectées.
 - L'empreinte SHA-256 du prompt rendu est journalisée avec la version composée (D17.INV-5, module `referentiel`).
 - Si le prompt et le message dépassent le plafond de contexte (`contexte.plafond`, 60 000 caractères par défaut), la fiche n'est pas envoyée, ni tronquée : le pas s'arrête et se présente au développeur, avec la taille de chaque partie. Le développeur peut réduire les fichiers visés ou relever le plafond par CP-4, dans ses bornes.
 
@@ -103,7 +103,7 @@ Le message porte les entrées du pas, en JSON : extraits de `demande.json`, cont
 | `controler-criteres.mjs` | `us-criteres` | 7 | premier bloc `js` |
 | `lire-acceptation.mjs` | `binome-agent2test` | 6 | premier bloc `js` |
 
-- `methode.script(nom)` extrait le bloc tel quel et vérifie que sa ligne `// Usage : node <nom>` le nomme ; le `depot` l'écrit dans le dossier d'outils de la demande : `<sortie>/<CLÉ>/outils/` hors mode parallèle, `travail/outils/` en mode parallèle (`agent-tdd-jira:D9.INV-1`).
+- `methode.script(nom)` extrait le bloc tel quel et vérifie que sa ligne `// Usage : node <nom>` le nomme ; le `depot` l'écrit dans le dossier d'outils de la demande : depuis 1.6.0, `docs/demandes/<CLÉ>/travail/outils/` du dépôt de tickets (D29.INV-1) ; avant, `<sortie>/<CLÉ>/outils/` hors mode parallèle, `travail/outils/` en mode parallèle.
 - L'empreinte de chaque script extrait est enregistrée. L'`executant` la vérifie avant chaque exécution ; un script modifié n'est pas lancé.
 - Aucun autre script n'est écrit : ni Agent2Dev ni le moteur n'en réécrivent une version, même corrigée. Un défaut d'un script se signale au développeur, et se corrige par une version du skill.
 

@@ -31,10 +31,10 @@ flowchart LR
 
 ## 3. Script d'extraction
 
-L'agent écrit ce script dans son dossier de travail (par exemple `outils/extraire-jira.mjs`), à l'identique, puis l'exécute. Il n'a besoin que de Node.js 20 ou plus récent.
+L'agent écrit ce script dans son dossier de travail, depuis 1.4.0 `docs/demandes/<CLÉ>/travail/` du dépôt de tickets (module `depot-tickets`), par exemple `docs/demandes/ECR-77/travail/outils/extraire-jira.mjs`, à l'identique, puis l'exécute depuis la racine du dépôt de tickets. Il n'a besoin que de Node.js 20 ou plus récent.
 
 ```bash
-node outils/extraire-jira.mjs ECR-77.mhtml --sortie travail/ECR-77/demande.json --images travail/ECR-77/images
+node docs/demandes/ECR-77/travail/outils/extraire-jira.mjs docs/demandes/ECR-77/travail/ECR-77.mhtml --sortie docs/demandes/ECR-77/travail/demande.json --images docs/demandes/ECR-77/travail/images
 ```
 
 ```js

@@ -70,7 +70,7 @@ Une question non tranchée au moment de V2 laisse les scénarios qui en dépende
 
 ## 5. Scénarios Gherkin (D2.INV-3)
 
-Fichier par demande, en français, versionné dans le dépôt du projet (par exemple `docs/demandes/ECR-77/ECR-77.feature`) :
+Fichier par demande, en français, versionné dans le dépôt de tickets depuis 1.4.0 (par exemple `docs/demandes/ECR-77/ECR-77.feature`), jamais dans le dépôt de l'application (module `depot-tickets`) :
 
 ```gherkin
 # language: fr

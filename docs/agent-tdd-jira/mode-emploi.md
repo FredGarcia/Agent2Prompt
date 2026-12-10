@@ -1,6 +1,6 @@
 # Mode d'emploi : l'agent TDD à partir d'une demande Jira
 
-Ce mode d'emploi fait travailler l'IA du développeur comme [`agent-tdd-jira`](../../specs/agent-tdd-jira/SKILL.md) 1.3.12 : partir d'une demande Jira enregistrée en MHTML, en tirer les US et leurs critères d'acceptation numérotés, décliner chaque critère en scénarios Gherkin, proposer des variantes de réalisation back Java et front Angular, puis réaliser les scénarios un par un en cycle **rouge, vert, remanié**, avec une traçabilité jusqu'aux commits.
+Ce mode d'emploi fait travailler l'IA du développeur comme [`agent-tdd-jira`](../../specs/agent-tdd-jira/SKILL.md) 1.4.0 : partir d'une demande Jira enregistrée en MHTML, en tirer les US et leurs critères d'acceptation numérotés, décliner chaque critère en scénarios Gherkin, proposer des variantes de réalisation back Java et front Angular, puis réaliser les scénarios un par un en cycle **rouge, vert, remanié**, avec une traçabilité jusqu'aux commits.
 
 L'agent avance par points de validation : sans votre réponse explicite, il ne passe pas à l'étape suivante.
 
@@ -20,7 +20,7 @@ flowchart LR
 - Une IA locale qui lit, écrit et exécute dans le projet : Gemini CLI ou équivalent.
 - Le code du back (Java 21, Spring Boot 3.5) et du front (Angular 20), avec leurs outils de build et de test.
 - La demande Jira enregistrée en MHTML **après avoir déplié tous les commentaires** : depuis Chrome, « Enregistrer sous », page Web, fichier unique. Pour tout un sprint, [`capture-sprint-jira`](../capture-sprint-jira/mode-emploi.md) le fait pour vous.
-- La transmission : [`transmissions/agent-tdd-jira-1.3.12.md`](../../transmissions/agent-tdd-jira-1.3.12.md), ou un clone d'Agent2Prompt.
+- La transmission : [`transmissions/agent-tdd-jira-1.4.0.md`](../../transmissions/agent-tdd-jira-1.4.0.md), ou un clone d'Agent2Prompt.
 
 ## 2. Installer
 
@@ -42,7 +42,7 @@ Le skill inclut le socle back-front, les points d'entrée des experts Java et An
 
 L'agent vous demande :
 
-- le fichier `.mhtml` de la demande ; en mode parallèle, il est déjà dans `travail/` ;
+- le fichier `.mhtml` de la demande, dans le dépôt de tickets, `docs/demandes/<CLÉ>/travail/` depuis 1.4.0 ;
 - l'accès au code et ses versions réelles ;
 - le mode d'authentification de l'application (jeton porteur ou cookie de session), qui conditionne certaines variantes du front.
 
@@ -65,6 +65,7 @@ Après le dernier scénario, [Agent2Test](../agent2test/mode-emploi.md) joue les
 ## 6. Ce qui ne se négocie pas
 
 - Le fichier MHTML n'est jamais modifié ; l'agent n'écrit jamais dans Jira.
+- Depuis 1.4.0, l'agent n'écrit dans un dépôt de l'application que le livrable, code et tests ; le plan, le suivi et ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/`, versionnés, et il vérifie ce dépôt avant d'écrire (module `depot-tickets`). Sa remise à Agent2Test nomme chaque dépôt à son commit.
 - Aucune ligne de code de production avant un test étiqueté qui échoue pour la bonne raison.
 - Un seul scénario à la fois ; le suivant attend l'acceptation du précédent.
 - Tout code respecte le socle et les invariants des experts Java et Angular ; une variante qui en viole un n'est jamais recommandée.

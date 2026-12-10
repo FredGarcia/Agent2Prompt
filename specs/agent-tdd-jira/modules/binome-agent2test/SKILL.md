@@ -68,27 +68,29 @@ Elles s'ajoutent à celles du module `analyse-demande` (section 5). Une étiquet
 
 Après V4 du dernier scénario prêt pour la réalisation :
 
-1. `node outils/controler-criteres.mjs docs/demandes/ECR-77` ne signale aucun écart (module `us-criteres`, section 7).
+1. `node docs/demandes/ECR-77/travail/outils/controler-criteres.mjs docs/demandes/ECR-77`, depuis le dépôt de tickets, ne signale aucun écart (module `us-criteres`, section 7).
 2. `git status --porcelain` ne liste aucun fichier suivi modifié : chaque scénario accepté est commité (module `cycle-tdd`, section 7), et le verdict d'Agent2Test se rattachera à ce commit.
 3. L'agent rédige la remise pour le développeur ; il ne la transmet pas lui-même à Agent2Test :
 
 ```text
-Remise à Agent2Test : ECR-77, commit b7c8d9e
+Remise à Agent2Test : ECR-77
+Dépôt de tickets : commit a1b2c3d ; back : commit b7c8d9e ; front : commit e4f5a6b
 
-Plan validé à V2 et commité, à prendre tel quel :
+Plan validé à V2 et commité dans le dépôt de tickets, à prendre tel quel :
   docs/demandes/ECR-77/us.md
   docs/demandes/ECR-77/ECR-77.feature
 Critères : CA01, CA02, CA04 validés ; CA03 en attente de Q1
 Jouables, sous réserve d'Agent2Test : S01, S04 (rôle LECTEUR)
 Non jouables : S02 (@back seul, couvert par les tests back), S03 (@en-attente, Q1)
 Préalables : aucun batch ; aucun scénario @redemarrage ni @ecriture-base
-Changements : origin/develop...HEAD
+Changements : back, origin/develop...HEAD ; front, aucun
 
 À faire : redémarrer l'application sur le Tomcat local, puis ouvrir la campagne
 (adaptateur agent-tdd-jira, dossier docs/demandes/ECR-77). Une fois la campagne close,
 me donner le chemin de son journal-de-tests.json.
 ```
 
+- Depuis 1.4.0, la remise nomme le dépôt de tickets, où le plan est commité, et chaque dépôt de l'application, à son commit, avec la plage de changements de ceux que la demande touche : celle que porte la remise `agent2test.remise/2` (agent2test, module `echange`, section 3.1 ; module `depot-tickets`).
 - La liste des scénarios jouables est une prévision : Agent2Test en décide (`agent2test:D3.INV-5`).
 - L'agent ne retouche ni `us.md` ni le fichier Gherkin pour Agent2Test. Toute modification du plan après V2 repasse par V2, puis appelle une nouvelle remise.
 
@@ -106,10 +108,10 @@ L'agent ne lit rien d'autre du projet Agent2Test, et n'y écrit rien (D7.INV-1).
 
 ## 6. Lire le journal par script (D7.INV-3)
 
-L'agent écrit ce script dans son dossier de travail (par exemple `outils/lire-acceptation.mjs`), à l'identique, et le lance depuis la racine du dépôt du projet, chaque fois qu'il reçoit un journal :
+L'agent écrit ce script dans son dossier de travail (par exemple `docs/demandes/ECR-77/travail/outils/lire-acceptation.mjs`, dans le dépôt de tickets, depuis 1.4.0), à l'identique, et le lance depuis la racine du dépôt de l'application dont le journal porte l'état git, celle que la campagne a relevée, en lui donnant le dossier de la demande dans le dépôt de tickets, chaque fois qu'il reçoit un journal :
 
 ```bash
-node outils/lire-acceptation.mjs docs/demandes/ECR-77 ../agent2test/rapports/C-20261021-001/journal-de-tests.json
+node ../tickets/docs/demandes/ECR-77/travail/outils/lire-acceptation.mjs ../tickets/docs/demandes/ECR-77 ../agent2test/rapports/C-20261021-001/journal-de-tests.json
 ```
 
 Le script ne modifie aucun fichier. Il n'a besoin que de Node.js 20 ou plus récent, et de git.
@@ -330,7 +332,7 @@ Code de sortie : 0 quand les verdicts valent pour le plan et le code courants ; 
 ## 9. Mode parallèle
 
 - Une campagne porte sur une seule demande : le développeur redémarre l'application depuis le worktree de cette demande, et donne ce worktree à Agent2Test comme racine du projet.
-- Le développeur dépose le journal dans `travail/<CLÉ>/acceptation/`, où la tête de développement range aussi un journal relevé par l'échange ; l'agent ne lit rien hors de son worktree. Le script va dans `travail/outils/lire-acceptation.mjs`.
+- Le développeur dépose le journal dans `docs/demandes/<CLÉ>/travail/acceptation/` du dépôt de tickets, où la tête de développement range aussi un journal relevé par l'échange ; l'agent ne lit rien hors de son worktree et du dossier de sa demande dans le dépôt de tickets. Le script va dans `docs/demandes/<CLÉ>/travail/outils/lire-acceptation.mjs`.
 - Le binôme ne change rien aux règles du mode parallèle : l'agent ne pousse pas (D9.INV-2), et chaque commit porte la clé de la demande (D9.INV-3).
 
 ## 10. Pièges connus

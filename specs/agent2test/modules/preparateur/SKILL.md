@@ -27,6 +27,7 @@ Le `preparateur` rend jouables les scénarios retenus. Il fait rédiger les parc
 | `fichiersTraduction` | `src/assets/i18n/fr.json` | `angular.json` |
 | `masques` | par écran, liste de cibles à masquer | « à renseigner » |
 | `racineProjet` | chemin du projet de l'application | configuration humaine |
+| `racineTickets` | chemin du dépôt de tickets de l'application, où se lit le plan, depuis 1.7.2 ; facultatif | configuration humaine |
 | `references.pictogrammes` | `oeil` : fichier PNG, empreinte, origine | captures proposées par `navigateur.capturerReference`, à partir d'un élément désigné par l'opérateur ou d'une page du système de design ; ratifiées avec le profil (D25.INV-6) |
 
 Chaque valeur cite le fichier du projet dont elle vient, ou porte la marque « à renseigner ». Aucune campagne ne s'exécute tant que le profil n'est pas ratifié en CP-2 ; toute modification du profil crée une version nouvelle, à ratifier.

@@ -38,9 +38,9 @@ grep -rn "describe('ECR-77-S" src/app --include=*.spec.ts
 # commits de la demande
 git log --oneline --grep='^ECR-77 '
 # US, critères et scénarios cohérents, aucun identifiant renuméroté depuis l'ajout de us.md (module us-criteres, section 7)
-node outils/controler-criteres.mjs docs/demandes/ECR-77 --depuis "$(git log --diff-filter=A --format=%h -- docs/demandes/ECR-77/us.md | tail -n 1)"
+node docs/demandes/ECR-77/travail/outils/controler-criteres.mjs docs/demandes/ECR-77 --depuis "$(git log --diff-filter=A --format=%h -- docs/demandes/ECR-77/us.md | tail -n 1)"
 # en binôme : verdict d'acceptation de chaque critère, d'après le journal de la dernière campagne (module binome-agent2test, section 6)
-node outils/lire-acceptation.mjs docs/demandes/ECR-77 ../agent2test/rapports/C-20261021-002/journal-de-tests.json
+node ../tickets/docs/demandes/ECR-77/travail/outils/lire-acceptation.mjs ../tickets/docs/demandes/ECR-77 ../agent2test/rapports/C-20261021-002/journal-de-tests.json
 ```
 
 ## 3. Matrice (D6.INV-1, D6.INV-2, D10.INV-7, D7.INV-3)

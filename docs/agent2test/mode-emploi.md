@@ -1,6 +1,6 @@
 # Mode d'emploi : construire et utiliser Agent2Test
 
-[`agent2test`](../../specs/agent2test/SKILL.md) 1.7.1 est la **spécification d'un système à construire**, pas un skill qu'on installe. Une IA la reçoit dans un projet séparé de l'application et l'implémente par lots, sous votre validation.
+[`agent2test`](../../specs/agent2test/SKILL.md) 1.7.2 est la **spécification d'un système à construire**, pas un skill qu'on installe. Une IA la reçoit dans un projet séparé de l'application et l'implémente par lots, sous votre validation.
 
 Agent2Test choisit, prépare et joue avec Playwright les tests essentiels d'une demande sur l'application Angular **que vous avez lancée**, et rend **un verdict prouvé par critère d'acceptation**. Son plan vient d'[`agent-tdd-jira`](../agent-tdd-jira/mode-emploi.md) : US, critères numérotés, scénarios Gherkin. Il travaille en binôme avec [Agent2Dev](../agent2dev/mode-emploi.md) ou avec l'agent TDD.
 
@@ -20,7 +20,7 @@ flowchart LR
 - Node 22.13 ou plus récent (26.13.0 recommandé), Playwright 1.63 ou plus récent ; les données tiennent dans un fichier SQLite, par `node:sqlite` : aucun serveur de base de données.
 - L'application Angular lancée par vous sur votre poste, et un navigateur du côté de la session SSO.
 - Docker Compose seulement pour un moteur local souverain (Ollama).
-- La transmission : [`transmissions/agent2test-1.7.1.md`](../../transmissions/agent2test-1.7.1.md).
+- La transmission : [`transmissions/agent2test-1.7.2.md`](../../transmissions/agent2test-1.7.2.md).
 
 L'installateur d'Agent2Prompt refuse cette spécification : elle se matérialise dans `spec/` de son propre projet.
 
@@ -76,6 +76,7 @@ Le niveau d'autonomie de chaque point se fixe dans `configuration/humaine.json`,
 ## 4. Ce qui ne se négocie pas
 
 - L'application testée n'est jamais modifiée, ni démarrée, ni arrêtée, ni déployée par Agent2Test ; aucun batch lancé, aucun kit appliqué.
+- Depuis 1.7.2, une remise `agent2test.remise/2` nomme le dépôt de tickets, où se lit le plan, et chaque dépôt de l'application à son commit ; elle ne s'ouvre que si tous sont, parmi les racines admises, à leur commit, sans fichier suivi modifié. La `/1` reste lue. Pour une campagne à la main, `racineTickets` du profil nomme le dépôt de tickets.
 - Agent2Test ne rédige ni ne corrige aucune US, aucun critère, aucun scénario.
 - Aucun identifiant SSO détenu, saisi ou journalisé.
 - Le moteur ne produit que des données validées ; aucun code qu'il produit n'est exécuté ni injecté dans une page.

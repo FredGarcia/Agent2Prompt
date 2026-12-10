@@ -45,7 +45,7 @@ Chaque point présente ce qui est à décider, à gauche, et ses preuves, à dro
 - Sous l'objet : les boutons de décision et le champ de commentaire, obligatoire quand la décision l'exige (module `orchestrateur`, section 4).
 - **Patchs** : chaque patch remis, avec son scénario, son état (appliqué, en attente), son téléchargement, et la commande `git am -3` à copier (module `depot`, section 2).
 - **Kits** : chaque kit dev remis, avec son scénario, son manifeste, l'empreinte de son patch et son état ; « kit appliqué », « échec, retour arrière fait », avec le commentaire obligatoire, et « retour arrière fait », que seul le développeur déclare (module `kit`).
-- **Demande** : état, pas courant, arbre 7E dépliable jusqu'au pas, budgets consommés ; la remise à télécharger, au format `agent2test.remise/1` ; en mode `dossiers`, l'heure de sa publication dans la boîte de sortie et celle du relevé du journal (module `echange`).
+- **Demande** : état, pas courant, arbre 7E dépliable jusqu'au pas, budgets consommés ; la remise à télécharger, au format `agent2test.remise/2` ; en mode `dossiers`, l'heure de sa publication dans la boîte de sortie et celle du relevé du journal (module `echange`).
 - **Gouvernance** : chaque proposition avec règle, échelle, phase, valeurs, preuves et effet attendu ; chaque leçon avec sa source ; ratifier, amender dans les bornes, refuser.
 - **Notice** : mode d'emploi et limites du système. Agent2Dev ne démarre ni ne déploie l'application, n'applique aucun kit, ne lance aucun batch, n'écrit ni dans Jira ni en base, ne pousse rien, n'écrit pas dans l'arbre du développeur sans autorisation, et ne ratifie pas ses propres leçons.
 
