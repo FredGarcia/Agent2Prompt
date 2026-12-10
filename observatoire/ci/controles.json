@@ -411,6 +411,12 @@
     ] },
     { "pr": 125, "branche": "spec/bilan-trajectoire", "fusion": "cb085faf7ff1913c085a739f0fc72a437721a13c", "commits": [
       { "sha": "2ccc31a9782f0a691e461127dfb9515c55148610", "controles": 14, "refus": [] }
+    ] },
+    { "pr": 126, "branche": "docs/ratification-125", "fusion": "b3d1c236634f6e583a4b87ac6a3bf1804793827d", "commits": [
+      { "sha": "772d4bf33158ca63651e708ad3a3a27b44d4a626", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 127, "branche": "spec/depot-de-tickets", "fusion": "0c2d0e1d47a72821825a9e7b6f16c4b4f7ba1fe3", "commits": [
+      { "sha": "2f48191b9d8e0f50cf69f184a63e48c5da6fb08a", "controles": 30, "refus": [] }
     ] }
   ]
 }
