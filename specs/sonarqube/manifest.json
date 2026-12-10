@@ -1,9 +1,9 @@
 {
   "name": "sonarqube",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "specSchema": 1,
   "language": "fr",
-  "description": "Expert SonarQube Server 2026.x : configurer l'analyse et la CI, examiner le code local avant GitLab selon les règles du profil, trier, corriger ou planifier, gouverner la qualité, pour des projets Java et Angular sur GitLab.",
+  "description": "Expert SonarQube Server 2026.x : configurer l'analyse et la CI, examiner le code local avant GitLab selon les règles du profil, trier, corriger ou planifier, gouverner la qualité, pour des projets Java et Angular sur GitLab ; le livrable seul dans le dépôt de l'application, le travail au dépôt de tickets.",
   "entry": "SKILL.md",
   "targets": {
     "sonarqubeServer": "2026.1 LTA, 2026.5 LTA",
@@ -30,13 +30,15 @@
     { "id": "gouvernance", "path": "modules/gouvernance/SKILL.md", "dimensions": ["D5"], "status": "active" },
     { "id": "rapport", "path": "modules/rapport/SKILL.md", "dimensions": ["D6"], "status": "active" },
     { "id": "agents-sonar", "path": "modules/agents-sonar/SKILL.md", "dimensions": ["D7"], "status": "reserved" },
-    { "id": "conformite", "path": "modules/conformite/SKILL.md", "dimensions": ["D8"], "status": "reserved" }
+    { "id": "conformite", "path": "modules/conformite/SKILL.md", "dimensions": ["D8"], "status": "reserved" },
+    { "id": "depot-tickets", "path": "modules/depot-tickets/SKILL.md", "dimensions": ["D11"], "status": "active" }
   ],
   "extensionPoints": ["E1", "E2", "E3"],
   "previousVersions": [
     { "version": "1.0.0", "file": "archives/SKILL-v1.0.0.md" },
     { "version": "1.0.1", "file": "archives/SKILL-v1.0.1.md" },
     { "version": "1.0.2", "file": "archives/SKILL-v1.0.2.md" },
-    { "version": "1.1.0", "file": "archives/SKILL-v1.1.0.md" }
+    { "version": "1.1.0", "file": "archives/SKILL-v1.1.0.md" },
+    { "version": "1.1.1", "file": "archives/SKILL-v1.1.1.md" }
   ]
 }

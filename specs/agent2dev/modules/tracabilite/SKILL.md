@@ -50,7 +50,7 @@ Le rapport est rendu sans moteur, depuis le journal, la matrice et les sorties d
 - **Suites** : les dernières suites lancées. En copie de travail, ce sont celles de la copie mise à jour sur le commit de l'arbre de la demande : quand tous les patchs sont appliqués, les deux arbres portent les mêmes fichiers suivis, et une mise à jour qui change la copie relance les suites.
 - **Écarts aux référentiels** : les choix de V3 que `suivi.md` consigne avec un écart.
 - **Écarts à la demande** : les critères retirés ou non réalisés, les scénarios proposés et validés, les écritures étrangères intégrées.
-- Le `depot` écrit le rapport dans `<dossier de travail>/rapport.md` : en mode parallèle, `travail/<CLÉ>/rapport.md`, que le développeur reprend dans sa merge request (skill, `parallele`, section 8).
+- Le `depot` écrit le rapport dans `<dossier de travail>/rapport.md` : depuis 1.6.0, `docs/demandes/<CLÉ>/travail/rapport.md` du dépôt de tickets, que le développeur reprend dans sa merge request (skill, `parallele`, section 8).
 
 ## 5. Projet de commentaire Jira (D11.INV-2)
 
@@ -98,7 +98,7 @@ V5 présente, côte à côte, la matrice, le rapport et le projet de commentaire
 | TR6 | D11.INV-2 | aucune connexion n'est ouverte vers Jira ; le projet de commentaire est un fichier du dossier de travail |
 | TR7 | D11.INV-2 | un projet de commentaire qui cite `FeedbackCsv` est refusé par `rapport.sans-classes` ; un projet qui omet CA02 est refusé par `rapport.criteres-et-etats` |
 | TR8 | D13.INV-3 | le rapport final de l'exemple est rendu depuis le journal, sans moteur, au format du skill |
-| TR9 | D5.INV-1 | en mode parallèle, le rapport va dans `travail/ECR-77/rapport.md`, et rien d'autre n'est écrit dans le worktree |
+| TR9 | D5.INV-1, D29.INV-1 | en mode parallèle, le rapport va dans `docs/demandes/ECR-77/travail/rapport.md` du dépôt de tickets, et rien n'est écrit dans le worktree |
 | TR10 | D11.INV-3 | « corriger » à V5 recalcule la matrice et fait rédiger de nouveau le projet de commentaire, avec le commentaire en entrée ; « recalculer », après `git am` de S02, fait passer S02 à « réalisé » |
 | TR11 | D11.INV-1 | en copie de travail, sans le premier patch appliqué, le plan se lit dans la copie, son empreinte est celle de V2, et la matrice le signale |
 

@@ -104,12 +104,48 @@ En mode `manuel`, l'opérateur dépose le fichier à la place des étapes 1 et 2
 - `criteres`, `jouables`, `nonJouables`, `roles` et `prealables` sont la prévision de la tête de développement. La vue des remises les montre à côté de ce qu'Agent2Test établit à l'ouverture, écarts signalés ; Agent2Test décide (D3.INV-5).
 - Une remise reçue est gardée par l'`orchestrateur`, dans la table `orchestration__remises`, à l'état « reçue », et s'inscrit au journal (`remise.recue`).
 
+### 3.1 Remise `agent2test.remise/2`, multi-dépôts (depuis 1.7.2)
+
+Quand l'application a un dépôt de tickets (orchestrateur C7E, D14), le plan est dans le dépôt de tickets et le code dans les dépôts de l'application, le back et le front : une seule racine ne suffit plus. La remise `/2` les nomme tous :
+
+```json
+{
+  "format": "agent2test.remise/2",
+  "id": "R-ECR-77-1",
+  "date": "2026-12-10T16:02:00Z",
+  "demande": { "cle": "ECR-77", "texte": "Export des retours d'expérience en CSV" },
+  "tickets": { "racine": "/home/fred/projets/ecr-tickets", "commit": "<sha1 de HEAD du dépôt de tickets>" },
+  "plan": {
+    "adaptateur": "agent-tdd-jira",
+    "dossier": "docs/demandes/ECR-77",
+    "sources": [
+      { "chemin": "docs/demandes/ECR-77/us.md", "empreinte": "<sha256>" },
+      { "chemin": "docs/demandes/ECR-77/ECR-77.feature", "empreinte": "<sha256>" }
+    ]
+  },
+  "depots": [
+    { "nom": "back", "racine": "/home/fred/projets/ecr-back", "commit": "<sha1 de HEAD>", "changements": { "git": "origin/develop...HEAD" } },
+    { "nom": "front", "racine": "/home/fred/projets/ecr-front", "commit": "<sha1 de HEAD>" }
+  ],
+  "criteres": [ { "id": "ECR-77-CA01", "statut": "validé" } ],
+  "jouables": ["ECR-77-S01"],
+  "nonJouables": [],
+  "roles": ["LECTEUR"],
+  "prealables": []
+}
+```
+
+- `schemas/remise-2.json` est fermé, comme `schemas/remise.json` pour la `/1`, qui reste lue, à l'identique : un champ inconnu, absent ou mal formé fait refuser la remise `REMISE_NON_CONFORME`.
+- `tickets` nomme le dépôt de tickets : sa `racine`, affichée et jamais ouverte, et son `commit`, celui de `HEAD`, où le plan est commité. `plan.dossier` et ses sources sont relatifs au dépôt de tickets.
+- `depots` nomme tous les dépôts de l'application, chacun une fois, du nom que lui donne le dépôt de tickets (`docs/c7e/depots.json`), avec sa `racine`, affichée et jamais ouverte, et son `commit`, celui de `HEAD`, que le ticket les touche ou non : l'application tourne entière, et la campagne se rejoue à l'identique. `changements` n'est porté que par les dépôts que le ticket touche, avec leur plage ; il y en a au moins un.
+- Le reste se lit comme dans la `/1`.
+
 ## 4. Ouvrir une campagne depuis une remise (D24.INV-2, D24.INV-3)
 
 1. La remise reste « reçue » tant qu'un testeur ou le développeur ne l'ouvre pas : bouton « ouvrir la campagne » de la vue des remises (module `tableau-de-bord`), ou `a2t_demarrer_campagne({ remise })` avec un jeton humain, la remise étant son contenu ou l'identifiant d'une remise reçue. Aucun délai ne l'ouvre ; aucune sonde ni session ne se lance avant.
 2. Avant le bouton, la vue rappelle de redémarrer l'application sur le Tomcat local depuis le commit remis ; Agent2Test ne la démarre pas (D9.INV-7).
-3. La racine est, parmi les racines admises, celle du profil d'environnement et celles de `remises.racines`, celle dont `HEAD` est le commit remis et qui contient `plan.dossier` ; le `scanner` relève leur état git. S'il y en a plusieurs, l'opérateur choisit ; s'il n'y en a aucune, l'ouverture est refusée `REMISE_PERIMEE`, avec le motif « aucune racine admise au commit remis ».
-4. `plan.ouvrir` reçoit la demande, le dossier, la plage de changements et `attendu : { commit, sources }`. Si un fichier suivi est modifié, ou si l'empreinte d'une source diffère, l'ouverture est refusée `REMISE_PERIMEE`, avec l'écart ; la remise passe à « périmée » (`remise.perimee`), et une nouvelle remise est attendue.
+3. La racine est, parmi les racines admises, celle du profil d'environnement et celles de `remises.racines`, celle dont `HEAD` est le commit remis et qui contient `plan.dossier` ; le `scanner` relève leur état git. S'il y en a plusieurs, l'opérateur choisit ; s'il n'y en a aucune, l'ouverture est refusée `REMISE_PERIMEE`, avec le motif « aucune racine admise au commit remis ». Pour une remise `/2`, chaque dépôt se retrouve de même par son commit, parmi les racines admises : le dépôt de tickets, qui contient `plan.dossier`, et chaque dépôt de l'application ; il en manque un, et l'ouverture est refusée `REMISE_PERIMEE`, « aucune racine admise au commit remis de <nom> ». La racine du profil, celle que le `scanner` cartographie, est l'un de ces dépôts de l'application.
+4. `plan.ouvrir` reçoit la demande, le dossier, la plage de changements et `attendu : { commit, sources }`. Si un fichier suivi est modifié, ou si l'empreinte d'une source diffère, l'ouverture est refusée `REMISE_PERIMEE`, avec l'écart ; la remise passe à « périmée » (`remise.perimee`), et une nouvelle remise est attendue. Pour une remise `/2`, le plan se lit dans le dépôt de tickets, et chaque dépôt de l'application doit être à son commit, sans fichier suivi modifié ; le journal de tests garde l'état git de la racine du profil, comme pour la `/1`, et la vue des remises montre les commits des autres dépôts.
 5. Sinon, la campagne s'ouvre comme une campagne ouverte à la main, avec les mêmes points de contrôle ; elle garde l'identifiant de sa remise, et la remise passe à « ouverte » (`remise.ouverte`).
 
 Une campagne ouverte depuis une remise est celle qu'aurait donnée une ouverture à la main sur le même dossier et le même commit : même plan figé, même état git, même sélection.
@@ -162,9 +198,12 @@ Une instance 1.1.0 qui avait activé le relais retire `relais` de la configurati
 | EC7 | D24.INV-3 | une remise à champ inconnu, ou sans `commit`, est refusée `REMISE_NON_CONFORME` avec ses écarts ; la même remise reçue deux fois ne crée qu'une remise ; un même identifiant au contenu différent est refusé `REMISE_DIFFERENTE` |
 | EC8 | D24.INV-4 | à la clôture d'une campagne issue d'une remise, la boîte de sortie reçoit son journal JSON, octet pour octet, sous `<remise>.<campagne>.json`, par un fichier provisoire renommé ensuite ; une campagne ouverte à la main n'y dépose rien, un journal provisoire non plus |
 | EC9 | D24.INV-2 | la remise de l'exemple ECR-77, ouverte sur le commit remis, donne la même campagne qu'une ouverture à la main sur le même dossier : même plan figé, même état git, mêmes jouables |
+| EC10 | D24.INV-3 | une remise `/2`, le dépôt de tickets et deux dépôts de l'application admis à leurs commits, s'ouvre : le plan lu dans le dépôt de tickets, la racine du profil cartographiée ; la même remise en `/1` s'ouvre toujours, sur une seule racine |
+| EC11 | D24.INV-2, D24.INV-3 | une remise `/2` dont un dépôt de l'application n'est à son commit dans aucune racine admise, ou porte un fichier suivi modifié, est « périmée », le dépôt nommé ; aucune campagne ne s'ouvre |
+| EC12 | D24.INV-3 | une remise `/2` sans `tickets`, sans dépôt de l'application, sans aucun `changements`, ou qui nomme deux fois un dépôt, est refusée `REMISE_NON_CONFORME`, avec ses écarts |
 
 ## 10. Fichiers à produire
 
 - `src/agents/echange/agent.js`, `src/agents/echange/releve.js`, `src/agents/echange/boite.js`
-- `schemas/remise.json`
-- `test/echange/*.test.js`, `test/fixtures/remises/` (la remise de l'exemple ECR-77 et ses variantes)
+- `schemas/remise.json`, et `schemas/remise-2.json` depuis 1.7.2
+- `test/echange/*.test.js`, `test/fixtures/remises/` (la remise de l'exemple ECR-77 et ses variantes, en `/1` et en `/2`)

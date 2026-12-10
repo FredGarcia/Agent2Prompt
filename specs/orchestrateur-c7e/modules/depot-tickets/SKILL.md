@@ -89,7 +89,7 @@ L'essai dit les comptes, sans rien écrire. Depuis le point de reprise, l'export
 - Le dépôt de tickets n'existe que sur le poste. Un poste perdu l'emporte, avec ses registres ; la sauvegarde reste au développeur, hors de tout dépôt distant.
 - Gemini CLI lit les dépôts de l'application par son espace de travail à plusieurs dossiers ; une version qui en changerait les réglages demanderait de le relancer avec `--include-directories`.
 - Avec le kit `agents-paralleles-gitlab`, un worktree se nomme comme un dépôt de l'application, et le dépôt de tickets se crée dans la racine du kit, à côté des worktrees, hors d'eux ; `creer`, relancé, change les dépôts qu'il nomme. Le reste de l'articulation avec les commandes du kit est à venir.
-- Le générateur de skills de ticket, `agent-tdd-jira`, `sonarqube` et le binôme suivent cette règle dans leurs versions suivantes, les deuxième et troisième livraisons du jalon J2c ; jusque-là, ils ne s'emploient pas sur un dépôt de l'application qui doit rester intègre. Le générateur, en 1.8.2, suit l'orchestrateur 3.12.0 sans l'appliquer : ses skills de ticket ne recopient pas les invariants de D14.
+- `agent-tdd-jira` 1.4.0, `sonarqube` 1.2.0 et Agent2Dev 1.6.0 reprennent cette règle, chacun par sa dimension « dépôt de tickets », et Agent2Test 1.7.2 lit la remise multi-dépôts, `agent2test.remise/2` : la troisième livraison du jalon J2c, passée avant la deuxième. Le générateur de skills de ticket la suivra à sa version suivante, la deuxième livraison ; jusque-là, il ne s'emploie pas sur un dépôt de l'application qui doit rester intègre, et ses skills de ticket ne recopient pas les invariants de D14.
 
 ## 7. Recette
 

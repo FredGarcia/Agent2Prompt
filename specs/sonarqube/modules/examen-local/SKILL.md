@@ -60,20 +60,21 @@ La ligne « Où part le code » est obligatoire (D9.INV-5) : le développeur sai
 
 ```bash
 CIBLE=develop                                   # confirmée au cadrage
-mkdir -p .sonar-local
+TRAVAIL=../tickets/docs/demandes/ECR-77/sonar    # dépôt de tickets, depuis 1.2.0 (D11)
+mkdir -p "$TRAVAIL"
 git fetch --quiet origin "$CIBLE"
 BASE=$(git merge-base HEAD "origin/$CIBLE")
 # Fichiers ajoutés, copiés, modifiés ou renommés depuis la base de fusion
-git diff --name-only --diff-filter=ACMR "$BASE"...HEAD > .sonar-local/perimetre.txt
+git diff --name-only --diff-filter=ACMR "$BASE"...HEAD > "$TRAVAIL/perimetre.txt"
 # Lignes modifiées, pour filtrer les constats au nouveau code
-git diff --unified=0 "$BASE"...HEAD > .sonar-local/perimetre.diff
+git diff --unified=0 "$BASE"...HEAD > "$TRAVAIL/perimetre.diff"
 # Modifications non commitées : signalées, jamais mêlées en silence
 git status --porcelain
 ```
 
 - Le périmètre est calculé contre `origin/<cible>`, après `git fetch`, et non contre une branche locale qui peut être en retard.
 - Les modifications non commitées ne sont pas dans `HEAD`. L'expert les signale et propose un commit local avant l'examen ; s'il examine l'arbre de travail tel quel, il le note dans le rapport.
-- `.sonar-local/` est un dossier de travail. L'expert propose de l'ajouter à `.gitignore` s'il ne l'est pas : son contenu ne doit jamais être versionné.
+- Le dossier de travail, depuis 1.2.0, est `docs/demandes/<CLÉ>/sonar/` du dépôt de tickets, versionné dans ce dépôt, jamais dans le dépôt de l'application (module `depot-tickets`) : les commandes se lancent dans le dépôt de l'application, et leurs sorties vont au dépôt de tickets. L'expert n'ajoute rien au `.gitignore` du dépôt de l'application.
 
 ## 4. Les règles du profil (D9.INV-4)
 
@@ -92,7 +93,7 @@ sonar_get "/api/rules/search?qprofile=<clé du profil>&activation=true&ps=500&p=
 sonar_get "/api/rules/show?key=java:S2077" | jq '.rule | {key, name, htmlDesc, descriptionSections}'
 ```
 
-Cache : l'expert peut garder la liste des règles actives dans `.sonar-local/regles-<clé du profil>.json`. Avant chaque examen, il relit `rulesUpdatedAt` du profil : si la date a changé, le cache est refait. Un cache dont la fraîcheur n'a pas été vérifiée n'est pas utilisé. Les noms des champs renvoyés sont à vérifier dans la documentation `/web_api` de l'instance.
+Cache : l'expert peut garder la liste des règles actives dans `docs/demandes/<CLÉ>/sonar/regles-<clé du profil>.json, dans le dépôt de tickets`. Avant chaque examen, il relit `rulesUpdatedAt` du profil : si la date a changé, le cache est refait. Un cache dont la fraîcheur n'a pas été vérifiée n'est pas utilisé. Les noms des champs renvoyés sont à vérifier dans la documentation `/web_api` de l'instance.
 
 ## 5. Moteur 1 : analyse éphémère (D9.INV-2)
 

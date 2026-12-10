@@ -68,7 +68,7 @@ flowchart TD
 
 ## 5. Journal de gouvernance (D5.INV-3)
 
-Fichier versionné dans le dépôt du projet, par exemple `docs/sonar/gouvernance.md`. Une entrée par décision, jamais réécrite :
+Fichier versionné dans le dépôt de tickets depuis 1.2.0, jamais dans le dépôt de l'application, par exemple `docs/sonar/gouvernance.md` (module `depot-tickets`). Une entrée par décision, jamais réécrite :
 
 ```markdown
 ## G-04 : duplication du nouveau code dans le quality gate (2026-10-16)

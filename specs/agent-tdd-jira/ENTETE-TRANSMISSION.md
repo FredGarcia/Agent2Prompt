@@ -12,7 +12,7 @@ Ce texte contient à la fois la consigne de travail et le skill complet. Il n'y 
 
 ## Étape 0 : matérialiser le skill
 
-1. Si tu travailles dans le dépôt du développeur, crée le dossier `.skills/agent-tdd-jira/` à sa racine (ou l'emplacement que le développeur indique). Sinon, garde le skill en mémoire de travail, fichier par fichier.
+1. Si tu travailles dans le dépôt de tickets du développeur, crée le dossier `.skills/agent-tdd-jira/` à sa racine (ou l'emplacement que le développeur indique), jamais dans un dépôt de l'application (module `depot-tickets`). Sinon, garde le skill en mémoire de travail, fichier par fichier.
 2. Pour chaque bloc `<<<FICHIER chemin>>>` … `<<<FIN chemin>>>`, crée le fichier `chemin` dans ce dossier, avec le contenu exact compris entre les deux lignes délimitrices. Ces deux lignes ne font pas partie du fichier. Ne reformule rien, ne traduis rien, ne complète rien.
 3. Si tu disposes d'un shell, vérifie chaque fichier avec `sha256sum -c` contre la table d'intégrité en fin de texte. Signale tout écart avant de continuer.
 4. **Mode parallèle** : si la consigne de lancement annonce un worktree géré par le kit `agents-paralleles-gitlab`, le développeur a déjà matérialisé le skill hors du worktree. Vérifie-le avec `sha256sum -c` à l'emplacement indiqué et ne le réécris pas (module `parallele`).
@@ -29,7 +29,7 @@ En binôme avec Agent2Test, lis aussi `modules/binome-agent2test/SKILL.md`. Ne l
 
 Demande au développeur :
 
-- le fichier `.mhtml` de la demande Jira, enregistré après avoir déplié tous les commentaires (module `ingestion-jira`, § 2) ; en mode parallèle, il est déjà déposé dans `travail/` ;
+- le fichier `.mhtml` de la demande Jira, enregistré après avoir déplié tous les commentaires (module `ingestion-jira`, § 2) ; depuis 1.4.0, il est déposé dans le dépôt de tickets, `docs/demandes/<CLÉ>/travail/` ;
 - l'accès au code du projet (back et front) et ses versions réelles ;
 - le mode d'authentification de l'application (jeton porteur ou cookie de session), qui conditionne certaines variantes front.
 

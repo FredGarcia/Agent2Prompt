@@ -1,9 +1,9 @@
 {
   "name": "agent-tdd-jira",
-  "version": "1.3.12",
+  "version": "1.4.0",
   "specSchema": 1,
   "language": "fr",
-  "description": "Agent de développement TDD : demande Jira en MHTML, analyse avec commentaires, US et critères d'acceptation numérotés, scénarios Gherkin par critère, variantes back Java et front Angular, cycle rouge, vert, remanié scénario par scénario, traçabilité ; binôme avec Agent2Test, verdict d'acceptation par critère ; mode parallèle dans un worktree géré par agents-paralleles-gitlab.",
+  "description": "Agent de développement TDD : demande Jira en MHTML, analyse avec commentaires, US et critères d'acceptation numérotés, scénarios Gherkin par critère, variantes back Java et front Angular, cycle rouge, vert, remanié scénario par scénario, traçabilité ; binôme avec Agent2Test, verdict d'acceptation par critère ; mode parallèle dans un worktree géré par agents-paralleles-gitlab ; le livrable seul dans le dépôt de l'application, le plan, le suivi et le travail au dépôt de tickets.",
   "entry": "SKILL.md",
   "targets": {
     "entree": "page Jira Cloud ou Data Center enregistrée en MHTML",
@@ -22,7 +22,7 @@
     { "name": "java", "version": "1.2.0" },
     { "name": "angular", "version": "1.0.1" },
     { "name": "agents-paralleles-gitlab", "version": "1.0.1" },
-    { "name": "agent2test", "version": "1.7.1" }
+    { "name": "agent2test", "version": "1.7.2" }
   ],
   "modules": [
     { "id": "ingestion-jira", "path": "modules/ingestion-jira/SKILL.md", "dimensions": ["D1"], "status": "active" },
@@ -34,6 +34,7 @@
     { "id": "tracabilite", "path": "modules/tracabilite/SKILL.md", "dimensions": ["D6"], "status": "active" },
     { "id": "parallele", "path": "modules/parallele/SKILL.md", "dimensions": ["D9"], "status": "active" },
     { "id": "binome-agent2test", "path": "modules/binome-agent2test/SKILL.md", "dimensions": ["D7"], "status": "active" },
+    { "id": "depot-tickets", "path": "modules/depot-tickets/SKILL.md", "dimensions": ["D11"], "status": "active" },
     { "id": "connecteur-jira", "path": "modules/connecteur-jira/SKILL.md", "dimensions": ["D8"], "status": "reserved" }
   ],
   "extensionPoints": ["E1", "E2", "E3", "E4"],
@@ -54,6 +55,7 @@
     { "version": "1.3.8", "file": "archives/SKILL-v1.3.8.md" },
     { "version": "1.3.9", "file": "archives/SKILL-v1.3.9.md" },
     { "version": "1.3.10", "file": "archives/SKILL-v1.3.10.md" },
-    { "version": "1.3.11", "file": "archives/SKILL-v1.3.11.md" }
+    { "version": "1.3.11", "file": "archives/SKILL-v1.3.11.md" },
+    { "version": "1.3.12", "file": "archives/SKILL-v1.3.12.md" }
   ]
 }

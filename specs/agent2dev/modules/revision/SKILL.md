@@ -99,7 +99,7 @@ Chaque entrée porte le numéro `n` et la date de son entrée au grand livre, à
 | Scénario | Vérifie | Cas |
 |---|---|---|
 | RV1 | D28.INV-1 | une instance 1.4.3 republie sa constitution en vigueur, telle quelle : `constitution.publiee` de sens `premiere`, la constitution entière en JSON canonique ; une candidate changée, avant cette republication, est refusée ; le démarrage accepte la constitution republiée |
-| RV2 | D28.INV-1 | la version 2.1.3, qui épingle agent-tdd-jira 1.3.12, se publie seule, de sens `neutre` ; republiée telle quelle, « rien à publier », aucune entrée |
+| RV2 | D28.INV-1 | la version 2.1.3, qui épingle agent-tdd-jira 1.4.0, se publie seule, de sens `neutre` ; republiée telle quelle, « rien à publier », aucune entrée |
 | RV3 | D28.INV-1 | l'argument `--hard` ajouté aux arguments interdits, version 2.2.0 : sens `renforcement`, un renforcement, publié sans examen ni preuve ; la même constitution, sous la version 2.1.3, est refusée, version non nouvelle |
 | RV4 | D28.INV-2 | l'intention `batch` retirée, version 2.3.0, sans examen ni preuve : refus, qui nomme l'examen attendu, `constitution/examens/2.3.0.md`, et les preuves de l'entrée `batch (D1.INV-5)` ; rien n'est inscrit, et le démarrage refuse la constitution non publiée |
 | RV5 | D28.INV-2 | le même retrait, avec un examen `reserve` et deux faux refus de demandes refusées par l'entrée `batch` : `constitution.examinee`, puis `constitution.publiee`, de sens `relachement`, un relâchement, les deux numéros cités ; le démarrage accepte la nouvelle empreinte |

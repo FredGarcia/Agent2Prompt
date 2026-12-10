@@ -18,7 +18,7 @@ Quand tous les scénarios prêts pour la réalisation sont acceptés à V4 :
 3. l'`executant` lance `controler-criteres` dans l'arbre de la demande : aucun écart ;
 4. le `binome` rend la remise au format du skill (`binome-agent2test`, section 4), sans moteur : commit de l'arbre de la demande, fichiers du plan, critères et leurs statuts, scénarios jouables prévus et non jouables avec leur motif, préalables de batch, plage de changements depuis la branche de base.
 
-C'est l'arbre de la demande que le développeur construit et lance pour la campagne : la remise ne cite jamais la copie de travail. La même remise est aussi un fichier au format `agent2test.remise/1` : le tableau de bord le propose au téléchargement, et, en mode `dossiers`, l'échange le publie dans la boîte de sortie de l'instance (module `echange`, section 3).
+C'est l'arbre de la demande que le développeur construit et lance pour la campagne : la remise ne cite jamais la copie de travail. La même remise est aussi un fichier au format `agent2test.remise/2`, depuis 1.6.0, qui nomme le dépôt de tickets et tous les dépôts de l'application, chacun à son commit (D29.INV-3) ; `agent2test.remise/1` avant : le tableau de bord le propose au téléchargement, et, en mode `dossiers`, l'échange le publie dans la boîte de sortie de l'instance (module `echange`, section 3).
 
 La liste des jouables se déduit des étiquettes, selon les règles du skill (`binome-agent2test`, section 3) : `@back` sans `@front`, `@en-attente`, `@propose`, `@redemarrage` et `@ecriture-base` rendent un scénario non jouable ; `@role-<nom>` et `@batch-<nom>` sont rappelés. C'est une prévision : Agent2Test décide (`agent2test:D3.INV-5`).
 
@@ -26,7 +26,7 @@ La liste des jouables se déduit des étiquettes, selon les règles du skill (`b
 
 La demande passe à l'état « attente du journal de tests ». Le développeur redémarre l'application sur le Tomcat local, ouvre la campagne d'Agent2Test, la conduit à ses points de contrôle, puis donne à Agent2Dev le chemin du journal (`rapports/<campagne>/journal-de-tests.json`), depuis le tableau de bord ou par l'outil MCP `a2d_journal_de_tests`. Il peut aussi déclarer la demande « sans binôme ».
 
-- En mode parallèle, le journal est déposé dans `travail/<CLÉ>/acceptation/`, et Agent2Dev refuse un chemin hors de ce dossier (skill, `binome-agent2test`, section 9).
+- Le journal est déposé dans `docs/demandes/<CLÉ>/travail/acceptation/` du dépôt de tickets, depuis 1.6.0, et Agent2Dev refuse un chemin hors de ce dossier (skill, `binome-agent2test`, section 9).
 - En mode `dossiers`, l'échange relève le journal dans la boîte de sortie d'Agent2Test : le `depot` le copie dans `acceptation/<campagne>.json` du dossier de travail, et la lecture qui suit est la même (module `echange`, section 4).
 - Agent2Dev n'ouvre aucune campagne, n'appelle pas Agent2Test et n'écrit rien dans son projet (D10.INV-4).
 
@@ -88,7 +88,7 @@ Jeux d'essai : le journal d'exemple de la spécification d'Agent2Test (module `j
 | BI7 | D10.INV-3 | un défaut contesté en CP-3 n'ouvre aucun cycle et va au développeur |
 | BI8 | D10.INV-4 | une régression sur `ECR-12-S03` est présentée ; « corriger » ouvre un cycle dont le test porte l'étiquette `ECR-12-S03` |
 | BI9 | D10.INV-4 | aucun fichier n'est écrit hors du projet de l'application et des données d'Agent2Dev ; aucune connexion vers Agent2Test |
-| BI10 | D10.INV-4 | en mode parallèle, un journal hors de `travail/ECR-77/acceptation/` est refusé |
+| BI10 | D10.INV-4 | un journal hors de `docs/demandes/ECR-77/travail/acceptation/` du dépôt de tickets est refusé |
 | BI11 | D10.INV-2 | « sans binôme » donne « non joué (pas de campagne Agent2Test) » pour chaque critère |
 | BI12 | D10.INV-1 | en copie de travail, un patch non appliqué empêche la remise, qui le nomme ; une fois appliqué par `git am`, la remise cite le commit de l'arbre de la demande |
 

@@ -1,6 +1,6 @@
 ---
 name: parallele
-description: Travail de l'agent dans un worktree géré par le kit agents-paralleles-gitlab, en parallèle d'autres demandes (zone d'écriture, dossier travail/, skill partagé vérifié, commandes Git interdites, commit à clé seule hors scénario, réponse à un refus des garde-fous, liste impact.txt et points chauds, synchronisation entre deux scénarios, rapport.md). À lire dès que la consigne de lancement annonce le mode parallèle.
+description: Travail de l'agent dans un worktree géré par le kit agents-paralleles-gitlab, en parallèle d'autres demandes (zone d'écriture, dossier de travail au dépôt de tickets, skill partagé vérifié, commandes Git interdites, commit à clé seule hors scénario, réponse à un refus des garde-fous, liste impact.txt et points chauds, synchronisation entre deux scénarios, rapport.md). À lire dès que la consigne de lancement annonce le mode parallèle.
 dimensions: [D9]
 status: active
 ---
@@ -15,13 +15,13 @@ sequenceDiagram
   participant A as Agent TDD
   participant H as Garde-fous du kit
   D->>A: worktree ECR-77, consigne de lancement
-  A->>A: V1, V2, puis fiche d'impact et travail/ECR-77/impact.txt
+  A->>A: V1, V2, puis fiche d'impact et docs/demandes/ECR-77/travail/impact.txt
   D->>D: agt collisions avant V3
   A->>H: commit « ECR-77 S01 : … » après V4
   H-->>A: accepté, ou REFUS : arrêt et signalement
   D->>A: synchronisation annoncée entre deux scénarios
   A->>A: suites back et front relancées
-  A-->>D: V5 et travail/ECR-77/rapport.md
+  A-->>D: V5 et docs/demandes/ECR-77/travail/rapport.md
   D->>D: push et merge request
 ```
 
@@ -37,25 +37,27 @@ cat .git                          # « gitdir: …/.bare/worktrees/ECR-77 » : c
 
 Si l'un de ces points ne correspond pas, il le signale avant de commencer.
 
-## 2. Zone d'écriture et dossier de travail (D9.INV-1)
+## 2. Zone d'écriture et dossier de travail (D9.INV-1, D11)
 
-| Fichier | Emplacement |
+Depuis 1.4.0, les fichiers de la demande vont au dépôt de tickets, dans `docs/demandes/<CLÉ>/`, versionnés, et plus dans `travail/` du worktree (module `depot-tickets`) :
+
+| Fichier | Emplacement, dans le dépôt de tickets |
 |---|---|
-| demande enregistrée, déposée par le développeur | `travail/<CLÉ>.mhtml`, en lecture seule (D1.INV-1) |
-| script d'extraction | `travail/outils/extraire-jira.mjs` |
-| script de contrôle des critères | `travail/outils/controler-criteres.mjs` (module `us-criteres`, section 7) |
-| script de lecture du journal de tests, en binôme | `travail/outils/lire-acceptation.mjs` (module `binome-agent2test`, section 6) |
-| journal de tests d'Agent2Test, déposé par le développeur, ou rangé là depuis l'échange par dossiers | `travail/<CLÉ>/acceptation/<campagne>.json`, en lecture seule |
-| extraction | `travail/<CLÉ>/demande.json`, `travail/<CLÉ>/images/` |
-| chemins impactés | `travail/<CLÉ>/impact.txt` (section 5) |
-| rapport final | `travail/<CLÉ>/rapport.md` (section 8) |
-| artefacts versionnés | `docs/demandes/<CLÉ>/` : `us.md`, `<CLÉ>.feature`, `suivi.md`, comme hors mode parallèle |
+| demande enregistrée, déposée par le développeur | `docs/demandes/<CLÉ>/travail/<CLÉ>.mhtml`, en lecture seule (D1.INV-1) |
+| script d'extraction | `docs/demandes/<CLÉ>/travail/outils/extraire-jira.mjs` |
+| script de contrôle des critères | `docs/demandes/<CLÉ>/travail/outils/controler-criteres.mjs` (module `us-criteres`, section 7) |
+| script de lecture du journal de tests, en binôme | `docs/demandes/<CLÉ>/travail/outils/lire-acceptation.mjs` (module `binome-agent2test`, section 6) |
+| journal de tests d'Agent2Test, déposé par le développeur, ou rangé là depuis l'échange par dossiers | `docs/demandes/<CLÉ>/travail/acceptation/<campagne>.json`, en lecture seule |
+| extraction | `docs/demandes/<CLÉ>/travail/demande.json`, `docs/demandes/<CLÉ>/travail/images/` |
+| chemins impactés | `docs/demandes/<CLÉ>/travail/impact.txt` (section 5) |
+| rapport final | `docs/demandes/<CLÉ>/travail/rapport.md` (section 8) |
+| artefacts du plan | `docs/demandes/<CLÉ>/` : `us.md`, `<CLÉ>.feature`, `suivi.md`, comme hors mode parallèle |
 
 ```bash
-node travail/outils/extraire-jira.mjs travail/ECR-77.mhtml --sortie travail/ECR-77/demande.json --images travail/ECR-77/images
+node docs/demandes/ECR-77/travail/outils/extraire-jira.mjs docs/demandes/ECR-77/travail/ECR-77.mhtml --sortie docs/demandes/ECR-77/travail/demande.json --images docs/demandes/ECR-77/travail/images
 ```
 
-`travail/` est exclu du dépôt par le kit : rien de ce qui s'y trouve n'est commité. L'agent n'écrit rien hors de son worktree : ni dans un autre worktree, ni dans `.skills/`, `.githooks/` ou `.bare/`.
+La commande se lance depuis la racine du dépôt de tickets. Dans le dépôt de l'application, l'agent n'écrit que dans le worktree de sa demande, et seulement son livrable : ni dans un autre worktree, ni dans `.skills/`, `.githooks/` ou `.bare/`. Dans le dépôt de tickets, il n'écrit que sous `docs/demandes/<CLÉ>/` de sa demande.
 
 ## 3. Skill partagé (D9.INV-6)
 
@@ -83,7 +85,7 @@ L'agent n'emploie jamais (liste fermée) :
 
 ## 5. Impact et points chauds (D9.INV-5)
 
-À l'étape d'impact (module `impact`), en plus de la fiche, l'agent écrit `travail/<CLÉ>/impact.txt` :
+À l'étape d'impact (module `impact`), en plus de la fiche, l'agent écrit `docs/demandes/<CLÉ>/travail/impact.txt`, dans le dépôt de tickets :
 
 ```text
 # ECR-77 : chemins impactés, fiche d'impact du 2026-10-20
@@ -98,7 +100,7 @@ src/app/features/feedback/data-access/feedback.store.ts
 
 Dans la fiche, il signale les chemins qui relèvent d'un point chaud : contrat (`api/openapi.yaml`), migrations (`db/migration/`, `db/changelog/`), configuration de sécurité, fichiers de dépendances (`pom.xml`, `package.json`). Avant V3, le développeur compare les demandes avec `agt collisions` et peut décider de les séquencer.
 
-Écrire dans `travail/` ne modifie pas le projet au sens de D3.INV-1 : `travail/` est exclu du dépôt.
+Écrire dans `docs/demandes/<CLÉ>/travail/` ne modifie pas le projet au sens de D3.INV-1 : ce dossier est dans le dépôt de tickets, jamais dans le dépôt de l'application.
 
 ## 6. Refus d'un garde-fou (D9.INV-4)
 
@@ -112,7 +114,7 @@ Un message qui commence par « REFUS : » vient d'un garde-fou du kit. L'agent :
 | Refus | Cause probable | Réponse de l'agent |
 |---|---|---|
 | « le message doit commencer par … » | message hors format | reformuler en `<CLÉ> Snn : …` ou `<CLÉ> : …`, puis recommiter |
-| « fichiers interdits indexés » | fichier de `travail/`, demande enregistrée, secret | `git restore --staged <fichier>`, puis signaler |
+| « fichiers interdits indexés » | fichier des systèmes, comme `docs/demandes/`, demande enregistrée, secret | `git restore --staged <fichier>`, puis signaler |
 | « commit interdit sur … », « la branche … n'appartient pas à … » | mauvaise branche ou mauvais worktree | s'arrêter et signaler : la branche relève du développeur |
 | tout autre refus | règle du kit | s'arrêter et signaler |
 
@@ -125,21 +127,21 @@ Le développeur synchronise la branche avec la base entre deux scénarios accept
 
 ## 8. Rapport (V5)
 
-Au point V5, l'agent écrit aussi le rapport final (`tracabilite`, section 4) dans `travail/<CLÉ>/rapport.md` : le développeur le reprend dans la description de la merge request. Le projet de commentaire Jira reste publié par le développeur (D6.INV-3).
+Au point V5, l'agent écrit aussi le rapport final (`tracabilite`, section 4) dans `docs/demandes/<CLÉ>/travail/rapport.md`, dans le dépôt de tickets : le développeur le reprend dans la description de la merge request. Le projet de commentaire Jira reste publié par le développeur (D6.INV-3).
 
 ## 9. Pièges connus
 
-- **`git add -f`** : il indexerait un fichier exclu, comme ceux de `travail/` ; le hook le refuse. N'indexer que les fichiers du scénario.
+- **`git add -f`** : il indexerait un fichier exclu ; le hook le refuse. N'indexer que les fichiers du scénario.
 - **Conflit à la synchronisation** : le développeur le résout ; l'agent ne fusionne rien et attend l'annonce de la synchronisation.
 - **Demande empilée** : la branche part de celle d'une autre demande, dont les commits apparaissent dans `git log` tant qu'elle n'est pas fusionnée. La matrice ne retient que les commits de la clé de la demande (`git log --grep='^<CLÉ> '`).
 - **Worktree verrouillé** : le verrou protège le worktree d'une suppression par erreur ; l'agent n'y touche pas.
 
 ## 10. Contrôle de sortie
 
-- Rien écrit hors du worktree ; fichiers de travail dans `travail/` (D9.INV-1).
+- Dans le dépôt de l'application, rien écrit hors du worktree ; fichiers de travail dans `docs/demandes/<CLÉ>/travail/` du dépôt de tickets (D9.INV-1, D11).
 - Aucune commande de la liste fermée employée (D9.INV-2).
 - Chaque commit commence par `<CLÉ> Snn : ` ou `<CLÉ> : ` (D9.INV-3).
 - Chaque refus cité et signalé, aucun contournement (D9.INV-4).
-- `travail/<CLÉ>/impact.txt` écrit, points chauds signalés dans la fiche (D9.INV-5).
+- `docs/demandes/<CLÉ>/travail/impact.txt` écrit, points chauds signalés dans la fiche (D9.INV-5).
 - Skill partagé vérifié, jamais réécrit (D9.INV-6).
 - Suites back et front relancées et vertes après chaque synchronisation (D9.INV-7).

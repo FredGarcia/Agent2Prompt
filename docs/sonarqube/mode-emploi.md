@@ -1,6 +1,6 @@
 # Mode d'emploi : l'expert SonarQube
 
-Ce mode d'emploi fait travailler l'IA du développeur comme l'expert [`sonarqube`](../../specs/sonarqube/SKILL.md) 1.1.1, sur SonarQube Server 2026.1 LTA ou 2026.5 LTA, édition Developer ou supérieure, pour des projets Java Spring Boot et Angular sur GitLab. Vous choisissez une ou plusieurs missions :
+Ce mode d'emploi fait travailler l'IA du développeur comme l'expert [`sonarqube`](../../specs/sonarqube/SKILL.md) 1.2.0, sur SonarQube Server 2026.1 LTA ou 2026.5 LTA, édition Developer ou supérieure, pour des projets Java Spring Boot et Angular sur GitLab. Vous choisissez une ou plusieurs missions :
 
 | Mission | L'expert | Il écrit |
 |---|---|---|
@@ -32,7 +32,7 @@ flowchart LR
 - Pour l'analyse éphémère : le scanner du projet (Maven pour le back, `@sonar/scan` avec Node.js 22 pour le front) et les permissions Execute Analysis et Administer sur le projet.
 - Pour le moteur SonarLint : SonarQube for IDE en mode connecté, et Docker pour le serveur MCP de Sonar.
 - Pour l'interface de pilotage : Node 20 ou plus récent.
-- Pour l'installation automatique : un clone d'Agent2Prompt. À défaut, la transmission seule : [`transmissions/sonarqube-1.1.1.md`](../../transmissions/sonarqube-1.1.1.md).
+- Pour l'installation automatique : un clone d'Agent2Prompt. À défaut, la transmission seule : [`transmissions/sonarqube-1.2.0.md`](../../transmissions/sonarqube-1.2.0.md).
 
 ## 2. Installer
 
@@ -81,10 +81,10 @@ Usage conseillé : relecture ou SonarLint pendant le développement, analyse ép
 ### 4.1 Par l'interface de pilotage
 
 ```bash
-node .skills/sonarqube/outils/pilote-sonar.mjs --racine . --port 8765
+node .skills/sonarqube/outils/pilote-sonar.mjs --racine ../application-back --travail docs/demandes/ECR-77/sonar --port 8765
 ```
 
-Le pilote se tire du module `pilotage`, § 5, par une commande qui vérifie ses empreintes ; lancez sa recette avant la première utilisation. Il affiche une adresse `http://127.0.0.1:8765/?cle=…`, seule à ouvrir l'interface. Sept écrans : connexion, projet et périmètre, règles du profil (avec export CSV), analyse éphémère, moteur SonarLint, constats, journal des appels. Le jeton reste dans le processus du pilote : le navigateur n'en connaît que la présence.
+Depuis 1.2.0, il se lance depuis le dépôt de tickets, où le skill est installé : `--racine` nomme le dépôt de l'application examiné, `--travail` son dossier de travail, `docs/demandes/<CLÉ>/sonar` du dépôt de tickets ; rien ne s'écrit dans le dépôt de l'application (module `depot-tickets`). Le pilote se tire du module `pilotage`, § 5, par une commande qui vérifie ses empreintes ; lancez sa recette avant la première utilisation. Il affiche une adresse `http://127.0.0.1:8765/?cle=…`, seule à ouvrir l'interface. Sept écrans : connexion, projet et périmètre, règles du profil (avec export CSV), analyse éphémère, moteur SonarLint, constats, journal des appels. Le jeton reste dans le processus du pilote : le navigateur n'en connaît que la présence.
 
 ## 5. Trier, corriger, gouverner
 
@@ -115,7 +115,7 @@ La recette réelle demande un projet réservé sur l'instance et trois variables
 ## 9. Mettre à jour, retirer
 
 - **Mettre à jour** : `git pull` dans Agent2Prompt, puis la même commande ; `--forcer` si des fichiers du skill ont été modifiés.
-- **Retirer** : `node <Agent2Prompt>/tools/installer.mjs --retirer sonarqube`. Le dossier `.sonar-local/` du projet, cache et dossiers de relecture, se supprime à la main.
+- **Retirer** : `node <Agent2Prompt>/tools/installer.mjs --retirer sonarqube`. Depuis 1.2.0, le cache et les dossiers de relecture sont dans le dépôt de tickets, `docs/demandes/<CLÉ>/sonar/` ; un dossier `.sonar-local/` d'une version antérieure, dans un dépôt de l'application, se supprime à la main.
 
 ## 10. Dépannage
 

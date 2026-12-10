@@ -41,7 +41,7 @@ Le `depot` les exécute dans l'arbre de travail (`depot.chercher`) : un motif es
 
 - `impact.references-trouvees` : chaque élément existant cite un résultat de recherche ; seul un élément « à créer » peut ne rien citer. Un fichier cité qui n'est pas dans les résultats est un écart (`agent-tdd-jira:D3.INV-1`).
 - `impact.contrat-qualifie` : `contrat` vaut `aucun`, `compatible` ou `cassant` pour chaque scénario (`agent-tdd-jira:D3.INV-2`).
-- En mode parallèle, le `depot` écrit aussi `travail/<CLÉ>/impact.txt` dans le worktree, même en copie de travail, un chemin relatif par ligne, à partir des fichiers cités : c'est ce que lit `agt collisions`. La fiche signale ceux qui relèvent d'un point chaud (`agent-tdd-jira:D9.INV-5`).
+- En mode parallèle, le `depot` écrit aussi `docs/demandes/<CLÉ>/travail/impact.txt` dans le dépôt de tickets, même en copie de travail, un chemin relatif par ligne, à partir des fichiers cités : c'est ce que lit `agt collisions`. La fiche signale ceux qui relèvent d'un point chaud (`agent-tdd-jira:D9.INV-5`).
 
 ## 2. Variantes et V3 (D8.INV-2, D8.INV-3)
 
@@ -84,7 +84,7 @@ Après V3, le `depot` consigne le choix dans `docs/demandes/<CLÉ>/suivi.md`, da
 |---|---|---|
 | CO1 | D8.INV-1 | une fiche d'impact qui cite un fichier absent des résultats de recherche est refusée par `impact.references-trouvees` |
 | CO2 | D8.INV-1 | un motif de plus de 200 caractères, ou une recherche au-delà du délai, est refusé sans bloquer les autres |
-| CO3 | D8.INV-1 | en mode parallèle, `travail/ECR-77/impact.txt` liste les fichiers cités, un par ligne |
+| CO3 | D8.INV-1 | en mode parallèle, `docs/demandes/ECR-77/travail/impact.txt` liste les fichiers cités, un par ligne |
 | CO4 | D8.INV-3 | une recommandation dont la variante porte une violation est refusée par `variantes.recommandation-conforme` |
 | CO5 | D8.INV-3 | un invariant cité qui n'existe pas dans les référentiels du skill est refusé par `variantes.invariants-connus` |
 | CO6 | D8.INV-2 | sans décision V3, aucun scénario ne démarre ; après la décision, `suivi.md` porte la ligne du choix au format du skill |

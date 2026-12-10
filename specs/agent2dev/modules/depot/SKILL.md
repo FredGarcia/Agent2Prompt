@@ -22,7 +22,7 @@ L'arbre de travail est celui où le `depot` écrit et où l'`executant` lance le
 { "ecritureCode": { "autorisee": false, "reference": "", "par": "" } }
 ```
 
-- `autorisee` vaut `false` par défaut : l'arbre de travail est la copie de travail, et Agent2Dev n'écrit rien dans l'arbre de la demande, hors des fichiers de travail que le kit exclut du dépôt (`travail/`, en mode parallèle).
+- `autorisee` vaut `false` par défaut : l'arbre de travail est la copie de travail, et Agent2Dev n'écrit rien dans l'arbre de la demande ; depuis 1.6.0, ses fichiers de travail vont au dépôt de tickets (module `depot-tickets`).
 - `autorisee` vaut `true`, avec la référence de l'autorisation et son auteur : l'arbre de travail est l'arbre de la demande. Sans référence ni auteur, Agent2Dev ne démarre pas.
 - Le mode est fixé à l'entrée de la demande, et figure au livrable : un changement de la configuration humaine ne vaut que pour les demandes suivantes.
 
@@ -30,7 +30,7 @@ Dans l'un et l'autre :
 
 - chaque chemin est résolu par `realpath` ; un chemin qui sort de la racine de l'arbre, y compris par lien symbolique, est refusé `DEPOT_HORS_RACINE` ;
 - les fichiers exclus du profil (secrets) ne sont ni lus ni écrits ; les fichiers protégés (`.git/`, CI, hooks et règles du kit) ne sont jamais écrits : `DEPOT_FICHIER_PROTEGE` ;
-- les fichiers de travail de la demande (`demande.json`, images, scripts du skill, `impact.txt`, patchs, journaux de tests relevés par l'échange, rapport) vont dans son dossier de travail : `<sortie>/<CLÉ>/` hors mode parallèle ; en mode parallèle, `travail/` du worktree, selon la disposition du skill (`agent-tdd-jira:D9.INV-1`).
+- les fichiers de travail de la demande (`demande.json`, images, scripts du skill, `impact.txt`, patchs, journaux de tests relevés par l'échange, rapport) vont dans son dossier de travail : depuis 1.6.0, `docs/demandes/<CLÉ>/travail/` du dépôt de tickets, versionné, dans les deux modes (D29.INV-1) ; avant, `<sortie>/<CLÉ>/` hors mode parallèle et `travail/` du worktree en mode parallèle.
 
 `<sortie>` et `<copies>` sont les dossiers de l'instance, `~/.agent2dev/sortie/` et `~/.agent2dev/copies/` par défaut (module `exploitation`, section 2). En mode `dossiers`, le `depot` écrit aussi les remises publiées dans la boîte de sortie de l'échange, `~/.agent2dev/echanges/sortie/` par défaut, par un fichier provisoire renommé ensuite, et n'y réécrit jamais une remise publiée (module `echange`, section 3).
 
@@ -44,7 +44,7 @@ Dans l'un et l'autre :
 
 Les modifications non commitées de l'arbre de la demande ne sont pas dans la copie : la réalisation les signale au développeur avant le premier scénario.
 
-En mode parallèle, la copie est clonée depuis le worktree de la demande. C'est un dépôt à part, dans les données d'Agent2Dev, et non un worktree du projet : `git worktree` reste interdit (`agent-tdd-jira:D9.INV-2`), et, dans le dépôt du projet, Agent2Dev n'écrit que dans le worktree de sa demande, sous `travail/` (`agent-tdd-jira:D9.INV-1`).
+En mode parallèle, la copie est clonée depuis le worktree de la demande. C'est un dépôt à part, dans les données d'Agent2Dev, et non un worktree du projet : `git worktree` reste interdit (`agent-tdd-jira:D9.INV-2`), et, dans le dépôt du projet, Agent2Dev n'écrit rien : depuis 1.6.0, ses fichiers de travail vont au dépôt de tickets (D29.INV-1).
 
 **Patchs.** Chaque commit de la copie (section 7) devient un patch, et le patch d'un scénario, confronté au noyau, son kit dev (module `kit`) : `git format-patch -1 --stdout <commit>`, rangé dans `<dossier de travail>/patchs/<nnn>-<objet>.patch`, où `nnn` est son rang de remise (`001`, `002`…) et `objet` vaut `Snn`, `Snn-correction` ou `demande` pour un commit hors scénario. Le développeur les applique lui-même, dans l'ordre, dans l'arbre de la demande :
 
@@ -175,12 +175,12 @@ Les essais de la copie de travail portent sur un vrai dépôt git du projet de d
 | DP10 | D5.INV-5 | une dépendance ajoutée au `pom.xml` attend l'autorisation ; refusée, elle revient au moteur comme écart |
 | DP11 | D5.INV-5 | la modification d'un test existant et une suppression attendent l'autorisation |
 | DP12 | D5.INV-6 | la modification d'un changeset Liquibase existant est refusée sans question ; un changeset nouveau passe |
-| DP13 | D5.INV-1 | en mode parallèle, `demande.json`, les scripts et les patchs vont dans `travail/`, et rien d'autre n'est écrit dans le worktree |
+| DP13 | D5.INV-1, D29.INV-1 | en mode parallèle, `demande.json`, les scripts et les patchs vont dans `docs/demandes/ECR-77/travail/` du dépôt de tickets, et rien n'est écrit dans le worktree |
 | DP14 | D5.INV-7 | sans autorisation, une demande simulée de deux scénarios laisse l'arbre de la demande identique octet pour octet, `.git` compris, même avec une modification non commitée du développeur, et remet deux patchs |
 | DP15 | D5.INV-7 | les deux patchs s'appliquent par `git am -3`, dans l'ordre, avec leurs messages `ECR-77 S01 : …` et `ECR-77 S02 : …` ; relancée, la commande ne change rien |
 | DP16 | D5.INV-7 | après l'application de S01 seul et un commit du développeur, la mise à jour retire S01 de la copie, rejoue S02, relance les suites, et `patchsManquants` nomme S02 |
 | DP17 | D5.INV-7 | un patch réécrit par le développeur fait échouer le rebase : la copie reste intacte, le conflit se présente ; « mon arbre fait foi » recrée la copie et journalise le patch écarté |
-| DP18 | D5.INV-4 | un commit de la copie dont le message est hors motif, ou qui indexe `travail/ECR-77/demande.json` ou `.env`, est refusé avant de former un patch |
+| DP18 | D5.INV-4 | un commit de la copie dont le message est hors motif, ou qui indexe un fichier des systèmes, comme `docs/demandes/ECR-77/travail/demande.json`, ou `.env`, est refusé avant de former un patch |
 | DP19 | D5.INV-7 | `ecritureCode.autorisee` à `true` sans référence ni auteur empêche le démarrage |
 | DP20 | D5.INV-2 | un processus arrêté entre deux écritures d'un pas retrouve, à la reprise, les fichiers dans leur état d'avant le pas |
 | DP21 | D5.INV-7 | une demande ouverte sans autorisation, reprise après un redémarrage avec `autorisee` à `true`, reste en copie de travail ; la demande suivante écrit dans l'arbre de la demande |

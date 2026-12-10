@@ -20,7 +20,7 @@ flowchart LR
   P -->|"API web, jeton du processus"| S["Instance SonarQube"]
   P -->|"lot validé : scanner"| SC["mvn ou npx<br/>sous local-…"]
   SC --> S
-  P --> L[".sonar-local/<br/>cache des règles, diff,<br/>dossier de relecture"]
+  P --> L["docs/demandes/&lt;CLÉ&gt;/sonar/<br/>du dépôt de tickets : cache des règles,<br/>diff, dossier de relecture"]
 ```
 
 Le jeton n'existe que dans l'environnement du processus du pilote, puis dans celui du scanner qu'il lance. Le navigateur n'en reçoit que la présence ; le journal, les erreurs et la sortie du scanner sont expurgés (D10.INV-2).
@@ -31,7 +31,7 @@ Le jeton n'existe que dans l'environnement du processus du pilote, puis dans cel
 # Dans le dépôt du projet, avec SONAR_HOST_URL et SONAR_TOKEN dans l'environnement
 read -rs SONAR_TOKEN && export SONAR_TOKEN        # saisie masquée, rien dans l'historique
 export SONAR_HOST_URL=https://sonar.exemple.org
-node .skills/sonarqube/outils/pilote-sonar.mjs --racine . --port 8765
+node .skills/sonarqube/outils/pilote-sonar.mjs --racine ../application-back --travail docs/demandes/ECR-77/sonar --port 8765
 ```
 
 Le pilote affiche une adresse `http://127.0.0.1:8765/?cle=<clé>` : c'est la seule qui ouvre l'interface. La clé change à chaque lancement. Node 20 ou plus récent ; aucune dépendance à installer.
@@ -48,7 +48,7 @@ Le pilote affiche une adresse `http://127.0.0.1:8765/?cle=<clé>` : c'est la seu
 | 6. Constats | tests et couverture lus dans SonarQube ; tableau par moteur ; constats hors périmètre comptés à part | aucun | D9.INV-1, D6.INV-2 |
 | 7. Journal | méthode, chemin, statut, écriture ou non, sans jeton | aucun | D6.INV-1, D10.INV-2 |
 
-La relecture par les règles reste le travail de l'expert : le pilote prépare `.sonar-local/relecture-<HEAD>.md`, avec le diff et les règles actives, et l'expert y répond selon le module `examen-local`, § 7.
+La relecture par les règles reste le travail de l'expert : le pilote prépare `relecture-<HEAD>.md` dans son dossier de travail, avec le diff et les règles actives, et l'expert y répond selon le module `examen-local`, § 7.
 
 ## 4. API du pilote
 
@@ -60,7 +60,7 @@ Toutes les routes exigent l'en-tête `x-pilote-cle` ; la page exige le paramètr
 | `POST /api/connexion` | `{ mode: "bearer" \| "basic" }` | version, édition, login |
 | `POST /api/perimetre` | `{ cible }` | base, HEAD, fichiers, lignes, non commité |
 | `POST /api/regles` | `{ projet }` | profils et règles actives |
-| `POST /api/regles/export` | `{ projet }` | CSV (séparateur « ; », UTF-8 avec BOM), total, actives, copie dans `.sonar-local/` |
+| `POST /api/regles/export` | `{ projet }` | CSV (séparateur « ; », UTF-8 avec BOM), total, actives, copie dans le dossier de travail |
 | `POST /api/relecture` | `{ projet }` | chemin du dossier de relecture |
 | `POST /api/ephemere/proposer` | `{ projet, type: "maven" \| "npm" \| "personnalise", base?, tests?, sansTests?, dossier? }` | lot : identifiant, branche, tests du projet, écritures exactes |
 | `POST /api/ephemere/lancer` | `{ id }` | tests, gate, mesures, constats, hors périmètre, suppression, limites |
@@ -92,7 +92,7 @@ Un lot vaut dix minutes et ne sert qu'une fois ; un identifiant inconnu, expiré
 Trois fichiers sont tirés des blocs annotés `<!-- fichier : chemin -->` de ce module, à l'identique, par programme plutôt qu'à la main. Depuis le dossier où le skill est matérialisé (`.skills/sonarqube/`) :
 
 ```text
-node -e "const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'); const attendu = { 'outils/pilote-sonar.mjs': 'c0f6de3fba684c75363af269ac927f3b406f85a7bba2e1f403e5720153504bf1', 'tests/pilote-sonar.test.mjs': 'b827e26b1c90ab9aa2ce104a5105f1af7802e215b46a11bc43be9c1ac302ada7', 'tests/pilote-sonar.reel.test.mjs': 'bd4ea3fb36ebe5d87185a3de777d061e0b7818d4a2a88e73686e2cc29d98fa12' }; let ecarts = 0, vus = 0; const texte = fs.readFileSync('modules/pilotage/SKILL.md', 'utf8').replace(/\r\n/g, '\n'); for (const m of texte.matchAll(/^<\x21-- fichier : (\S+) -->\n\x60{3}[a-z]*\n([\s\S]*?)\n\x60{3}\n/gm)) { vus++; const contenu = m[2] + '\n'; fs.mkdirSync(path.dirname(m[1]), { recursive: true }); fs.writeFileSync(m[1], contenu); const conforme = crypto.createHash('sha256').update(contenu).digest('hex') === attendu[m[1]]; if (!conforme) ecarts++; console.log((conforme ? 'conforme  ' : 'ECART     ') + m[1]); } if (vus !== Object.keys(attendu).length) { console.log('fichiers trouvés : ' + vus); ecarts++; } if (ecarts > 0) process.exitCode = 1;"
+node -e "const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'); const attendu = { 'outils/pilote-sonar.mjs': 'd6c68adf925e425d80481b803c664df24e2f9ef3ae92a6241630bea51fb7b366', 'tests/pilote-sonar.test.mjs': '8dc283e4514d11684ba476c83b54dd85997e9f20a947895ea55ce4a1a142d91f', 'tests/pilote-sonar.reel.test.mjs': 'bd4ea3fb36ebe5d87185a3de777d061e0b7818d4a2a88e73686e2cc29d98fa12' }; let ecarts = 0, vus = 0; const texte = fs.readFileSync('modules/pilotage/SKILL.md', 'utf8').replace(/\r\n/g, '\n'); for (const m of texte.matchAll(/^<\x21-- fichier : (\S+) -->\n\x60{3}[a-z]*\n([\s\S]*?)\n\x60{3}\n/gm)) { vus++; const contenu = m[2] + '\n'; fs.mkdirSync(path.dirname(m[1]), { recursive: true }); fs.writeFileSync(m[1], contenu); const conforme = crypto.createHash('sha256').update(contenu).digest('hex') === attendu[m[1]]; if (!conforme) ecarts++; console.log((conforme ? 'conforme  ' : 'ECART     ') + m[1]); } if (vus !== Object.keys(attendu).length) { console.log('fichiers trouvés : ' + vus); ecarts++; } if (ecarts > 0) process.exitCode = 1;"
 ```
 
 Chaque fichier conforme est signalé `conforme` ; un écart arrête la commande avec un code non nul. Ne corrige pas un fichier en écart : signale-le au développeur.
@@ -107,7 +107,7 @@ Deux recettes, la première toujours, la seconde contre ton instance.
 node --test tests/pilote-sonar.test.mjs
 ```
 
-Vingt-six scénarios, P1 à P26, contre un faux SonarQube local, un dépôt git temporaire avec un back Java et un front TypeScript dans `web/`, un faux scanner, et de faux `mvn` et `npx` placés en tête du `PATH` ; aucun réseau externe. La CI du dépôt Agent2Prompt la rejoue sous Linux et Windows, avec Node 20 et 22, à partir de la transmission courante.
+Vingt-sept scénarios, P1 à P27, contre un faux SonarQube local, un dépôt git temporaire avec un back Java et un front TypeScript dans `web/`, un faux scanner, et de faux `mvn` et `npx` placés en tête du `PATH` ; aucun réseau externe. La CI du dépôt Agent2Prompt la rejoue sous Linux et Windows, avec Node 20 et 22, à partir de la transmission courante.
 
 | Scénario | Invariants |
 |---|---|
@@ -137,6 +137,7 @@ Vingt-six scénarios, P1 à P26, contre un faux SonarQube local, un dépôt git 
 | P24 valeur d'une mesure, directe ou de période | D6.INV-2 |
 | P25 analyse absente : aucun constat inventé, suppression tentée | D9.INV-1, D9.INV-2 |
 | P26 export CSV des règles, actives ou non dans le profil | D9.INV-4, D10.INV-2 |
+| P27 dossier de travail au dépôt de tickets, dépôt de l'application inchangé | D11.INV-1, D11.INV-3 |
 
 Répartition par langage : le back Java sert de décor à P8 à P16, P18, P19 et P25 ; le front TypeScript à P17 et P20 à P23 ; P9 et P26 portent sur les deux ; les autres scénarios ne dépendent d'aucun langage. La liste complète, avec les invariants, est dans `docs/sonarqube/tests-pilote.csv` du dépôt Agent2Prompt.
 
@@ -193,7 +194,7 @@ import path from 'node:path';
 import { spawn, execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 const LOT_DUREE_MS = 10 * 60 * 1000;
 const PAGE_ISSUES = 500;
 const MAX_ISSUES = 10000;
@@ -320,8 +321,11 @@ function executer(cmd, args, options = {}) {
 function git(racine, ...args) { return executer('git', args, { cwd: racine }); }
 
 export class Pilote {
-  constructor({ racine = process.cwd(), env = process.env, horloge = () => Date.now() } = {}) {
+  constructor({ racine = process.cwd(), travail = null, env = process.env, horloge = () => Date.now() } = {}) {
     this.racine = path.resolve(racine);
+    // Dossier de travail : depuis 1.2.0, avec un dépôt de tickets, docs/demandes/<CLÉ>/sonar de celui-ci (D11.INV-3) ;
+    // à défaut, .sonar-local sous la racine.
+    this.travail = travail ? path.resolve(travail) : path.join(this.racine, '.sonar-local');
     this.env = env;
     this.horloge = horloge;
     this.modeApi = 'bearer';
@@ -418,8 +422,8 @@ export class Pilote {
     const nonCommite = (await git(this.racine, 'status', '--porcelain')).stdout.split('\n').filter((l) => l && !/^\?\? \.sonar-local\//.test(l));
     const plages = analyserDiff(diff);
     const lignes = [...plages.values()].reduce((n, p) => n + p.reduce((m, [a, b]) => m + b - a + 1, 0), 0);
-    fs.mkdirSync(path.join(this.racine, '.sonar-local'), { recursive: true });
-    fs.writeFileSync(path.join(this.racine, '.sonar-local', 'perimetre.diff'), diff);
+    fs.mkdirSync(this.travail, { recursive: true });
+    fs.writeFileSync(path.join(this.travail, 'perimetre.diff'), diff);
     const gitignore = fs.existsSync(path.join(this.racine, '.gitignore')) ? fs.readFileSync(path.join(this.racine, '.gitignore'), 'utf8') : '';
     this.perimetre = { cible, base, head, fichiers, plages, diff };
     return { cible, base, head, fichiers, lignes, nonCommite, sonarLocalIgnore: /^\/?\.sonar-local\/?\s*$/m.test(gitignore) };
@@ -429,7 +433,7 @@ export class Pilote {
   async regles(projet) {
     if (!projet) throw new Error('clé de projet requise');
     const profils = (await this.appel(`/api/qualityprofiles/search?project=${encodeURIComponent(projet)}`))?.profiles ?? [];
-    const dossier = path.join(this.racine, '.sonar-local');
+    const dossier = this.travail;
     fs.mkdirSync(dossier, { recursive: true });
     const sortie = [];
     for (const p of profils) {
@@ -589,7 +593,8 @@ export class Pilote {
     const entete = ['clé de règle', 'langage', 'titre', 'type', 'qualité logicielle : gravité (mode MQR)', 'sévérité (mode standard)', 'statut', 'active dans le profil du projet', 'profil', 'tags', 'portée'];
     const champ = (v) => { const t = String(v ?? ''); return /[;"\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     const contenu = '\ufeff' + [entete, ...lignes].map((l) => l.map(champ).join(';')).join('\r\n') + '\r\n';
-    const fichier = path.join(this.racine, '.sonar-local', `regles-${String(projet).replace(/[^A-Za-z0-9_.-]/g, '_')}.csv`);
+    fs.mkdirSync(this.travail, { recursive: true });
+    const fichier = path.join(this.travail, `regles-${String(projet).replace(/[^A-Za-z0-9_.-]/g, '_')}.csv`);
     fs.writeFileSync(fichier, contenu);
     return { fichier: path.relative(this.racine, fichier), total: lignes.length, actives: lignes.filter((l) => l[7] === 'oui').length, contenu };
   }
@@ -611,7 +616,8 @@ export class Pilote {
       lignes.push('');
     }
     lignes.push('## Diff', '', '```diff', this.perimetre.diff.trimEnd(), '```', '');
-    const fichier = path.join(this.racine, '.sonar-local', `relecture-${this.perimetre.head.slice(0, 8)}.md`);
+    fs.mkdirSync(this.travail, { recursive: true });
+    const fichier = path.join(this.travail, `relecture-${this.perimetre.head.slice(0, 8)}.md`);
     fs.writeFileSync(fichier, lignes.join('\n'));
     return { fichier: path.relative(this.racine, fichier), regles: profils.reduce((n, p) => n + p.regles.length, 0) };
   }
@@ -804,15 +810,16 @@ export function creerServeur(pilote, { cle = crypto.randomBytes(18).toString('he
 // ---------------------------------------------------------------- ligne de commande
 
 async function principal(argv) {
-  const opt = { port: 8765, racine: process.cwd() };
+  const opt = { port: 8765, racine: process.cwd(), travail: null };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--port') opt.port = Number(argv[++i]);
     else if (argv[i] === '--racine') opt.racine = argv[++i];
+    else if (argv[i] === '--travail') opt.travail = argv[++i];
     else if (argv[i] === '--version') { console.log(VERSION); return; }
-    else { console.error(`option inconnue : ${argv[i]}\nusage : node pilote-sonar.mjs [--port 8765] [--racine <dépôt>]`); process.exitCode = 2; return; }
+    else { console.error(`option inconnue : ${argv[i]}\nusage : node pilote-sonar.mjs [--port 8765] [--racine <dépôt>] [--travail <dossier>]`); process.exitCode = 2; return; }
   }
   if (!fs.existsSync(path.join(opt.racine, '.git'))) { console.error(`${opt.racine} n'est pas la racine d'un dépôt git`); process.exitCode = 2; return; }
-  const pilote = new Pilote({ racine: opt.racine });
+  const pilote = new Pilote({ racine: opt.racine, travail: opt.travail });
   const { serveur, cle } = creerServeur(pilote);
   serveur.listen(opt.port, '127.0.0.1', () => {
     console.log(`Pilote SonarQube ${VERSION} — dépôt ${pilote.racine}`);
@@ -1215,6 +1222,20 @@ test('P16 : dossier de relecture avec règles actives et diff, dans .sonar-local
     assert.match(texte, /\+  int a = 10;/);
     assert.equal(g('status', '--porcelain').includes('.sonar-local'), false);
   } finally { s.fermer(); }
+});
+
+test('P27 : avec un dépôt de tickets, le dossier de travail est le sien, et le dépôt de l\'application reste tel quel (D11.INV-1, D11.INV-3)', async () => {
+  const travail = fs.mkdtempSync(path.join(os.tmpdir(), 'tickets-sonar-'));
+  const avant = g('status', '--porcelain');
+  const pilote = new Pilote({ racine: depot, travail, env: env() });
+  const p = await pilote.calculerPerimetre('develop');
+  assert.ok(p.fichiers.length > 0);
+  const r = await pilote.dossierRelecture('acme-api');
+  assert.equal(path.dirname(path.resolve(depot, r.fichier)), path.resolve(travail));
+  assert.ok(fs.existsSync(path.join(travail, 'perimetre.diff')));
+  assert.ok(fs.readdirSync(travail).some((f) => /^relecture-[0-9a-f]{8}\.md$/.test(f)));
+  assert.equal(g('status', '--porcelain'), avant, 'le dépôt de l\'application reste tel quel');
+  fs.rmSync(travail, { recursive: true, force: true });
 });
 
 test('P17 : préréglage npm, les tests du projet tournent avant l\'analyse, dans le dossier du projet (D9.INV-7)', async () => {

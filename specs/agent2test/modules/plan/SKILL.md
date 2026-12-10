@@ -9,7 +9,7 @@ status: active
 
 `plan` transforme les fichiers du plan en un plan canonique, et ouvre la partie « éléments » (E1) d'une campagne. Il ne rédige rien : ce qu'il ne trouve pas, il le signale (D3.INV-1).
 
-`plan` ne lit que les fichiers du plan que la demande désigne, en lecture seule, dans la racine du projet de l'application, avec le même confinement que le `scanner` : aucun chemin hors de la racine, même par lien symbolique. Le code source de l'application reste réservé au `scanner`.
+`plan` ne lit que les fichiers du plan que la demande désigne, en lecture seule, dans la racine du projet de l'application, avec le même confinement que le `scanner` : aucun chemin hors de la racine, même par lien symbolique. Depuis 1.7.2, quand l'application a un dépôt de tickets, cette racine est celle du dépôt de tickets : `racineTickets` du profil pour une campagne ouverte à la main, ou le dépôt de tickets d'une remise `agent2test.remise/2` (module `echange`). Le code source de l'application reste réservé au `scanner`.
 
 ## 1. Adaptateurs d'entrée (point E1)
 

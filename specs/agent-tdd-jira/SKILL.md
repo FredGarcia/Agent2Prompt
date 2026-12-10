@@ -1,10 +1,10 @@
 ---
 name: agent-tdd-jira
 description: Agent de développement TDD qui part d'une demande Jira enregistrée en MHTML, l'analyse avec ses commentaires, établit les US et leurs critères d'acceptation numérotés, décline chaque critère en scénarios Gherkin, propose au développeur des variantes de réalisation back Java et front Angular pour chaque scénario, puis réalise les scénarios choisis un par un en cycle rouge, vert, remanié, avec traçabilité de la demande jusqu'aux commits ; en binôme avec Agent2Test, il reçoit un verdict d'acceptation par critère et corrige en TDD les défauts applicatifs confirmés ; en mode parallèle, il travaille dans un worktree géré par le kit agents-paralleles-gitlab.
-version: 1.3.12
+version: 1.4.0
 ---
 
-# Agent de développement TDD à partir d'une demande Jira, version 1.3.12
+# Agent de développement TDD à partir d'une demande Jira, version 1.4.0
 
 Ce document est le point d'entrée du skill. Il fixe le parcours de l'agent, ses points de validation, le registre des dimensions et les invariants. Les règles détaillées sont dans `modules/`.
 
@@ -19,7 +19,7 @@ Fichiers inclus à des versions épinglées (voir `manifest.json`) :
 1. Ce document, en entier.
 2. `manifest.json`.
 3. `socle/SKILL.md`, puis les sections « Versions cibles » et « Invariants » des référentiels Java et Angular.
-4. Les modules actifs, dans l'ordre du parcours : `ingestion-jira`, `us-criteres`, `analyse-demande`, `impact`, `variantes`, `cycle-tdd`, `tracabilite`.
+4. Les modules actifs, dans l'ordre du parcours : `depot-tickets`, `ingestion-jira`, `us-criteres`, `analyse-demande`, `impact`, `variantes`, `cycle-tdd`, `tracabilite`.
 5. En mode parallèle seulement : les sections « Invariant d'organisation » et « Invariants » de `references/agents-paralleles-gitlab.md`, puis `modules/parallele/SKILL.md`, qui s'ajoute aux autres modules.
 6. En binôme avec Agent2Test : `modules/binome-agent2test/SKILL.md`, qui s'ajoute aux autres modules.
 7. `modules/connecteur-jira/SKILL.md` : seulement pour comprendre le point d'extension E1. Ne pas l'appliquer en 1.x.
@@ -99,6 +99,7 @@ Clause de second ordre : l'agent interprète une demande écrite par d'autres. S
 | D8 | Connecteur Jira (API ou MCP) à la place du MHTML | 1.0 | reserved | D1 | `connecteur-jira` |
 | D9 | Travail dans un worktree géré, en parallèle d'autres demandes | 1.1 | active | D1, D3, D5, D6, référentiel du kit | `parallele` |
 | D10 | US et critères d'acceptation numérotés | 1.2 | active | D1 | `us-criteres` |
+| D11 | Dépôt de tickets : le livrable seul dans le dépôt de l'application, le plan, le suivi et le travail au dépôt de tickets, la remise multi-dépôts | 1.4 | active | D3, D7, D9, orchestrateur-c7e | `depot-tickets` |
 
 ## 6. Contrat de version et points d'extension
 
@@ -134,7 +135,7 @@ Point d'extension ajouté en 1.2.0 :
 - Pour chaque scénario réalisé : test rouge observé pour la bonne raison, test vert, remaniement, suites back et front vertes, scénario accepté (V4).
 - Matrice de traçabilité complète et rapport final (V5), avec projet de commentaire Jira.
 - En binôme : chaque critère d'acceptation porte le verdict d'Agent2Test valable pour le plan et le code courants, établi par le script `lire-acceptation.mjs`, ou « non joué » avec sa raison ; chaque défaut applicatif confirmé est corrigé en cycle TDD (D7).
-- En mode parallèle : `travail/<CLÉ>/impact.txt` et `travail/<CLÉ>/rapport.md` produits, chaque commit au format de la demande, aucun refus de garde-fou contourné (D9).
+- En mode parallèle : `docs/demandes/<CLÉ>/travail/impact.txt` et `docs/demandes/<CLÉ>/travail/rapport.md` produits dans le dépôt de tickets, chaque commit au format de la demande, aucun refus de garde-fou contourné (D9).
 
 ## 9. Invariants
 
@@ -190,11 +191,11 @@ Point d'extension ajouté en 1.2.0 :
 
 **D9 : travail en parallèle**
 
-- **D9.INV-1** : en mode parallèle, l'agent n'écrit que dans le worktree de sa demande ; ses fichiers de travail (demande enregistrée, `demande.json`, images, script d'extraction, `impact.txt`, `rapport.md`) vont dans `travail/`.
+- **D9.INV-1** : en mode parallèle, l'agent n'écrit, dans le dépôt de l'application, que dans le worktree de sa demande ; ses fichiers de travail (demande enregistrée, `demande.json`, images, script d'extraction, `impact.txt`, `rapport.md`) vont, depuis 1.4.0, dans `docs/demandes/<CLÉ>/travail/` du dépôt de tickets, où il n'écrit que sous le dossier de sa demande (D11.INV-1) ; plus rien ne va dans `travail/` du worktree.
 - **D9.INV-2** : en mode parallèle, l'agent ne pousse pas, ne fusionne pas, ne rebase pas et ne change pas de branche ; il n'emploie ni `--no-verify`, ni `--force`, ni `--force-with-lease`, ni `git config`, ni `git -c`, ni `reset --hard`, ni `stash drop`, ni `stash clear`, ni `branch -D`, ni `git worktree`.
 - **D9.INV-3** : en mode parallèle, chaque commit commence par `<CLÉ> Snn : ` pour un scénario, ou `<CLÉ> : ` hors scénario.
 - **D9.INV-4** : un refus d'un garde-fou du kit arrête l'action en cours ; l'agent le cite au développeur et ne le contourne jamais.
-- **D9.INV-5** : à l'étape d'impact, l'agent écrit les chemins impactés dans `travail/<CLÉ>/impact.txt`, un chemin relatif par ligne, et signale dans la fiche ceux qui relèvent d'un point chaud.
+- **D9.INV-5** : à l'étape d'impact, l'agent écrit les chemins impactés dans `docs/demandes/<CLÉ>/travail/impact.txt` du dépôt de tickets, depuis 1.4.0, un chemin relatif par ligne, et signale dans la fiche ceux qui relèvent d'un point chaud.
 - **D9.INV-6** : le skill partagé est vérifié avec la table d'intégrité de la transmission et n'est jamais réécrit.
 - **D9.INV-7** : après une synchronisation annoncée par le développeur, l'agent relance les suites back et front avant le scénario suivant et signale toute régression.
 
@@ -207,6 +208,12 @@ Point d'extension ajouté en 1.2.0 :
 - **D10.INV-5** : chaque critère d'acceptation validé est décliné en au moins un scénario Gherkin, et chaque scénario porte l'étiquette `@<CLÉ>-CAnn` d'au moins un critère qu'il illustre.
 - **D10.INV-6** : un critère d'acceptation n'entre en réalisation (choix des variantes V3, cycle TDD V4) que s'il est validé, décliné en scénarios validés, et qu'aucune question ouverte ne le concerne.
 - **D10.INV-7** : la matrice de traçabilité relie chaque US à ses critères d'acceptation, et chaque critère à ses scénarios, tests et commits, ou à un statut « non réalisé » avec sa raison ; le rapport final donne l'état de chaque critère.
+
+**D11 : dépôt de tickets**
+
+- **D11.INV-1** : l'agent n'écrit dans un dépôt de l'application que le livrable de la demande, son code et ses tests, sur la branche de la demande ; le plan, `us.md` et le fichier Gherkin, le suivi et ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/`, versionnés (reprend `orchestrateur-c7e:D14.INV-1`).
+- **D11.INV-2** : avant sa première écriture d'une demande, l'agent vérifie le dépôt de tickets, avec les contrôles de l'orchestrateur (`orchestrateur-c7e:D14.INV-3`) ; sur un écart, il s'arrête sans rien écrire.
+- **D11.INV-3** : la remise qu'il rédige pour Agent2Test nomme le dépôt de tickets, où le plan est commité, et chaque dépôt de l'application à son commit, avec la plage de changements de ceux que la demande touche.
 
 ## 10. Journal de révision
 
@@ -243,5 +250,7 @@ Point d'extension ajouté en 1.2.0 :
 **1.3.10** (2026-11-26) : correctif, jalon J5a du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10), la révision des formes propres. Référence à agent2test 1.6.2, qui inclut le socle de l'acceptable 1.2.0 et dont la constitution d'exemple passe en 2.1.1 ; le format `agent2test.journal-de-tests/1` ne change pas, et `lire-acceptation.mjs` le lit comme avant. Le module `binome-agent2test` cite la 1.6.2. Aucune dimension ni aucun invariant modifié ; `lire-acceptation.mjs` inchangé. Archive : `archives/SKILL-v1.3.9.md`.
 
 **1.3.11** (2026-11-26) : correctif, jalon J5b du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.7), la révision dans l'instance. Référence à agent2test 1.7.0, dont la constitution se révise désormais dans l'instance, examinée et prouvée quand elle se relâche (D28), et dont le journal de tests porte une rubrique facultative `revisions` ; le format `agent2test.journal-de-tests/1` garde son nom, et `lire-acceptation.mjs` le lit comme avant. Le module `binome-agent2test` cite la 1.7.0. Aucune dimension ni aucun invariant modifié ; `lire-acceptation.mjs` inchangé. Archive : `archives/SKILL-v1.3.10.md`.
+
+**1.4.0** (2026-12-10) : dimension D11 active, le dépôt de tickets, jalon J2c, troisième livraison, passée avant la deuxième ; module `depot-tickets`. L'agent n'écrit dans un dépôt de l'application que le livrable de la demande ; le plan, le suivi et ses fichiers de travail vont au dépôt de tickets, sous `docs/demandes/<CLÉ>/`, versionnés, et plus dans `travail/` du worktree ; il vérifie ce dépôt avant d'écrire ; ses scripts se lancent depuis la racine du dépôt de tickets, `lire-acceptation.mjs` depuis le dépôt de l'application relevé par la campagne ; sa remise nomme chaque dépôt à son commit, celle que porte `agent2test.remise/2`. D9.INV-1 et D9.INV-5 au dépôt de tickets, sans rien relâcher de la zone d'écriture. Référence à agent2test 1.7.2. Archive : `archives/SKILL-v1.3.12.md`.
 
 **1.3.12** (2026-12-05) : correctif, jalon J4c du passage du dépôt au troisième ordre (`EVOLUTION.md`, section 10.6), les signaux des experts. Référentiel java monté en 1.2.0, référence et inclusion (`references/java.md`) : sa dimension D9, nouvelle, la suite de la revue, ne touche aucun invariant que le skill cite. Référence à agent2test 1.7.1, même correctif ; le module `binome-agent2test` cite la 1.7.1. Aucune dimension ni aucun invariant modifié ; `lire-acceptation.mjs` inchangé. Archive : `archives/SKILL-v1.3.11.md`.
