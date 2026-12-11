@@ -27,10 +27,21 @@ const enveloppes = (p, j) => lignes(p, j).map((l) => JSON.parse(l));
 const texte = (p, j) => (existsSync(join(p, j)) ? readFileSync(join(p, j), 'utf8') : null);
 const tete = (p, j) => JSON.parse(readFileSync(join(p, j.replace(/\.jsonl$/, '.tete')), 'utf8'));
 
-/** Projet d'application d'épreuve : un dépôt Git vide. */
+/**
+ * Projet d'épreuve : depuis 1.16.0, le dépôt de tickets de l'application (D15), un dépôt Git du poste, sans dépôt
+ * distant, dont docs/c7e/depots.json nomme le dépôt de l'application, à côté de lui.
+ */
 function projet(nom) {
   const p = temporaire(nom);
   git(p, 'init', '-q');
+  const application = `${p}-application`;
+  mkdirSync(application);
+  git(application, 'init', '-q');
+  mkdirSync(join(p, 'docs', 'c7e'), { recursive: true });
+  writeFileSync(join(p, 'docs', 'c7e', 'depots.json'), `${JSON.stringify({ format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'application', chemin: `../${application.split(/[\\/]/).pop()}` }] }, null, 2)}\n`);
+  for (const [k, v] of [['user.name', 'Epreuve'], ['user.email', 'epreuve@exemple.invalid'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) git(p, 'config', k, v);
+  git(p, 'add', 'docs/c7e/depots.json');
+  git(p, 'commit', '-q', '-m', 'dépôt de tickets');
   return p;
 }
 
@@ -216,9 +227,9 @@ test('D7 : l\'export écrit un journal par système, en ajout seul et chaîné, 
   assert.equal(texte(p, J2D), altere);
   writeFileSync(join(p, J2D), intact);
 
-  // Hors d'un dépôt Git, aucun sel : rien n'est écrit.
+  // Hors d'un dépôt Git, ni sel ni dépôt de tickets : la garde arrête l'export, et rien n'est écrit (D15.INV-1).
   const horsGit = temporaire('hors-git');
-  assert.match(exporter({ projet: horsGit, fichiers: sources(livrable([REFUS_DOCKER])), sel: SELS.A }).erreurs[0], /n'est pas dans un dépôt Git/);
+  assert.match(exporter({ projet: horsGit, fichiers: sources(livrable([REFUS_DOCKER])), sel: SELS.A }).erreurs[0], /^dépôt de tickets non conforme : .* n'est pas un dépôt Git/);
   assert.equal(existsSync(join(horsGit, 'docs')), false);
 });
 
@@ -455,4 +466,42 @@ test('D7 : la rubrique revisions du binôme devient des enveloppes : l\'examen, 
   // Agent2Test : la même rubrique, dans son journal de tests, vers son propre journal d'enveloppes.
   const t2 = sansErreur(exporter({ projet: projet('revisions-a2t'), fichiers: sources(journalDeTests(null, { revisions: REVISIONS })), sel: SELS.A }));
   assert.deepStrictEqual(t2.journaux.map((j) => [j.journal, j.ajoutees]), [[J2T, 3]]);
+});
+
+test('D15.INV-1 : hors d\'un dépôt de tickets conforme, l\'export du binôme s\'arrête sans rien écrire, ni journal ni sel : un dépôt de l\'application, un dépôt distant, ou un dépôt de l\'application qui suit un fichier des systèmes', () => {
+  const cas = [];
+  const application = temporaire('application-seule');
+  git(application, 'init', '-q');
+  cas.push(['un dépôt de l\'application', application, /pas un dépôt de tickets : docs\/c7e\/depots\.json absent/]);
+  const distant = projet('distant');
+  git(distant, 'remote', 'add', 'origin', 'https://forge.exemple.invalid/equipe/tickets.git');
+  cas.push(['un dépôt distant', distant, /le dépôt de tickets a un dépôt distant, origin/]);
+  const suivi = projet('suivi');
+  const app = `${suivi}-application`;
+  mkdirSync(join(app, 'docs', 'demandes', 'ECR-1'), { recursive: true });
+  writeFileSync(join(app, 'docs', 'demandes', 'ECR-1', 'livrable.json'), '{}\n');
+  for (const [k, v] of [['user.name', 'Epreuve'], ['user.email', 'epreuve@exemple.invalid'], ['commit.gpgsign', 'false']]) git(app, 'config', k, v);
+  git(app, 'add', '-A');
+  git(app, 'commit', '-q', '-m', 'ancienne installation');
+  cas.push(['un dépôt de l\'application qui suit un fichier des systèmes', suivi, /le dépôt de l'application « application » suit ou porte 1 fichier des systèmes, dont docs\/demandes\/ECR-1\/livrable\.json/]);
+  const [fichier] = sources(livrable([REFUS_DOCKER]));
+  for (const [nom, p, ecart] of cas) {
+    const avant = git(p, 'status', '--porcelain', '--untracked-files=all');
+    for (const sel of [SELS.A, undefined]) {
+      const r = exporter({ projet: p, fichiers: [fichier], sel });
+      assert.match(r.erreurs[0], new RegExp(`^dépôt de tickets non conforme : .*${ecart.source}`), nom);
+      assert.equal(r.erreurs.at(-1), 'rien n\'est exporté (observatoire:D15.INV-1)', nom);
+      assert.deepStrictEqual([r.journaux, r.selTire], [[], false], nom);
+    }
+    const e = [];
+    assert.equal(principal(['exporter', '--projet', p, fichier], () => {}, (l) => e.push(l)), 1, nom);
+    assert.match(e.join('\n'), /rien n'est exporté \(observatoire:D15\.INV-1\)/, nom);
+    assert.equal(git(p, 'status', '--porcelain', '--untracked-files=all'), avant, `${nom} : rien n'est écrit`);
+    assert.equal(existsSync(join(repertoireGitCommun(p), 'agent2prompt')), false, `${nom} : aucun sel tiré`);
+  }
+  // Dans le dépôt de tickets conforme, l'export écrit ses journaux dans le dépôt de tickets, rien dans le dépôt de l'application.
+  const p = projet('conforme');
+  sansErreur(exporter({ projet: p, fichiers: [fichier], sel: SELS.A }));
+  assert.ok(existsSync(join(p, J2D)));
+  assert.deepStrictEqual(readdirSync(`${p}-application`), ['.git'], 'le dépôt de l\'application ne reçoit rien');
 });

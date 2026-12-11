@@ -44,6 +44,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// La garde du dépôt de tickets est celle de l'orchestrateur : l'observatoire se lance toujours depuis le clone (D15).
+import { verifierDepotDeTickets } from '../../orchestrateur-c7e/outils/depots.mjs';
 
 export const SCHEMA = 'socle-observation.enveloppe/1';
 export const FORMAT_PROJETS = 'observatoire.projets/1';
@@ -368,6 +370,9 @@ export function verifierMagasin(magasin) {
 function examinerProjet(projet, magasin) {
   if (!magasin) return { erreurs: [SANS_MAGASIN] };
   const chemin = resolve(projet);
+  // Depuis 1.16.0, seul le dépôt de tickets d'une application s'inscrit, jamais un dépôt de l'application (D15).
+  const ecarts = verifierDepotDeTickets(chemin).ecarts;
+  if (ecarts.length > 0) return { erreurs: [...ecarts.map((e) => `dépôt de tickets non conforme : ${e}`), `${chemin} : l'observatoire n'inscrit que le dépôt de tickets d'une application (observatoire:D15.INV-2)`] };
   const presents = lireJournauxDuProjet(chemin).filter((j) => j.lignes.length > 0);
   if (presents.length === 0) return { erreurs: [`${chemin} : aucun journal d'enveloppes (${JOURNAUX.join(', ')}) ; l'export de ses systèmes vient d'abord`] };
   const erreurs = presents.flatMap((j) => j.erreurs.map((e) => `${j.journal} altéré, ${e} : le projet n'est pas inscrit`));
