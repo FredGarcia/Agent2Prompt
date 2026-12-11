@@ -1,12 +1,15 @@
 {
-  "format": "agent2test.remise/1",
+  "format": "agent2test.remise/2",
   "id": "R-ABCDE-3620-1",
   "date": "2026-11-05T15:30:00Z",
   "demande": {
     "cle": "ABCDE-3620",
     "texte": "Commande : variante sans les lignes, résumé à la même URI avec la date-heure de la dernière ligne enregistrée, lignes en temps réel"
   },
-  "racine": "/home/dev/projets/commandes",
+  "tickets": {
+    "racine": "/home/dev/projets/commandes/tickets",
+    "commit": "22fcc99a565cf75a7cdb44a2f760f31458ed7c48"
+  },
   "plan": {
     "adaptateur": "agent-tdd-jira",
     "dossier": "docs/demandes/ABCDE-3620",
@@ -21,10 +24,24 @@
       }
     ]
   },
-  "commit": "3743b46b62b33440edec14c84575e6dab05e6b16",
-  "changements": {
-    "git": "main...HEAD"
-  },
+  "depots": [
+    {
+      "nom": "back",
+      "racine": "/home/dev/projets/commandes/back",
+      "commit": "240f9c1aa1c79afdc9c7e7b624f910c145e4a3c7",
+      "changements": {
+        "git": "main...HEAD"
+      }
+    },
+    {
+      "nom": "front",
+      "racine": "/home/dev/projets/commandes/front",
+      "commit": "1e085cea1d84914668f376d64cfad792a6f57561",
+      "changements": {
+        "git": "main...HEAD"
+      }
+    }
+  ],
   "criteres": [
     {
       "id": "ABCDE-3620-CA01",

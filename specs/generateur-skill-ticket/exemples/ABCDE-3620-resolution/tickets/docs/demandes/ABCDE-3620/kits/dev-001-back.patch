@@ -1,0 +1,289 @@
+diff --git a/src/main/java/fr/exemple/commande/CommandeController.java b/src/main/java/fr/exemple/commande/CommandeController.java
+new file mode 100644
+index 0000000..c7ba792
+--- /dev/null
++++ b/src/main/java/fr/exemple/commande/CommandeController.java
+@@ -0,0 +1,24 @@
++package fr.exemple.commande;
++
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RequestParam;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++@RequestMapping("/api/v1/commandes")
++class CommandeController {
++
++    private final CommandeService service;
++
++    CommandeController(CommandeService service) {
++        this.service = service;
++    }
++
++    /** Sans paramètre vue : CommandeDto, inchangée. Avec vue=resume : CommandeResumeDto, à la même URI. */
++    @GetMapping("/{id}")
++    Object lire(@PathVariable Long id, @RequestParam(name = "vue", required = false) Vue vue) {
++        return vue == Vue.RESUME ? service.resume(id) : service.lire(id);
++    }
++}
+diff --git a/src/main/java/fr/exemple/commande/CommandeResumeDto.java b/src/main/java/fr/exemple/commande/CommandeResumeDto.java
+new file mode 100644
+index 0000000..e3ccf3b
+--- /dev/null
++++ b/src/main/java/fr/exemple/commande/CommandeResumeDto.java
+@@ -0,0 +1,7 @@
++package fr.exemple.commande;
++
++import java.time.OffsetDateTime;
++
++/** Variante résumée de CommandeDto : sans le champ lignes, avec la date-heure de la dernière ligne, ou null. */
++public record CommandeResumeDto(Long id, String reference, String statut, OffsetDateTime lignesDernierEnregistrement) {
++}
+diff --git a/src/main/java/fr/exemple/commande/LigneCommandeRepository.java b/src/main/java/fr/exemple/commande/LigneCommandeRepository.java
+new file mode 100644
+index 0000000..a463f9b
+--- /dev/null
++++ b/src/main/java/fr/exemple/commande/LigneCommandeRepository.java
+@@ -0,0 +1,14 @@
++package fr.exemple.commande;
++
++import java.time.OffsetDateTime;
++import java.util.Optional;
++import org.springframework.data.jpa.repository.JpaRepository;
++import org.springframework.data.jpa.repository.Query;
++import org.springframework.data.repository.query.Param;
++
++/** Lignes d'une commande. La date-heure de la dernière se lit par agrégat, sans charger les lignes. */
++public interface LigneCommandeRepository extends JpaRepository<LigneCommande, Long> {
++
++    @Query("select max(l.enregistreeLe) from LigneCommande l where l.commande.id = :commandeId")
++    Optional<OffsetDateTime> dernierEnregistrement(@Param("commandeId") Long commandeId);
++}
+diff --git a/src/main/java/fr/exemple/commande/LignesCommandeEtag.java b/src/main/java/fr/exemple/commande/LignesCommandeEtag.java
+new file mode 100644
+index 0000000..ad9929c
+--- /dev/null
++++ b/src/main/java/fr/exemple/commande/LignesCommandeEtag.java
+@@ -0,0 +1,9 @@
++package fr.exemple.commande;
++
++/** ETag de la liste des lignes : la dernière séquence publiée sur le canal des lignes de la commande. */
++record LignesCommandeEtag(long sequence) {
++
++    String valeur() {
++        return "\"" + sequence + "\"";
++    }
++}
+diff --git a/src/main/java/fr/exemple/commande/LignesCommandePublieur.java b/src/main/java/fr/exemple/commande/LignesCommandePublieur.java
+new file mode 100644
+index 0000000..8549388
+--- /dev/null
++++ b/src/main/java/fr/exemple/commande/LignesCommandePublieur.java
+@@ -0,0 +1,25 @@
++package fr.exemple.commande;
++
++import org.springframework.messaging.simp.SimpMessagingTemplate;
++import org.springframework.stereotype.Component;
++import org.springframework.transaction.event.TransactionPhase;
++import org.springframework.transaction.event.TransactionalEventListener;
++
++/** Publie chaque changement des lignes après commit, sur /topic/v1/commandes/{id}/lignes, en CloudEvents. */
++@Component
++class LignesCommandePublieur {
++
++    private final SimpMessagingTemplate stomp;
++    private final LigneCommandeRepository lignes;
++
++    LignesCommandePublieur(SimpMessagingTemplate stomp, LigneCommandeRepository lignes) {
++        this.stomp = stomp;
++        this.lignes = lignes;
++    }
++
++    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
++    void publier(LigneCommandeChangee changement) {
++        var dernier = lignes.dernierEnregistrement(changement.commandeId()).orElse(null);
++        stomp.convertAndSend("/topic/v1/commandes/" + changement.commandeId() + "/lignes", changement.enCloudEvent(dernier));
++    }
++}
+diff --git a/src/test/java/fr/exemple/commande/CommandeControllerSansLigneTest.java b/src/test/java/fr/exemple/commande/CommandeControllerSansLigneTest.java
+new file mode 100644
+index 0000000..5e254be
+--- /dev/null
++++ b/src/test/java/fr/exemple/commande/CommandeControllerSansLigneTest.java
+@@ -0,0 +1,19 @@
++package fr.exemple.commande;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class CommandeControllerSansLigneTest extends BaseControllerTest {
++
++    @Test
++    @Tag("ABCDE-3620-S03")
++    @DisplayName("ABCDE-3620-S03 : avec vue=resume, une commande sans ligne donne lignesDernierEnregistrement à null")
++    void dateHeureNullePourUneCommandeSansLigne() throws Exception {
++        mvc.perform(get("/api/v1/commandes/{id}", CMD_2).param("vue", "resume"))
++            .andExpect(jsonPath("$.lignesDernierEnregistrement").isEmpty());
++    }
++}
+diff --git a/src/test/java/fr/exemple/commande/CommandeControllerSansVueTest.java b/src/test/java/fr/exemple/commande/CommandeControllerSansVueTest.java
+new file mode 100644
+index 0000000..b15fe77
+--- /dev/null
++++ b/src/test/java/fr/exemple/commande/CommandeControllerSansVueTest.java
+@@ -0,0 +1,19 @@
++package fr.exemple.commande;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class CommandeControllerSansVueTest extends BaseControllerTest {
++
++    @Test
++    @Tag("ABCDE-3620-S01")
++    @DisplayName("ABCDE-3620-S01 : sans paramètre, la réponse reste le CommandeDto d'avant le ticket")
++    void reponseInchangeeSansParametre() throws Exception {
++        mvc.perform(get("/api/v1/commandes/{id}", CMD_1))
++            .andExpect(content().json(reponseDeReference("commande-cmd-1.json"), true));
++    }
++}
+diff --git a/src/test/java/fr/exemple/commande/CommandeControllerVueResumeTest.java b/src/test/java/fr/exemple/commande/CommandeControllerVueResumeTest.java
+new file mode 100644
+index 0000000..7d3649e
+--- /dev/null
++++ b/src/test/java/fr/exemple/commande/CommandeControllerVueResumeTest.java
+@@ -0,0 +1,20 @@
++package fr.exemple.commande;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class CommandeControllerVueResumeTest extends BaseControllerTest {
++
++    @Test
++    @Tag("ABCDE-3620-S02")
++    @DisplayName("ABCDE-3620-S02 : avec vue=resume, pas de champ lignes, et la date-heure de la dernière en ISO 8601 avec fuseau")
++    void varianteResumee() throws Exception {
++        mvc.perform(get("/api/v1/commandes/{id}", CMD_1).param("vue", "resume"))
++            .andExpect(jsonPath("$.lignes").doesNotExist())
++            .andExpect(jsonPath("$.lignesDernierEnregistrement").value("2026-11-02T10:15:00+01:00"));
++    }
++}
+diff --git a/src/test/java/fr/exemple/commande/LigneCommandeRepositoryAgregatTest.java b/src/test/java/fr/exemple/commande/LigneCommandeRepositoryAgregatTest.java
+new file mode 100644
+index 0000000..dc5562b
+--- /dev/null
++++ b/src/test/java/fr/exemple/commande/LigneCommandeRepositoryAgregatTest.java
+@@ -0,0 +1,21 @@
++package fr.exemple.commande;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class LigneCommandeRepositoryAgregatTest extends BaseRepositoryTest {
++
++    @Test
++    @Tag("ABCDE-3620-S04")
++    @DisplayName("ABCDE-3620-S04 : la date-heure se lit en une seule requête, sans charger les lignes")
++    void dateHeureLueEnUneSeuleRequete() {
++        var dernier = compterRequetes(() -> lignes.dernierEnregistrement(commandeAvecTroisLignes()));
++
++        assertThat(dernier.valeur()).contains(ENREGISTREE_LE_DERNIERE);
++        assertThat(dernier.requetes()).isEqualTo(1);
++        assertThat(dernier.entitesChargees()).isZero();
++    }
++}
+diff --git a/src/test/java/fr/exemple/commande/LigneCommandeRepositorySansLigneTest.java b/src/test/java/fr/exemple/commande/LigneCommandeRepositorySansLigneTest.java
+new file mode 100644
+index 0000000..f3288e4
+--- /dev/null
++++ b/src/test/java/fr/exemple/commande/LigneCommandeRepositorySansLigneTest.java
+@@ -0,0 +1,17 @@
++package fr.exemple.commande;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class LigneCommandeRepositorySansLigneTest extends BaseRepositoryTest {
++
++    @Test
++    @Tag("ABCDE-3620-S03")
++    @DisplayName("ABCDE-3620-S03 : pour une commande sans ligne, l'agrégat est vide")
++    void agregatVidePourUneCommandeSansLigne() {
++        assertThat(lignes.dernierEnregistrement(commandeSansLigne())).isEmpty();
++    }
++}
+diff --git a/src/test/java/fr/exemple/commande/LignesCommandeEtagTest.java b/src/test/java/fr/exemple/commande/LignesCommandeEtagTest.java
+new file mode 100644
+index 0000000..7bbe1aa
+--- /dev/null
++++ b/src/test/java/fr/exemple/commande/LignesCommandeEtagTest.java
+@@ -0,0 +1,21 @@
++package fr.exemple.commande;
++
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class LignesCommandeEtagTest extends BaseControllerTest {
++
++    @Test
++    @Tag("ABCDE-3620-S07")
++    @DisplayName("ABCDE-3620-S07 : l'instantané des lignes porte l'ETag de la dernière séquence du canal")
++    void instantaneAvecEtag() throws Exception {
++        publierSequences(CMD_1, 4);
++
++        mvc.perform(get("/api/v1/commandes/{id}/lignes", CMD_1))
++            .andExpect(header().string("ETag", "\"4\""));
++    }
++}
+diff --git a/src/test/java/fr/exemple/commande/LignesCommandePublieurTest.java b/src/test/java/fr/exemple/commande/LignesCommandePublieurTest.java
+new file mode 100644
+index 0000000..380fcb0
+--- /dev/null
++++ b/src/test/java/fr/exemple/commande/LignesCommandePublieurTest.java
+@@ -0,0 +1,21 @@
++package fr.exemple.commande;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Tag;
++import org.junit.jupiter.api.Test;
++
++class LignesCommandePublieurTest extends BaseEvenementsTest {
++
++    @Test
++    @Tag("ABCDE-3620-S05")
++    @DisplayName("ABCDE-3620-S05 : une ligne ajoutée publie, après commit, un événement avec la date-heure recalculée")
++    void ligneAjouteePublieUnEvenement() {
++        ajouterLigne(CMD_1, "2026-11-02T11:00:00+01:00");
++
++        var evenement = recevoir("/topic/v1/commandes/" + CMD_1 + "/lignes");
++        assertThat(evenement.type()).isEqualTo("ligne-commande.creee.v1");
++        assertThat(evenement.donnees().lignesDernierEnregistrement()).isEqualTo("2026-11-02T11:00:00+01:00");
++    }
++}

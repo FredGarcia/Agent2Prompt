@@ -1,17 +1,17 @@
 # Remise de ABCDE-3620-1.2 : vue résumée à la même URI, ETag de la liste des lignes, canal des lignes
 
 - **Sous-ticket** : ABCDE-3620-1.2, feuille de ABCDE-3620-1 ; méso-contrat M04 ; ratifié le 2026-11-04, après la clôture de ABCDE-3620-1.1.
-- **Branche** : feature/ABCDE-3620-commande-resume-temps-reel.
+- **Branche** : feature/ABCDE-3620-commande-resume-temps-reel, au dépôt de l'application back.
 
 ## Modifications par slot
 
 | Slot | Commit | Scénario | Fichiers |
 |---|---|---|---|
-| É3 | `4f6c659` | S01 | CommandeControllerSansVueTest.java |
-| É3 | `b72c45c` | S02 | CommandeResumeDto.java, CommandeController.java, CommandeControllerVueResumeTest.java |
-| É3 | `d2c9897` | S03 | CommandeControllerSansLigneTest.java |
-| É3 | `78afeb1` | S05 | LignesCommandePublieur.java, LignesCommandePublieurTest.java |
-| É3 | `3b14ac1` | S07 | LignesCommandeEtag.java, LignesCommandeEtagTest.java |
+| É3 | `490fd14` | S01 | CommandeControllerSansVueTest.java |
+| É3 | `ec15a15` | S02 | CommandeResumeDto.java, CommandeController.java, CommandeControllerVueResumeTest.java |
+| É3 | `043fecc` | S03 | CommandeControllerSansLigneTest.java |
+| É3 | `d779631` | S05 | LignesCommandePublieur.java, LignesCommandePublieurTest.java |
+| É3 | `240f9c1` | S07 | LignesCommandeEtag.java, LignesCommandeEtagTest.java |
 
 Gate contrats : le contrat de l'opération, paramètre `vue` et champ `lignesDernierEnregistrement`, validé par le développeur avant S02.
 
@@ -39,11 +39,11 @@ Gates : `./mvnw verify` vert ; conformité du contrat vérifiée.
 
 ## Contributions aux kits
 
-- Commits :
-- `4f6c65900fe55df3ebe2a55a522068ec8e14e899` : ABCDE-3620 S01 : [É3-API] test(spring): réponse inchangée sans paramètre vue
-- `b72c45cbbd651c258e1137ce3dd00794663ec4e7` : ABCDE-3620 S02 : [É3-API] feat(spring): variante résumée à la même URI, paramètre vue=resume
-- `d2c98977e1bcfafef9679201f3ee81ac29f0a567` : ABCDE-3620 S03 : [É3-API] test(spring): lignesDernierEnregistrement à null pour une commande sans ligne
-- `78afeb1d6f45522dce4860438a31693dde8075bc` : ABCDE-3620 S05 : [É3-API] feat(stomp): événement des lignes après commit, avec la date-heure recalculée
-- `3b14ac1027e4ffa481cb5722a393d91d38bd6a84` : ABCDE-3620 S07 : [É3-API] feat(spring): en-tête ETag de la liste des lignes, égal à la dernière séquence
+- Commits, au dépôt de l'application back :
+- `490fd1474bba7ea18adf0a9945e6763ba225cf20` : ABCDE-3620 S01 : [É3-API] test(spring): réponse inchangée sans paramètre vue
+- `ec15a159ae6f7f75d03fcd5b70ba7c300f48195b` : ABCDE-3620 S02 : [É3-API] feat(spring): variante résumée à la même URI, paramètre vue=resume
+- `043fecca8bcfae42e8acef4100029ec180aa7008` : ABCDE-3620 S03 : [É3-API] test(spring): lignesDernierEnregistrement à null pour une commande sans ligne
+- `d77963150870a14cd61dfdadb109fd17f13bf278` : ABCDE-3620 S05 : [É3-API] feat(stomp): événement des lignes après commit, avec la date-heure recalculée
+- `240f9c1aa1c79afdc9c7e7b624f910c145e4a3c7` : ABCDE-3620 S07 : [É3-API] feat(spring): en-tête ETag de la liste des lignes, égal à la dernière séquence
 - Tests : `back/src/test/java/fr/exemple/commande/CommandeControllerSansVueTest.java` (ABCDE-3620-S01) ; `back/src/test/java/fr/exemple/commande/CommandeControllerVueResumeTest.java` (ABCDE-3620-S02) ; `back/src/test/java/fr/exemple/commande/CommandeControllerSansLigneTest.java` (ABCDE-3620-S03) ; `back/src/test/java/fr/exemple/commande/LignesCommandePublieurTest.java` (ABCDE-3620-S05) ; `back/src/test/java/fr/exemple/commande/LignesCommandeEtagTest.java` (ABCDE-3620-S07).
 - Démonstration : commande de lancement du back, `./mvnw -f back/pom.xml spring-boot:run -Dspring-boot.run.profiles=demo`.

@@ -25,7 +25,7 @@ Lis `SKILL.md` et `manifest.json`, puis les modules dans l'ordre indiqué par `S
 Obtiens du développeur, en une seule fois :
 
 - le chemin de son clone du dépôt Agent2Prompt, `<dépôt>` : les outils du générateur s'y lancent, avec Node 20 ou plus récent, et y lisent les sources dont héritent les skills de ticket. Vérifie que la version du générateur dans le clone, dans `<dépôt>/specs/generateur-skill-ticket/manifest.json`, est {{VERSION}} ; sinon, signale-le : la consigne et les outils vont ensemble ;
-- le projet, dossier où Gemini CLI 0.67.0 est lancé, qu'il a marqué de confiance ;
+- le projet, le dépôt de tickets de l'application, que l'orchestrateur C7E crée à côté de ses dépôts, où Gemini CLI 0.67.0 est lancé, et qu'il a marqué de confiance : tout ce qu'écrivent les outils et les skills de ticket y va, les dépôts de l'application ne recevant que le livrable (module `depot-tickets`) ;
 - la clé du ticket racine, et la demande : capture MHTML du ticket Jira, ou son texte.
 
 ## Étape 3 : déroulé

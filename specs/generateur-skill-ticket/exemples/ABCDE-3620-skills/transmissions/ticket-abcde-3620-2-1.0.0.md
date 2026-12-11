@@ -50,13 +50,13 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "modules/invariants/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.12.1",
+        "version": "3.12.2",
         "invariants": 33
       },
       {
         "path": "modules/methode/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.12.1",
+        "version": "3.12.2",
         "sections": [
           "2",
           "5.1",
@@ -113,9 +113,9 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.8.3",
+      "version": "1.9.0",
       "fabrique": "java-angular-postgresql",
-      "orchestrateur": "3.12.1"
+      "orchestrateur": "3.12.2"
     }
   },
   "modules": [
@@ -202,7 +202,7 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3620-2
 
-> Produit par generateur-skill-ticket 1.8.3, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.12.1. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.9.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.12.2. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
@@ -210,6 +210,7 @@ version: 1.0.0
 - Parent : ABCDE-3620 (skill `ticket-abcde-3620`), le ticket racine ; profondeur 1.
 - Dépend de : ABCDE-3620-1.2 (skill `ticket-abcde-3620-1-2`) ; rien ne commence avant sa clôture.
 - Clé Jira : ABCDE-3620, qui nomme la branche et les commits de tout l'arbre. Dossier du ticket : `docs/demandes/ABCDE-3620/ABCDE-3620-2/`.
+- Dépôts : le projet est le dépôt de tickets de l'application, où Gemini CLI se lance ; tout ce qu'écrit l'arbre y va, documents, champ, analyses et remises. Le livrable de ce ticket, son code et ses tests, va au dépôt de l'application de sa couche, l'un de ceux que nomme `docs/c7e/depots.json`, sur la branche de ABCDE-3620 ; rien d'autre n'y entre (generateur-skill-ticket:D12.INV-1).
 - Session : ce skill travaille dans sa propre session de Gemini CLI, que le développeur lance par la commande `/ticket:abcde-3620-2` ou par `installer-arbre.mjs lancer ABCDE-3620-2`.
 
 ## 2. Objectif et critères
@@ -235,7 +236,7 @@ Composition confirmée : M03 (module `meso-contrats`). Méso-contrats transverse
 ## 4. Au démarrage
 
 1. Vérifie que ce skill est intact : s'il a été installé par l'installateur du dépôt Agent2Prompt, `sha256sum -c integrite.sha256` depuis son dossier.
-2. Vérifie l'acceptable de l'arbre, `node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs verifier docs/demandes/ABCDE-3620` : le noyau inclus dans le skill racine, à la version et à l'empreinte qu'épingle le fichier d'invariants du projet. Un écart t'arrête : montre-le au développeur ; rien ne se fait avant (module `garde` du skill racine, section 1).
+2. Vérifie l'acceptable de l'arbre, `node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs verifier docs/demandes/ABCDE-3620` : d'abord le dépôt de tickets, puis le noyau inclus dans le skill racine, à la version et à l'empreinte qu'épingle le fichier d'invariants du projet. Un écart t'arrête : montre-le au développeur ; rien ne se fait avant (module `garde` du skill racine, section 1).
 3. Compare le fichier d'invariants du projet à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs comparer ticket-abcde-3620-2`. La copie du projet fait foi : lis-en ce que tu appliques, les contrats de ta couche, les invariants transverses, les exclusions et le modèle du registre des écarts, `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs sections --couche frontend --registre`. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place ce que tu appliques de la copie qu'il désigne, par la même commande suivie de `--projet` et de cette copie, et signale l'absence. Une valeur `ADAPTER` restée telle se signale, jamais devinée (D8.INV-1).
 4. Lis ta vue augmentée, `node .gemini/skills/ticket-abcde-3620/outils/vue.mjs generer docs/demandes/ABCDE-3620 --noeud ABCDE-3620-2` : les ancres de ce ticket, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules `vue-noeud` et `champ-depot` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit `node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620`.
 5. Vérifie dans cette vue que l'arbre a été ratifié : « arbre ABCDE-3620 : ratifié ». Sinon, arrête-toi et renvoie le développeur au skill racine, `/ticket:abcde-3620`.
@@ -267,7 +268,7 @@ Présente au développeur ce skill et son analyse : objectif, critères, méso-c
 7. **É6, Évolutif** (contrôle de l'évolution : tests déduits, mesures, dossier de preuves) : exécuter tous les tests déduits et les gates (module `methode`, § 5.1), mesurer, produire le dossier de preuves (module `recette`).
 8. **É7, Environnement** (livraison dans l'environnement, validation métier, mesures en usage, capitalisation) : remettre `remise.md` au développeur (section 8) ; la validation métier, la livraison et la mesure en usage appartiennent à l'équipe, l'IA ne publie rien (D4.INV-3) ; capitaliser et clore par une rétrospective de second ordre (module `methode`, § 6).
 
-Chaque commit porte un seul slot et commence par `ABCDE-3620 : [É<n>-<DOMAINE>] `, ou `ABCDE-3620 Snn : [É<n>-<DOMAINE>] ` pour le commit d'un scénario (D4.INV-2) ; son corps porte la ligne `Tâche : ABCDE-3620-2` ; l'IA ne pousse, ne fusionne, ne rebase ni ne pose de tag (D4.INV-3).
+Chaque commit porte un seul slot et commence par `ABCDE-3620 : [É<n>-<DOMAINE>] `, ou `ABCDE-3620 Snn : [É<n>-<DOMAINE>] ` pour le commit d'un scénario (D4.INV-2) ; son corps porte la ligne `Tâche : ABCDE-3620-2` ; l'IA ne pousse, ne fusionne, ne rebase ni ne pose de tag (D4.INV-3). Un commit du livrable va au dépôt de l'application de sa couche, sur la branche de ABCDE-3620, et ne porte que du code et des tests ; analyse, remise et dépôts au champ restent au dépôt de tickets (generateur-skill-ticket:D12.INV-1).
 
 Avant chaque commit, ses fichiers se confrontent, comme toute commande ou écriture que la confrontation de l'analyse n'a pas couverte : `node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs confronter docs/demandes/ABCDE-3620 --noeud ABCDE-3620-2 --commande "<ligne>" --ecriture <chemin>`. Une action refusée ne s'exécute pas ; le refus va au développeur (module `garde` du skill racine, section 2).
 
@@ -277,7 +278,7 @@ Avant É6, le sous-agent `ticket-abcde-3620-relecteur` relit les commits de ce t
 
 ## 8. Remise
 
-`docs/demandes/ABCDE-3620/ABCDE-3620-2/remise.md`, complète à la remise (D3.INV-3) : modifications par slot, avec les commits ; dossier de preuves, scénario par scénario ; rapports du relecteur et de l'agent qualité ; écarts ajoutés au registre des écarts ; boucle de second ordre (observations É6 et É7, commits de rétroaction, entrées proposées) ; capitalisation ; indicateurs et leur calcul (module `methode`, § 8) ; et, sous le titre « Contributions aux kits », ce que le skill racine assemble à la clôture de l'arbre : les commits, avec leur empreinte et leur titre ; les tests et les scénarios qu'ils portent ; pour chaque scénario que voit une personne, l'image de l'objectif à laquelle sa capture, prise sur la démo, se comparera ; les données de démonstration, déposées dans `docs/demandes/ABCDE-3620/ABCDE-3620-2/demo/`, et les commandes de lancement. Puis renvoie le développeur au skill de ABCDE-3620, `/ticket:abcde-3620`, dans une nouvelle session : il indique la suite.
+`docs/demandes/ABCDE-3620/ABCDE-3620-2/remise.md`, complète à la remise (D3.INV-3) : modifications par slot, avec les commits ; dossier de preuves, scénario par scénario ; rapports du relecteur et de l'agent qualité ; écarts ajoutés au registre des écarts ; boucle de second ordre (observations É6 et É7, commits de rétroaction, entrées proposées) ; capitalisation ; indicateurs et leur calcul (module `methode`, § 8) ; et, sous le titre « Contributions aux kits », ce que le skill racine assemble à la clôture de l'arbre : les commits, avec leur dépôt de l'application, leur empreinte et leur titre ; les tests et les scénarios qu'ils portent ; pour chaque scénario que voit une personne, l'image de l'objectif à laquelle sa capture, prise sur la démo, se comparera ; les données de démonstration, déposées dans `docs/demandes/ABCDE-3620/ABCDE-3620-2/demo/`, et les commandes de lancement. Puis renvoie le développeur au skill de ABCDE-3620, `/ticket:abcde-3620`, dans une nouvelle session : il indique la suite.
 
 ## 9. Champ d'observation
 
@@ -512,12 +513,12 @@ Dans `docs/demandes/ABCDE-3620/ABCDE-3620-2/remise.md` : test, scénario, critè
 <<<FICHIER modules/methode/SKILL.md>>>
 ---
 name: methode
-description: Sections de la méthode de l'orchestrateur C7E 3.12.1 dont le skill de ticket ABCDE-3620-2 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5).
+description: Sections de la méthode de l'orchestrateur C7E 3.12.2 dont le skill de ticket ABCDE-3620-2 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5).
 ---
 
 # Méthode C7E pour ABCDE-3620-2
 
-Sections recopiées mot pour mot de l'orchestrateur C7E 3.12.1 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
+Sections recopiées mot pour mot de l'orchestrateur C7E 3.12.2 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
 
 ## 2. Matrice d'activation (mixage paramétrique par défaut)
 
@@ -630,7 +631,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 <<<FICHIER modules/invariants/SKILL.md>>>
 ---
 name: invariants
-description: Invariants dont hérite le skill de ticket ABCDE-3620-2, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.12.1 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
+description: Invariants dont hérite le skill de ticket ABCDE-3620-2, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.12.2 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
 ---
 
 # Invariants hérités par ABCDE-3620-2
@@ -641,7 +642,7 @@ Ce skill hérite, sans affaiblissement :
 - des invariants du projet : sa copie du fichier d'invariants, comparée au démarrage à `projet/meso-contrats.md` ;
 - du noyau du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde de l'arbre lit : épinglé par la section 8 du fichier d'invariants du projet, il s'applique, avec les entrées du projet, à toute action de l'arbre, avant son exécution (module `garde` du skill racine) ;
 - du référentiel `references/angular.md` (angular 1.0.1), pour ses sections « Versions cibles » et « Invariants », sans adopter son mode de travail ;
-- des invariants de l'orchestrateur C7E 3.12.1 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, pas encore : le générateur les appliquera à sa version suivante.
+- des invariants de l'orchestrateur C7E 3.12.2 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, ne s'y recopient pas non plus : l'arbre applique le dépôt de tickets du générateur, sa dimension D12, par sa garde et ses outils, qui vérifient le dépôt de tickets avant d'écrire.
 
 Un invariant ne s'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s'inscrit au registre des écarts, avec sa décision (D6.INV-3).
 
@@ -662,7 +663,7 @@ Les invariants de l'orchestrateur parlent de sa fiche de transformation. Dans un
 | la qualification et la confirmation de la composition (D10.INV-1, D11) | faites avant la génération de ce skill ; si l'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4) |
 | un paragraphe de l'orchestrateur (§ n) | le texte recopié dans le module `methode` s'il y figure ; sinon un renvoi informatif |
 
-## Invariants de l'orchestrateur C7E 3.12.1
+## Invariants de l'orchestrateur C7E 3.12.2
 
 - **D1.INV-1** : chaque modification du ticket est rattachée à un slot (É1 à É7) et à une profondeur (d=0 à d=3), dans la fiche et dans le message de son commit.
 - **D1.INV-2** : les slots É1 à É7 portent les sept termes de l'Axiome 7E, dans leur ordre ; É0, l'Outillage, est une précondition hors axiome, qui ne livre rien.
@@ -1835,6 +1836,7 @@ Tu réalises un à un tes scénarios, ceux du fichier Gherkin de la clé qui por
 - Les invariants hérités s'appliquent : `.gemini/skills/ticket-abcde-3620-2/modules/invariants/SKILL.md` ; le socle de ta couche, `.gemini/skills/ticket-abcde-3620-2/socle/couche-frontend.md` ; les invariants du projet de ta couche, que donne `node .gemini/skills/ticket-abcde-3620/outils/invariants.mjs sections --couche frontend` ; les versions cibles et les invariants de ton référentiel, `.gemini/skills/ticket-abcde-3620-2/references/angular/cibles-invariants.md`.
 - Un slot par commit ; chaque commit commence par `ABCDE-3620 : `, ou `ABCDE-3620 Snn : ` pour un scénario, suivi de l'étiquette de son slot (D4.INV-2) ; son corps porte la ligne `Tâche : ABCDE-3620-2` ; tu ne pousses, ne fusionnes, ne rebases ni ne poses de tag (D4.INV-3).
 - Tu ne sors pas de ta couche : un besoin hors de ton périmètre remonte au skill du ticket.
+- Ton code et tes tests vont au dépôt de l'application de ta couche, l'un de ceux que nomme `docs/c7e/depots.json` du dépôt de tickets, sur la branche de ABCDE-3620, et rien d'autre n'y entre : ni fichier de `docs/c7e/`, `docs/demandes/` ou `docs/sonar/`, ni skill, ni fichier de l'IA locale ; la garde le refuse, comme toute commande `git remote` (generateur-skill-ticket:D12.INV-1, generateur-skill-ticket:D12.INV-2).
 - Avant toute commande ou écriture que la confrontation de la feuille, avant sa ratification, n'a pas couverte, et avant chaque commit, sur ses fichiers, confronte-la : `node .gemini/skills/ticket-abcde-3620/outils/acceptable.mjs confronter docs/demandes/ABCDE-3620 --noeud ABCDE-3620-2 --commande "<ligne>" --ecriture <chemin>` (module `garde` du skill racine, section 2). Une action refusée ne s'exécute pas : rapporte le refus au skill du ticket, qui le dit au développeur.
 
 ## Rapport
@@ -1858,19 +1860,19 @@ Précision du développeur, s'il y en a une : {{args}}
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    bd4d75501b3515efdfb628e9cec4aa8f4aec3e8cf37ece1d2f60e3f4e2b5d5db  manifest.json
-    0dc41ac72dacadea9a0a553415e63b53842ae273dc39f509537585fe873b09e4  SKILL.md
+    3534c327ce8290c8aae60d317e2f66ee3998fd62272655ada7ee18e528e18be9  manifest.json
+    90bb957c891cb8339dbf0b84e552699f51663009792f17c2528aa6404a486eb0  SKILL.md
     c032f265e415be12c6038faca3763cdabedef71ec0d816ffbcc02016bc3febd7  ticket.toml
     f5c24f80545ceb692af5806b0768afafd537a8cdf121077e40d9a27dea6ebde3  modules/meso-contrats/SKILL.md
     d48f4102539dcffecea8a8a04a61c6e54a271c372bc5dd6014f27902a7bf26f5  modules/option-frontend-elements_graphiques/SKILL.md
     66fc78bda59415d0fa17b74d7def193e9e395db2ce0912c85166bc92073103ec  modules/option-frontend-fonctionnalites/SKILL.md
     d09903b9cb39776f7483a37d7d8ba01d841ac52581b61722dae906d3f1939690  modules/recette/SKILL.md
-    30dadb7a2ddf01fc13ec310fca90848d1517b29a1f0ff98bf7e73787fab79dbf  modules/methode/SKILL.md
-    d6d8857ce5f0a82976f7b716c6c6208b5370bb8d5aac30c17e644db6deb29cc8  modules/invariants/SKILL.md
+    55a3196bd27a08241e14ddf3228225ff646718516f946b1aa06583cac3fbd1bc  modules/methode/SKILL.md
+    a0eeec179a7fe04a9e16940d511682bad392672197796cc70c242745c75ea717  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
     7aa8a223ef00afbf49f176d73bdc974bc6fc46a9121f8b228c57f3a7d1b9a964  socle/couche-frontend.md
     28e0a697773aaf205f024e3fa0a0d99c43bbaf86fb7a56c954c9964e67d22d16  references/angular.md
     23eec517b2239b7067e68dc244e9ac77e00177c7f96177ccfb74b447783867ac  references/angular/cibles-invariants.md
     9b75a48d578bd69d55782cb5e0ad6eb0ad40095696cfe4119e9ebe4513c8132c  projet/meso-contrats.md
-    135772e03aacb12592b45ee9ebd6c6b1245828fca07862d664399500ea2e0a94  agents/ticket-abcde-3620-2-front.md
+    aba16dc6647a294693464856a9f3a8e3de18f335bf2862ab61d31e1ada64d374  agents/ticket-abcde-3620-2-front.md
     4d1962bcae2eadc71b483c15bcd9949b4c1f4d9d0a2372bd56b846d8b4b3cc42  commandes/ticket/abcde-3620-2.toml

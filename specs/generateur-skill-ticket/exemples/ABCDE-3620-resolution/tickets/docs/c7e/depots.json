@@ -1,0 +1,7 @@
+{
+  "format": "orchestrateur-c7e.depots/1",
+  "application": [
+    { "nom": "back", "chemin": "../back" },
+    { "nom": "front", "chemin": "../front" }
+  ]
+}

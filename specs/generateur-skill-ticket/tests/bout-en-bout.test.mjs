@@ -6,7 +6,8 @@
 // vérifient et se mesurent comme les versionnées, sans qu'aucun fichier suivi par Git n'ait changé. Le
 // second arbre, ABCDE-3512, un seul ticket, se vérifie, se génère à l'identique, s'installe, se ratifie sous
 // sa référence, et sa vue se génère ; en 1.0.1, la comparaison des invariants s'y lance telle que la consigne
-// l'écrit. Ce que fait le modèle dans Gemini CLI s'essaie sur le poste (P4).
+// l'écrit. Ce que fait le modèle dans Gemini CLI s'essaie sur le poste (P4). Depuis 1.9.0, le projet résolu
+// porte trois dépôts, et l'arbre s'installe dans son dépôt de tickets ; chaque workspace d'épreuve en est un (D12).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { lireTexte } from '../outils/referentiel.mjs';
 import { mesurer } from '../outils/mesurer-contexte.mjs';
 import { generer, verifierTransmission } from '../outils/monteur.mjs';
-import { PROJET, construireDepot } from './depot-resolution.mjs';
+import { depotDeTickets } from './depot-de-tickets.mjs';
+import { EXEMPLE, PROJET, TICKETS, construireDepot } from './depot-resolution.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const OUTILS = join(ICI, '..', 'outils');
@@ -77,10 +79,11 @@ function commandeDesConsignes(ws, texte, commande, valeurs = {}) {
 
 const ESPACE = (() => {
   const base = temporaire('bout-');
-  const projet = join(base, 'projet');
-  cpSync(PROJET, projet, { recursive: true });
-  construireDepot(projet);
-  return { base, projet, skills: join(base, 'skills'), dossier: join(projet, 'docs', 'demandes', 'ABCDE-3620') };
+  const exemple = join(base, 'exemple');
+  cpSync(EXEMPLE, exemple, { recursive: true });
+  construireDepot(exemple);
+  const projet = join(exemple, TICKETS);
+  return { base, exemple, projet, skills: join(base, 'skills'), dossier: join(projet, 'docs', 'demandes', 'ABCDE-3620') };
 })();
 
 test('bout en bout : ABCDE-3620 se génère à l\'identique de ses transmissions versionnées et s\'installe dans le projet résolu', () => {
@@ -104,7 +107,7 @@ test('bout en bout : les contrôles des consignes passent sur la résolution, av
   const texte = consignes(projet, 'ticket-abcde-3620');
   const controles = [
     ['node .gemini/skills/ticket-abcde-3620/outils/verifier-documents.mjs docs/demandes/ABCDE-3620 --rattachement .gemini/skills/ticket-abcde-3620/outils/rattachement.json', /ABCDE-3620/],
-    ['node .gemini/skills/ticket-abcde-3620/outils/verifier-kits.mjs docs/demandes/ABCDE-3620 --rattachement .gemini/skills/ticket-abcde-3620/outils/rattachement.json --depot', /commits et branche vérifiés dans le dépôt/],
+    ['node .gemini/skills/ticket-abcde-3620/outils/verifier-kits.mjs docs/demandes/ABCDE-3620 --rattachement .gemini/skills/ticket-abcde-3620/outils/rattachement.json --depot', /commits et branches vérifiés dans leurs dépôts ; remise agent2test\.remise\/2 conforme/],
     ['node .gemini/skills/ticket-abcde-3620/outils/champ.mjs verifier docs/demandes/ABCDE-3620', /chaîne et tête intactes/],
     ['node .gemini/skills/ticket-abcde-3620/outils/vue.mjs verifier docs/demandes/ABCDE-3620', /vue de ABCDE-3620 à jour/],
     // Depuis 1.8.0 : la garde de l'arbre, avec le noyau commun et le socle de l'acceptable que porte le skill racine.
@@ -154,8 +157,8 @@ test('1.7.0 : chaque feuille et chaque agent de couche lisent leurs scénarios p
 test('bout en bout : liste montre chaque nœud clos, le champ et la vue à jour', () => {
   const l = lister(ESPACE.projet);
   assert.deepStrictEqual(l.etats, Object.fromEntries(['ABCDE-3620', 'ABCDE-3620-1', 'ABCDE-3620-1.1', 'ABCDE-3620-1.2', 'ABCDE-3620-2'].map((n) => [n, 'clos'])));
-  assert.equal(l.champ, 'Champ : 23 enregistrements ; critères : 18 prouvés, 0 en écart, 0 menacé ; 0 désaccord ; 0 observation attendue');
-  assert.equal(l.vue, 'Vue : docs/demandes/ABCDE-3620/vue.html, à jour, tirée du champ au n° 23');
+  assert.equal(l.champ, 'Champ : 26 enregistrements ; critères : 18 prouvés, 0 en écart, 0 menacé ; 0 désaccord ; 0 observation attendue');
+  assert.equal(l.vue, 'Vue : docs/demandes/ABCDE-3620/vue.html, à jour, tirée du champ au n° 26');
 });
 
 test('bout en bout : le retrait archive les transmissions, qui se vérifient et se mesurent comme les versionnées', () => {
@@ -172,6 +175,7 @@ test('bout en bout : le retrait archive les transmissions, qui se vérifient et 
   for (const d of ['agents', 'commands', 'skill-ticket']) assert.equal(existsSync(join(projet, '.gemini', d)), false, d);
   assert.deepStrictEqual(readdirSync(join(projet, '.gemini', 'skills')), []);
   assert.equal(suivisModifies(projet), '', 'aucun fichier suivi n\'a changé, de l\'installation au retrait');
+  for (const d of ['back', 'front']) assert.equal(git(join(ESPACE.exemple, d), 'status', '--porcelain'), '', `rien n'est entré dans le dépôt de l'application ${d}`);
 });
 
 // ---- ABCDE-3512 : le second arbre, un seul ticket ----
@@ -191,7 +195,7 @@ test('second arbre : ABCDE-3512, un seul ticket, se vérifie, se génère à l\'
   assert.deepStrictEqual(verifierTransmission(skills[0].texte).erreurs, []);
 
   const ws = temporaire('ws-3512-');
-  git(ws, 'init', '-q');
+  depotDeTickets(ws);
   const r = installateur(['installer', VERSIONNEES('ABCDE-3512'), '--workspace', ws]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /arbre ABCDE-3512 installé : 1 skill, 9 agents, 1 commande/);
@@ -224,7 +228,7 @@ test('second arbre : ABCDE-3512, un seul ticket, se vérifie, se génère à l\'
 
 test('1.0.1 : dans le workspace d\'ABCDE-3512, la comparaison des invariants de la consigne dit la copie du projet absente, identique, puis différente', () => {
   const ws = temporaire('ws-3512-invariants-');
-  git(ws, 'init', '-q');
+  depotDeTickets(ws);
   const r = installateur(['installer', VERSIONNEES('ABCDE-3512'), '--workspace', ws]);
   assert.equal(r.status, 0, r.stderr);
   const texte = consignes(ws, 'ticket-abcde-3512');
@@ -249,7 +253,7 @@ test('1.0.1 : dans le workspace d\'ABCDE-3512, la comparaison des invariants de 
 
 test('1.7.0 : dans le workspace d\'ABCDE-3512, chaque contexte lit de la copie du projet ce qu\'il applique, par la commande de sa consigne', () => {
   const ws = temporaire('ws-3512-sections-');
-  git(ws, 'init', '-q');
+  depotDeTickets(ws);
   assert.equal(installateur(['installer', VERSIONNEES('ABCDE-3512'), '--workspace', ws]).status, 0);
   mkdirSync(join(ws, 'docs', 'c7e'), { recursive: true });
   // La copie du projet, avec un invariant propre au projet dans les contrats front : seul l'agent front et la session le lisent.

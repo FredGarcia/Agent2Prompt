@@ -25,6 +25,11 @@
 // `retirer` archive les transmissions dans docs/demandes/<clé>/skills/, puis retire skills, agents,
 // commandes et relevé.
 //
+// Depuis 1.9.0, le workspace est le dépôt de tickets de l'application (D12) : `installer` et `retirer` en vérifient
+// d'abord la garde, et s'arrêtent sans rien écrire hors d'un dépôt de tickets conforme. `retirer --sans-archive`,
+// qui n'écrit rien et ne fait qu'enlever ce que l'installateur a posé, se lance aussi ailleurs : un arbre installé
+// avant 1.9.0 dans un dépôt de l'application s'y retire, puis s'installe à nouveau dans le dépôt de tickets.
+//
 // Gemini CLI se désigne par --gemini, ou par la variable SKILL_TICKET_GEMINI ; à défaut, `gemini`.
 // Code de sortie 1 au moindre écart, 2 pour un usage incorrect. Node 20 ou plus récent, git pour le masquage.
 
@@ -36,7 +41,7 @@ import { fileURLToPath } from 'node:url';
 import { relire } from '../../../tools/bundle.mjs';
 import { RACINE_DEPOT, lireTexte } from './referentiel.mjs';
 import { MODELE, phraseActivation } from './fabrique.mjs';
-import { contexteDe, etatChamp, lireChamp, ratifications, verifierChamp } from './champ.mjs';
+import { contexteDe, ecartsDuDepotDeTickets, etatChamp, lireChamp, ratifications, verifierChamp } from './champ.mjs';
 import { FICHIERS_VUE, etatVue } from './vue.mjs';
 import { transmissionsDe, verifierTransmission } from './monteur.mjs';
 
@@ -280,7 +285,14 @@ function masquer(ws, ajouter, retirer, essai) {
 // ---------------------------------------------------------------------------
 
 /** Installe un arbre. Renvoie les lignes du compte rendu. */
+/** Garde du dépôt de tickets (D12.INV-3) : une erreur, et rien n'est écrit, hors d'un dépôt de tickets conforme. */
+function gardeDuDepot(ws, quoi) {
+  const ecarts = ecartsDuDepotDeTickets(ws);
+  if (ecarts.length > 0) throw new Erreur(`${ecarts.join('\n    ')}\n    ${quoi} (generateur-skill-ticket:D12.INV-3)`);
+}
+
 export function installer(cibles, o) {
+  gardeDuDepot(o.workspace, 'rien n\'est installé : l\'arbre s\'installe dans le dépôt de tickets, où Gemini CLI se lance');
   const { cle, noeuds } = lireArbre(cibles);
   const ws = o.workspace;
   const copies = copiesHote(noeuds);
@@ -540,6 +552,8 @@ export function lancer(reference, o, sortie = console.log) {
 /** Archive les transmissions dans le dossier du ticket, puis retire tout ce que l'installation a écrit. */
 export function retirer(cle, o) {
   const ws = o.workspace;
+  // L'archive s'écrit dans docs/demandes/<clé>/skills/ : au dépôt de tickets seulement. Sans archive, rien ne s'écrit.
+  if (!o.sansArchive) gardeDuDepot(ws, 'rien n\'est retiré ; hors du dépôt de tickets, retirer --sans-archive enlève l\'arbre sans rien écrire');
   const releve = lireReleve(ws, cle);
   if (!releve) return [`${cle} : aucun arbre installé sous cette clé, rien à retirer`];
   const dossier = dossierReleve(ws, cle);
@@ -603,11 +617,12 @@ const AIDE = `Installe un arbre de skills de ticket dans Gemini CLI (generateur-
   installer-arbre.mjs retirer <clé>                              archiver les transmissions, puis tout retirer
 
 Options :
-  --workspace <dossier>   racine du workspace, là où Gemini CLI est lancé (défaut : dossier courant)
+  --workspace <dossier>   racine du workspace, le dépôt de tickets, là où Gemini CLI est lancé (défaut : dossier courant)
   --gemini <exécutable>   Gemini CLI (défaut : la variable SKILL_TICKET_GEMINI, sinon gemini)
   --visible               ne pas masquer à Git
   --forcer                remplacer ou retirer malgré des fichiers changés
-  --sans-archive          retirer sans archiver les transmissions dans docs/demandes/<clé>/skills/
+  --sans-archive          retirer sans archiver les transmissions dans docs/demandes/<clé>/skills/, sans rien écrire :
+                          aussi hors du dépôt de tickets, pour un arbre installé avant 1.9.0
   --essai                 afficher ce qui serait fait, sans rien écrire ni lancer`;
 
 const DRAPEAUX = { '--visible': 'visible', '--forcer': 'forcer', '--essai': 'essai', '--sans-archive': 'sansArchive' };

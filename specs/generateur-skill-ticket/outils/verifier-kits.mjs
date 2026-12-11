@@ -7,7 +7,8 @@
 //   <dossier>        docs/demandes/<CLÉ>, dont kits/ contient dev.json, test.json, demo.json et remise-agent2test.json ;
 //   --rattachement   le fichier du skill racine qui décrit l'arbre : nœuds, couches, critères, images de l'objectif ;
 //   --projet         la racine du projet, d'où partent les chemins des kits (par défaut : trois niveaux au-dessus du dossier) ;
-//   --depot          vérifier aussi, dans le dépôt Git du projet, la branche et chaque commit du kit dev ;
+//   --depot          vérifier aussi, dans le dépôt Git du projet, la branche et chaque commit du kit dev ; depuis 1.9.0,
+//                    dans le dépôt de chaque commit, et la tête de chaque dépôt que nomme la remise ;
 //   --recensements   depuis 1.8.0, les recensements et la remise seulement : le contrôle qui précède la remise des
 //                    kits dev et démo au contrat, que le contrôle suivant, sans cette option, vérifie avec eux.
 //
@@ -25,11 +26,19 @@
 // acceptable.mjs kit, ont leur manifeste fermé et l'empreinte de leur patch ; --recensements ne contrôle que les
 // recensements et la remise, avant la remise de ces kits. Le contrôle du format skill-ticket.demo/1 de la
 // comparaison de la démo, que produit scenario-playwright (D12), est ici ; champ.mjs relever-demo l'applique.
+//
+// Depuis 1.9.0 (D12), pour un arbre produit en 1.9.0 ou après : le projet est le dépôt de tickets, qui nomme ses
+// dépôts de l'application dans docs/c7e/depots.json. Un chemin des recensements part du dépôt de tickets, ou, préfixé
+// du nom d'un dépôt de l'application, de la racine de ce dépôt : back/src/... ; chaque commit du livrable du kit dev
+// nomme son dépôt de l'application, depot, et ceux du domaine C7E, les documents de la clé, sont au dépôt de tickets,
+// sans depot ; la remise suit le format fermé agent2test.remise/2, le dépôt de tickets et chaque dépôt de l'application
+// à leur commit ; les kits dev au contrat sont un par dépôt de l'application que touche le ticket, dev-<nnn>-<nom>
+// quand l'application en a plusieurs.
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criteresDeUs, scenariosDeFeature } from './verifier-documents.mjs';
 
@@ -37,9 +46,15 @@ import { criteresDeUs, scenariosDeFeature } from './verifier-documents.mjs';
 // source dans le dépôt.
 const ICI = dirname(fileURLToPath(import.meta.url));
 const NOYAU = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
+// Le dépôt de tickets de l'orchestrateur C7E (3.12.0, D14) : sa copie voisine dans le skill racine depuis 1.9.0, sa
+// source dans le dépôt.
+const DEPOTS = await import(existsSync(join(ICI, 'depots.mjs')) ? './depots.mjs' : '../../orchestrateur-c7e/outils/depots.mjs');
 
 export const FORMAT_KIT = 'skill-ticket.kit/1';
 export const FORMAT_REMISE = 'agent2test.remise/1';
+export const FORMAT_REMISE_2 = 'agent2test.remise/2';
+/** Version du générateur depuis laquelle un arbre travaille dans le dépôt de tickets (D12). */
+export const DEPOT_DE_TICKETS_DEPUIS = '1.9.0';
 export const FORMAT_COMPARAISON = 'skill-ticket.demo/1';
 /** La comparaison de la démo, relative au dossier de la clé. */
 export const COMPARAISON = 'kits/demo/comparaison.json';
@@ -55,6 +70,9 @@ const CHAMPS = {
   demo: ['format', 'kit', 'cle', 'parcours', 'scenarios', 'donnees', 'commandes', 'captures', 'fichiers'],
 };
 const CHAMPS_REMISE = ['format', 'id', 'date', 'demande', 'racine', 'plan', 'commit', 'changements', 'criteres', 'jouables', 'nonJouables', 'roles', 'prealables'];
+const CHAMPS_REMISE_2 = ['format', 'id', 'date', 'demande', 'tickets', 'plan', 'depots', 'criteres', 'jouables', 'nonJouables', 'roles', 'prealables'];
+/** Un commit du domaine C7E porte des fichiers des systèmes : il va au dépôt de tickets (orchestrateur-c7e:D14.INV-1). */
+const DU_SYSTEME = /\[É[1-7]-C7E\]/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const SHA1 = /^[0-9a-f]{40}$/;
 const DATE_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
@@ -93,8 +111,11 @@ function ferme(objet, champs, nom, ecarts) {
   return true;
 }
 
-/** Les fichiers déclarés d'un kit : chemin sûr, présent, empreinte juste. Renvoie l'ensemble des chemins déclarés. */
-function fichiersDeclares(kit, projet, nom, ecarts) {
+/**
+ * Les fichiers déclarés d'un kit : chemin sûr, présent, empreinte juste. Renvoie l'ensemble des chemins déclarés.
+ * `absoluDe` donne le chemin absolu d'un chemin du kit (depuis 1.9.0, d'un dépôt de l'application s'il en est préfixé).
+ */
+function fichiersDeclares(kit, absoluDe, nom, ecarts) {
   const declares = new Set();
   if (!Array.isArray(kit.fichiers)) {
     ecarts.push(`${nom} : fichiers doit être une liste`);
@@ -107,7 +128,7 @@ function fichiersDeclares(kit, projet, nom, ecarts) {
       continue;
     }
     declares.add(f.chemin);
-    const absolu = join(projet, ...f.chemin.split('/'));
+    const absolu = absoluDe(f.chemin);
     if (!existsSync(absolu)) ecarts.push(`${nom} : ${f.chemin} absent`);
     else if (!SHA256.test(f.sha256 ?? '') || empreinte(absolu) !== f.sha256) ecarts.push(`${nom} : ${f.chemin}, empreinte différente de celle du kit`);
   }
@@ -126,40 +147,37 @@ function git(projet, ...args) {
   }
 }
 
-/** Contrôle de la remise au format agent2test.remise/1, puis de sa concordance avec les documents. */
-export function controlerRemise(remise, contexte) {
-  const { cle, projet, criteres, scenarios, dernierCommit } = contexte;
-  const ecarts = [];
-  const nom = 'remise agent2test';
-  if (!ferme(remise, CHAMPS_REMISE, nom, ecarts)) return ecarts;
+/** Le plan de la remise, ses sources dans le dossier de la clé, à leur empreinte (agent2test, module echange, § 3). */
+function controlerPlan(remise, { cle, projet }, nom, ecarts) {
   const dossier = `docs/demandes/${cle}`;
-  if (remise.format !== FORMAT_REMISE) ecarts.push(`${nom} : format ${remise.format}, attendu ${FORMAT_REMISE}`);
+  if (!ferme(remise.plan, ['adaptateur', 'dossier', 'sources'], `${nom}, plan`, ecarts)) return;
+  if (!['agent-tdd-jira', 'annexe-a'].includes(remise.plan.adaptateur)) ecarts.push(`${nom} : adaptateur ${remise.plan.adaptateur} inconnu`);
+  if (remise.plan.dossier !== dossier) ecarts.push(`${nom} : plan.dossier ${remise.plan.dossier}, attendu ${dossier}`);
+  const sources = Array.isArray(remise.plan.sources) ? remise.plan.sources : [];
+  if (sources.length === 0) ecarts.push(`${nom} : plan sans source`);
+  for (const s of sources) {
+    if (!ferme(s, ['chemin', 'empreinte'], `${nom}, source`, ecarts)) continue;
+    if (!cheminSur(s.chemin) || !s.chemin.startsWith(`${dossier}/`)) ecarts.push(`${nom} : source hors de ${dossier}, ${s.chemin}`);
+    else if (!SHA256.test(s.empreinte ?? '')) ecarts.push(`${nom} : empreinte mal formée pour ${s.chemin}`);
+    else if (!existsSync(join(projet, ...s.chemin.split('/'))) || empreinte(join(projet, ...s.chemin.split('/'))) !== s.empreinte) ecarts.push(`${nom} : ${s.chemin}, empreinte différente du fichier`);
+  }
+  const attendues = [`${dossier}/us.md`, `${dossier}/${cle}.feature`];
+  if (sources.map((s) => s.chemin).sort().join(',') !== attendues.sort().join(',')) ecarts.push(`${nom} : sources attendues, us.md et ${cle}.feature`);
+}
+
+/** L'en-tête de la remise : identifiant, date, demande. */
+function controlerEnTete(remise, { cle, format }, nom, ecarts) {
+  if (remise.format !== format) ecarts.push(`${nom} : format ${remise.format}, attendu ${format}`);
   if (!new RegExp(`^R-${cle}-\\d+$`).test(remise.id ?? '')) ecarts.push(`${nom} : identifiant ${remise.id}, attendu R-${cle}-<n>`);
   if (!DATE_UTC.test(remise.date ?? '')) ecarts.push(`${nom} : date ${remise.date}, attendu ISO 8601 en UTC`);
   if (ferme(remise.demande, ['cle', 'texte'], `${nom}, demande`, ecarts)) {
     if (remise.demande.cle !== cle) ecarts.push(`${nom} : demande.cle ${remise.demande.cle}, attendu ${cle}`);
     if (typeof remise.demande.texte !== 'string' || remise.demande.texte.trim() === '') ecarts.push(`${nom} : demande.texte vide`);
   }
-  if (typeof remise.racine !== 'string' || remise.racine === '') ecarts.push(`${nom} : racine vide`);
-  if (ferme(remise.plan, ['adaptateur', 'dossier', 'sources'], `${nom}, plan`, ecarts)) {
-    if (!['agent-tdd-jira', 'annexe-a'].includes(remise.plan.adaptateur)) ecarts.push(`${nom} : adaptateur ${remise.plan.adaptateur} inconnu`);
-    if (remise.plan.dossier !== dossier) ecarts.push(`${nom} : plan.dossier ${remise.plan.dossier}, attendu ${dossier}`);
-    const sources = Array.isArray(remise.plan.sources) ? remise.plan.sources : [];
-    if (sources.length === 0) ecarts.push(`${nom} : plan sans source`);
-    for (const s of sources) {
-      if (!ferme(s, ['chemin', 'empreinte'], `${nom}, source`, ecarts)) continue;
-      if (!cheminSur(s.chemin) || !s.chemin.startsWith(`${dossier}/`)) ecarts.push(`${nom} : source hors de ${dossier}, ${s.chemin}`);
-      else if (!SHA256.test(s.empreinte ?? '')) ecarts.push(`${nom} : empreinte mal formée pour ${s.chemin}`);
-      else if (!existsSync(join(projet, ...s.chemin.split('/'))) || empreinte(join(projet, ...s.chemin.split('/'))) !== s.empreinte) ecarts.push(`${nom} : ${s.chemin}, empreinte différente du fichier`);
-    }
-    const attendues = [`${dossier}/us.md`, `${dossier}/${cle}.feature`];
-    if (sources.map((s) => s.chemin).sort().join(',') !== attendues.sort().join(',')) ecarts.push(`${nom} : sources attendues, us.md et ${cle}.feature`);
-  }
-  if (!SHA1.test(remise.commit ?? '')) ecarts.push(`${nom} : commit mal formé`);
-  else if (dernierCommit && remise.commit !== dernierCommit) ecarts.push(`${nom} : commit ${remise.commit.slice(0, 7)}, alors que le kit dev finit par ${dernierCommit.slice(0, 7)}`);
-  if (ferme(remise.changements, ['git'], `${nom}, changements`, ecarts) && (typeof remise.changements.git !== 'string' || remise.changements.git === '')) ecarts.push(`${nom} : plage de changements vide`);
+}
 
-  // Concordance avec us.md et le fichier Gherkin.
+/** La prévision de la remise, concordante avec us.md et le fichier Gherkin (règles du module plan d'Agent2Test). */
+function controlerPrevision(remise, { criteres, scenarios }, nom, ecarts) {
   const ids = [...criteres.entries()].filter(([, c]) => !c.statut.startsWith('retiré'));
   const remis = Array.isArray(remise.criteres) ? remise.criteres : [];
   for (const c of remis) ferme(c, ['id', 'statut'], `${nom}, critère`, ecarts);
@@ -176,6 +194,67 @@ export function controlerRemise(remise, contexte) {
   if (!Array.isArray(remise.roles) || [...remise.roles].sort().join(',') !== roles.join(',')) ecarts.push(`${nom} : rôles attendus, ${roles.join(', ') || 'aucun'} (étiquettes @role-)`);
   const batchs = [...new Set(scenarios.filter((s) => jouables.includes(s.id)).flatMap((s) => s.etiquettes.filter((e) => e.startsWith('@batch-')).map((e) => e.slice('@batch-'.length))))].sort();
   if (!Array.isArray(remise.prealables) || [...remise.prealables].sort().join(',') !== batchs.join(',')) ecarts.push(`${nom} : préalables attendus, ${batchs.join(', ') || 'aucun'} (étiquettes @batch- des scénarios jouables)`);
+}
+
+/** Contrôle de la remise au format agent2test.remise/1, puis de sa concordance avec les documents. */
+export function controlerRemise(remise, contexte) {
+  const { cle, dernierCommit } = contexte;
+  const ecarts = [];
+  const nom = 'remise agent2test';
+  if (!ferme(remise, CHAMPS_REMISE, nom, ecarts)) return ecarts;
+  controlerEnTete(remise, { cle, format: FORMAT_REMISE }, nom, ecarts);
+  if (typeof remise.racine !== 'string' || remise.racine === '') ecarts.push(`${nom} : racine vide`);
+  controlerPlan(remise, contexte, nom, ecarts);
+  if (!SHA1.test(remise.commit ?? '')) ecarts.push(`${nom} : commit mal formé`);
+  else if (dernierCommit && remise.commit !== dernierCommit) ecarts.push(`${nom} : commit ${remise.commit.slice(0, 7)}, alors que le kit dev finit par ${dernierCommit.slice(0, 7)}`);
+  if (ferme(remise.changements, ['git'], `${nom}, changements`, ecarts) && (typeof remise.changements.git !== 'string' || remise.changements.git === '')) ecarts.push(`${nom} : plage de changements vide`);
+  controlerPrevision(remise, contexte, nom, ecarts);
+  return ecarts;
+}
+
+/**
+ * Contrôle de la remise au format agent2test.remise/2, multi-dépôts (depuis 1.9.0, D12.INV-4 ; agent2test 1.7.2,
+ * module echange, § 3.1) : le dépôt de tickets à son commit, où le plan est commité ; chaque dépôt de l'application
+ * que nomme docs/c7e/depots.json, une fois, à son commit, la plage de changements de ceux que le ticket touche et
+ * d'eux seuls. `derniers` : le dernier commit du kit dev de chaque dépôt, « tickets » pour le dépôt de tickets ;
+ * `tetes`, avec --depot : la tête de chacun.
+ */
+export function controlerRemise2(remise, contexte) {
+  const { cle, application = [], derniers = new Map(), tetes = null } = contexte;
+  const ecarts = [];
+  const nom = 'remise agent2test';
+  if (!ferme(remise, CHAMPS_REMISE_2, nom, ecarts)) return ecarts;
+  controlerEnTete(remise, { cle, format: FORMAT_REMISE_2 }, nom, ecarts);
+  if (ferme(remise.tickets, ['racine', 'commit'], `${nom}, tickets`, ecarts)) {
+    if (typeof remise.tickets.racine !== 'string' || remise.tickets.racine === '') ecarts.push(`${nom} : tickets.racine vide`);
+    if (!SHA1.test(remise.tickets.commit ?? '')) ecarts.push(`${nom} : tickets.commit mal formé`);
+    else if (derniers.has('tickets') && remise.tickets.commit !== derniers.get('tickets')) ecarts.push(`${nom} : tickets.commit ${remise.tickets.commit.slice(0, 7)}, alors que le kit dev finit par ${derniers.get('tickets').slice(0, 7)} au dépôt de tickets`);
+    else if (tetes?.has('tickets') && remise.tickets.commit !== tetes.get('tickets')) ecarts.push(`${nom} : tickets.commit ${remise.tickets.commit.slice(0, 7)}, alors que la tête du dépôt de tickets est ${String(tetes.get('tickets')).slice(0, 7)}`);
+  }
+  controlerPlan(remise, contexte, nom, ecarts);
+  const depots = Array.isArray(remise.depots) ? remise.depots : [];
+  if (!Array.isArray(remise.depots)) ecarts.push(`${nom} : depots doit être une liste`);
+  const noms = application.map((d) => d.nom);
+  const vus = new Set();
+  for (const d of depots) {
+    const champs = estObjet(d) && 'changements' in d ? ['nom', 'racine', 'commit', 'changements'] : ['nom', 'racine', 'commit'];
+    if (!ferme(d, champs, `${nom}, dépôt`, ecarts)) continue;
+    const ici = `${nom} : dépôt « ${d.nom} »`;
+    if (!noms.includes(d.nom)) ecarts.push(`${ici} inconnu de docs/c7e/depots.json (${noms.join(', ') || 'aucun'})`);
+    if (vus.has(d.nom)) ecarts.push(`${ici} nommé deux fois`);
+    vus.add(d.nom);
+    if (typeof d.racine !== 'string' || d.racine === '') ecarts.push(`${ici}, racine vide`);
+    if (!SHA1.test(d.commit ?? '')) ecarts.push(`${ici}, commit mal formé`);
+    else if (derniers.has(d.nom) && d.commit !== derniers.get(d.nom)) ecarts.push(`${ici}, commit ${d.commit.slice(0, 7)}, alors que le kit dev y finit par ${derniers.get(d.nom).slice(0, 7)}`);
+    else if (tetes?.has(d.nom) && d.commit !== tetes.get(d.nom)) ecarts.push(`${ici}, commit ${d.commit.slice(0, 7)}, alors que sa tête est ${String(tetes.get(d.nom)).slice(0, 7)}`);
+    const touche = derniers.has(d.nom);
+    if (touche && !('changements' in d)) ecarts.push(`${ici}, que le ticket touche, sans sa plage de changements`);
+    if (!touche && 'changements' in d) ecarts.push(`${ici}, que le ticket ne touche pas, avec une plage de changements`);
+    if ('changements' in d && ferme(d.changements, ['git'], `${ici}, changements`, ecarts) && (typeof d.changements.git !== 'string' || d.changements.git === '')) ecarts.push(`${ici}, plage de changements vide`);
+  }
+  for (const n of noms) if (!vus.has(n)) ecarts.push(`${nom} : dépôt de l'application « ${n} » absent ; la remise les nomme tous, que le ticket les touche ou non`);
+  if (!depots.some((d) => estObjet(d) && 'changements' in d)) ecarts.push(`${nom} : aucun dépôt avec sa plage de changements ; le ticket en touche au moins un`);
+  controlerPrevision(remise, contexte, nom, ecarts);
   return ecarts;
 }
 
@@ -268,8 +347,12 @@ export function verdictDuScenario(s) {
   return { verdict: 'conforme' };
 }
 
-/** Écarts des kits dev et démo au contrat socle-acceptable.kit/1 : le dernier de chacun, son manifeste, son patch. */
-export function ecartsDesKitsAuContrat(dossier) {
+/**
+ * Écarts des kits dev et démo au contrat socle-acceptable.kit/1 : le dernier de chacun, son manifeste, son patch.
+ * Depuis 1.9.0, dans un dépôt de tickets à plusieurs dépôts de l'application, un kit dev par dépôt que touche le
+ * ticket, dev-<nnn>-<nom> : `touches` les nomme, sinon les kits dev présents (D12.INV-4).
+ */
+export function ecartsDesKitsAuContrat(dossier, { projet = resolve(dossier, '..', '..', '..'), touches = null } = {}) {
   const ecarts = [];
   let socle = null;
   try {
@@ -278,10 +361,19 @@ export function ecartsDesKitsAuContrat(dossier) {
     ecarts.push(`socle de l'acceptable illisible : ${e.message}`);
   }
   const kits = join(dossier, 'kits');
-  for (const env of ['dev', 'demo']) {
-    const noms = existsSync(kits) ? readdirSync(kits).filter((f) => new RegExp(`^${env}-\\d{3}\\.json$`).test(f)).sort() : [];
+  const presents = existsSync(kits) ? readdirSync(kits) : [];
+  const lus = DEPOTS.lireDepots(projet);
+  const attendus = [];
+  if (lus.ecarts.length === 0 && lus.application.length > 1) {
+    const noms = touches ?? [...new Set(presents.map((f) => /^dev-\d{3}-([a-z][a-z0-9-]*)\.json$/.exec(f)?.[1]).filter(Boolean))];
+    if (noms.length === 0) attendus.push({ env: 'dev', motif: /^dev-\d{3}-[a-z][a-z0-9-]*\.json$/, libelle: 'kits/dev-<nnn>-<nom>.json, un par dépôt de l\'application que touche le ticket', option: '--dev --depot <nom>' });
+    for (const nom of noms) attendus.push({ env: 'dev', motif: new RegExp(`^dev-\\d{3}-${nom}\\.json$`), libelle: `kits/dev-<nnn>-${nom}.json`, option: `--dev --depot ${nom}` });
+  } else attendus.push({ env: 'dev', motif: /^dev-\d{3}\.json$/, libelle: 'kits/dev-<nnn>.json', option: '--dev' });
+  attendus.push({ env: 'demo', motif: /^demo-\d{3}\.json$/, libelle: 'kits/demo-<nnn>.json', option: '--demo' });
+  for (const { env, motif, libelle, option } of attendus) {
+    const noms = presents.filter((f) => motif.test(f)).sort();
     if (noms.length === 0) {
-      ecarts.push(`kit ${env} au contrat absent : kits/${env}-<nnn>.json, que produit acceptable.mjs kit --${env}`);
+      ecarts.push(`kit ${env} au contrat absent : ${libelle}, que produit acceptable.mjs kit ${option}`);
       continue;
     }
     const nomKit = noms.at(-1);
@@ -302,11 +394,61 @@ export function ecartsDesKitsAuContrat(dossier) {
   return ecarts;
 }
 
+/**
+ * Les commits du kit dev dans leur dépôt (--depot) : la branche du ticket, qui finit par le dernier d'entre eux, la tête,
+ * sans fichier suivi modifié, chaque commit sur la branche, dans l'ordre, ses lignes « Tâche » et « Scénario ».
+ * `libelle` : null pour le seul dépôt du projet, avant 1.9.0 ; sinon le dépôt de tickets ou un dépôt de l'application.
+ */
+function verifierDansLeDepot({ racine, libelle, liste, branche, cle, ecarts }) {
+  const dans = libelle ? `dans le ${libelle}, ` : '';
+  const du = libelle ? `du ${libelle}` : 'du dépôt';
+  if (!git(racine, 'rev-parse', '--git-dir')) {
+    ecarts.push(`kit dev : ${libelle ? `le ${libelle}, ${racine},` : racine} n'est pas un dépôt Git`);
+    return;
+  }
+  const dernier = liste.at(-1)?.sha ?? null;
+  const pointe = git(racine, 'rev-parse', '--verify', '--quiet', `refs/heads/${branche}`)?.trim();
+  if (!pointe) ecarts.push(`kit dev : branche ${branche} absente ${du}`);
+  else if (dernier && pointe !== dernier) ecarts.push(`kit dev : ${dans}la branche ${branche} finit par ${pointe.slice(0, 7)}, le kit par ${String(dernier).slice(0, 7)}`);
+  // Agent2Test ouvre la campagne sur une racine dont HEAD est le commit remis, sans fichier suivi modifié.
+  const tete = git(racine, 'rev-parse', 'HEAD')?.trim();
+  if (dernier && tete !== dernier) ecarts.push(`kit dev : ${dans}HEAD vaut ${String(tete).slice(0, 7)}, et non le dernier commit du kit, ${String(dernier).slice(0, 7)}`);
+  const modifies = (git(racine, 'status', '--porcelain', '--untracked-files=no') ?? '').split('\n').filter(Boolean);
+  for (const m of modifies) ecarts.push(`kit dev : ${dans}fichier suivi modifié depuis le dernier commit, ${m.slice(3)}`);
+  liste.forEach((c, i) => {
+    const message = git(racine, 'log', '-1', '--format=%B', c.sha);
+    if (message === null) {
+      ecarts.push(`kit dev : commit ${String(c.sha).slice(0, 7)} absent ${du}`);
+      return;
+    }
+    const [premiere, ...corps] = message.replace(/\r\n/g, '\n').trimEnd().split('\n');
+    if (premiere !== c.titre) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)}, titre différent ${libelle ? `dans le ${libelle}` : 'dans le dépôt'}`);
+    const lignes = corps.map((l) => l.trim());
+    if (c.sous_ticket !== cle && !lignes.includes(`Tâche : ${c.sous_ticket}`) && !lignes.includes(`Sous-ticket : ${c.sous_ticket}`)) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} sans la ligne « Tâche : ${c.sous_ticket} » (« Sous-ticket : ${c.sous_ticket} » avant la 1.1.0)`);
+    // Depuis la 1.1.0 : la ligne « Scénario » d'un commit est celle de son titre.
+    const scenario = lignes.find((l) => l.startsWith('Scénario : '))?.slice('Scénario : '.length);
+    const duTitre = new RegExp(`^${cle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (S\\d{2,}) : `).exec(premiere)?.[1];
+    if (scenario !== undefined && scenario !== `${cle}-${duTitre}`) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)}, ligne « Scénario : ${scenario} » différente du scénario de son titre (${duTitre ? `${cle}-${duTitre}` : 'aucun'})`);
+    if (pointe && git(racine, 'merge-base', '--is-ancestor', c.sha, pointe) === null) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} hors de la branche ${branche}${libelle ? ` ${du}` : ''}`);
+    if (i > 0 && SHA1.test(liste[i - 1].sha ?? '') && git(racine, 'merge-base', '--is-ancestor', liste[i - 1].sha, c.sha) === null) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} listé après ${liste[i - 1].sha.slice(0, 7)}, qu'il ne suit pas dans l'historique`);
+  });
+}
+
 /** Contrôle des trois kits d'une demande. Renvoie { ecarts, bilan }. */
 export function controlerKits(dossier, rattachement, { projet = resolve(dossier, '..', '..', '..'), depot = false, version = null, contrat = true } = {}) {
   const cle = rattachement.cle;
   const ecarts = [];
   const acceptable = version !== null && auMoins(version, ACCEPTABLE_DEPUIS);
+  // Depuis 1.9.0 : le dépôt de tickets et ses dépôts de l'application, que nomme docs/c7e/depots.json (D12).
+  const multi = version !== null && auMoins(version, DEPOT_DE_TICKETS_DEPUIS);
+  const lus = multi ? DEPOTS.lireDepots(projet) : { ecarts: [], application: [] };
+  for (const e of lus.ecarts) ecarts.push(`dépôt de tickets : ${e}`);
+  const dossiers = new Map(lus.application.map((d) => [d.nom, isAbsolute(d.chemin) ? d.chemin : resolve(projet, d.chemin)]));
+  // Un chemin des recensements : du dépôt de tickets ; préfixé du nom d'un dépôt de l'application, de sa racine.
+  const absoluDe = (rel) => {
+    const [tete, ...reste] = rel.split('/');
+    return dossiers.has(tete) && reste.length > 0 ? join(dossiers.get(tete), ...reste) : join(projet, ...rel.split('/'));
+  };
   const lireKit = (nom) => {
     const chemin = join(dossier, 'kits', `${nom}.json`);
     if (!existsSync(chemin)) {
@@ -331,22 +473,40 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
   // Kit dev.
   const dev = lireKit('dev');
   let dernierCommit = null;
+  // Depuis 1.9.0 : le dernier commit du kit dans chaque dépôt, « tickets » pour le dépôt de tickets ; les têtes.
+  const derniers = new Map();
+  let tetes = null;
+  let touches = null;
   if (dev && ferme(dev, CHAMPS.dev, 'kit dev', ecarts)) {
     if (dev.format !== FORMAT_KIT || dev.kit !== 'dev' || dev.cle !== cle) ecarts.push(`kit dev : en-tête attendu ${FORMAT_KIT}, dev, ${cle}`);
-    const declares = fichiersDeclares(dev, projet, 'kit dev', ecarts);
+    const declares = fichiersDeclares(dev, absoluDe, 'kit dev', ecarts);
     if (typeof dev.branche !== 'string' || !dev.branche.includes(cle)) ecarts.push(`kit dev : la branche doit porter la clé ${cle}`);
     // Commits : un slot chacun (orchestrateur, D4.INV-2), dans l'ordre de la branche ; ceux de la racine
-    // portent les documents de la clé, ceux d'une feuille citent leur sous-ticket.
+    // portent les documents de la clé, ceux d'une feuille citent leur sous-ticket. Depuis 1.9.0, chaque commit
+    // du livrable nomme son dépôt de l'application, et ceux du domaine C7E sont au dépôt de tickets (D12).
     const commits = Array.isArray(dev.commits) ? dev.commits : [];
     const titre = new RegExp(`^${cle}( S\\d{2,})? : \\[É[1-7]-[A-Z0-9]+\\] (feat|fix|refactor|test|chore|docs)\\([^)]+\\): \\S`);
     for (const c of commits) {
-      if (!ferme(c, ['sha', 'sous_ticket', 'titre'], 'kit dev, commit', ecarts)) continue;
+      const champs = multi && estObjet(c) && 'depot' in c ? ['depot', 'sha', 'sous_ticket', 'titre'] : ['sha', 'sous_ticket', 'titre'];
+      if (!ferme(c, champs, 'kit dev, commit', ecarts)) continue;
       if (!SHA1.test(c.sha ?? '')) ecarts.push(`kit dev : commit mal formé, ${c.sha}`);
       if (!titre.test(c.titre ?? '')) ecarts.push(`kit dev : titre de commit hors format, « ${c.titre} »`);
       if (c.sous_ticket !== cle && !feuilles.some((f) => f.reference === c.sous_ticket)) ecarts.push(`kit dev : ${c.sous_ticket} n'est ni la racine ni une feuille de l'arbre`);
+      if (multi) {
+        const sha = String(c.sha).slice(0, 7);
+        if (DU_SYSTEME.test(c.titre ?? '')) {
+          if ('depot' in c) ecarts.push(`kit dev : commit ${sha}, du domaine C7E, au dépôt de tickets, sans depot (generateur-skill-ticket:D12.INV-1)`);
+        } else if (!('depot' in c)) ecarts.push(`kit dev : commit ${sha} du livrable sans son dépôt de l'application, depot (generateur-skill-ticket:D12.INV-4)`);
+        else if (!dossiers.has(c.depot)) ecarts.push(`kit dev : commit ${sha}, dépôt de l'application « ${c.depot} » inconnu de docs/c7e/depots.json`);
+      }
     }
     for (const f of feuilles) if (!commits.some((c) => c.sous_ticket === f.reference)) ecarts.push(`kit dev : aucun commit pour ${f.reference}`);
     dernierCommit = commits.at(-1)?.sha ?? null;
+    const valides = commits.filter((c) => estObjet(c) && SHA1.test(c.sha ?? ''));
+    if (multi) {
+      for (const c of valides) derniers.set(c.depot ?? 'tickets', c.sha);
+      touches = [...new Set(valides.map((c) => c.depot).filter((d) => typeof d === 'string'))];
+    }
     const remises = Array.isArray(dev.remises) ? dev.remises : [];
     for (const n of tousLesNoeuds) {
       const r = `${n.dossier}remise.md`;
@@ -354,33 +514,21 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     }
     for (const r of remises) exiger(declares, r, 'kit dev', ecarts);
     if (depot) {
-      if (!git(projet, 'rev-parse', '--git-dir')) ecarts.push(`kit dev : ${projet} n'est pas un dépôt Git`);
-      else {
-        const pointe = git(projet, 'rev-parse', '--verify', '--quiet', `refs/heads/${dev.branche}`)?.trim();
-        if (!pointe) ecarts.push(`kit dev : branche ${dev.branche} absente du dépôt`);
-        else if (dernierCommit && pointe !== dernierCommit) ecarts.push(`kit dev : la branche ${dev.branche} finit par ${pointe.slice(0, 7)}, le kit par ${String(dernierCommit).slice(0, 7)}`);
-        // Agent2Test ouvre la campagne sur une racine dont HEAD est le commit remis, sans fichier suivi modifié.
-        const tete = git(projet, 'rev-parse', 'HEAD')?.trim();
-        if (dernierCommit && tete !== dernierCommit) ecarts.push(`kit dev : HEAD vaut ${String(tete).slice(0, 7)}, et non le dernier commit du kit, ${String(dernierCommit).slice(0, 7)}`);
-        const modifies = (git(projet, 'status', '--porcelain', '--untracked-files=no') ?? '').split('\n').filter(Boolean);
-        for (const m of modifies) ecarts.push(`kit dev : fichier suivi modifié depuis le dernier commit, ${m.slice(3)}`);
-        commits.forEach((c, i) => {
-          const message = git(projet, 'log', '-1', '--format=%B', c.sha);
-          if (message === null) {
-            ecarts.push(`kit dev : commit ${String(c.sha).slice(0, 7)} absent du dépôt`);
-            return;
-          }
-          const [premiere, ...corps] = message.replace(/\r\n/g, '\n').trimEnd().split('\n');
-          if (premiere !== c.titre) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)}, titre différent dans le dépôt`);
-          const lignes = corps.map((l) => l.trim());
-          if (c.sous_ticket !== cle && !lignes.includes(`Tâche : ${c.sous_ticket}`) && !lignes.includes(`Sous-ticket : ${c.sous_ticket}`)) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} sans la ligne « Tâche : ${c.sous_ticket} » (« Sous-ticket : ${c.sous_ticket} » avant la 1.1.0)`);
-          // Depuis la 1.1.0 : la ligne « Scénario » d'un commit est celle de son titre.
-          const scenario = lignes.find((l) => l.startsWith('Scénario : '))?.slice('Scénario : '.length);
-          const duTitre = new RegExp(`^${cle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (S\\d{2,}) : `).exec(premiere)?.[1];
-          if (scenario !== undefined && scenario !== `${cle}-${duTitre}`) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)}, ligne « Scénario : ${scenario} » différente du scénario de son titre (${duTitre ? `${cle}-${duTitre}` : 'aucun'})`);
-          if (pointe && git(projet, 'merge-base', '--is-ancestor', c.sha, pointe) === null) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} hors de la branche ${dev.branche}`);
-          if (i > 0 && SHA1.test(commits[i - 1].sha ?? '') && git(projet, 'merge-base', '--is-ancestor', commits[i - 1].sha, c.sha) === null) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} listé après ${commits[i - 1].sha.slice(0, 7)}, qu'il ne suit pas dans l'historique`);
-        });
+      // Les commits de chaque dépôt, sur la branche du ticket ; avant 1.9.0, le seul dépôt du projet.
+      const groupes = new Map();
+      for (const c of commits.filter(estObjet)) {
+        const ou = multi ? c.depot ?? 'tickets' : null;
+        if (!groupes.has(ou)) groupes.set(ou, []);
+        groupes.get(ou).push(c);
+      }
+      for (const [ou, liste] of groupes) {
+        if (ou !== null && ou !== 'tickets' && !dossiers.has(ou)) continue;
+        const racine = ou === null || ou === 'tickets' ? projet : dossiers.get(ou);
+        const libelle = ou === null ? null : ou === 'tickets' ? 'dépôt de tickets' : `dépôt de l'application « ${ou} »`;
+        verifierDansLeDepot({ racine, libelle, liste, branche: dev.branche, cle, ecarts });
+      }
+      if (multi) {
+        tetes = new Map([['tickets', git(projet, 'rev-parse', 'HEAD')?.trim() ?? null], ...[...dossiers].map(([nom, d]) => [nom, git(d, 'rev-parse', 'HEAD')?.trim() ?? null])]);
       }
     }
     // Remise à Agent2Test.
@@ -388,7 +536,10 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     if (!cheminRemise || !existsSync(cheminRemise)) ecarts.push(`remise agent2test absente : ${dev.remise_agent2test}`);
     else {
       try {
-        ecarts.push(...controlerRemise(JSON.parse(lireTexte(cheminRemise)), { cle, projet, criteres, scenarios, dernierCommit }));
+        const remise = JSON.parse(lireTexte(cheminRemise));
+        ecarts.push(...(multi
+          ? controlerRemise2(remise, { cle, projet, criteres, scenarios, application: lus.application, derniers, tetes })
+          : controlerRemise(remise, { cle, projet, criteres, scenarios, dernierCommit })));
       } catch (e) {
         ecarts.push(`remise agent2test illisible : ${e.message}`);
       }
@@ -399,7 +550,7 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
   const test = lireKit('test');
   if (test && ferme(test, CHAMPS.test, 'kit test', ecarts)) {
     if (test.format !== FORMAT_KIT || test.kit !== 'test' || test.cle !== cle) ecarts.push(`kit test : en-tête attendu ${FORMAT_KIT}, test, ${cle}`);
-    const declares = fichiersDeclares(test, projet, 'kit test', ecarts);
+    const declares = fichiersDeclares(test, absoluDe, 'kit test', ecarts);
     const plan = [`${base}/us.md`, `${base}/${cle}.feature`];
     if (!Array.isArray(test.plan) || [...test.plan].sort().join(',') !== [...plan].sort().join(',')) ecarts.push(`kit test : plan attendu, ${plan.join(' et ')}`);
     for (const p of plan) exiger(declares, p, 'kit test', ecarts);
@@ -410,7 +561,7 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     for (const t of tests) {
       if (!ferme(t, ['chemin', 'scenarios'], 'kit test, test', ecarts)) continue;
       exiger(declares, t.chemin, 'kit test', ecarts);
-      const source = cheminSur(t.chemin) && existsSync(join(projet, ...t.chemin.split('/'))) ? lireTexte(join(projet, ...t.chemin.split('/'))) : null;
+      const source = cheminSur(t.chemin) && existsSync(absoluDe(t.chemin)) ? lireTexte(absoluDe(t.chemin)) : null;
       for (const s of Array.isArray(t.scenarios) ? t.scenarios : []) {
         if (!idsScenarios.has(s)) ecarts.push(`kit test : ${t.chemin} cite ${s}, absent du fichier Gherkin`);
         // Un test porte l'étiquette de son scénario (agent-tdd-jira, point E3) : @Tag("<id>") ou describe('<id> …').
@@ -421,7 +572,7 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
       if (!tests.some((t) => Array.isArray(t.scenarios) && t.scenarios.includes(s.id))) ecarts.push(`kit test : aucun test pour ${s.id}`);
     }
     exiger(declares, test.matrice, 'kit test', ecarts);
-    const matrice = typeof test.matrice === 'string' && cheminSur(test.matrice) && existsSync(join(projet, ...test.matrice.split('/'))) ? lireTexte(join(projet, ...test.matrice.split('/'))) : '';
+    const matrice = typeof test.matrice === 'string' && cheminSur(test.matrice) && existsSync(absoluDe(test.matrice)) ? lireTexte(absoluDe(test.matrice)) : '';
     for (const s of scenarios) if (!matrice.includes(s.id)) ecarts.push(`kit test : la matrice ne cite pas ${s.id}`);
     if (!ferme(test.campagne, ['adaptateur', 'dossier'], 'kit test, campagne', ecarts) || test.campagne.adaptateur !== 'agent-tdd-jira' || test.campagne.dossier !== base) ecarts.push(`kit test : campagne attendue, adaptateur agent-tdd-jira, dossier ${base}`);
   }
@@ -430,9 +581,9 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
   const demo = lireKit('demo');
   if (demo && ferme(demo, CHAMPS.demo, 'kit démo', ecarts)) {
     if (demo.format !== FORMAT_KIT || demo.kit !== 'demo' || demo.cle !== cle) ecarts.push(`kit démo : en-tête attendu ${FORMAT_KIT}, demo, ${cle}`);
-    const declares = fichiersDeclares(demo, projet, 'kit démo', ecarts);
+    const declares = fichiersDeclares(demo, absoluDe, 'kit démo', ecarts);
     exiger(declares, demo.parcours, 'kit démo', ecarts);
-    const parcours = typeof demo.parcours === 'string' && cheminSur(demo.parcours) && existsSync(join(projet, ...demo.parcours.split('/'))) ? lireTexte(join(projet, ...demo.parcours.split('/'))) : '';
+    const parcours = typeof demo.parcours === 'string' && cheminSur(demo.parcours) && existsSync(absoluDe(demo.parcours)) ? lireTexte(absoluDe(demo.parcours)) : '';
     const visibles = scenariosDemontrables(scenarios, criteres);
     const listes = Array.isArray(demo.scenarios) ? demo.scenarios : [];
     if ([...listes].sort().join(',') !== [...visibles].sort().join(',')) ecarts.push(`kit démo : scénarios attendus, ${visibles.join(', ') || 'aucun'} (ceux que voit une personne, @front, validés)`);
@@ -456,13 +607,14 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     }
   }
 
-  // Depuis 1.8.0 : les kits dev et démo au contrat du socle de l'acceptable.
-  if (acceptable && contrat) ecarts.push(...ecartsDesKitsAuContrat(dossier));
+  // Depuis 1.8.0 : les kits dev et démo au contrat du socle de l'acceptable ; depuis 1.9.0, un kit dev par dépôt touché.
+  if (acceptable && contrat) ecarts.push(...ecartsDesKitsAuContrat(dossier, { projet, touches }));
 
   const auContrat = !acceptable ? '' : contrat ? ' ; kits dev et démo au contrat socle-acceptable.kit/1' : ' ; kits dev et démo au contrat à remettre, puis à contrôler';
+  const verifies = !depot ? '' : multi ? ', commits et branches vérifiés dans leurs dépôts' : ', commits et branche vérifiés dans le dépôt';
   return {
     ecarts,
-    bilan: `${cle} : kits dev, test et démo complets et vérifiés${depot ? ', commits et branche vérifiés dans le dépôt' : ''} ; remise ${FORMAT_REMISE} conforme${auContrat}`,
+    bilan: `${cle} : kits dev, test et démo complets et vérifiés${verifies} ; remise ${multi ? FORMAT_REMISE_2 : FORMAT_REMISE} conforme${auContrat}`,
   };
 }
 

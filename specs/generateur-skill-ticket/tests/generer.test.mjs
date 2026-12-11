@@ -173,7 +173,7 @@ test('1.8.0 : un skill de ticket ne recopie toujours pas les invariants de l\'ac
   for (const nom of NOMS) {
     const module = fichiersDe(attendue(nom)).get('modules/invariants/SKILL.md');
     for (const l of acceptable) assert.ok(!module.split('\n').includes(l), `${nom} recopie ${idInvariant(l)}`);
-    assert.match(module, /ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, pas encore : le générateur les appliquera à sa version suivante\./, nom);
+    assert.match(module, /ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, ne s'y recopient pas non plus : l'arbre applique le dépôt de tickets du générateur, sa dimension D12, par sa garde et ses outils, qui vérifient le dépôt de tickets avant d'écrire\./, nom);
     assert.match(module, /- du noyau du socle de l'acceptable 1\.2\.0, inclus en entier dans le skill racine, que seule la garde de l'arbre lit/, nom);
   }
 });
@@ -802,7 +802,7 @@ test('1.8.0 : le module garde pour les nœuds et les agents qui agissent, recopi
     assert.deepStrictEqual(acceptable.split('\n').filter((l) => l.startsWith('## ')), ['## 1. Vérification, au lancement de chaque nœud', '## 2. Confrontation, avant l\'action', '## 3. Réponses du développeur', '## 4. Kits dev et démo, à la clôture', '## 5. Démo', '## 6. Ce qui ne se fait pas'], prefixe);
     for (const s of ['1', '2', '3']) assert.ok(garde.includes(extraireSection(acceptable, s)), `${prefixe} : section ${s} du module acceptable recopiée mot pour mot`);
     assert.deepStrictEqual(garde.split('\n').filter((l) => l.startsWith('## ')), ['## 1. Vérification, au lancement de chaque nœud', '## 2. Confrontation, avant l\'action', '## 3. Réponses du développeur'], prefixe);
-    for (const c of [`node .gemini/skills/${prefixe}/outils/acceptable.mjs verifier docs/demandes/${cle}\n`, `node .gemini/skills/${prefixe}/outils/acceptable.mjs kit docs/demandes/${cle} --dev\n`, `node .gemini/skills/${prefixe}/outils/acceptable.mjs kit docs/demandes/${cle} --demo\n`, `node .gemini/skills/${prefixe}/outils/champ.mjs relever-demo docs/demandes/${cle} --noeud ${cle} --auteur ${prefixe}\n`]) assert.ok(acceptable.includes(c), `${prefixe} : ${c}`);
+    for (const c of [`node .gemini/skills/${prefixe}/outils/acceptable.mjs verifier docs/demandes/${cle}\n`, `node .gemini/skills/${prefixe}/outils/acceptable.mjs kit docs/demandes/${cle} --dev --depot <nom>\n`, `node .gemini/skills/${prefixe}/outils/acceptable.mjs kit docs/demandes/${cle} --demo\n`, `node .gemini/skills/${prefixe}/outils/champ.mjs relever-demo docs/demandes/${cle} --noeud ${cle} --auteur ${prefixe}\n`]) assert.ok(acceptable.includes(c), `${prefixe} : ${c}`);
     assert.match(acceptable, /Seul le développeur répond à un refus, une fois : il lance lui-même la commande, que l'IA ne lance jamais/);
     assert.match(acceptable, /Aucune IA n'applique un kit \(generateur-skill-ticket:D10\.INV-4\)/);
     // La garde et le noyau commun : la copie identique de l'outil du générateur et du noyau de l'orchestrateur.
@@ -965,7 +965,7 @@ test('1.1.0 : la consigne et les agents d\'une tâche portent son plan de commit
   const f = avecPlan()('ticket-abcde-3620-1-2');
   const consigne = f.get('SKILL.md');
   const transformation = extraireSection(consigne, '7');
-  assert.match(transformation, /\*\*Plan des commits de la tâche\*\*, sur la branche de ABCDE-3620 :\n\n\| Commit \| Thème \| Scénario \| Résumé \|\n/);
+  assert.match(transformation, /\*\*Plan des commits de la tâche\*\*, sur la branche de ABCDE-3620, dans le dépôt de l'application de chaque couche :\n\n\| Commit \| Thème \| Scénario \| Résumé \|\n/);
   for (const [id, theme, scenario, resume] of PLAN['ABCDE-3620-1.2']) {
     const titre = SCENARIOS.find((x) => x[0] === scenario)[1];
     assert.ok(transformation.includes(`| ${id} | ${theme} | ABCDE-3620-${scenario} : ${titre} | ${resume} |`), id);

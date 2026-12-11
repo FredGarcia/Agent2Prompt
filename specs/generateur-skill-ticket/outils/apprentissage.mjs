@@ -23,15 +23,17 @@
 //   node apprentissage.mjs registre etat|verifier|proposer|tendance|propositions [--cible <c>]
 //   node apprentissage.mjs registre decider <n> --decision retenue|refusee --par <nom> --raison <texte>
 // Options communes : --demandes <dossier> (docs/demandes), --registre <fichier> (docs/c7e/registre-apprentissage.jsonl),
-// --date <AAAA-MM-JJTHH:MM:SSZ>. Codes de sortie : 0 ; 1 pour un refus ou un registre altéré ; 2 pour un
-// usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
+// --date <AAAA-MM-JJTHH:MM:SSZ>. Depuis 1.9.0, le projet est le dépôt de tickets de l'application (D12) : chaque
+// commande qui écrit en vérifie d'abord la garde, et s'arrête sans rien écrire sur un écart ; la clôture lit les
+// commits du ticket dans le dépôt de tickets et dans chacun de ses dépôts de l'application. Codes de sortie : 0 ; 1
+// pour un refus ou un registre altéré ; 2 pour un usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
 
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lireChamp } from './champ.mjs';
+import { DEPOTS, ecartsDuDepotDeTickets, lireChamp } from './champ.mjs';
 
 export const FORMAT_RELEVE = 'generateur.releve/1';
 export const FORMAT_REGISTRE = 'generateur.apprentissage/1';
@@ -54,6 +56,15 @@ const lire = (chemin) => readFileSync(chemin, 'utf8').replace(/^﻿/, '').replac
 const texte = (v) => typeof v === 'string' && v.trim() !== '';
 const maintenant = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 export const cleMotif = (e) => `${e.profondeur}|${e.cible}|${e.motif}`;
+
+/** Le projet du dossier des demandes, docs/demandes, et celui du registre, docs/c7e/ : le dépôt de tickets (1.9.0). */
+const projetDesDemandes = (demandes) => resolve(demandes, '..', '..');
+const projetDuRegistre = (registre) => resolve(dirname(registre), '..', '..');
+/** Garde du dépôt de tickets (D12.INV-3) : null, ou le refus qui arrête la commande sans rien écrire. */
+function gardeDuDepot(projet) {
+  const ecarts = ecartsDuDepotDeTickets(projet);
+  return ecarts.length > 0 ? { erreurs: [...ecarts, 'rien n\'est écrit (generateur-skill-ticket:D12.INV-3)'] } : null;
+}
 
 /** Profondeur CRI de ce que vise une ancre du champ. */
 export function profondeurDAncre(ancre) {
@@ -104,6 +115,8 @@ function ecrireReleve(r, demandes) {
 
 /** Ajoute des entrées au relevé ; refuse tout s'il est clos ou si une entrée est mal formée. */
 export function noter(cle, entrees, { demandes = DEMANDES, date = maintenant() } = {}) {
+  const arret = gardeDuDepot(projetDesDemandes(demandes));
+  if (arret) return arret;
   const r = lireReleve(cle, demandes);
   if (r.clos) return { erreurs: [`relevé de ${cle} clos : il est au registre du projet, rien ne s'y ajoute`] };
   const erreurs = entrees.flatMap((e, k) => controlerEntree(e).map((x) => `entrée ${k + 1} : ${x}`));
@@ -237,16 +250,30 @@ function ajouterAuRegistre(chemin, partiels, date) {
   return ajout.length;
 }
 
-/** Clôture : remontée du champ et de la branche, puis versement du relevé au registre ; le relevé se ferme. */
-export function clore(cle, { demandes = DEMANDES, registre = REGISTRE, rattachement = null, projet = '.', branche = 'HEAD', date = maintenant() } = {}) {
+/**
+ * Clôture : remontée du champ et de la branche, puis versement du relevé au registre ; le relevé se ferme. Depuis
+ * 1.9.0, la branche du ticket se lit dans le dépôt de tickets et dans chacun de ses dépôts de l'application, où sont
+ * les commits du livrable (D12.INV-4).
+ */
+export function clore(cle, { demandes = DEMANDES, registre = REGISTRE, rattachement = null, projet = projetDesDemandes(demandes), branche = 'HEAD', date = maintenant() } = {}) {
+  const arret = gardeDuDepot(projet) ?? gardeDuDepot(projetDuRegistre(registre));
+  if (arret) return arret;
   const r = lireReleve(cle, demandes);
   if (r.clos) return { erreurs: [`relevé de ${cle} déjà clos`] };
   const alteration = verifierRegistre(registre);
   if (alteration.length > 0) return { erreurs: alteration.map((e) => `registre altéré, ${e}`) };
   const remontee = [...entreesDuChamp(lireChamp(join(demandes, cle)).enregistrements)];
   if (rattachement?.plan) {
-    const commits = commitsDeLaBranche(projet, branche);
-    if (commits === null) return { erreurs: [`branche ${branche} illisible dans ${projet}`] };
+    const { application } = DEPOTS.verifierDepotDeTickets(projet);
+    const commits = [];
+    let lues = 0;
+    for (const racine of [projet, ...application.map((d) => d.racine).filter(Boolean)]) {
+      const lus = commitsDeLaBranche(racine, branche);
+      if (lus === null) continue;
+      lues += 1;
+      commits.push(...lus);
+    }
+    if (lues === 0) return { erreurs: [`branche ${branche} illisible dans le dépôt de tickets, ${projet}, et dans ses dépôts de l'application`] };
     remontee.push(...entreesDuPlan(rattachement.plan, commits.filter(duTicket(cle, rattachement))));
   }
   const ajout = noter(cle, remontee, { demandes, date });
@@ -293,6 +320,8 @@ export function recurrences(enregistrements) {
 }
 
 export function proposer({ registre = REGISTRE, date = maintenant() } = {}) {
+  const arret = gardeDuDepot(projetDuRegistre(registre));
+  if (arret) return arret;
   const alteration = verifierRegistre(registre);
   if (alteration.length > 0) return { erreurs: alteration.map((e) => `registre altéré, ${e} : aucune proposition`) };
   const nouvelles = recurrences(lireRegistre(registre).enregistrements);
@@ -301,6 +330,8 @@ export function proposer({ registre = REGISTRE, date = maintenant() } = {}) {
 }
 
 export function decider(vise, { decision, par, raison, registre = REGISTRE, date = maintenant() }) {
+  const arret = gardeDuDepot(projetDuRegistre(registre));
+  if (arret) return arret;
   const alteration = verifierRegistre(registre);
   if (alteration.length > 0) return { erreurs: alteration.map((e) => `registre altéré, ${e}`) };
   const { propositions } = etatRegistre(lireRegistre(registre).enregistrements);

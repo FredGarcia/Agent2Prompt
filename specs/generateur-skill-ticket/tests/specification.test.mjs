@@ -40,13 +40,13 @@ function recette(texte, motif = /^\| (D\d+\.INV-\d+) \| (.+) \|$/gm) {
   return lignes;
 }
 
-test('spécification : version du point d\'entrée, de son titre et du manifeste ; onze dimensions actives, un module chacune', () => {
+test('spécification : version du point d\'entrée, de son titre et du manifeste ; douze dimensions actives, un module chacune', () => {
   assert.equal(MANIFESTE.name, 'generateur-skill-ticket');
   assert.match(ENTREE, new RegExp(`^version: ${MANIFESTE.version.replace(/\./g, '\\.')}$`, 'm'));
   assert.match(ENTREE, new RegExp(`^# Générateur de skills de ticket C7E, version ${MANIFESTE.version.replace(/\./g, '\\.')}$`, 'm'));
-  assert.deepStrictEqual(MANIFESTE.modules.map((m) => m.dimensions.join()), ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11']);
+  assert.deepStrictEqual(MANIFESTE.modules.map((m) => m.dimensions.join()), ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12']);
   assert.deepStrictEqual(MANIFESTE.modules.filter((m) => m.status !== 'active').map((m) => `${m.id}:${m.status}`), []);
-  assert.equal(DEFINITIONS.length, 40);
+  assert.equal(DEFINITIONS.length, 44);
 });
 
 test('1.3.0 : l\'export ne passe pas par les skills de ticket : ni l\'outil, ni le module, ni le socle n\'y entrent', () => {
@@ -96,6 +96,30 @@ test('1.8.0 : D10 active : le socle de l\'acceptable inclus, à la version qu\'i
       const chemins = [...readFileSync(join(dossier, nom), 'utf8').replace(/\r\n/g, '\n').matchAll(/<<<FICHIER ([^>]+)>>>/g)].map((m) => m[1]);
       const estRacine = nom === `ticket-${cle.toLowerCase()}-1.0.0.md`;
       for (const c of racine) assert.equal(chemins.includes(c), estRacine, `${cle}, ${nom} : ${c} ${estRacine ? 'sur le skill racine' : 'sur le seul skill racine'}`);
+    }
+  }
+});
+
+test('1.9.0 : D12 active : la garde du dépôt de tickets de l\'orchestrateur, outils/depots.mjs, dans la boîte du skill racine seul, copie identique ; les outils de l\'arbre qui écrivent l\'importent, voisine, ou celle de l\'orchestrateur dans le dépôt', () => {
+  const depot = MANIFESTE.modules.find((m) => m.id === 'depot-tickets');
+  assert.match(texteDe(depot), /^status: active$/m);
+  assert.deepStrictEqual(DEFINITIONS.filter((d) => d.dimension === 'D12').map((d) => d.id), ['D12.INV-1', 'D12.INV-2', 'D12.INV-3', 'D12.INV-4']);
+  assert.deepStrictEqual(BOITE.filter((f) => /depots/.test(f.path)), [{ path: 'outils/depots.mjs', fichier: 'specs/orchestrateur-c7e/outils/depots.mjs', depuis: '1.9.0' }]);
+  const DEPOTS = /await import\(existsSync\(join\(ICI, 'depots\.mjs'\)\) \? '\.\/depots\.mjs' : '\.\.\/\.\.\/orchestrateur-c7e\/outils\/depots\.mjs'\)/;
+  for (const nom of ['champ.mjs', 'verifier-kits.mjs']) assert.match(sourceDe(`outils/${nom}`), DEPOTS, `outils/${nom} : la garde voisine, sinon celle de l'orchestrateur`);
+  // Les autres outils de l'arbre qui écrivent la prennent de champ.mjs, sans l'écrire une seconde fois.
+  for (const nom of ['acceptable.mjs', 'apprentissage.mjs', 'vue.mjs']) {
+    assert.match(sourceDe(`outils/${nom}`), /from '\.\/champ\.mjs'/, `outils/${nom} : la garde par champ.mjs`);
+    assert.doesNotMatch(sourceDe(`outils/${nom}`), /function verifierDepotDeTickets|execFileSync\('git', \['remote'/, `outils/${nom} : aucune seconde garde`);
+  }
+  const source = readFileSync(join(SPEC, '..', 'orchestrateur-c7e', 'outils', 'depots.mjs'), 'utf8').replace(/\r\n/g, '\n');
+  for (const cle of ['ABCDE-3620', 'ABCDE-3512']) {
+    const dossier = join(SPEC, 'exemples', `${cle}-skills`, 'transmissions');
+    for (const nom of readdirSync(dossier).filter((x) => x.endsWith('.md'))) {
+      const blocs = new Map([...readFileSync(join(dossier, nom), 'utf8').replace(/\r\n/g, '\n').matchAll(/<<<FICHIER ([^>]+)>>>\n([\s\S]*?)\n<<<FIN \1>>>/g)].map((m) => [m[1], m[2]]));
+      const estRacine = nom === `ticket-${cle.toLowerCase()}-1.0.0.md`;
+      assert.equal(blocs.has('outils/depots.mjs'), estRacine, `${cle}, ${nom} : outils/depots.mjs ${estRacine ? 'sur le skill racine' : 'sur le seul skill racine'}`);
+      if (estRacine) assert.equal(blocs.get('outils/depots.mjs'), source.replace(/\n$/, ''), `${cle} : copie identique`);
     }
   }
 });

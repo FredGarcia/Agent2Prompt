@@ -1,6 +1,6 @@
 # Vue augmentée de ABCDE-3620
 
-Tirée du champ d'observation de l'arbre au n° 23 (dernier enregistrement du 2026-11-06 11:00 UTC, empreinte de tête 590c074886fd665f), chaîne intacte. Le ticket n'est pas réécrit : ses ancres portent les calques de ce que le champ en dit.
+Tirée du champ d'observation de l'arbre au n° 26 (dernier enregistrement du 2026-11-06 11:00 UTC, empreinte de tête caa39862086db7e2), chaîne intacte. Le ticket n'est pas réécrit : ses ancres portent les calques de ce que le champ en dit.
 
 Ratifications :
 
@@ -208,21 +208,21 @@ Soutient ABCDE-3620:C5 (prouvé) ; critère d'acceptation ABCDE-3620-CA05 (prouv
 Étiquettes : `@role-GESTIONNAIRE` `@ABCDE-3620-S05` `@ABCDE-3620-CA05` `@back` `@front`.
 
 - Ordre 1
-  - n° 20 · 2026-11-06 10:40 UTC · ABCDE-3620 · ticket-abcde-3620 : conforme ; preuve rapport : docs/demandes/ABCDE-3620/kits/demo/comparaison.json (« c65d281e568f058a14a299f25a29469a143b46c909c8ca9c1ff08368366f3487 »)
+  - n° 23 · 2026-11-06 10:40 UTC · ABCDE-3620 · ticket-abcde-3620 : conforme ; preuve rapport : docs/demandes/ABCDE-3620/kits/demo/comparaison.json (« c65d281e568f058a14a299f25a29469a143b46c909c8ca9c1ff08368366f3487 »)
 
 ##### ABCDE-3620-S06 · Une mise à jour est annoncée sans déplacer le focus — réalisé
 
 Étiquettes : `@role-GESTIONNAIRE` `@ABCDE-3620-S06` `@ABCDE-3620-CA05` `@front`.
 
 - Ordre 1
-  - n° 21 · 2026-11-06 10:40 UTC · ABCDE-3620 · ticket-abcde-3620 : conforme ; preuve rapport : docs/demandes/ABCDE-3620/kits/demo/comparaison.json (« c65d281e568f058a14a299f25a29469a143b46c909c8ca9c1ff08368366f3487 »)
+  - n° 24 · 2026-11-06 10:40 UTC · ABCDE-3620 · ticket-abcde-3620 : conforme ; preuve rapport : docs/demandes/ABCDE-3620/kits/demo/comparaison.json (« c65d281e568f058a14a299f25a29469a143b46c909c8ca9c1ff08368366f3487 »)
 
 ##### ABCDE-3620-S07 · Après une coupure, l'écran reprend par l'instantané — réalisé
 
 Étiquettes : `@role-GESTIONNAIRE` `@ABCDE-3620-S07` `@ABCDE-3620-CA05` `@back` `@front`.
 
 - Ordre 1
-  - n° 22 · 2026-11-06 10:40 UTC · ABCDE-3620 · ticket-abcde-3620 : conforme ; preuve rapport : docs/demandes/ABCDE-3620/kits/demo/comparaison.json (« c65d281e568f058a14a299f25a29469a143b46c909c8ca9c1ff08368366f3487 »)
+  - n° 25 · 2026-11-06 10:40 UTC · ABCDE-3620 · ticket-abcde-3620 : conforme ; preuve rapport : docs/demandes/ABCDE-3620/kits/demo/comparaison.json (« c65d281e568f058a14a299f25a29469a143b46c909c8ca9c1ff08368366f3487 »)
 
 ## Nœuds
 
@@ -230,15 +230,18 @@ Soutient ABCDE-3620:C5 (prouvé) ; critère d'acceptation ABCDE-3620-CA05 (prouv
 
 - Ordre 1
   - n° 13 · 2026-11-06 09:00 UTC · ABCDE-3620 · acceptable.mjs : refus commandes : spring-boot:run — socle-acceptable:SA2.INV-1 ; l'action ne s'exécute pas
-  - n° 14 · 2026-11-06 09:10 UTC · ABCDE-3620 · acceptable.mjs : kit dev remis : docs/demandes/ABCDE-3620/kits/dev-001.json, patch fb2165743d1b…
-  - n° 15 · 2026-11-06 09:12 UTC · ABCDE-3620 · acceptable.mjs : kit démo remis : docs/demandes/ABCDE-3620/kits/demo-001.json, patch 1875601d32be…
+  - n° 14 · 2026-11-06 09:10 UTC · ABCDE-3620 · acceptable.mjs : kit dev remis : docs/demandes/ABCDE-3620/kits/dev-001-back.json, patch 1ed172b00e69…
+  - n° 15 · 2026-11-06 09:11 UTC · ABCDE-3620 · acceptable.mjs : kit dev remis : docs/demandes/ABCDE-3620/kits/dev-002-front.json, patch b4431ca657fe…
+  - n° 16 · 2026-11-06 09:12 UTC · ABCDE-3620 · acceptable.mjs : kit démo remis : docs/demandes/ABCDE-3620/kits/demo-001.json, patch 1875601d32be…
 - Humain
   - n° 1 · 2026-11-03 08:55 UTC · ABCDE-3620 · ticket-abcde-3620 : ratification de « arbre ABCDE-3620 » : ratifié, par Développeur d'exemple : « Arbre et documents de la clé ratifiés »
-  - n° 16 · 2026-11-06 09:30 UTC · ABCDE-3620 · acceptable.mjs : kit dev validé, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/dev-001.json, patch fb2165743d1b…
-  - n° 17 · 2026-11-06 09:31 UTC · ABCDE-3620 · acceptable.mjs : kit démo validé, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/demo-001.json, patch 1875601d32be…
-  - n° 18 · 2026-11-06 10:00 UTC · ABCDE-3620 · acceptable.mjs : kit dev appliqué, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/dev-001.json, patch fb2165743d1b…
-  - n° 19 · 2026-11-06 10:05 UTC · ABCDE-3620 · acceptable.mjs : kit démo appliqué, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/demo-001.json, patch 1875601d32be…
-  - n° 23 · 2026-11-06 11:00 UTC · ABCDE-3620 · acceptable.mjs : kit démo retour arrière, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/demo-001.json, patch 1875601d32be…
+  - n° 17 · 2026-11-06 09:30 UTC · ABCDE-3620 · acceptable.mjs : kit dev validé, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/dev-001-back.json, patch 1ed172b00e69…
+  - n° 18 · 2026-11-06 09:30 UTC · ABCDE-3620 · acceptable.mjs : kit dev validé, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/dev-002-front.json, patch b4431ca657fe…
+  - n° 19 · 2026-11-06 09:31 UTC · ABCDE-3620 · acceptable.mjs : kit démo validé, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/demo-001.json, patch 1875601d32be…
+  - n° 20 · 2026-11-06 10:00 UTC · ABCDE-3620 · acceptable.mjs : kit dev appliqué, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/dev-001-back.json, patch 1ed172b00e69…
+  - n° 21 · 2026-11-06 10:02 UTC · ABCDE-3620 · acceptable.mjs : kit dev appliqué, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/dev-002-front.json, patch b4431ca657fe…
+  - n° 22 · 2026-11-06 10:05 UTC · ABCDE-3620 · acceptable.mjs : kit démo appliqué, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/demo-001.json, patch 1875601d32be…
+  - n° 26 · 2026-11-06 11:00 UTC · ABCDE-3620 · acceptable.mjs : kit démo retour arrière, par Développeur d'exemple : docs/demandes/ABCDE-3620/kits/demo-001.json, patch 1875601d32be…
 
 ### ABCDE-3620-1 (composé) — sans ratification propre
 

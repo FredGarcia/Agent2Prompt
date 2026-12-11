@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { construireVue, contenusVue } from '../outils/vue.mjs';
 import { CHAMPS, RATTACHEMENT, projetDe, rejouer } from './champ-scenarios.mjs';
+import { depotDeTickets } from './depot-de-tickets.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 export const DOSSIER_ESSAI = join(projetDe(CHAMPS.essai), 'docs', 'demandes', CHAMPS.cle);
@@ -27,9 +28,12 @@ export const MOMENTS = [
   { nom: 'champ-n21', depots: 20, champ: 21, ce_qui_se_voit: 'verdicts contraires sur le canal des lignes : désaccord inscrit au registre' },
 ];
 
-/** Projet temporaire qui porte les documents de la clé de l'essai, et le champ rejoué jusqu'au k-ième dépôt. */
+/**
+ * Projet temporaire qui porte les documents de la clé de l'essai, et le champ rejoué jusqu'au k-ième dépôt ; depuis
+ * 1.9.0, un dépôt de tickets, seul à recevoir un champ (D12.INV-3).
+ */
 export function projetAuMoment(k) {
-  const projet = join(mkdtempSync(join(tmpdir(), 'vue-')), 'projet');
+  const { projet } = depotDeTickets(join(mkdtempSync(join(tmpdir(), 'vue-')), 'projet'));
   const dossier = join(projet, 'docs', 'demandes', CHAMPS.cle);
   mkdirSync(dossier, { recursive: true });
   for (const f of ['us.md', `${CHAMPS.cle}.feature`]) cpSync(join(DOSSIER_ESSAI, f), join(dossier, f));

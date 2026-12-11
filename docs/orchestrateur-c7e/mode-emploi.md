@@ -1,6 +1,6 @@
 # Mode d'emploi : lancer l'orchestrateur C7E dans Gemini CLI
 
-Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.12.1 dans le dépôt de tickets d'une application et la fait appeler au démarrage de l'IA locale, Gemini CLI. Depuis 3.12.0, les dépôts de l'application, objets des tickets, ne reçoivent que le livrable de chaque ticket : tout ce qu'écrivent les systèmes va au dépôt de tickets, un dépôt Git de votre poste, sans dépôt distant (§ 1). Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
+Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.12.2 dans le dépôt de tickets d'une application et la fait appeler au démarrage de l'IA locale, Gemini CLI. Depuis 3.12.0, les dépôts de l'application, objets des tickets, ne reçoivent que le livrable de chaque ticket : tout ce qu'écrivent les systèmes va au dépôt de tickets, un dépôt Git de votre poste, sans dépôt distant (§ 1). Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
 
 | Chargement | Le choix se fait | Au démarrage, le contexte contient |
 |---|---|---|
@@ -17,7 +17,7 @@ Une fois l'orchestrateur choisi, chaque ticket est d'abord **qualifié**, à son
 
 - Gemini CLI, lancé à la racine du dépôt de tickets (ci-dessous).
 - Pour le chargement au choix, la prise en charge des skills : la commande `/skills list` doit répondre.
-- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs` et les outils de l'orchestrateur. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.12.1.md`](../../transmissions/orchestrateur-c7e-3.12.1.md).
+- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs` et les outils de l'orchestrateur. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.12.2.md`](../../transmissions/orchestrateur-c7e-3.12.2.md).
 - Node 20 ou plus récent, pour l'installateur et pour extraire le référentiel, et `sha256sum`, fourni par Git Bash sous Windows, pour vérifier les fichiers.
 
 Trois sortes de dépôts interviennent :
@@ -127,7 +127,7 @@ Tous ces fichiers sont versionnés dans le dépôt de tickets, images comprises 
    La ligne des outils donne le chemin de votre clone d'Agent2Prompt : l'IA y lance la garde de l'acceptable et le kit dev (§ 8), et vous y trouvez l'outil du dépôt de tickets. Ajoutez-la de même au fichier de démarrage du chargement au choix.
 
 2. Si ce fichier ne s'appelle pas `GEMINI.md`, le déclarer dans `.gemini/settings.json` (voir § 6).
-3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.12.1 ».
+3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.12.2 ».
 
 Les lignes `@` ne sont développées que dans un fichier de contexte. Si le fichier est envoyé comme message, l'IA ne voit que le texte des lignes, sans le contenu des fichiers. Le référentiel n'est pas importé : l'IA le lit à l'analyse de chaque ticket.
 
@@ -309,7 +309,7 @@ La reprise recopie ces fichiers, tels que le dernier commit du dépôt de l'appl
 - **Images.** Les tailles et les couleurs lues sur une image sont des estimations, à confirmer avec le système de design. Ce qu'une image ne montre pas (focus, annonces aux technologies d'assistance, comportement) se prouve par les tests.
 - **Coût du chargement permanent.** Le skill entier entre dans le contexte de chaque session, même sans ticket.
 - **Garde par la consigne.** L'outil de garde ne voit que ce que l'IA lui soumet ; l'hôte d'IA ne l'impose pas. Sans le clone d'Agent2Prompt, la garde passe à la consigne seule.
-- **Dépôt de tickets.** Il n'existe que sur votre poste : un poste perdu l'emporte, et sa sauvegarde vous revient, hors de tout dépôt distant. La règle ne couvre que ce que font les systèmes ; un commit de votre main reste le vôtre. Le générateur de skills de ticket, `agent-tdd-jira`, `sonarqube` et le binôme la suivront à leurs versions suivantes ; avec le kit `agents-paralleles-gitlab`, seul le nommage d'un worktree comme dépôt de l'application est en place.
+- **Dépôt de tickets.** Il n'existe que sur votre poste : un poste perdu l'emporte, et sa sauvegarde vous revient, hors de tout dépôt distant. La règle ne couvre que ce que font les systèmes ; un commit de votre main reste le vôtre. Le générateur de skills de ticket 1.9.0, `agent-tdd-jira` 1.4.0, `sonarqube` 1.2.0 et le binôme, Agent2Dev 1.6.0 et Agent2Test 1.7.2, la reprennent ; avec le kit `agents-paralleles-gitlab`, seul le nommage d'un worktree comme dépôt de l'application est en place.
 
 ## 10. Dépannage
 

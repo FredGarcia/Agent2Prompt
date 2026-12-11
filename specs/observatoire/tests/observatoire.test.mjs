@@ -88,10 +88,30 @@ const conformes = (debut, k, cle) => Array.from({ length: k }, (_, i) => ({
   preuve: { nature: 'test', ref: `back/src/test/java/fr/client/${cle}Test${i}.java` }, ancre: { type: 'critere', ref: `${cle}-${i}:C1` },
 }));
 
+/**
+ * Fait du projet d'une instance un dépôt de tickets : un dépôt Git, et docs/c7e/depots.json, qui nomme son dépôt de
+ * l'application, côte à côte avec lui. Depuis l'orchestrateur 3.12.0 et le générateur 1.9.0, leurs outils qui
+ * écrivent ne travaillent que dans un dépôt de tickets (orchestrateur-c7e, D14.INV-3 ; generateur-skill-ticket, D12.INV-3).
+ */
+function depotDeTickets(p) {
+  if (!existsSync(join(p, '.git'))) {
+    git(p, 'init', '-q');
+    for (const [k, v] of [['user.name', 'Epreuve'], ['user.email', 'epreuve@exemple.invalid'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) git(p, 'config', k, v);
+  }
+  if (!existsSync(join(p, 'docs', 'c7e', 'depots.json'))) {
+    mkdirSync(join(p, 'docs', 'c7e'), { recursive: true });
+    const application = `${p}-application`;
+    mkdirSync(application, { recursive: true });
+    if (!existsSync(join(application, '.git'))) git(application, 'init', '-q');
+    writeFileSync(join(p, 'docs', 'c7e', 'depots.json'), `${JSON.stringify({ format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'application', chemin: relative(p, application).split(sep).join('/') }] }, null, 2)}\n`);
+  }
+}
+
 function projet(nom, { exemple = false } = {}) {
   const p = temporaire(`projet-${nom}`);
   mkdirSync(join(p, 'docs', 'demandes'), { recursive: true });
   if (exemple) cpSync(EXEMPLE, join(p, 'docs', 'demandes', 'ABCDE-3620'), { recursive: true });
+  depotDeTickets(p);
   return p;
 }
 
@@ -158,19 +178,8 @@ function depot({ courante = '1.3.0' } = {}) {
  * sel de l'instance `nom`. Rappelé, il commite les registres donnés et exporte ce qui est nouveau.
  */
 function orchestrateur(p, nom, lignes, { concepts = `${DEPART}\n`, date = '2026-11-20 09:00:00' } = {}) {
-  if (!existsSync(join(p, '.git'))) {
-    git(p, 'init', '-q');
-    for (const [k, v] of [['user.name', 'Epreuve'], ['user.email', 'epreuve@exemple.invalid'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) git(p, 'config', k, v);
-  }
-  mkdirSync(join(p, 'docs', 'c7e'), { recursive: true });
-  // Depuis l'orchestrateur 3.12.0, son export ne travaille que dans un dépôt de tickets, qui nomme ses dépôts de
-  // l'application, côte à côte avec lui (orchestrateur-c7e, D14.INV-3) : le projet de l'instance en est un.
-  if (!existsSync(join(p, 'docs', 'c7e', 'depots.json'))) {
-    const application = `${p}-application`;
-    mkdirSync(application, { recursive: true });
-    if (!existsSync(join(application, '.git'))) git(application, 'init', '-q');
-    writeFileSync(join(p, 'docs', 'c7e', 'depots.json'), `${JSON.stringify({ format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'application', chemin: relative(p, application).split(sep).join('/') }] }, null, 2)}\n`);
-  }
+  // Depuis l'orchestrateur 3.12.0, son export ne travaille que dans un dépôt de tickets : le projet de l'instance en est un.
+  depotDeTickets(p);
   writeFileSync(join(p, 'docs', 'c7e', 'concepts.json'), concepts);
   writeFileSync(join(p, 'docs', 'c7e', 'registre-ecarts.md'), `${MODELE}\n${lignes.map((l) => `| ${l.join(' | ')} |`).join('\n')}\n`);
   git(p, 'add', '--', 'docs/c7e/concepts.json', 'docs/c7e/registre-ecarts.md', 'docs/c7e/depots.json');

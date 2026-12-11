@@ -62,10 +62,9 @@ export const idInvariant = (ligne) => /\*\*(D\d+\.INV-\d+)\*\*/.exec(ligne)?.[1]
 /**
  * Dimensions de l'orchestrateur dont un skill de ticket ne recopie pas les invariants. Hors de la résolution d'un
  * ticket, depuis 1.6.0 : sa campagne de mesure (D9) et l'export de ses registres (D12), qui restent dans
- * l'orchestrateur. Depuis 1.7.2, son acceptable (D13), que l'acceptable du générateur, sa dimension D10, réservée,
- * appliquera aux skills de ticket : jusque-là, aucun skill de ticket n'en porte les invariants. Depuis 1.8.2, son dépôt de
- * tickets (D14), que le générateur appliquera à sa version suivante : jusque-là, aucun skill de ticket n'en porte les
- * invariants non plus.
+ * l'orchestrateur. Depuis 1.7.2, son acceptable (D13), que l'arbre remplace par la garde de l'acceptable du générateur,
+ * sa dimension D10, depuis 1.8.0. Depuis 1.8.2, son dépôt de tickets (D14), que l'arbre applique par le dépôt de
+ * tickets du générateur, sa dimension D12, depuis 1.9.0, sa garde comprise.
  */
 export const HORS_RESOLUTION = ['D9', 'D12', 'D13', 'D14'];
 export const HORS_RESOLUTION_DEPUIS = '1.6.0';
@@ -249,6 +248,9 @@ export const BOITE = [
   { path: 'outils/acceptable.mjs', outil: 'acceptable.mjs', depuis: '1.8.0' },
   { path: 'outils/noyau.mjs', fichier: 'specs/orchestrateur-c7e/outils/noyau.mjs', depuis: '1.8.0' },
   { path: 'socle-acceptable/SKILL.md', skill: 'socle-acceptable', depuis: '1.8.0' },
+  // Depuis 1.9.0 (D12) : la garde du dépôt de tickets de l'orchestrateur, copie identique, que passent les outils de
+  // l'arbre qui écrivent.
+  { path: 'outils/depots.mjs', fichier: 'specs/orchestrateur-c7e/outils/depots.mjs', depuis: '1.9.0' },
 ];
 
 /**

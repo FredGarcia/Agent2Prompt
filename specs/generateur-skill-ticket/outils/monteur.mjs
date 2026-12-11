@@ -6,11 +6,13 @@
 // chaque skill reprend, mot pour mot ou à l'empreinte près, tout ce dont il hérite. Un skill qui
 // omet ou altère un invariant n'est pas écrit.
 //
-// L'assemblage est déterministe et ne consomme aucun token : du code, sur des fichiers.
+// L'assemblage est déterministe et ne consomme aucun token : du code, sur des fichiers. Depuis 1.9.0, le dossier de
+// sortie n'est dans aucun dépôt de l'application que nomme le dépôt de tickets de l'arbre (D12.INV-1).
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { assembler, relire } from '../../../tools/bundle.mjs';
+import { dans, lireDepots, racineGit } from '../../orchestrateur-c7e/outils/depots.mjs';
 import { lireToml } from './toml.mjs';
 import { chargerReferentiel } from './referentiel.mjs';
 import { chargerArbre, verifierArbre } from './arbre.mjs';
@@ -232,12 +234,33 @@ function ecrireFichiers(dossier, fichiers) {
 }
 
 /**
+ * D12.INV-1 : le dossier de sortie de la génération n'est dans aucun dépôt de l'application. L'arbre est dans le dépôt
+ * de tickets, docs/demandes/<clé>/arbre/, dont docs/c7e/depots.json nomme les dépôts de l'application ; un arbre hors
+ * d'un dépôt de tickets, comme ceux des exemples, n'en nomme aucun. Renvoie null, ou l'écart.
+ */
+export function sortieDansUneApplication(dossierArbre, sortie) {
+  const racine = racineGit(resolve(dossierArbre));
+  if (racine === null) return null;
+  const lus = lireDepots(racine);
+  if (lus.ecarts.length > 0) return null;
+  // Le chemin réel du dossier de sortie, ou de son plus proche parent qui existe ; sans la casse sous Windows.
+  let ici = resolve(sortie);
+  while (!existsSync(ici) && dirname(ici) !== ici) ici = dirname(ici);
+  const forme = (c) => (process.platform === 'win32' ? c.toLowerCase() : c);
+  const reel = forme(realpathSync.native(ici));
+  const d = lus.application.find((x) => x.racine !== null && dans(reel, forme(x.racine)));
+  return d ? `dossier de sortie ${sortie} dans le dépôt de l'application « ${d.nom} » : la génération n'y écrit rien ; prends un dossier de travail hors des dépôts de l'application (generateur-skill-ticket:D12.INV-1)` : null;
+}
+
+/**
  * Génère les skills de ticket d'un arbre. Vérifie l'arbre (lot 1), construit chaque skill, contrôle
  * son héritage ; puis, si `sortie` est donnée, écrit chaque skill dans `<sortie>/<nom>/`, en tire la
  * transmission par `tools/bundle.mjs`, vérifie l'aller-retour et l'héritage de la transmission, et
  * l'écrit dans `<sortie>/transmissions/<nom>-<version>.md`. Rien n'est écrit au moindre écart.
  */
 export function generer({ arbre: dossierArbre, sortie, referentiel, invariantsProjet, profondeurMax, fabrique = 'java-angular-postgresql', modeles }) {
+  const hors = sortie ? sortieDansUneApplication(dossierArbre, sortie) : null;
+  if (hors) return { erreurs: [hors], skills: [] };
   const Fabrique = typeof fabrique === 'function' ? fabrique : FABRIQUES[fabrique];
   if (!Fabrique) return { erreurs: [`fabrique inconnue : ${fabrique} (connues : ${Object.keys(FABRIQUES).join(', ')})`], skills: [] };
   const erreursModeles = controlerModeles(modeles);

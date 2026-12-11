@@ -1,16 +1,16 @@
 {
   "name": "generateur-skill-ticket",
-  "version": "1.8.3",
+  "version": "1.9.0",
   "specSchema": 1,
   "language": "fr",
-  "description": "Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tickets, produit pour chaque nœud un skill assemblé depuis le référentiel des méso-contrats, l'installe et le lance dans Gemini CLI ; chaque skill s'observe dans un champ partagé, et chaque niveau voit le ticket augmenté ; l'observateur d'ordre 3 peut juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt.",
+  "description": "Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tickets, produit pour chaque nœud un skill assemblé depuis le référentiel des méso-contrats, l'installe et le lance dans Gemini CLI ; chaque skill s'observe dans un champ partagé, et chaque niveau voit le ticket augmenté ; l'observateur d'ordre 3 peut juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt ; tout ce qu'écrivent ses outils et ses arbres va au dépôt de tickets de l'application, les dépôts de l'application ne recevant que le livrable, avec un kit dev par dépôt et la remise multi-dépôts à Agent2Test.",
   "entry": "SKILL.md",
   "shared": [
     { "path": "socle-observation/SKILL.md", "from": "specs/socle-observation/SKILL.md", "version": "1.8.0" },
     { "path": "socle-acceptable/SKILL.md", "from": "specs/socle-acceptable/SKILL.md", "version": "1.2.0" }
   ],
   "references": [
-    { "name": "orchestrateur-c7e", "version": "3.12.1" },
+    { "name": "orchestrateur-c7e", "version": "3.12.2" },
     { "name": "socle-back-front", "version": "1.1.0" },
     { "name": "socle-observation", "version": "1.8.0" },
     { "name": "socle-acceptable", "version": "1.2.0" },
@@ -32,7 +32,8 @@
     { "id": "apprentissage", "path": "modules/apprentissage/SKILL.md", "dimensions": ["D8"], "status": "active" },
     { "id": "observation", "path": "modules/observation/SKILL.md", "dimensions": ["D9"], "status": "active" },
     { "id": "acceptable", "path": "modules/acceptable/SKILL.md", "dimensions": ["D10"], "status": "active" },
-    { "id": "exterieur", "path": "modules/exterieur/SKILL.md", "dimensions": ["D11"], "status": "active" }
+    { "id": "exterieur", "path": "modules/exterieur/SKILL.md", "dimensions": ["D11"], "status": "active" },
+    { "id": "depot-tickets", "path": "modules/depot-tickets/SKILL.md", "dimensions": ["D12"], "status": "active" }
   ],
   "extensionPoints": ["E1", "E2", "E3", "E4", "E5", "E6"],
   "previousVersions": [
@@ -58,6 +59,7 @@
     { "version": "1.7.2", "file": "archives/SKILL-v1.7.2.md" },
     { "version": "1.8.0", "file": "archives/SKILL-v1.8.0.md" },
     { "version": "1.8.1", "file": "archives/SKILL-v1.8.1.md" },
-    { "version": "1.8.2", "file": "archives/SKILL-v1.8.2.md" }
+    { "version": "1.8.2", "file": "archives/SKILL-v1.8.2.md" },
+    { "version": "1.8.3", "file": "archives/SKILL-v1.8.3.md" }
   ]
 }

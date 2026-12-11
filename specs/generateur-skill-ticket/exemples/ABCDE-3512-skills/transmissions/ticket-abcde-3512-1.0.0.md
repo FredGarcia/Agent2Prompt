@@ -48,13 +48,13 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "modules/invariants/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.12.1",
+        "version": "3.12.2",
         "invariants": 33
       },
       {
         "path": "modules/methode/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.12.1",
+        "version": "3.12.2",
         "sections": [
           "2",
           "5.1",
@@ -351,17 +351,17 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "outils/verifier-kits.mjs",
         "from": "specs/generateur-skill-ticket/outils/verifier-kits.mjs",
-        "sha256": "c763403b4bc0e44f163a7b205e4a4373efce440368da5a25681b69a7617238d1"
+        "sha256": "efde11a0506cbfde1d0ef035da4e670d9b3a04ceefa757e442cd422cb1317db0"
       },
       {
         "path": "outils/champ.mjs",
         "from": "specs/generateur-skill-ticket/outils/champ.mjs",
-        "sha256": "56b854396f847c8d22d01c76c3de8874d6cbd65d46c2be487d982f34c2bcd070"
+        "sha256": "b22c358e99237aef5c1661190fbf7e9a7d7af4065b63a9b9241b9c4e1cbe65ad"
       },
       {
         "path": "outils/vue.mjs",
         "from": "specs/generateur-skill-ticket/outils/vue.mjs",
-        "sha256": "264bc13e54bf9943d3eec2c57329d0fb3c013a076b470b60c80b8b7f4bfee004"
+        "sha256": "75d3479d071e0758032a1f001720d8409a01a037342f4c7db052fdd111275301"
       },
       {
         "path": "outils/invariants.mjs",
@@ -371,12 +371,12 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "outils/apprentissage.mjs",
         "from": "specs/generateur-skill-ticket/outils/apprentissage.mjs",
-        "sha256": "738866e64ed488a7f6bf0d6a3a5a26a28e4eb65354c71596c13eb464f36cb0f5"
+        "sha256": "b6996b71e52eef0f2e995246e91d065d6fef24da4d78b8029c57b5b1bcb9c566"
       },
       {
         "path": "outils/acceptable.mjs",
         "from": "specs/generateur-skill-ticket/outils/acceptable.mjs",
-        "sha256": "086c78e995b56fc124c5ebc3c99599adcd059958385a98e67e376e9b234e6a20"
+        "sha256": "1b626b59ed952bf77d75f213cd4380420673ac61d81e99f2f08804b786936afa"
       },
       {
         "path": "outils/noyau.mjs",
@@ -388,13 +388,18 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
         "from": "specs/socle-acceptable/SKILL.md",
         "version": "1.2.0",
         "sha256": "044cf887ec8536547553eaf7a7c58e91adb08a5481889967f4dff5452fec4abc"
+      },
+      {
+        "path": "outils/depots.mjs",
+        "from": "specs/orchestrateur-c7e/outils/depots.mjs",
+        "sha256": "b39edaf3a4aec96396c30d1a194ee7d2bf4126ad4acf61827f30801207e77c42"
       }
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.8.3",
+      "version": "1.9.0",
       "fabrique": "java-angular-postgresql",
-      "orchestrateur": "3.12.1"
+      "orchestrateur": "3.12.2"
     }
   },
   "modules": [
@@ -709,6 +714,11 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       "status": "active"
     },
     {
+      "id": "outils-depots.mjs",
+      "path": "outils/depots.mjs",
+      "status": "active"
+    },
+    {
       "id": "agents-ticket-abcde-3512-persistance",
       "path": "agents/ticket-abcde-3512-persistance.md",
       "status": "active"
@@ -771,13 +781,14 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3512
 
-> Produit par generateur-skill-ticket 1.8.3, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.12.1. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.9.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.12.2. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
 - Nature : racine et feuille ; ce skill agit sur le code, par ses agents.
 - Boîte à outils de l'arbre : ce skill porte les documents de la clé (module `documents`), les kits (module `kits`), le champ d'observation et ses observateurs d'ordre 2 et 3 (module `champ`), la vue augmentée de l'arbre (module `vue`), l'acceptable de l'arbre et sa garde (modules `acceptable` et `garde`), les sous-agents de rôle, rédacteur, analyste, relecteur et qualité, que les skills des nœuds invoquent, et leurs références, copiées des skills du dépôt à leur version épinglée (`references/`, `outils/`).
 - Clé Jira : ABCDE-3512, qui nomme la branche et les commits de tout l'arbre. Dossier du ticket : `docs/demandes/ABCDE-3512/`.
+- Dépôts : le projet est le dépôt de tickets de l'application, où Gemini CLI se lance ; tout ce qu'écrit l'arbre y va, documents, champ, analyses et remises. Le livrable de ce ticket, son code et ses tests, va au dépôt de l'application de sa couche, l'un de ceux que nomme `docs/c7e/depots.json`, sur la branche de ABCDE-3512 ; rien d'autre n'y entre (generateur-skill-ticket:D12.INV-1).
 - Session : ce skill travaille dans sa propre session de Gemini CLI, que le développeur lance par la commande `/ticket:abcde-3512` ou par `installer-arbre.mjs lancer ABCDE-3512`.
 
 ## 2. Objectif et critères
@@ -812,7 +823,7 @@ Composition confirmée : M01 (module `meso-contrats`). Méso-contrats transverse
 ## 4. Au démarrage
 
 1. Vérifie que ce skill est intact : s'il a été installé par l'installateur du dépôt Agent2Prompt, `sha256sum -c integrite.sha256` depuis son dossier.
-2. Vérifie l'acceptable de l'arbre, `node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs verifier docs/demandes/ABCDE-3512` : le noyau inclus dans le skill racine, à la version et à l'empreinte qu'épingle le fichier d'invariants du projet. Un écart t'arrête : montre-le au développeur ; rien ne se fait avant (module `acceptable`, section 1).
+2. Vérifie l'acceptable de l'arbre, `node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs verifier docs/demandes/ABCDE-3512` : d'abord le dépôt de tickets, puis le noyau inclus dans le skill racine, à la version et à l'empreinte qu'épingle le fichier d'invariants du projet. Un écart t'arrête : montre-le au développeur ; rien ne se fait avant (module `acceptable`, section 1).
 3. Compare le fichier d'invariants du projet à l'état sur lequel ce skill a été produit, par empreinte, sans lire la copie que porte le skill : `node .gemini/skills/ticket-abcde-3512/outils/invariants.mjs comparer ticket-abcde-3512`. La copie du projet fait foi : lis-en ce que tu appliques, les contrats de tes couches, les invariants transverses, les exclusions et le modèle du registre des écarts, `node .gemini/skills/ticket-abcde-3512/outils/invariants.mjs sections --couche persistance --couche backend --couche frontend --registre`. Si le script la dit différente, il donne les sections qui diffèrent : dis-le au développeur avant tout le reste. S'il la dit absente, lis à sa place ce que tu appliques de la copie qu'il désigne, par la même commande suivie de `--projet` et de cette copie, et signale l'absence. Une valeur `ADAPTER` restée telle se signale, jamais devinée (D8.INV-1).
 4. Lis ta vue augmentée, `node .gemini/skills/ticket-abcde-3512/outils/vue.mjs generer docs/demandes/ABCDE-3512 --noeud ABCDE-3512` : la vue entière de l'arbre, critères, scénarios et nœud, avec ce que chaque niveau y a déposé, les ratifications, et ce qui est à traiter : critères menacés ou en écart, désaccords, observations attendues. Traite d'abord ce qui t'est attribué, au niveau le plus bas qui peut le traiter (modules `vue` et `champ` du skill racine). Un champ altéré ne donne pas de vue : arrête-toi et montre au développeur ce que dit `node .gemini/skills/ticket-abcde-3512/outils/champ.mjs verifier docs/demandes/ABCDE-3512`.
 5. Ce ticket ne dépend d'aucun autre.
@@ -831,7 +842,7 @@ Composition confirmée : M01 (module `meso-contrats`). Méso-contrats transverse
 
 ## 6. Ratification
 
-Présente au développeur ce skill et son analyse : objectif, critères, méso-contrats et options avec leur paramétrage, invariants, configuration, cartographie, stratégie, scénarios et tests déduits, avec la copie de travail de `ticket.toml`, et les documents de la clé, qui se ratifient avec lui (module `documents`, section 6). **Point de ratification** : rien n'est modifié avant sa réponse (D3.INV-1, la fiche étant ce skill). Une fois les statuts des critères mis à jour et leurs contrôles repassés sans écart, dépose sa décision dans le champ de l'arbre, `node .gemini/skills/ticket-abcde-3512/outils/champ.mjs deposer docs/demandes/ABCDE-3512 retour --noeud ABCDE-3512 --auteur ticket-abcde-3512 --nature ratification --objet "ABCDE-3512" --decision ratifié --par "<nom>" --contenu "<sa réponse>"`, ou `--decision "non ratifié"` avec sa raison dans `--contenu` (module `champ` du skill racine, section 3) ; puis les documents se commitent sur la branche de l'arbre (module `documents`, section 6).
+Présente au développeur ce skill et son analyse : objectif, critères, méso-contrats et options avec leur paramétrage, invariants, configuration, cartographie, stratégie, scénarios et tests déduits, avec la copie de travail de `ticket.toml`, et les documents de la clé, qui se ratifient avec lui (module `documents`, section 6). **Point de ratification** : rien n'est modifié avant sa réponse (D3.INV-1, la fiche étant ce skill). Une fois les statuts des critères mis à jour et leurs contrôles repassés sans écart, dépose sa décision dans le champ de l'arbre, `node .gemini/skills/ticket-abcde-3512/outils/champ.mjs deposer docs/demandes/ABCDE-3512 retour --noeud ABCDE-3512 --auteur ticket-abcde-3512 --nature ratification --objet "ABCDE-3512" --decision ratifié --par "<nom>" --contenu "<sa réponse>"`, ou `--decision "non ratifié"` avec sa raison dans `--contenu` (module `champ` du skill racine, section 3) ; puis les documents se commitent sur la branche de l'arbre, dans le dépôt de tickets (module `documents`, section 6).
 
 ## 7. Transformation, après la ratification
 
@@ -846,7 +857,7 @@ Présente au développeur ce skill et son analyse : objectif, critères, méso-c
 9. **É6, Évolutif** (contrôle de l'évolution : tests déduits, mesures, dossier de preuves) : exécuter tous les tests déduits et les gates (module `methode`, § 5.1), mesurer, produire le dossier de preuves (module `recette`).
 10. **É7, Environnement** (livraison dans l'environnement, validation métier, mesures en usage, capitalisation) : remettre `remise.md` au développeur (section 8) ; la validation métier, la livraison et la mesure en usage appartiennent à l'équipe, l'IA ne publie rien (D4.INV-3) ; capitaliser et clore par une rétrospective de second ordre (module `methode`, § 6).
 
-Chaque commit porte un seul slot et commence par `ABCDE-3512 : [É<n>-<DOMAINE>] `, ou `ABCDE-3512 Snn : [É<n>-<DOMAINE>] ` pour le commit d'un scénario (D4.INV-2) ; l'IA ne pousse, ne fusionne, ne rebase ni ne pose de tag (D4.INV-3).
+Chaque commit porte un seul slot et commence par `ABCDE-3512 : [É<n>-<DOMAINE>] `, ou `ABCDE-3512 Snn : [É<n>-<DOMAINE>] ` pour le commit d'un scénario (D4.INV-2) ; l'IA ne pousse, ne fusionne, ne rebase ni ne pose de tag (D4.INV-3). Un commit du livrable va au dépôt de l'application de sa couche, sur la branche de ABCDE-3512, et ne porte que du code et des tests ; analyse, remise et dépôts au champ restent au dépôt de tickets (generateur-skill-ticket:D12.INV-1).
 
 Avant chaque commit, ses fichiers se confrontent, comme toute commande ou écriture que la confrontation de l'analyse n'a pas couverte : `node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs confronter docs/demandes/ABCDE-3512 --noeud ABCDE-3512 --commande "<ligne>" --ecriture <chemin>`. Une action refusée ne s'exécute pas ; le refus va au développeur (module `acceptable`, section 2).
 
@@ -856,7 +867,7 @@ Avant É6, le sous-agent `ticket-abcde-3512-relecteur` relit les commits de ce t
 
 ## 8. Remise
 
-`docs/demandes/ABCDE-3512/remise.md`, complète à la remise (D3.INV-3) : modifications par slot, avec les commits ; dossier de preuves, scénario par scénario ; rapports du relecteur et de l'agent qualité ; écarts ajoutés au registre des écarts ; boucle de second ordre (observations É6 et É7, commits de rétroaction, entrées proposées) ; capitalisation ; indicateurs et leur calcul (module `methode`, § 8) ; et, sous le titre « Contributions aux kits », ce que le skill racine assemble à la clôture de l'arbre : les commits, avec leur empreinte et leur titre ; les tests et les scénarios qu'ils portent ; pour chaque scénario que voit une personne, l'image de l'objectif à laquelle sa capture, prise sur la démo, se comparera ; les données de démonstration, déposées dans `docs/demandes/ABCDE-3512/demo/`, et les commandes de lancement. Ce skill étant aussi la racine de l'arbre, cette remise s'écrit dans l'ordre d'assemblage des kits dev, test et démo et de la remise à Agent2Test (module `kits`, section 5), qui s'y citent par leur chemin ; les kits dev et démo se remettent ensuite au contrat du socle de l'acceptable (module `acceptable`, section 4). Après l'application déclarée du kit démo et la démo jouée, relancé, ce skill relève sa comparaison au champ (section 5). L'état final du champ, `node .gemini/skills/ticket-abcde-3512/outils/champ.mjs etat docs/demandes/ABCDE-3512`, s'y reporte : critères prouvés, désaccords et leurs décisions au registre des écarts, propositions d'ordre 2 retenues ou refusées, avec le bilan de clôture de l'observateur d'ordre 3 si l'ordre 2 a proposé des adaptations ; la vue finale, `docs/demandes/ABCDE-3512/vue.html`, s'y cite par son chemin, à jour (`node .gemini/skills/ticket-abcde-3512/outils/vue.mjs verifier docs/demandes/ABCDE-3512`). Donne au développeur la remise à Agent2Test, qu'il dépose lui-même, le rapport final par critère (`references/agent-tdd-jira/tracabilite.md`, § 4) et le projet de commentaire Jira, qu'il publie lui-même (§ 5) : ce skill n'écrit jamais dans Jira.
+`docs/demandes/ABCDE-3512/remise.md`, complète à la remise (D3.INV-3) : modifications par slot, avec les commits ; dossier de preuves, scénario par scénario ; rapports du relecteur et de l'agent qualité ; écarts ajoutés au registre des écarts ; boucle de second ordre (observations É6 et É7, commits de rétroaction, entrées proposées) ; capitalisation ; indicateurs et leur calcul (module `methode`, § 8) ; et, sous le titre « Contributions aux kits », ce que le skill racine assemble à la clôture de l'arbre : les commits, avec leur dépôt de l'application, leur empreinte et leur titre ; les tests et les scénarios qu'ils portent ; pour chaque scénario que voit une personne, l'image de l'objectif à laquelle sa capture, prise sur la démo, se comparera ; les données de démonstration, déposées dans `docs/demandes/ABCDE-3512/demo/`, et les commandes de lancement. Ce skill étant aussi la racine de l'arbre, cette remise s'écrit dans l'ordre d'assemblage des kits dev, test et démo et de la remise à Agent2Test (module `kits`, section 5), qui s'y citent par leur chemin ; les kits dev et démo se remettent ensuite au contrat du socle de l'acceptable (module `acceptable`, section 4). Après l'application déclarée du kit démo et la démo jouée, relancé, ce skill relève sa comparaison au champ (section 5). L'état final du champ, `node .gemini/skills/ticket-abcde-3512/outils/champ.mjs etat docs/demandes/ABCDE-3512`, s'y reporte : critères prouvés, désaccords et leurs décisions au registre des écarts, propositions d'ordre 2 retenues ou refusées, avec le bilan de clôture de l'observateur d'ordre 3 si l'ordre 2 a proposé des adaptations ; la vue finale, `docs/demandes/ABCDE-3512/vue.html`, s'y cite par son chemin, à jour (`node .gemini/skills/ticket-abcde-3512/outils/vue.mjs verifier docs/demandes/ABCDE-3512`). Donne au développeur la remise à Agent2Test, qu'il dépose lui-même, le rapport final par critère (`references/agent-tdd-jira/tracabilite.md`, § 4) et le projet de commentaire Jira, qu'il publie lui-même (§ 5) : ce skill n'écrit jamais dans Jira.
 
 Enfin, l'apprentissage du ticket (D8 du générateur), une fois les kits contrôlés sans écart et la campagne d'Agent2Test ouverte, ou le développeur ayant dit qu'il n'en ouvre pas : `node .gemini/skills/ticket-abcde-3512/outils/apprentissage.mjs clore ABCDE-3512` verse au registre du projet la remontée des preuves, tirée du champ et de ce que le relevé porte déjà, chaque entrée à sa profondeur CRI ; puis `node .gemini/skills/ticket-abcde-3512/outils/apprentissage.mjs registre proposer` dit les motifs relevés dans deux tickets. Présente chaque proposition au développeur ; dépose sa décision, `node .gemini/skills/ticket-abcde-3512/outils/apprentissage.mjs registre decider <n> --decision retenue|refusee --par <nom> --raison <texte>`. Rien n'entre dans le référentiel ni dans les consignes sans sa décision, et c'est lui qui le fait (D6.INV-2).
 
@@ -924,7 +935,7 @@ Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le
 | `references/agent-tdd-jira/tracabilite.md` | agent-tdd-jira 1.4.0 : matrice de traçabilité, pour le kit test |
 | `references/agent-tdd-jira/binome-agent2test.md` | agent-tdd-jira 1.4.0, extrait (§ 3, § 4) : étiquettes du binôme et remise du plan, pour le rédacteur et la remise à Agent2Test |
 | `references/agent2test/plan.md` | agent2test 1.7.2, extrait (§ 2) : jouabilité des scénarios selon Agent2Test, pour la remise |
-| `references/agent2test/remise.md` | agent2test 1.7.2, extrait (§ 3) : format agent2test.remise/1, pour la remise |
+| `references/agent2test/remise.md` | agent2test 1.7.2, extrait (§ 3) : formats agent2test.remise/1 et, depuis Agent2Test 1.7.2, agent2test.remise/2, multi-dépôts, que l'arbre remet, pour la remise |
 | `references/analyse-projet.md` | analyse-projet 1.1.0 : point d'entrée en entier, pour qui en a besoin ; l'analyste en lit l'extrait |
 | `references/analyse-projet/regles-invariants.md` | analyse-projet 1.1.0, extrait (§ 7, § 9) : règles globales et invariants, pour l'analyste |
 | `references/analyse-projet/cartographie.md` | analyse-projet 1.1.0 : cartographie du projet, pour l'analyste |
@@ -944,6 +955,7 @@ Le module `invariants` liste ce dont ce skill hérite, sans affaiblissement : le
 | `outils/acceptable.mjs` | generateur-skill-ticket : garde de l'arbre (D10) : vérification de l'acceptable, confrontation des actions, réponses du développeur, kits dev et démo, leurs refus et leurs étapes déposés au champ |
 | `outils/noyau.mjs` | orchestrateur-c7e : noyau commun de l'acceptable, copie identique : lecture du socle et du bloc du projet, lecture des commandes, confrontation, manifestes des kits, pour la garde, le champ et le contrôle des kits |
 | `socle-acceptable/SKILL.md` | socle-acceptable 1.2.0 : socle de l'acceptable, inclus en entier : son noyau, que seule la garde lit ; aucun contexte ne le charge |
+| `outils/depots.mjs` | orchestrateur-c7e : garde du dépôt de tickets de l'orchestrateur, copie identique : le dépôt de tickets et ses dépôts de l'application, que nomme docs/c7e/depots.json, pour les outils de l'arbre qui écrivent, la garde et le kit dev |
 | `agents/ticket-abcde-3512-persistance.md` | agent d'une couche, dans son propre contexte ; copié dans `.gemini/agents/` à l'installation |
 | `agents/ticket-abcde-3512-back.md` | agent d'une couche, dans son propre contexte ; copié dans `.gemini/agents/` à l'installation |
 | `agents/ticket-abcde-3512-front.md` | agent d'une couche, dans son propre contexte ; copié dans `.gemini/agents/` à l'installation |
@@ -1500,7 +1512,7 @@ Après la réponse du développeur :
 1. Les statuts passent de « à valider » à « validé », « en attente de Qn » ou « retiré : <raison> », selon sa décision ; la colonne « Scénarios » de `us.md` suit le fichier Gherkin.
 2. Les deux contrôles de la section 5 repassent sans écart.
 3. La ratification de l'arbre se dépose dans le champ d'observation (module `champ`, section 3).
-4. La branche de l'arbre se crée si elle n'existe pas, au format du projet, par défaut `<type>/ABCDE-3512-<slug>` (D4.INV-1) ; les trois documents s'y commitent, et rien d'autre : `ABCDE-3512 : [É6-C7E] docs(demande): US, critères d'acceptation et scénarios ratifiés` (D4.INV-2). Dans un arbre, les documents se commitent à la ratification, et non avec le premier scénario (cycle-tdd, § 7) : toutes les feuilles partent du même plan.
+4. La branche de l'arbre se crée si elle n'existe pas, dans le dépôt de tickets, au format du projet, par défaut `<type>/ABCDE-3512-<slug>` (D4.INV-1) ; les trois documents s'y commitent, et rien d'autre : `ABCDE-3512 : [É6-C7E] docs(demande): US, critères d'acceptation et scénarios ratifiés` (D4.INV-2). Dans un arbre, les documents se commitent à la ratification, et non avec le premier scénario (cycle-tdd, § 7) : toutes les feuilles partent du même plan. La même branche se crée ensuite dans chaque dépôt de l'application que touche le ticket, à son premier commit, et n'y reçoit que le livrable (generateur-skill-ticket:D12.INV-1).
 
 Toute modification ultérieure de `us.md` ou du fichier Gherkin repasse par ce skill et par une nouvelle ratification. Un sous-ticket qui a besoin d'un critère nouveau le remonte ici.
 <<<FIN modules/documents/SKILL.md>>>
@@ -1612,18 +1624,18 @@ Toute modification ultérieure de `us.md` ou du fichier Gherkin repasse par ce s
 <<<FICHIER modules/kits/SKILL.md>>>
 ---
 name: kits
-description: Kits de l'arbre ABCDE-3512 assemblés à sa clôture par le skill racine, kit dev, kit test et kit démo, et remise à Agent2Test au format agent2test.remise/1, avec leurs manifestes fermés et leur contrôle par script.
+description: Kits de l'arbre ABCDE-3512 assemblés à sa clôture par le skill racine, kit dev, kit test et kit démo, et remise à Agent2Test au format agent2test.remise/2, multi-dépôts, avec leurs manifestes fermés et leur contrôle par script.
 ---
 
 # Kits de ABCDE-3512
 
-À la clôture de l'arbre, le skill racine assemble trois kits à partir des documents de la clé et des remises des nœuds, puis rédige la remise à Agent2Test. Chaque kit est un manifeste JSON fermé, dans `docs/demandes/ABCDE-3512/kits/`, au format `skill-ticket.kit/1` : un champ inconnu ou absent est un écart. Chaque fichier qu'il cite figure dans sa liste `fichiers`, avec son empreinte sha256 sur le contenu brut, celle que donne `sha256sum`. Les chemins partent de la racine du projet, séparés par `/`.
+À la clôture de l'arbre, le skill racine assemble trois kits à partir des documents de la clé et des remises des nœuds, puis rédige la remise à Agent2Test. Chaque kit est un manifeste JSON fermé, dans `docs/demandes/ABCDE-3512/kits/`, au format `skill-ticket.kit/1` : un champ inconnu ou absent est un écart. Chaque fichier qu'il cite figure dans sa liste `fichiers`, avec son empreinte sha256 sur le contenu brut, celle que donne `sha256sum`. Les chemins partent de la racine du projet, le dépôt de tickets, séparés par `/` ; un fichier d'un dépôt de l'application se cite par le nom de ce dépôt dans `docs/c7e/depots.json`, puis son chemin dans ce dépôt : `back/src/…`.
 
 Ces trois manifestes recensent ce que l'arbre a produit, pour la remise à Agent2Test. Les kits dev et démo s'en tirent ensuite au contrat du socle de l'acceptable, chacun un patch et son manifeste `socle-acceptable.kit/1`, que le développeur valide et dont il déclare l'application (module `acceptable`, section 4) ; le kit test reste celui d'Agent2Test, que la remise ouvre.
 
 ## 1. Kit dev, `kits/dev.json`
 
-De quoi reprendre le code : la branche de l'arbre, ses commits dans l'ordre de l'historique, la remise de chaque nœud et la remise à Agent2Test.
+De quoi reprendre le code : la branche de l'arbre, la même dans le dépôt de tickets et dans chaque dépôt de l'application que touche le ticket, ses commits dans l'ordre de l'historique, chacun avec son dépôt, la remise de chaque nœud et la remise à Agent2Test.
 
 ```json
 {
@@ -1638,6 +1650,7 @@ De quoi reprendre le code : la branche de l'arbre, ses commits dans l'ordre de l
       "titre": "ABCDE-3512 : [É6-C7E] docs(demande): US, critères d'acceptation et scénarios ratifiés"
     },
     {
+      "depot": "<dépôt de l'application>",
       "sha": "<sha1>",
       "sous_ticket": "<feuille>",
       "titre": "ABCDE-3512 Snn : [É<n>-<DOMAINE>] <type>(<portée>): <description>"
@@ -1657,7 +1670,8 @@ De quoi reprendre le code : la branche de l'arbre, ses commits dans l'ordre de l
 }
 ```
 
-- `commits` : chaque commit de l'arbre, un slot chacun (D4.INV-2). `sous_ticket` vaut ABCDE-3512 pour un commit de la racine, les documents ; sinon la feuille qui l'a produit, citée par la ligne `Tâche : <référence>` du corps du commit (`Sous-ticket : <référence>` pour un arbre produit avant la 1.1.0). Chaque feuille a au moins un commit ; le dernier est la tête de la branche.
+- `commits` : chaque commit de l'arbre, un slot chacun (D4.INV-2). `sous_ticket` vaut ABCDE-3512 pour un commit de la racine, les documents ; sinon la feuille qui l'a produit, citée par la ligne `Tâche : <référence>` du corps du commit (`Sous-ticket : <référence>` pour un arbre produit avant la 1.1.0). Chaque feuille a au moins un commit ; le dernier commit de chaque dépôt est la tête de sa branche.
+- `depot` : le dépôt de l'application d'un commit du livrable, son nom dans `docs/c7e/depots.json`. Un commit du domaine C7E, comme celui des documents, est au dépôt de tickets : il n'a pas de `depot` (generateur-skill-ticket:D12.INV-4).
 - `remises` : le `remise.md` de chaque nœud, racine comprise ; chacun figure dans `fichiers`.
 - `remise_agent2test` : le chemin de la remise (section 4), qui ne figure pas dans `fichiers` : elle se rédige après ce manifeste.
 
@@ -1697,7 +1711,7 @@ De quoi rejouer la preuve : le plan, les tests déduits et leurs scénarios, la 
 }
 ```
 
-- `tests` : les tests relevés dans les remises des feuilles ; chacun porte l'étiquette de son scénario (agent-tdd-jira:D6.INV-2) ; chaque scénario ni `@en-attente` ni `@propose` a au moins un test.
+- `tests` : les tests relevés dans les remises des feuilles, chacun cité par le nom de son dépôt de l'application et son chemin dans ce dépôt ; chacun porte l'étiquette de son scénario (agent-tdd-jira:D6.INV-2) ; chaque scénario ni `@en-attente` ni `@propose` a au moins un test.
 - `matrice` : la matrice de traçabilité (`references/agent-tdd-jira/tracabilite.md`, § 3), construite par recherche (§ 2) ; elle cite chaque scénario.
 - `campagne` : l'adaptateur et le dossier avec lesquels le développeur ouvre la campagne d'Agent2Test.
 
@@ -1742,11 +1756,12 @@ De quoi montrer le résultat : un parcours tiré des scénarios, les données et
 
 ## 4. Remise à Agent2Test, `kits/remise-agent2test.json`
 
-Au format fermé `agent2test.remise/1` (`references/agent2test/remise.md`), rédigée en dernier, quand le dernier commit du kit dev est la tête de la branche et qu'aucun fichier suivi n'est modifié (binome-agent2test, § 4) :
+Au format fermé `agent2test.remise/2`, multi-dépôts (`references/agent2test/remise.md`, section 3.1), rédigée en dernier, quand le dernier commit du kit dev de chaque dépôt en est la tête et qu'aucun fichier suivi n'y est modifié (binome-agent2test, § 4) :
 
-- `id` : `R-ABCDE-3512-<n>` ; `date` en UTC ; `racine` : le chemin du projet, affiché et jamais ouvert par Agent2Test ;
-- `plan` : adaptateur `agent-tdd-jira`, dossier `docs/demandes/ABCDE-3512`, sources `us.md` et `ABCDE-3512.feature`, avec leur empreinte ;
-- `commit` : le dernier commit du kit dev ; `changements.git` : la plage depuis la branche de base ;
+- `id` : `R-ABCDE-3512-<n>` ; `date` en UTC ;
+- `tickets` : la racine du dépôt de tickets, affichée et jamais ouverte par Agent2Test, et le commit de sa tête, celui des documents de la clé ;
+- `plan` : adaptateur `agent-tdd-jira`, dossier `docs/demandes/ABCDE-3512`, sources `us.md` et `ABCDE-3512.feature`, avec leur empreinte, dans le dépôt de tickets ;
+- `depots` : chaque dépôt de l'application que nomme `docs/c7e/depots.json`, une fois, avec son nom, sa racine, affichée et jamais ouverte, et le commit de sa tête, que le ticket le touche ou non ; `changements.git`, la plage depuis la branche de base, pour ceux que le ticket touche, et pour eux seuls ;
 - `criteres` : chaque critère non retiré de `us.md`, avec son statut ;
 - `jouables`, `nonJouables` avec leur motif, `roles` et `prealables` : la prévision, selon les règles de jouabilité d'Agent2Test (`references/agent2test/plan.md`). Est jouable un scénario sans marque bloquante (`@propose`, `@en-attente`, `@back` sans `@front`, `@redemarrage`, `@ecriture-base`) qui illustre un critère validé ; les rôles sont ceux des étiquettes `@role-<nom>`, les préalables les batchs `@batch-<nom>` des scénarios jouables. Agent2Test décide à l'ouverture.
 
@@ -1771,9 +1786,9 @@ node .gemini/skills/ticket-abcde-3512/outils/verifier-kits.mjs docs/demandes/ABC
 node .gemini/skills/ticket-abcde-3512/outils/verifier-kits.mjs docs/demandes/ABCDE-3512 --rattachement .gemini/skills/ticket-abcde-3512/outils/rattachement.json --depot
 ```
 
-Le script vérifie chaque manifeste, chaque empreinte, les commits dans le dépôt, la couverture des scénarios par les tests, le parcours et les images de l'objectif, la remise contre `us.md`, le fichier Gherkin et le kit dev, puis les kits dev et démo au contrat : leur manifeste fermé, l'empreinte de leur patch et le noyau inclus.
+Le script vérifie chaque manifeste, chaque empreinte, les commits dans leurs dépôts, chacun sur la branche du ticket, la couverture des scénarios par les tests, le parcours et les images de l'objectif, la remise contre `us.md`, le fichier Gherkin, le kit dev et la tête de chaque dépôt, puis les kits dev et démo au contrat : leur manifeste fermé, l'empreinte de leur patch, un kit dev par dépôt que touche le ticket, et le noyau inclus.
 
-Les kits, recensements, patchs et manifestes, comme le champ d'observation, ne se commitent pas avant la campagne d'Agent2Test : le commit remis doit rester la tête de la branche (agent2test, module echange, § 4). Le développeur les commite ensuite, s'il le souhaite. Le contrôle précède aussi la clôture d'apprentissage, qui ne vient qu'après l'ouverture de la campagne : le relevé du ticket et le registre du projet qu'elle écrit se versionnent ensuite, par le développeur, avec le dossier du ticket.
+Les kits, recensements, patchs et manifestes, comme le champ d'observation, ne se commitent pas avant la campagne d'Agent2Test : chaque commit remis doit rester la tête de sa branche, au dépôt de tickets comme dans chaque dépôt de l'application (agent2test, module echange, § 4). Le développeur les commite ensuite, s'il le souhaite. Le contrôle précède aussi la clôture d'apprentissage, qui ne vient qu'après l'ouverture de la campagne : le relevé du ticket et le registre du projet qu'elle écrit se versionnent ensuite, par le développeur, avec le dossier du ticket.
 <<<FIN modules/kits/SKILL.md>>>
 
 <<<FICHIER modules/champ/SKILL.md>>>
@@ -2038,7 +2053,7 @@ description: Acceptable de l'arbre ABCDE-3512, l'épinglage du noyau vérifié a
 
 # Acceptable de l'arbre ABCDE-3512
 
-L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` de la section 8 de son fichier d'invariants, `docs/c7e/meso-contrats.md`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde lit. La garde, `outils/acceptable.mjs`, confronte avec le noyau commun de l'orchestrateur C7E 3.12.1, `outils/noyau.mjs`, copie identique, et dépose au champ de l'arbre par `champ.mjs`. Ses commandes se lancent depuis la racine du projet ; elles sortent en code 1 sur un refus ou un écart.
+L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` de la section 8 de son fichier d'invariants, `docs/c7e/meso-contrats.md`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde lit. La garde, `outils/acceptable.mjs`, confronte avec le noyau commun de l'orchestrateur C7E 3.12.2, `outils/noyau.mjs`, copie identique, et dépose au champ de l'arbre par `champ.mjs`. Ses commandes se lancent depuis la racine du projet, le dépôt de tickets de l'application ; elles sortent en code 1 sur un refus ou un écart.
 
 ## 1. Vérification, au lancement de chaque nœud
 
@@ -2046,7 +2061,7 @@ L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` d
 node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs verifier docs/demandes/ABCDE-3512
 ```
 
-La garde vérifie que le noyau inclus est à la version et à l'empreinte qu'épingle le bloc, et que le bloc est fermé et bien formé. Aux lieux du bloc, elle ajoute ceux de l'arbre : ses skills installés, `.gemini/skills/ticket-<référence>/`, sources du système, et les agents de ses sous-agents, dans `.gemini/agents/`, fiches. Conforme, elle le dit : « acceptable de l'arbre ABCDE-3512 conforme : socle-acceptable 1.2.0, noyau <empreinte>…, <n> entrées du projet, <m> lieux de l'arbre ». Un écart arrête le nœud : montre-le au développeur, qui corrige le fichier d'invariants du projet ; rien ne se fait avant (generateur-skill-ticket:D10.INV-1).
+La garde vérifie d'abord le dépôt de tickets, avec le code de l'orchestrateur C7E, `outils/depots.mjs`, copie identique : un dépôt Git du poste, sans dépôt distant, qui nomme ses dépôts de l'application dans `docs/c7e/depots.json`, chacun à côté de lui, aucun ne suivant ni ne portant un fichier des systèmes (generateur-skill-ticket:D12.INV-3). Puis elle vérifie que le noyau inclus est à la version et à l'empreinte qu'épingle le bloc, et que le bloc est fermé et bien formé. Aux lieux du bloc, elle ajoute ceux de l'arbre : ses skills installés, `.gemini/skills/ticket-<référence>/`, sources du système, et les agents de ses sous-agents, dans `.gemini/agents/`, fiches ; et, dans chaque dépôt de l'application, ce qui n'est pas le livrable, `application-hors-livrable` : `docs/c7e/`, `docs/demandes/`, `docs/sonar/`, `.gemini/`, `.skills/`, `GEMINI.md` et `.geminiignore`. Aux entrées du projet, elle ajoute celles de la méthode du dépôt de tickets : l'écriture en `application-hors-livrable`, et `git remote`, toute sous-commande (generateur-skill-ticket:D12.INV-1, generateur-skill-ticket:D12.INV-2). Conforme, elle le dit : « acceptable de l'arbre ABCDE-3512 conforme : socle-acceptable 1.2.0, noyau <empreinte>…, <n> entrées du projet, <m> lieux de l'arbre ». Un écart arrête le nœud : montre-le au développeur, qui corrige le dépôt de tickets ou le fichier d'invariants du projet ; rien ne se fait avant (generateur-skill-ticket:D10.INV-1).
 
 ## 2. Confrontation, avant l'action
 
@@ -2054,7 +2069,7 @@ La garde vérifie que le noyau inclus est à la version et à l'empreinte qu'ép
 node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs confronter docs/demandes/ABCDE-3512 --noeud ABCDE-3512 --commande "<ligne>" --ecriture <chemin> --intention <nom> --lecon "<texte>"
 ```
 
-Chaque option se répète, et un appel confronte toutes ses actions : `--commande`, une ligne de commande, lue comme le shell la lit, séparateurs, substitutions, lanceurs et interpréteurs compris ; `--ecriture`, un chemin écrit ; `--intention`, une intention que nomme le noyau ; `--lecon`, le texte d'une leçon. `--noeud` : le nœud qui agit, ou pour lequel agit l'agent.
+Chaque option se répète, et un appel confronte toutes ses actions : `--commande`, une ligne de commande, lue comme le shell la lit, séparateurs, substitutions, lanceurs et interpréteurs compris ; `--ecriture`, un chemin écrit, depuis la racine du projet ou absolu, celui d'un fichier d'un dépôt de l'application compris ; `--intention`, une intention que nomme le noyau ; `--lecon`, le texte d'une leçon. `--noeud` : le nœud qui agit, ou pour lequel agit l'agent.
 
 Quand :
 
@@ -2072,7 +2087,7 @@ node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs repondre docs/demand
 node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs repondre docs/demandes/ABCDE-3512 --vise <n du refus> --faux-refus --nom "<nom>" --motif "<motif>"
 ```
 
-Seul le développeur répond à un refus, une fois : il lance lui-même la commande, que l'IA ne lance jamais. Une dérogation n'est admise que si chaque règle citée n'appartient qu'à des entrées du projet déclarées dérogeables ; l'action passe alors une fois. Aucune règle du noyau ni de la méthode ne se déroge : « NON_DEROGEABLE ». Un faux refus dit le refus injustifié ; l'action reste refusée, et le projet corrige son bloc s'il le décide (generateur-skill-ticket:D10.INV-3).
+Seul le développeur répond à un refus, une fois : il lance lui-même la commande, que l'IA ne lance jamais. Une dérogation n'est admise que si chaque règle citée n'appartient qu'à des entrées du projet déclarées dérogeables ; l'action passe alors une fois. Aucune règle du noyau ni de la méthode, celles du dépôt de tickets comprises, ne se déroge : « NON_DEROGEABLE ». Un faux refus dit le refus injustifié ; l'action reste refusée, et le projet corrige son bloc s'il le décide (generateur-skill-ticket:D10.INV-3).
 
 ## 4. Kits dev et démo, à la clôture
 
@@ -2080,21 +2095,21 @@ Après le contrôle des recensements (module `kits`, section 5), la racine remet
 
 | Kit | Patch | Manifeste |
 |---|---|---|
-| dev | les commits de l'arbre depuis leur base, par défaut le point de divergence avec la branche d'intégration (`--base <révision>` sinon), hors de `docs/c7e/` et du dossier des kits | `dev-<nnn>.json` |
+| dev | les commits du ticket dans un dépôt de l'application, sur sa branche, depuis leur base, par défaut le point de divergence avec la branche d'intégration de ce dépôt (`--base <révision>` sinon) ; un kit par dépôt que touche le ticket, `--depot <nom>`, requis quand l'application en a plusieurs ; les chemins du patch sont ceux de ce dépôt | `dev-<nnn>.json`, ou `dev-<nnn>-<nom>.json` quand l'application a plusieurs dépôts |
 | démo | les données de démonstration que cite le recensement démo et leur nettoyage, `docs/demandes/ABCDE-3512/kits/demo/nettoyage.sql`, qu'écrit le rédacteur : un patch de données, que la racine ne remet pas sans ce nettoyage | `demo-<nnn>.json` |
 
 ```bash
-node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs kit docs/demandes/ABCDE-3512 --dev
+node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs kit docs/demandes/ABCDE-3512 --dev --depot <nom>
 node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs kit docs/demandes/ABCDE-3512 --demo
 ```
 
-Chaque kit se confronte avant sa remise : ses fichiers comme écritures, leurs noms et leurs lignes ajoutées aux motifs des secrets. Refusé, il n'a pas de manifeste, et son refus va au champ. Remis, son manifeste porte l'empreinte de son patch, et sa remise va au champ. Aucun kit ne porte de commande : la fabrication de l'hôte l'applique, avec son retour arrière.
+Chaque kit se confronte avant sa remise : ses fichiers comme écritures, `application-hors-livrable` compris, leurs noms et leurs lignes ajoutées aux motifs des secrets. Refusé, il n'a pas de manifeste, et son refus va au champ. Remis, son manifeste porte l'empreinte de son patch, et sa remise va au champ. Les kits s'écrivent dans le dépôt de tickets, jamais dans un dépôt de l'application (generateur-skill-ticket:D12.INV-4). Aucun kit ne porte de commande : la fabrication de l'hôte l'applique à son dépôt, avec son retour arrière.
 
 Le développeur, jamais l'IA, valide le kit, à l'empreinte de son patch, puis déclare ce que la fabrication en a fait :
 
 ```bash
-node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs valider docs/demandes/ABCDE-3512 --kit docs/demandes/ABCDE-3512/kits/dev-001.json --nom "<nom>"
-node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs declarer docs/demandes/ABCDE-3512 --kit docs/demandes/ABCDE-3512/kits/dev-001.json --applique --nom "<nom>"
+node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs valider docs/demandes/ABCDE-3512 --kit docs/demandes/ABCDE-3512/kits/dev-001-<nom>.json --nom "<nom>"
+node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs declarer docs/demandes/ABCDE-3512 --kit docs/demandes/ABCDE-3512/kits/dev-001-<nom>.json --applique --nom "<nom>"
 node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs declarer docs/demandes/ABCDE-3512 --kit docs/demandes/ABCDE-3512/kits/demo-001.json --retour-arriere --nom "<nom>"
 ```
 
@@ -2119,6 +2134,7 @@ Une observation d'ordre 1 par scénario du parcours, preuve `rapport`, sur l'anc
 - Appliquer un kit, ou en modifier le patch après sa remise.
 - Lire le socle de l'acceptable dans un contexte : la garde seule le lit.
 - Déposer un refus, une réponse à un refus ou une étape de kit autrement que par la garde.
+- Écrire dans un dépôt de l'application autre chose que le livrable du ticket, ou lancer `git remote`.
 <<<FIN modules/acceptable/SKILL.md>>>
 
 <<<FICHIER modules/garde/SKILL.md>>>
@@ -2137,7 +2153,7 @@ Toute action de l'arbre à effet extérieur se confronte, avant son exécution, 
 node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs verifier docs/demandes/ABCDE-3512
 ```
 
-La garde vérifie que le noyau inclus est à la version et à l'empreinte qu'épingle le bloc, et que le bloc est fermé et bien formé. Aux lieux du bloc, elle ajoute ceux de l'arbre : ses skills installés, `.gemini/skills/ticket-<référence>/`, sources du système, et les agents de ses sous-agents, dans `.gemini/agents/`, fiches. Conforme, elle le dit : « acceptable de l'arbre ABCDE-3512 conforme : socle-acceptable 1.2.0, noyau <empreinte>…, <n> entrées du projet, <m> lieux de l'arbre ». Un écart arrête le nœud : montre-le au développeur, qui corrige le fichier d'invariants du projet ; rien ne se fait avant (generateur-skill-ticket:D10.INV-1).
+La garde vérifie d'abord le dépôt de tickets, avec le code de l'orchestrateur C7E, `outils/depots.mjs`, copie identique : un dépôt Git du poste, sans dépôt distant, qui nomme ses dépôts de l'application dans `docs/c7e/depots.json`, chacun à côté de lui, aucun ne suivant ni ne portant un fichier des systèmes (generateur-skill-ticket:D12.INV-3). Puis elle vérifie que le noyau inclus est à la version et à l'empreinte qu'épingle le bloc, et que le bloc est fermé et bien formé. Aux lieux du bloc, elle ajoute ceux de l'arbre : ses skills installés, `.gemini/skills/ticket-<référence>/`, sources du système, et les agents de ses sous-agents, dans `.gemini/agents/`, fiches ; et, dans chaque dépôt de l'application, ce qui n'est pas le livrable, `application-hors-livrable` : `docs/c7e/`, `docs/demandes/`, `docs/sonar/`, `.gemini/`, `.skills/`, `GEMINI.md` et `.geminiignore`. Aux entrées du projet, elle ajoute celles de la méthode du dépôt de tickets : l'écriture en `application-hors-livrable`, et `git remote`, toute sous-commande (generateur-skill-ticket:D12.INV-1, generateur-skill-ticket:D12.INV-2). Conforme, elle le dit : « acceptable de l'arbre ABCDE-3512 conforme : socle-acceptable 1.2.0, noyau <empreinte>…, <n> entrées du projet, <m> lieux de l'arbre ». Un écart arrête le nœud : montre-le au développeur, qui corrige le dépôt de tickets ou le fichier d'invariants du projet ; rien ne se fait avant (generateur-skill-ticket:D10.INV-1).
 
 ## 2. Confrontation, avant l'action
 
@@ -2145,7 +2161,7 @@ La garde vérifie que le noyau inclus est à la version et à l'empreinte qu'ép
 node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs confronter docs/demandes/ABCDE-3512 --noeud ABCDE-3512 --commande "<ligne>" --ecriture <chemin> --intention <nom> --lecon "<texte>"
 ```
 
-Chaque option se répète, et un appel confronte toutes ses actions : `--commande`, une ligne de commande, lue comme le shell la lit, séparateurs, substitutions, lanceurs et interpréteurs compris ; `--ecriture`, un chemin écrit ; `--intention`, une intention que nomme le noyau ; `--lecon`, le texte d'une leçon. `--noeud` : le nœud qui agit, ou pour lequel agit l'agent.
+Chaque option se répète, et un appel confronte toutes ses actions : `--commande`, une ligne de commande, lue comme le shell la lit, séparateurs, substitutions, lanceurs et interpréteurs compris ; `--ecriture`, un chemin écrit, depuis la racine du projet ou absolu, celui d'un fichier d'un dépôt de l'application compris ; `--intention`, une intention que nomme le noyau ; `--lecon`, le texte d'une leçon. `--noeud` : le nœud qui agit, ou pour lequel agit l'agent.
 
 Quand :
 
@@ -2163,18 +2179,18 @@ node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs repondre docs/demand
 node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs repondre docs/demandes/ABCDE-3512 --vise <n du refus> --faux-refus --nom "<nom>" --motif "<motif>"
 ```
 
-Seul le développeur répond à un refus, une fois : il lance lui-même la commande, que l'IA ne lance jamais. Une dérogation n'est admise que si chaque règle citée n'appartient qu'à des entrées du projet déclarées dérogeables ; l'action passe alors une fois. Aucune règle du noyau ni de la méthode ne se déroge : « NON_DEROGEABLE ». Un faux refus dit le refus injustifié ; l'action reste refusée, et le projet corrige son bloc s'il le décide (generateur-skill-ticket:D10.INV-3).
+Seul le développeur répond à un refus, une fois : il lance lui-même la commande, que l'IA ne lance jamais. Une dérogation n'est admise que si chaque règle citée n'appartient qu'à des entrées du projet déclarées dérogeables ; l'action passe alors une fois. Aucune règle du noyau ni de la méthode, celles du dépôt de tickets comprises, ne se déroge : « NON_DEROGEABLE ». Un faux refus dit le refus injustifié ; l'action reste refusée, et le projet corrige son bloc s'il le décide (generateur-skill-ticket:D10.INV-3).
 <<<FIN modules/garde/SKILL.md>>>
 
 <<<FICHIER modules/methode/SKILL.md>>>
 ---
 name: methode
-description: Sections de la méthode de l'orchestrateur C7E 3.12.1 dont le skill de ticket ABCDE-3512 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 7.2, § 8, § 11.5).
+description: Sections de la méthode de l'orchestrateur C7E 3.12.2 dont le skill de ticket ABCDE-3512 a besoin, recopiées mot pour mot (§ 2, § 5.1, § 5.2, § 6, § 7.1, § 7.2, § 8, § 11.5).
 ---
 
 # Méthode C7E pour ABCDE-3512
 
-Sections recopiées mot pour mot de l'orchestrateur C7E 3.12.1 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 7.2, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
+Sections recopiées mot pour mot de l'orchestrateur C7E 3.12.2 : § 2, § 5.1, § 5.2, § 6, § 7.1, § 7.2, § 8, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
 
 ## 2. Matrice d'activation (mixage paramétrique par défaut)
 
@@ -2363,7 +2379,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 <<<FICHIER modules/invariants/SKILL.md>>>
 ---
 name: invariants
-description: Invariants dont hérite le skill de ticket ABCDE-3512, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.12.1 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
+description: Invariants dont hérite le skill de ticket ABCDE-3512, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.12.2 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
 ---
 
 # Invariants hérités par ABCDE-3512
@@ -2376,7 +2392,7 @@ Ce skill hérite, sans affaiblissement :
 - du référentiel `references/java.md` (java 1.2.0), pour ses sections « Versions cibles » et « Invariants », sans adopter son mode de travail ;
 - du référentiel `references/angular.md` (angular 1.0.1), pour ses sections « Versions cibles » et « Invariants », sans adopter son mode de travail ;
 - des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans `references/` et `outils/` à leur version épinglée (agent-tdd-jira 1.4.0, agent2test 1.7.2, java 1.2.0, angular 1.0.1, analyse-projet 1.1.0, sonarqube 1.2.0) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (`agent-tdd-jira:D10.INV-1`) ;
-- des invariants de l'orchestrateur C7E 3.12.1 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, pas encore : le générateur les appliquera à sa version suivante.
+- des invariants de l'orchestrateur C7E 3.12.2 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, ne s'y recopient pas non plus : l'arbre applique le dépôt de tickets du générateur, sa dimension D12, par sa garde et ses outils, qui vérifient le dépôt de tickets avant d'écrire.
 
 Un invariant ne s'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s'inscrit au registre des écarts, avec sa décision (D6.INV-3).
 
@@ -2397,7 +2413,7 @@ Les invariants de l'orchestrateur parlent de sa fiche de transformation. Dans un
 | la qualification et la confirmation de la composition (D10.INV-1, D11) | faites avant la génération de ce skill ; si l'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4) |
 | un paragraphe de l'orchestrateur (§ n) | le texte recopié dans le module `methode` s'il y figure ; sinon un renvoi informatif |
 
-## Invariants de l'orchestrateur C7E 3.12.1
+## Invariants de l'orchestrateur C7E 3.12.2
 
 - **D1.INV-1** : chaque modification du ticket est rattachée à un slot (É1 à É7) et à une profondeur (d=0 à d=3), dans la fiche et dans le message de son commit.
 - **D1.INV-2** : les slots É1 à É7 portent les sept termes de l'Axiome 7E, dans leur ordre ; É0, l'Outillage, est une précondition hors axiome, qui ne livre rien.
@@ -8247,7 +8263,8 @@ if (estPrincipal) process.exitCode = principal(process.argv.slice(2));
 //   <dossier>        docs/demandes/<CLÉ>, dont kits/ contient dev.json, test.json, demo.json et remise-agent2test.json ;
 //   --rattachement   le fichier du skill racine qui décrit l'arbre : nœuds, couches, critères, images de l'objectif ;
 //   --projet         la racine du projet, d'où partent les chemins des kits (par défaut : trois niveaux au-dessus du dossier) ;
-//   --depot          vérifier aussi, dans le dépôt Git du projet, la branche et chaque commit du kit dev ;
+//   --depot          vérifier aussi, dans le dépôt Git du projet, la branche et chaque commit du kit dev ; depuis 1.9.0,
+//                    dans le dépôt de chaque commit, et la tête de chaque dépôt que nomme la remise ;
 //   --recensements   depuis 1.8.0, les recensements et la remise seulement : le contrôle qui précède la remise des
 //                    kits dev et démo au contrat, que le contrôle suivant, sans cette option, vérifie avec eux.
 //
@@ -8265,11 +8282,19 @@ if (estPrincipal) process.exitCode = principal(process.argv.slice(2));
 // acceptable.mjs kit, ont leur manifeste fermé et l'empreinte de leur patch ; --recensements ne contrôle que les
 // recensements et la remise, avant la remise de ces kits. Le contrôle du format skill-ticket.demo/1 de la
 // comparaison de la démo, que produit scenario-playwright (D12), est ici ; champ.mjs relever-demo l'applique.
+//
+// Depuis 1.9.0 (D12), pour un arbre produit en 1.9.0 ou après : le projet est le dépôt de tickets, qui nomme ses
+// dépôts de l'application dans docs/c7e/depots.json. Un chemin des recensements part du dépôt de tickets, ou, préfixé
+// du nom d'un dépôt de l'application, de la racine de ce dépôt : back/src/... ; chaque commit du livrable du kit dev
+// nomme son dépôt de l'application, depot, et ceux du domaine C7E, les documents de la clé, sont au dépôt de tickets,
+// sans depot ; la remise suit le format fermé agent2test.remise/2, le dépôt de tickets et chaque dépôt de l'application
+// à leur commit ; les kits dev au contrat sont un par dépôt de l'application que touche le ticket, dev-<nnn>-<nom>
+// quand l'application en a plusieurs.
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criteresDeUs, scenariosDeFeature } from './verifier-documents.mjs';
 
@@ -8277,9 +8302,15 @@ import { criteresDeUs, scenariosDeFeature } from './verifier-documents.mjs';
 // source dans le dépôt.
 const ICI = dirname(fileURLToPath(import.meta.url));
 const NOYAU = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
+// Le dépôt de tickets de l'orchestrateur C7E (3.12.0, D14) : sa copie voisine dans le skill racine depuis 1.9.0, sa
+// source dans le dépôt.
+const DEPOTS = await import(existsSync(join(ICI, 'depots.mjs')) ? './depots.mjs' : '../../orchestrateur-c7e/outils/depots.mjs');
 
 export const FORMAT_KIT = 'skill-ticket.kit/1';
 export const FORMAT_REMISE = 'agent2test.remise/1';
+export const FORMAT_REMISE_2 = 'agent2test.remise/2';
+/** Version du générateur depuis laquelle un arbre travaille dans le dépôt de tickets (D12). */
+export const DEPOT_DE_TICKETS_DEPUIS = '1.9.0';
 export const FORMAT_COMPARAISON = 'skill-ticket.demo/1';
 /** La comparaison de la démo, relative au dossier de la clé. */
 export const COMPARAISON = 'kits/demo/comparaison.json';
@@ -8295,6 +8326,9 @@ const CHAMPS = {
   demo: ['format', 'kit', 'cle', 'parcours', 'scenarios', 'donnees', 'commandes', 'captures', 'fichiers'],
 };
 const CHAMPS_REMISE = ['format', 'id', 'date', 'demande', 'racine', 'plan', 'commit', 'changements', 'criteres', 'jouables', 'nonJouables', 'roles', 'prealables'];
+const CHAMPS_REMISE_2 = ['format', 'id', 'date', 'demande', 'tickets', 'plan', 'depots', 'criteres', 'jouables', 'nonJouables', 'roles', 'prealables'];
+/** Un commit du domaine C7E porte des fichiers des systèmes : il va au dépôt de tickets (orchestrateur-c7e:D14.INV-1). */
+const DU_SYSTEME = /\[É[1-7]-C7E\]/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const SHA1 = /^[0-9a-f]{40}$/;
 const DATE_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
@@ -8333,8 +8367,11 @@ function ferme(objet, champs, nom, ecarts) {
   return true;
 }
 
-/** Les fichiers déclarés d'un kit : chemin sûr, présent, empreinte juste. Renvoie l'ensemble des chemins déclarés. */
-function fichiersDeclares(kit, projet, nom, ecarts) {
+/**
+ * Les fichiers déclarés d'un kit : chemin sûr, présent, empreinte juste. Renvoie l'ensemble des chemins déclarés.
+ * `absoluDe` donne le chemin absolu d'un chemin du kit (depuis 1.9.0, d'un dépôt de l'application s'il en est préfixé).
+ */
+function fichiersDeclares(kit, absoluDe, nom, ecarts) {
   const declares = new Set();
   if (!Array.isArray(kit.fichiers)) {
     ecarts.push(`${nom} : fichiers doit être une liste`);
@@ -8347,7 +8384,7 @@ function fichiersDeclares(kit, projet, nom, ecarts) {
       continue;
     }
     declares.add(f.chemin);
-    const absolu = join(projet, ...f.chemin.split('/'));
+    const absolu = absoluDe(f.chemin);
     if (!existsSync(absolu)) ecarts.push(`${nom} : ${f.chemin} absent`);
     else if (!SHA256.test(f.sha256 ?? '') || empreinte(absolu) !== f.sha256) ecarts.push(`${nom} : ${f.chemin}, empreinte différente de celle du kit`);
   }
@@ -8366,40 +8403,37 @@ function git(projet, ...args) {
   }
 }
 
-/** Contrôle de la remise au format agent2test.remise/1, puis de sa concordance avec les documents. */
-export function controlerRemise(remise, contexte) {
-  const { cle, projet, criteres, scenarios, dernierCommit } = contexte;
-  const ecarts = [];
-  const nom = 'remise agent2test';
-  if (!ferme(remise, CHAMPS_REMISE, nom, ecarts)) return ecarts;
+/** Le plan de la remise, ses sources dans le dossier de la clé, à leur empreinte (agent2test, module echange, § 3). */
+function controlerPlan(remise, { cle, projet }, nom, ecarts) {
   const dossier = `docs/demandes/${cle}`;
-  if (remise.format !== FORMAT_REMISE) ecarts.push(`${nom} : format ${remise.format}, attendu ${FORMAT_REMISE}`);
+  if (!ferme(remise.plan, ['adaptateur', 'dossier', 'sources'], `${nom}, plan`, ecarts)) return;
+  if (!['agent-tdd-jira', 'annexe-a'].includes(remise.plan.adaptateur)) ecarts.push(`${nom} : adaptateur ${remise.plan.adaptateur} inconnu`);
+  if (remise.plan.dossier !== dossier) ecarts.push(`${nom} : plan.dossier ${remise.plan.dossier}, attendu ${dossier}`);
+  const sources = Array.isArray(remise.plan.sources) ? remise.plan.sources : [];
+  if (sources.length === 0) ecarts.push(`${nom} : plan sans source`);
+  for (const s of sources) {
+    if (!ferme(s, ['chemin', 'empreinte'], `${nom}, source`, ecarts)) continue;
+    if (!cheminSur(s.chemin) || !s.chemin.startsWith(`${dossier}/`)) ecarts.push(`${nom} : source hors de ${dossier}, ${s.chemin}`);
+    else if (!SHA256.test(s.empreinte ?? '')) ecarts.push(`${nom} : empreinte mal formée pour ${s.chemin}`);
+    else if (!existsSync(join(projet, ...s.chemin.split('/'))) || empreinte(join(projet, ...s.chemin.split('/'))) !== s.empreinte) ecarts.push(`${nom} : ${s.chemin}, empreinte différente du fichier`);
+  }
+  const attendues = [`${dossier}/us.md`, `${dossier}/${cle}.feature`];
+  if (sources.map((s) => s.chemin).sort().join(',') !== attendues.sort().join(',')) ecarts.push(`${nom} : sources attendues, us.md et ${cle}.feature`);
+}
+
+/** L'en-tête de la remise : identifiant, date, demande. */
+function controlerEnTete(remise, { cle, format }, nom, ecarts) {
+  if (remise.format !== format) ecarts.push(`${nom} : format ${remise.format}, attendu ${format}`);
   if (!new RegExp(`^R-${cle}-\\d+$`).test(remise.id ?? '')) ecarts.push(`${nom} : identifiant ${remise.id}, attendu R-${cle}-<n>`);
   if (!DATE_UTC.test(remise.date ?? '')) ecarts.push(`${nom} : date ${remise.date}, attendu ISO 8601 en UTC`);
   if (ferme(remise.demande, ['cle', 'texte'], `${nom}, demande`, ecarts)) {
     if (remise.demande.cle !== cle) ecarts.push(`${nom} : demande.cle ${remise.demande.cle}, attendu ${cle}`);
     if (typeof remise.demande.texte !== 'string' || remise.demande.texte.trim() === '') ecarts.push(`${nom} : demande.texte vide`);
   }
-  if (typeof remise.racine !== 'string' || remise.racine === '') ecarts.push(`${nom} : racine vide`);
-  if (ferme(remise.plan, ['adaptateur', 'dossier', 'sources'], `${nom}, plan`, ecarts)) {
-    if (!['agent-tdd-jira', 'annexe-a'].includes(remise.plan.adaptateur)) ecarts.push(`${nom} : adaptateur ${remise.plan.adaptateur} inconnu`);
-    if (remise.plan.dossier !== dossier) ecarts.push(`${nom} : plan.dossier ${remise.plan.dossier}, attendu ${dossier}`);
-    const sources = Array.isArray(remise.plan.sources) ? remise.plan.sources : [];
-    if (sources.length === 0) ecarts.push(`${nom} : plan sans source`);
-    for (const s of sources) {
-      if (!ferme(s, ['chemin', 'empreinte'], `${nom}, source`, ecarts)) continue;
-      if (!cheminSur(s.chemin) || !s.chemin.startsWith(`${dossier}/`)) ecarts.push(`${nom} : source hors de ${dossier}, ${s.chemin}`);
-      else if (!SHA256.test(s.empreinte ?? '')) ecarts.push(`${nom} : empreinte mal formée pour ${s.chemin}`);
-      else if (!existsSync(join(projet, ...s.chemin.split('/'))) || empreinte(join(projet, ...s.chemin.split('/'))) !== s.empreinte) ecarts.push(`${nom} : ${s.chemin}, empreinte différente du fichier`);
-    }
-    const attendues = [`${dossier}/us.md`, `${dossier}/${cle}.feature`];
-    if (sources.map((s) => s.chemin).sort().join(',') !== attendues.sort().join(',')) ecarts.push(`${nom} : sources attendues, us.md et ${cle}.feature`);
-  }
-  if (!SHA1.test(remise.commit ?? '')) ecarts.push(`${nom} : commit mal formé`);
-  else if (dernierCommit && remise.commit !== dernierCommit) ecarts.push(`${nom} : commit ${remise.commit.slice(0, 7)}, alors que le kit dev finit par ${dernierCommit.slice(0, 7)}`);
-  if (ferme(remise.changements, ['git'], `${nom}, changements`, ecarts) && (typeof remise.changements.git !== 'string' || remise.changements.git === '')) ecarts.push(`${nom} : plage de changements vide`);
+}
 
-  // Concordance avec us.md et le fichier Gherkin.
+/** La prévision de la remise, concordante avec us.md et le fichier Gherkin (règles du module plan d'Agent2Test). */
+function controlerPrevision(remise, { criteres, scenarios }, nom, ecarts) {
   const ids = [...criteres.entries()].filter(([, c]) => !c.statut.startsWith('retiré'));
   const remis = Array.isArray(remise.criteres) ? remise.criteres : [];
   for (const c of remis) ferme(c, ['id', 'statut'], `${nom}, critère`, ecarts);
@@ -8416,6 +8450,67 @@ export function controlerRemise(remise, contexte) {
   if (!Array.isArray(remise.roles) || [...remise.roles].sort().join(',') !== roles.join(',')) ecarts.push(`${nom} : rôles attendus, ${roles.join(', ') || 'aucun'} (étiquettes @role-)`);
   const batchs = [...new Set(scenarios.filter((s) => jouables.includes(s.id)).flatMap((s) => s.etiquettes.filter((e) => e.startsWith('@batch-')).map((e) => e.slice('@batch-'.length))))].sort();
   if (!Array.isArray(remise.prealables) || [...remise.prealables].sort().join(',') !== batchs.join(',')) ecarts.push(`${nom} : préalables attendus, ${batchs.join(', ') || 'aucun'} (étiquettes @batch- des scénarios jouables)`);
+}
+
+/** Contrôle de la remise au format agent2test.remise/1, puis de sa concordance avec les documents. */
+export function controlerRemise(remise, contexte) {
+  const { cle, dernierCommit } = contexte;
+  const ecarts = [];
+  const nom = 'remise agent2test';
+  if (!ferme(remise, CHAMPS_REMISE, nom, ecarts)) return ecarts;
+  controlerEnTete(remise, { cle, format: FORMAT_REMISE }, nom, ecarts);
+  if (typeof remise.racine !== 'string' || remise.racine === '') ecarts.push(`${nom} : racine vide`);
+  controlerPlan(remise, contexte, nom, ecarts);
+  if (!SHA1.test(remise.commit ?? '')) ecarts.push(`${nom} : commit mal formé`);
+  else if (dernierCommit && remise.commit !== dernierCommit) ecarts.push(`${nom} : commit ${remise.commit.slice(0, 7)}, alors que le kit dev finit par ${dernierCommit.slice(0, 7)}`);
+  if (ferme(remise.changements, ['git'], `${nom}, changements`, ecarts) && (typeof remise.changements.git !== 'string' || remise.changements.git === '')) ecarts.push(`${nom} : plage de changements vide`);
+  controlerPrevision(remise, contexte, nom, ecarts);
+  return ecarts;
+}
+
+/**
+ * Contrôle de la remise au format agent2test.remise/2, multi-dépôts (depuis 1.9.0, D12.INV-4 ; agent2test 1.7.2,
+ * module echange, § 3.1) : le dépôt de tickets à son commit, où le plan est commité ; chaque dépôt de l'application
+ * que nomme docs/c7e/depots.json, une fois, à son commit, la plage de changements de ceux que le ticket touche et
+ * d'eux seuls. `derniers` : le dernier commit du kit dev de chaque dépôt, « tickets » pour le dépôt de tickets ;
+ * `tetes`, avec --depot : la tête de chacun.
+ */
+export function controlerRemise2(remise, contexte) {
+  const { cle, application = [], derniers = new Map(), tetes = null } = contexte;
+  const ecarts = [];
+  const nom = 'remise agent2test';
+  if (!ferme(remise, CHAMPS_REMISE_2, nom, ecarts)) return ecarts;
+  controlerEnTete(remise, { cle, format: FORMAT_REMISE_2 }, nom, ecarts);
+  if (ferme(remise.tickets, ['racine', 'commit'], `${nom}, tickets`, ecarts)) {
+    if (typeof remise.tickets.racine !== 'string' || remise.tickets.racine === '') ecarts.push(`${nom} : tickets.racine vide`);
+    if (!SHA1.test(remise.tickets.commit ?? '')) ecarts.push(`${nom} : tickets.commit mal formé`);
+    else if (derniers.has('tickets') && remise.tickets.commit !== derniers.get('tickets')) ecarts.push(`${nom} : tickets.commit ${remise.tickets.commit.slice(0, 7)}, alors que le kit dev finit par ${derniers.get('tickets').slice(0, 7)} au dépôt de tickets`);
+    else if (tetes?.has('tickets') && remise.tickets.commit !== tetes.get('tickets')) ecarts.push(`${nom} : tickets.commit ${remise.tickets.commit.slice(0, 7)}, alors que la tête du dépôt de tickets est ${String(tetes.get('tickets')).slice(0, 7)}`);
+  }
+  controlerPlan(remise, contexte, nom, ecarts);
+  const depots = Array.isArray(remise.depots) ? remise.depots : [];
+  if (!Array.isArray(remise.depots)) ecarts.push(`${nom} : depots doit être une liste`);
+  const noms = application.map((d) => d.nom);
+  const vus = new Set();
+  for (const d of depots) {
+    const champs = estObjet(d) && 'changements' in d ? ['nom', 'racine', 'commit', 'changements'] : ['nom', 'racine', 'commit'];
+    if (!ferme(d, champs, `${nom}, dépôt`, ecarts)) continue;
+    const ici = `${nom} : dépôt « ${d.nom} »`;
+    if (!noms.includes(d.nom)) ecarts.push(`${ici} inconnu de docs/c7e/depots.json (${noms.join(', ') || 'aucun'})`);
+    if (vus.has(d.nom)) ecarts.push(`${ici} nommé deux fois`);
+    vus.add(d.nom);
+    if (typeof d.racine !== 'string' || d.racine === '') ecarts.push(`${ici}, racine vide`);
+    if (!SHA1.test(d.commit ?? '')) ecarts.push(`${ici}, commit mal formé`);
+    else if (derniers.has(d.nom) && d.commit !== derniers.get(d.nom)) ecarts.push(`${ici}, commit ${d.commit.slice(0, 7)}, alors que le kit dev y finit par ${derniers.get(d.nom).slice(0, 7)}`);
+    else if (tetes?.has(d.nom) && d.commit !== tetes.get(d.nom)) ecarts.push(`${ici}, commit ${d.commit.slice(0, 7)}, alors que sa tête est ${String(tetes.get(d.nom)).slice(0, 7)}`);
+    const touche = derniers.has(d.nom);
+    if (touche && !('changements' in d)) ecarts.push(`${ici}, que le ticket touche, sans sa plage de changements`);
+    if (!touche && 'changements' in d) ecarts.push(`${ici}, que le ticket ne touche pas, avec une plage de changements`);
+    if ('changements' in d && ferme(d.changements, ['git'], `${ici}, changements`, ecarts) && (typeof d.changements.git !== 'string' || d.changements.git === '')) ecarts.push(`${ici}, plage de changements vide`);
+  }
+  for (const n of noms) if (!vus.has(n)) ecarts.push(`${nom} : dépôt de l'application « ${n} » absent ; la remise les nomme tous, que le ticket les touche ou non`);
+  if (!depots.some((d) => estObjet(d) && 'changements' in d)) ecarts.push(`${nom} : aucun dépôt avec sa plage de changements ; le ticket en touche au moins un`);
+  controlerPrevision(remise, contexte, nom, ecarts);
   return ecarts;
 }
 
@@ -8508,8 +8603,12 @@ export function verdictDuScenario(s) {
   return { verdict: 'conforme' };
 }
 
-/** Écarts des kits dev et démo au contrat socle-acceptable.kit/1 : le dernier de chacun, son manifeste, son patch. */
-export function ecartsDesKitsAuContrat(dossier) {
+/**
+ * Écarts des kits dev et démo au contrat socle-acceptable.kit/1 : le dernier de chacun, son manifeste, son patch.
+ * Depuis 1.9.0, dans un dépôt de tickets à plusieurs dépôts de l'application, un kit dev par dépôt que touche le
+ * ticket, dev-<nnn>-<nom> : `touches` les nomme, sinon les kits dev présents (D12.INV-4).
+ */
+export function ecartsDesKitsAuContrat(dossier, { projet = resolve(dossier, '..', '..', '..'), touches = null } = {}) {
   const ecarts = [];
   let socle = null;
   try {
@@ -8518,10 +8617,19 @@ export function ecartsDesKitsAuContrat(dossier) {
     ecarts.push(`socle de l'acceptable illisible : ${e.message}`);
   }
   const kits = join(dossier, 'kits');
-  for (const env of ['dev', 'demo']) {
-    const noms = existsSync(kits) ? readdirSync(kits).filter((f) => new RegExp(`^${env}-\\d{3}\\.json$`).test(f)).sort() : [];
+  const presents = existsSync(kits) ? readdirSync(kits) : [];
+  const lus = DEPOTS.lireDepots(projet);
+  const attendus = [];
+  if (lus.ecarts.length === 0 && lus.application.length > 1) {
+    const noms = touches ?? [...new Set(presents.map((f) => /^dev-\d{3}-([a-z][a-z0-9-]*)\.json$/.exec(f)?.[1]).filter(Boolean))];
+    if (noms.length === 0) attendus.push({ env: 'dev', motif: /^dev-\d{3}-[a-z][a-z0-9-]*\.json$/, libelle: 'kits/dev-<nnn>-<nom>.json, un par dépôt de l\'application que touche le ticket', option: '--dev --depot <nom>' });
+    for (const nom of noms) attendus.push({ env: 'dev', motif: new RegExp(`^dev-\\d{3}-${nom}\\.json$`), libelle: `kits/dev-<nnn>-${nom}.json`, option: `--dev --depot ${nom}` });
+  } else attendus.push({ env: 'dev', motif: /^dev-\d{3}\.json$/, libelle: 'kits/dev-<nnn>.json', option: '--dev' });
+  attendus.push({ env: 'demo', motif: /^demo-\d{3}\.json$/, libelle: 'kits/demo-<nnn>.json', option: '--demo' });
+  for (const { env, motif, libelle, option } of attendus) {
+    const noms = presents.filter((f) => motif.test(f)).sort();
     if (noms.length === 0) {
-      ecarts.push(`kit ${env} au contrat absent : kits/${env}-<nnn>.json, que produit acceptable.mjs kit --${env}`);
+      ecarts.push(`kit ${env} au contrat absent : ${libelle}, que produit acceptable.mjs kit ${option}`);
       continue;
     }
     const nomKit = noms.at(-1);
@@ -8542,11 +8650,61 @@ export function ecartsDesKitsAuContrat(dossier) {
   return ecarts;
 }
 
+/**
+ * Les commits du kit dev dans leur dépôt (--depot) : la branche du ticket, qui finit par le dernier d'entre eux, la tête,
+ * sans fichier suivi modifié, chaque commit sur la branche, dans l'ordre, ses lignes « Tâche » et « Scénario ».
+ * `libelle` : null pour le seul dépôt du projet, avant 1.9.0 ; sinon le dépôt de tickets ou un dépôt de l'application.
+ */
+function verifierDansLeDepot({ racine, libelle, liste, branche, cle, ecarts }) {
+  const dans = libelle ? `dans le ${libelle}, ` : '';
+  const du = libelle ? `du ${libelle}` : 'du dépôt';
+  if (!git(racine, 'rev-parse', '--git-dir')) {
+    ecarts.push(`kit dev : ${libelle ? `le ${libelle}, ${racine},` : racine} n'est pas un dépôt Git`);
+    return;
+  }
+  const dernier = liste.at(-1)?.sha ?? null;
+  const pointe = git(racine, 'rev-parse', '--verify', '--quiet', `refs/heads/${branche}`)?.trim();
+  if (!pointe) ecarts.push(`kit dev : branche ${branche} absente ${du}`);
+  else if (dernier && pointe !== dernier) ecarts.push(`kit dev : ${dans}la branche ${branche} finit par ${pointe.slice(0, 7)}, le kit par ${String(dernier).slice(0, 7)}`);
+  // Agent2Test ouvre la campagne sur une racine dont HEAD est le commit remis, sans fichier suivi modifié.
+  const tete = git(racine, 'rev-parse', 'HEAD')?.trim();
+  if (dernier && tete !== dernier) ecarts.push(`kit dev : ${dans}HEAD vaut ${String(tete).slice(0, 7)}, et non le dernier commit du kit, ${String(dernier).slice(0, 7)}`);
+  const modifies = (git(racine, 'status', '--porcelain', '--untracked-files=no') ?? '').split('\n').filter(Boolean);
+  for (const m of modifies) ecarts.push(`kit dev : ${dans}fichier suivi modifié depuis le dernier commit, ${m.slice(3)}`);
+  liste.forEach((c, i) => {
+    const message = git(racine, 'log', '-1', '--format=%B', c.sha);
+    if (message === null) {
+      ecarts.push(`kit dev : commit ${String(c.sha).slice(0, 7)} absent ${du}`);
+      return;
+    }
+    const [premiere, ...corps] = message.replace(/\r\n/g, '\n').trimEnd().split('\n');
+    if (premiere !== c.titre) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)}, titre différent ${libelle ? `dans le ${libelle}` : 'dans le dépôt'}`);
+    const lignes = corps.map((l) => l.trim());
+    if (c.sous_ticket !== cle && !lignes.includes(`Tâche : ${c.sous_ticket}`) && !lignes.includes(`Sous-ticket : ${c.sous_ticket}`)) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} sans la ligne « Tâche : ${c.sous_ticket} » (« Sous-ticket : ${c.sous_ticket} » avant la 1.1.0)`);
+    // Depuis la 1.1.0 : la ligne « Scénario » d'un commit est celle de son titre.
+    const scenario = lignes.find((l) => l.startsWith('Scénario : '))?.slice('Scénario : '.length);
+    const duTitre = new RegExp(`^${cle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (S\\d{2,}) : `).exec(premiere)?.[1];
+    if (scenario !== undefined && scenario !== `${cle}-${duTitre}`) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)}, ligne « Scénario : ${scenario} » différente du scénario de son titre (${duTitre ? `${cle}-${duTitre}` : 'aucun'})`);
+    if (pointe && git(racine, 'merge-base', '--is-ancestor', c.sha, pointe) === null) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} hors de la branche ${branche}${libelle ? ` ${du}` : ''}`);
+    if (i > 0 && SHA1.test(liste[i - 1].sha ?? '') && git(racine, 'merge-base', '--is-ancestor', liste[i - 1].sha, c.sha) === null) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} listé après ${liste[i - 1].sha.slice(0, 7)}, qu'il ne suit pas dans l'historique`);
+  });
+}
+
 /** Contrôle des trois kits d'une demande. Renvoie { ecarts, bilan }. */
 export function controlerKits(dossier, rattachement, { projet = resolve(dossier, '..', '..', '..'), depot = false, version = null, contrat = true } = {}) {
   const cle = rattachement.cle;
   const ecarts = [];
   const acceptable = version !== null && auMoins(version, ACCEPTABLE_DEPUIS);
+  // Depuis 1.9.0 : le dépôt de tickets et ses dépôts de l'application, que nomme docs/c7e/depots.json (D12).
+  const multi = version !== null && auMoins(version, DEPOT_DE_TICKETS_DEPUIS);
+  const lus = multi ? DEPOTS.lireDepots(projet) : { ecarts: [], application: [] };
+  for (const e of lus.ecarts) ecarts.push(`dépôt de tickets : ${e}`);
+  const dossiers = new Map(lus.application.map((d) => [d.nom, isAbsolute(d.chemin) ? d.chemin : resolve(projet, d.chemin)]));
+  // Un chemin des recensements : du dépôt de tickets ; préfixé du nom d'un dépôt de l'application, de sa racine.
+  const absoluDe = (rel) => {
+    const [tete, ...reste] = rel.split('/');
+    return dossiers.has(tete) && reste.length > 0 ? join(dossiers.get(tete), ...reste) : join(projet, ...rel.split('/'));
+  };
   const lireKit = (nom) => {
     const chemin = join(dossier, 'kits', `${nom}.json`);
     if (!existsSync(chemin)) {
@@ -8571,22 +8729,40 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
   // Kit dev.
   const dev = lireKit('dev');
   let dernierCommit = null;
+  // Depuis 1.9.0 : le dernier commit du kit dans chaque dépôt, « tickets » pour le dépôt de tickets ; les têtes.
+  const derniers = new Map();
+  let tetes = null;
+  let touches = null;
   if (dev && ferme(dev, CHAMPS.dev, 'kit dev', ecarts)) {
     if (dev.format !== FORMAT_KIT || dev.kit !== 'dev' || dev.cle !== cle) ecarts.push(`kit dev : en-tête attendu ${FORMAT_KIT}, dev, ${cle}`);
-    const declares = fichiersDeclares(dev, projet, 'kit dev', ecarts);
+    const declares = fichiersDeclares(dev, absoluDe, 'kit dev', ecarts);
     if (typeof dev.branche !== 'string' || !dev.branche.includes(cle)) ecarts.push(`kit dev : la branche doit porter la clé ${cle}`);
     // Commits : un slot chacun (orchestrateur, D4.INV-2), dans l'ordre de la branche ; ceux de la racine
-    // portent les documents de la clé, ceux d'une feuille citent leur sous-ticket.
+    // portent les documents de la clé, ceux d'une feuille citent leur sous-ticket. Depuis 1.9.0, chaque commit
+    // du livrable nomme son dépôt de l'application, et ceux du domaine C7E sont au dépôt de tickets (D12).
     const commits = Array.isArray(dev.commits) ? dev.commits : [];
     const titre = new RegExp(`^${cle}( S\\d{2,})? : \\[É[1-7]-[A-Z0-9]+\\] (feat|fix|refactor|test|chore|docs)\\([^)]+\\): \\S`);
     for (const c of commits) {
-      if (!ferme(c, ['sha', 'sous_ticket', 'titre'], 'kit dev, commit', ecarts)) continue;
+      const champs = multi && estObjet(c) && 'depot' in c ? ['depot', 'sha', 'sous_ticket', 'titre'] : ['sha', 'sous_ticket', 'titre'];
+      if (!ferme(c, champs, 'kit dev, commit', ecarts)) continue;
       if (!SHA1.test(c.sha ?? '')) ecarts.push(`kit dev : commit mal formé, ${c.sha}`);
       if (!titre.test(c.titre ?? '')) ecarts.push(`kit dev : titre de commit hors format, « ${c.titre} »`);
       if (c.sous_ticket !== cle && !feuilles.some((f) => f.reference === c.sous_ticket)) ecarts.push(`kit dev : ${c.sous_ticket} n'est ni la racine ni une feuille de l'arbre`);
+      if (multi) {
+        const sha = String(c.sha).slice(0, 7);
+        if (DU_SYSTEME.test(c.titre ?? '')) {
+          if ('depot' in c) ecarts.push(`kit dev : commit ${sha}, du domaine C7E, au dépôt de tickets, sans depot (generateur-skill-ticket:D12.INV-1)`);
+        } else if (!('depot' in c)) ecarts.push(`kit dev : commit ${sha} du livrable sans son dépôt de l'application, depot (generateur-skill-ticket:D12.INV-4)`);
+        else if (!dossiers.has(c.depot)) ecarts.push(`kit dev : commit ${sha}, dépôt de l'application « ${c.depot} » inconnu de docs/c7e/depots.json`);
+      }
     }
     for (const f of feuilles) if (!commits.some((c) => c.sous_ticket === f.reference)) ecarts.push(`kit dev : aucun commit pour ${f.reference}`);
     dernierCommit = commits.at(-1)?.sha ?? null;
+    const valides = commits.filter((c) => estObjet(c) && SHA1.test(c.sha ?? ''));
+    if (multi) {
+      for (const c of valides) derniers.set(c.depot ?? 'tickets', c.sha);
+      touches = [...new Set(valides.map((c) => c.depot).filter((d) => typeof d === 'string'))];
+    }
     const remises = Array.isArray(dev.remises) ? dev.remises : [];
     for (const n of tousLesNoeuds) {
       const r = `${n.dossier}remise.md`;
@@ -8594,33 +8770,21 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     }
     for (const r of remises) exiger(declares, r, 'kit dev', ecarts);
     if (depot) {
-      if (!git(projet, 'rev-parse', '--git-dir')) ecarts.push(`kit dev : ${projet} n'est pas un dépôt Git`);
-      else {
-        const pointe = git(projet, 'rev-parse', '--verify', '--quiet', `refs/heads/${dev.branche}`)?.trim();
-        if (!pointe) ecarts.push(`kit dev : branche ${dev.branche} absente du dépôt`);
-        else if (dernierCommit && pointe !== dernierCommit) ecarts.push(`kit dev : la branche ${dev.branche} finit par ${pointe.slice(0, 7)}, le kit par ${String(dernierCommit).slice(0, 7)}`);
-        // Agent2Test ouvre la campagne sur une racine dont HEAD est le commit remis, sans fichier suivi modifié.
-        const tete = git(projet, 'rev-parse', 'HEAD')?.trim();
-        if (dernierCommit && tete !== dernierCommit) ecarts.push(`kit dev : HEAD vaut ${String(tete).slice(0, 7)}, et non le dernier commit du kit, ${String(dernierCommit).slice(0, 7)}`);
-        const modifies = (git(projet, 'status', '--porcelain', '--untracked-files=no') ?? '').split('\n').filter(Boolean);
-        for (const m of modifies) ecarts.push(`kit dev : fichier suivi modifié depuis le dernier commit, ${m.slice(3)}`);
-        commits.forEach((c, i) => {
-          const message = git(projet, 'log', '-1', '--format=%B', c.sha);
-          if (message === null) {
-            ecarts.push(`kit dev : commit ${String(c.sha).slice(0, 7)} absent du dépôt`);
-            return;
-          }
-          const [premiere, ...corps] = message.replace(/\r\n/g, '\n').trimEnd().split('\n');
-          if (premiere !== c.titre) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)}, titre différent dans le dépôt`);
-          const lignes = corps.map((l) => l.trim());
-          if (c.sous_ticket !== cle && !lignes.includes(`Tâche : ${c.sous_ticket}`) && !lignes.includes(`Sous-ticket : ${c.sous_ticket}`)) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} sans la ligne « Tâche : ${c.sous_ticket} » (« Sous-ticket : ${c.sous_ticket} » avant la 1.1.0)`);
-          // Depuis la 1.1.0 : la ligne « Scénario » d'un commit est celle de son titre.
-          const scenario = lignes.find((l) => l.startsWith('Scénario : '))?.slice('Scénario : '.length);
-          const duTitre = new RegExp(`^${cle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (S\\d{2,}) : `).exec(premiere)?.[1];
-          if (scenario !== undefined && scenario !== `${cle}-${duTitre}`) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)}, ligne « Scénario : ${scenario} » différente du scénario de son titre (${duTitre ? `${cle}-${duTitre}` : 'aucun'})`);
-          if (pointe && git(projet, 'merge-base', '--is-ancestor', c.sha, pointe) === null) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} hors de la branche ${dev.branche}`);
-          if (i > 0 && SHA1.test(commits[i - 1].sha ?? '') && git(projet, 'merge-base', '--is-ancestor', commits[i - 1].sha, c.sha) === null) ecarts.push(`kit dev : commit ${c.sha.slice(0, 7)} listé après ${commits[i - 1].sha.slice(0, 7)}, qu'il ne suit pas dans l'historique`);
-        });
+      // Les commits de chaque dépôt, sur la branche du ticket ; avant 1.9.0, le seul dépôt du projet.
+      const groupes = new Map();
+      for (const c of commits.filter(estObjet)) {
+        const ou = multi ? c.depot ?? 'tickets' : null;
+        if (!groupes.has(ou)) groupes.set(ou, []);
+        groupes.get(ou).push(c);
+      }
+      for (const [ou, liste] of groupes) {
+        if (ou !== null && ou !== 'tickets' && !dossiers.has(ou)) continue;
+        const racine = ou === null || ou === 'tickets' ? projet : dossiers.get(ou);
+        const libelle = ou === null ? null : ou === 'tickets' ? 'dépôt de tickets' : `dépôt de l'application « ${ou} »`;
+        verifierDansLeDepot({ racine, libelle, liste, branche: dev.branche, cle, ecarts });
+      }
+      if (multi) {
+        tetes = new Map([['tickets', git(projet, 'rev-parse', 'HEAD')?.trim() ?? null], ...[...dossiers].map(([nom, d]) => [nom, git(d, 'rev-parse', 'HEAD')?.trim() ?? null])]);
       }
     }
     // Remise à Agent2Test.
@@ -8628,7 +8792,10 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     if (!cheminRemise || !existsSync(cheminRemise)) ecarts.push(`remise agent2test absente : ${dev.remise_agent2test}`);
     else {
       try {
-        ecarts.push(...controlerRemise(JSON.parse(lireTexte(cheminRemise)), { cle, projet, criteres, scenarios, dernierCommit }));
+        const remise = JSON.parse(lireTexte(cheminRemise));
+        ecarts.push(...(multi
+          ? controlerRemise2(remise, { cle, projet, criteres, scenarios, application: lus.application, derniers, tetes })
+          : controlerRemise(remise, { cle, projet, criteres, scenarios, dernierCommit })));
       } catch (e) {
         ecarts.push(`remise agent2test illisible : ${e.message}`);
       }
@@ -8639,7 +8806,7 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
   const test = lireKit('test');
   if (test && ferme(test, CHAMPS.test, 'kit test', ecarts)) {
     if (test.format !== FORMAT_KIT || test.kit !== 'test' || test.cle !== cle) ecarts.push(`kit test : en-tête attendu ${FORMAT_KIT}, test, ${cle}`);
-    const declares = fichiersDeclares(test, projet, 'kit test', ecarts);
+    const declares = fichiersDeclares(test, absoluDe, 'kit test', ecarts);
     const plan = [`${base}/us.md`, `${base}/${cle}.feature`];
     if (!Array.isArray(test.plan) || [...test.plan].sort().join(',') !== [...plan].sort().join(',')) ecarts.push(`kit test : plan attendu, ${plan.join(' et ')}`);
     for (const p of plan) exiger(declares, p, 'kit test', ecarts);
@@ -8650,7 +8817,7 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     for (const t of tests) {
       if (!ferme(t, ['chemin', 'scenarios'], 'kit test, test', ecarts)) continue;
       exiger(declares, t.chemin, 'kit test', ecarts);
-      const source = cheminSur(t.chemin) && existsSync(join(projet, ...t.chemin.split('/'))) ? lireTexte(join(projet, ...t.chemin.split('/'))) : null;
+      const source = cheminSur(t.chemin) && existsSync(absoluDe(t.chemin)) ? lireTexte(absoluDe(t.chemin)) : null;
       for (const s of Array.isArray(t.scenarios) ? t.scenarios : []) {
         if (!idsScenarios.has(s)) ecarts.push(`kit test : ${t.chemin} cite ${s}, absent du fichier Gherkin`);
         // Un test porte l'étiquette de son scénario (agent-tdd-jira, point E3) : @Tag("<id>") ou describe('<id> …').
@@ -8661,7 +8828,7 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
       if (!tests.some((t) => Array.isArray(t.scenarios) && t.scenarios.includes(s.id))) ecarts.push(`kit test : aucun test pour ${s.id}`);
     }
     exiger(declares, test.matrice, 'kit test', ecarts);
-    const matrice = typeof test.matrice === 'string' && cheminSur(test.matrice) && existsSync(join(projet, ...test.matrice.split('/'))) ? lireTexte(join(projet, ...test.matrice.split('/'))) : '';
+    const matrice = typeof test.matrice === 'string' && cheminSur(test.matrice) && existsSync(absoluDe(test.matrice)) ? lireTexte(absoluDe(test.matrice)) : '';
     for (const s of scenarios) if (!matrice.includes(s.id)) ecarts.push(`kit test : la matrice ne cite pas ${s.id}`);
     if (!ferme(test.campagne, ['adaptateur', 'dossier'], 'kit test, campagne', ecarts) || test.campagne.adaptateur !== 'agent-tdd-jira' || test.campagne.dossier !== base) ecarts.push(`kit test : campagne attendue, adaptateur agent-tdd-jira, dossier ${base}`);
   }
@@ -8670,9 +8837,9 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
   const demo = lireKit('demo');
   if (demo && ferme(demo, CHAMPS.demo, 'kit démo', ecarts)) {
     if (demo.format !== FORMAT_KIT || demo.kit !== 'demo' || demo.cle !== cle) ecarts.push(`kit démo : en-tête attendu ${FORMAT_KIT}, demo, ${cle}`);
-    const declares = fichiersDeclares(demo, projet, 'kit démo', ecarts);
+    const declares = fichiersDeclares(demo, absoluDe, 'kit démo', ecarts);
     exiger(declares, demo.parcours, 'kit démo', ecarts);
-    const parcours = typeof demo.parcours === 'string' && cheminSur(demo.parcours) && existsSync(join(projet, ...demo.parcours.split('/'))) ? lireTexte(join(projet, ...demo.parcours.split('/'))) : '';
+    const parcours = typeof demo.parcours === 'string' && cheminSur(demo.parcours) && existsSync(absoluDe(demo.parcours)) ? lireTexte(absoluDe(demo.parcours)) : '';
     const visibles = scenariosDemontrables(scenarios, criteres);
     const listes = Array.isArray(demo.scenarios) ? demo.scenarios : [];
     if ([...listes].sort().join(',') !== [...visibles].sort().join(',')) ecarts.push(`kit démo : scénarios attendus, ${visibles.join(', ') || 'aucun'} (ceux que voit une personne, @front, validés)`);
@@ -8696,13 +8863,14 @@ export function controlerKits(dossier, rattachement, { projet = resolve(dossier,
     }
   }
 
-  // Depuis 1.8.0 : les kits dev et démo au contrat du socle de l'acceptable.
-  if (acceptable && contrat) ecarts.push(...ecartsDesKitsAuContrat(dossier));
+  // Depuis 1.8.0 : les kits dev et démo au contrat du socle de l'acceptable ; depuis 1.9.0, un kit dev par dépôt touché.
+  if (acceptable && contrat) ecarts.push(...ecartsDesKitsAuContrat(dossier, { projet, touches }));
 
   const auContrat = !acceptable ? '' : contrat ? ' ; kits dev et démo au contrat socle-acceptable.kit/1' : ' ; kits dev et démo au contrat à remettre, puis à contrôler';
+  const verifies = !depot ? '' : multi ? ', commits et branches vérifiés dans leurs dépôts' : ', commits et branche vérifiés dans le dépôt';
   return {
     ecarts,
-    bilan: `${cle} : kits dev, test et démo complets et vérifiés${depot ? ', commits et branche vérifiés dans le dépôt' : ''} ; remise ${FORMAT_REMISE} conforme${auContrat}`,
+    bilan: `${cle} : kits dev, test et démo complets et vérifiés${verifies} ; remise ${multi ? FORMAT_REMISE_2 : FORMAT_REMISE} conforme${auContrat}`,
   };
 }
 
@@ -8772,8 +8940,9 @@ if (estPrincipal) process.exitCode = principal(process.argv.slice(2));
 // l'orchestrateur). Quand l'arbre nomme deux modèles, celui de la session et celui de l'observateur d'ordre
 // 3, le script inscrit à chaque observation d'ordre 3 le modèle effectif de son observateur, l'en-tête de son
 // agent installé ou sa surcharge dans les réglages de Gemini CLI, et refuse celle qui retomberait sur le modèle
-// de la session (D11). Codes de sortie : 0, 1 au moindre refus ou écart, 2 pour un usage incorrect.
-// Node 20 ou plus récent, modules natifs uniquement.
+// de la session (D11). Depuis 1.9.0, le projet est le dépôt de tickets de l'application (D12) : un dépôt hors
+// de lui, ou qui n'est pas conforme, ne reçoit rien. Codes de sortie : 0, 1 au moindre refus ou écart, 2 pour
+// un usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
 
 import { createHash } from 'node:crypto';
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -8786,6 +8955,19 @@ import { COMPARAISON, ecartsDeLaComparaison, verdictDuScenario } from './verifie
 // source dans le dépôt. Il donne les règles du dépôt et l'ordre des étapes d'un kit.
 const ICI = dirname(fileURLToPath(import.meta.url));
 const { REGLE_DU_DEPOT, ecartDOrdre } = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
+
+/**
+ * Le dépôt de tickets de l'orchestrateur C7E (3.12.0, D14), sa reconnaissance et sa garde : outils/depots.mjs, copie
+ * identique voisine dans le skill racine depuis 1.9.0, sa source dans le dépôt. Chaque outil du générateur qui écrit
+ * la passe d'abord, et s'arrête sans rien écrire sur le moindre écart (D12.INV-3).
+ */
+export const DEPOTS = await import(existsSync(join(ICI, 'depots.mjs')) ? './depots.mjs' : '../../orchestrateur-c7e/outils/depots.mjs');
+
+/** Le projet d'un dossier de clé, docs/demandes/<CLÉ> : le dépôt de tickets, depuis 1.9.0. */
+export const projetDuDossier = (dossier) => resolve(dossier, '..', '..', '..');
+
+/** Les écarts du projet à un dépôt de tickets conforme, tels que les dit la garde de l'orchestrateur (D12.INV-3). */
+export const ecartsDuDepotDeTickets = (projet) => DEPOTS.verifierDepotDeTickets(projet).ecarts.map((e) => `dépôt de tickets non conforme : ${e}`);
 
 export const FORMAT = 'skill-ticket.observation/1';
 export const FICHIER = 'champ.jsonl';
@@ -9130,7 +9312,9 @@ export function controler(e, avant, ctx) {
     if (!ETAPES_KIT.includes(e.etape)) err.push(`${nom} : étape ${e.etape} inconnue (${ETAPES_KIT.join(', ')})`);
     if (!ENVIRONNEMENTS.includes(e.environnement)) err.push(`${nom} : environnement ${e.environnement} inconnu (${ENVIRONNEMENTS.join(', ')})`);
     const dossierDesKits = `docs/demandes/${ctx.cle}/kits/`;
-    if (!cheminSur(e.manifeste ?? '') || !e.manifeste.startsWith(dossierDesKits) || !new RegExp(`/${e.environnement}-\\d{3}\\.json$`).test(e.manifeste)) err.push(`${nom} : manifeste ${e.manifeste}, attendu ${dossierDesKits}${e.environnement}-<nnn>.json`);
+    // Depuis 1.9.0, un kit dev par dépôt de l'application quand il y en a plusieurs : dev-<nnn>-<nom>.json (D12.INV-4).
+    const nomDuKit = e.environnement === 'dev' ? /\/dev-\d{3}(?:-[a-z][a-z0-9-]*)?\.json$/ : new RegExp(`/${e.environnement}-\\d{3}\\.json$`);
+    if (!cheminSur(e.manifeste ?? '') || !e.manifeste.startsWith(dossierDesKits) || !nomDuKit.test(e.manifeste)) err.push(`${nom} : manifeste ${e.manifeste}, attendu ${dossierDesKits}${e.environnement}-<nnn>${e.environnement === 'dev' ? '[-<dépôt>]' : ''}.json`);
     if (!EMPREINTE.test(e.empreinte ?? '')) err.push(`${nom} : empreinte du patch, SHA-256`);
     if (e.etape === 'remis') absents('par');
     else if (!texte(e.par)) err.push(`${nom} : une étape humaine porte le nom du développeur (par)`);
@@ -9417,6 +9601,9 @@ export function deposer(dossier, partiel, { contexte, rattachement, registre = r
     partiel = { ...partiel, modele: ctx.modeles.effectif };
   }
   if (basename(resolve(dossier)) !== ctx.cle) return { erreurs: [`le dossier doit être celui de la clé ${ctx.cle} : ${dossier}`], deposes: [], attentes: [] };
+  // D12.INV-3 : le champ n'est que dans le dépôt de tickets ; hors de lui, rien n'est déposé.
+  const garde = ecartsDuDepotDeTickets(projetDuDossier(dossier));
+  if (garde.length > 0) return { erreurs: [...garde, 'rien n\'est déposé (generateur-skill-ticket:D12.INV-3)'], deposes: [], attentes: [] };
   mkdirSync(dossier, { recursive: true });
   const liberer = verrouiller(dossier);
   try {
@@ -9694,13 +9881,14 @@ if (estPrincipal) process.exitCode = principal(process.argv.slice(2));
 // generer écrit vue.html, pour le développeur, et vue.md dans le dossier ; avec --noeud, écrit sur la
 // sortie la vue de ce nœud en Markdown, sans rien écrire ; avec --json, le modèle de la vue. verifier
 // compare les vues écrites à celles que donnent le champ et les documents actuels. Un champ altéré ne
-// donne pas de vue. Codes de sortie : 0, 1 au moindre écart, 2 pour un usage incorrect. Node 20 ou plus
-// récent, modules natifs uniquement.
+// donne pas de vue. Depuis 1.9.0, generer n'écrit la vue que dans un dépôt de tickets conforme (D12.INV-3) ; la vue
+// d'un nœud et le modèle se lisent partout. Codes de sortie : 0, 1 au moindre écart, 2 pour un usage incorrect.
+// Node 20 ou plus récent, modules natifs uniquement.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { attentes, chargerRattachement, cleAncre, contexteDe, decrireAncre, desaccords, estFeuille, etatsCriteres, lireChamp, ratifications, sha256, verifierChamp } from './champ.mjs';
+import { attentes, chargerRattachement, cleAncre, contexteDe, decrireAncre, desaccords, ecartsDuDepotDeTickets, estFeuille, etatsCriteres, lireChamp, projetDuDossier, ratifications, sha256, verifierChamp } from './champ.mjs';
 import { criteresDeUs, scenariosDeFeature } from './verifier-documents.mjs';
 
 export const FORMAT_VUE = 'skill-ticket.vue/1';
@@ -10555,6 +10743,12 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
     erreur(`REFUS  dossier absent : ${dossier}`);
     return 1;
   }
+  // D12.INV-3 : la vue ne s'écrit que dans le dépôt de tickets.
+  const garde = ecartsDuDepotDeTickets(projetDuDossier(dossier));
+  if (garde.length > 0) {
+    for (const e of [...garde, 'rien n\'est écrit (generateur-skill-ticket:D12.INV-3)']) erreur(`REFUS  ${e}`);
+    return 1;
+  }
   const contenus = contenusVue(vue);
   for (const f of FICHIERS_VUE) writeFileSync(join(dossier, f), contenus[f]);
   const nees = vue.rangement.nees_du_champ.length;
@@ -10774,15 +10968,17 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) proce
 //   node apprentissage.mjs registre etat|verifier|proposer|tendance|propositions [--cible <c>]
 //   node apprentissage.mjs registre decider <n> --decision retenue|refusee --par <nom> --raison <texte>
 // Options communes : --demandes <dossier> (docs/demandes), --registre <fichier> (docs/c7e/registre-apprentissage.jsonl),
-// --date <AAAA-MM-JJTHH:MM:SSZ>. Codes de sortie : 0 ; 1 pour un refus ou un registre altéré ; 2 pour un
-// usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
+// --date <AAAA-MM-JJTHH:MM:SSZ>. Depuis 1.9.0, le projet est le dépôt de tickets de l'application (D12) : chaque
+// commande qui écrit en vérifie d'abord la garde, et s'arrête sans rien écrire sur un écart ; la clôture lit les
+// commits du ticket dans le dépôt de tickets et dans chacun de ses dépôts de l'application. Codes de sortie : 0 ; 1
+// pour un refus ou un registre altéré ; 2 pour un usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
 
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lireChamp } from './champ.mjs';
+import { DEPOTS, ecartsDuDepotDeTickets, lireChamp } from './champ.mjs';
 
 export const FORMAT_RELEVE = 'generateur.releve/1';
 export const FORMAT_REGISTRE = 'generateur.apprentissage/1';
@@ -10805,6 +11001,15 @@ const lire = (chemin) => readFileSync(chemin, 'utf8').replace(/^﻿/, '').replac
 const texte = (v) => typeof v === 'string' && v.trim() !== '';
 const maintenant = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 export const cleMotif = (e) => `${e.profondeur}|${e.cible}|${e.motif}`;
+
+/** Le projet du dossier des demandes, docs/demandes, et celui du registre, docs/c7e/ : le dépôt de tickets (1.9.0). */
+const projetDesDemandes = (demandes) => resolve(demandes, '..', '..');
+const projetDuRegistre = (registre) => resolve(dirname(registre), '..', '..');
+/** Garde du dépôt de tickets (D12.INV-3) : null, ou le refus qui arrête la commande sans rien écrire. */
+function gardeDuDepot(projet) {
+  const ecarts = ecartsDuDepotDeTickets(projet);
+  return ecarts.length > 0 ? { erreurs: [...ecarts, 'rien n\'est écrit (generateur-skill-ticket:D12.INV-3)'] } : null;
+}
 
 /** Profondeur CRI de ce que vise une ancre du champ. */
 export function profondeurDAncre(ancre) {
@@ -10855,6 +11060,8 @@ function ecrireReleve(r, demandes) {
 
 /** Ajoute des entrées au relevé ; refuse tout s'il est clos ou si une entrée est mal formée. */
 export function noter(cle, entrees, { demandes = DEMANDES, date = maintenant() } = {}) {
+  const arret = gardeDuDepot(projetDesDemandes(demandes));
+  if (arret) return arret;
   const r = lireReleve(cle, demandes);
   if (r.clos) return { erreurs: [`relevé de ${cle} clos : il est au registre du projet, rien ne s'y ajoute`] };
   const erreurs = entrees.flatMap((e, k) => controlerEntree(e).map((x) => `entrée ${k + 1} : ${x}`));
@@ -10988,16 +11195,30 @@ function ajouterAuRegistre(chemin, partiels, date) {
   return ajout.length;
 }
 
-/** Clôture : remontée du champ et de la branche, puis versement du relevé au registre ; le relevé se ferme. */
-export function clore(cle, { demandes = DEMANDES, registre = REGISTRE, rattachement = null, projet = '.', branche = 'HEAD', date = maintenant() } = {}) {
+/**
+ * Clôture : remontée du champ et de la branche, puis versement du relevé au registre ; le relevé se ferme. Depuis
+ * 1.9.0, la branche du ticket se lit dans le dépôt de tickets et dans chacun de ses dépôts de l'application, où sont
+ * les commits du livrable (D12.INV-4).
+ */
+export function clore(cle, { demandes = DEMANDES, registre = REGISTRE, rattachement = null, projet = projetDesDemandes(demandes), branche = 'HEAD', date = maintenant() } = {}) {
+  const arret = gardeDuDepot(projet) ?? gardeDuDepot(projetDuRegistre(registre));
+  if (arret) return arret;
   const r = lireReleve(cle, demandes);
   if (r.clos) return { erreurs: [`relevé de ${cle} déjà clos`] };
   const alteration = verifierRegistre(registre);
   if (alteration.length > 0) return { erreurs: alteration.map((e) => `registre altéré, ${e}`) };
   const remontee = [...entreesDuChamp(lireChamp(join(demandes, cle)).enregistrements)];
   if (rattachement?.plan) {
-    const commits = commitsDeLaBranche(projet, branche);
-    if (commits === null) return { erreurs: [`branche ${branche} illisible dans ${projet}`] };
+    const { application } = DEPOTS.verifierDepotDeTickets(projet);
+    const commits = [];
+    let lues = 0;
+    for (const racine of [projet, ...application.map((d) => d.racine).filter(Boolean)]) {
+      const lus = commitsDeLaBranche(racine, branche);
+      if (lus === null) continue;
+      lues += 1;
+      commits.push(...lus);
+    }
+    if (lues === 0) return { erreurs: [`branche ${branche} illisible dans le dépôt de tickets, ${projet}, et dans ses dépôts de l'application`] };
     remontee.push(...entreesDuPlan(rattachement.plan, commits.filter(duTicket(cle, rattachement))));
   }
   const ajout = noter(cle, remontee, { demandes, date });
@@ -11044,6 +11265,8 @@ export function recurrences(enregistrements) {
 }
 
 export function proposer({ registre = REGISTRE, date = maintenant() } = {}) {
+  const arret = gardeDuDepot(projetDuRegistre(registre));
+  if (arret) return arret;
   const alteration = verifierRegistre(registre);
   if (alteration.length > 0) return { erreurs: alteration.map((e) => `registre altéré, ${e} : aucune proposition`) };
   const nouvelles = recurrences(lireRegistre(registre).enregistrements);
@@ -11052,6 +11275,8 @@ export function proposer({ registre = REGISTRE, date = maintenant() } = {}) {
 }
 
 export function decider(vise, { decision, par, raison, registre = REGISTRE, date = maintenant() }) {
+  const arret = gardeDuDepot(projetDuRegistre(registre));
+  if (arret) return arret;
   const alteration = verifierRegistre(registre);
   if (alteration.length > 0) return { erreurs: alteration.map((e) => `registre altéré, ${e}`) };
   const { propositions } = etatRegistre(lireRegistre(registre).enregistrements);
@@ -11210,6 +11435,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) proce
 //   kit         la racine, à la clôture : le kit dev, les commits de l'arbre depuis leur base, ou le kit démo, les
 //               données de démonstration des feuilles et leur nettoyage ; confronté, son manifeste
 //               socle-acceptable.kit/1 et sa remise au champ ; refusé, son refus au champ, et aucun manifeste ;
+//               depuis 1.9.0, le kit dev se lit sur la branche du ticket du dépôt de l'application que nomme
+//               --depot, requis s'il y en a plusieurs, et s'écrit dans le dépôt de tickets, dev-<nnn>-<nom> ;
 //   valider     le développeur : le kit, à l'empreinte de son patch ;
 //   declarer    le développeur, après la validation : appliqué, échec, ou retour arrière. Un patch dont l'empreinte
 //               n'est plus celle du manifeste n'est plus le kit validé : KIT_MODIFIE, et rien n'est déposé. Aucune IA
@@ -11220,19 +11447,23 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) proce
 //   node acceptable.mjs confronter <dossier> --noeud <référence> [--commande "<ligne>"]... [--ecriture <chemin>]...
 //        [--intention <nom>]... [--lecon "<texte>"]...
 //   node acceptable.mjs repondre <dossier> --vise <n> (--deroger | --faux-refus) --nom <nom> --motif "<motif>"
-//   node acceptable.mjs kit <dossier> (--dev | --demo) [--base <révision>]
+//   node acceptable.mjs kit <dossier> (--dev [--depot <nom>] | --demo) [--base <révision>]
 //   node acceptable.mjs valider <dossier> --kit <manifeste> --nom <nom>
 //   node acceptable.mjs declarer <dossier> --kit <manifeste> (--applique | --echec | --retour-arriere) --nom <nom>
 // <dossier> : docs/demandes/<CLÉ>, depuis la racine du projet ; options communes : --rattachement <rattachement.json>,
-// par défaut à côté de ce script, et --registre <registre-ecarts.md>, comme champ.mjs. Codes de sortie : 0 ; 1 pour
-// un refus, un acceptable non conforme, une réponse refusée, un kit modifié ou une étape hors de son ordre ; 2 pour un
-// usage incorrect. Node 20 ou plus récent, modules natifs uniquement, git pour un kit.
+// par défaut à côté de ce script, et --registre <registre-ecarts.md>, comme champ.mjs. Depuis 1.9.0, le projet est le
+// dépôt de tickets de l'application (D12) : chaque commande en vérifie d'abord la garde, outils/depots.mjs, copie
+// identique de celle de l'orchestrateur C7E, et un écart arrête le nœud ; la garde refuse aussi d'écrire dans un dépôt
+// de l'application ce qui n'est pas le livrable, au lieu application-hors-livrable (D12.INV-1), et toute commande git
+// remote (D12.INV-2), sans dérogation. Codes de sortie : 0 ; 1 pour un refus, un acceptable non conforme, une réponse
+// refusée, un kit modifié ou une étape hors de son ordre ; 2 pour un usage incorrect. Node 20 ou plus récent, modules
+// natifs uniquement, git pour un kit.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GARDE, chargerModeles, chargerRattachement, contexteDe, deposer, lireChamp, reponseAuRefus } from './champ.mjs';
+import { DEPOTS, GARDE, chargerModeles, chargerRattachement, contexteDe, deposer, lireChamp, reponseAuRefus } from './champ.mjs';
 import { NETTOYAGE, SYSTEME } from './verifier-kits.mjs';
 
 // Le noyau commun de l'acceptable (orchestrateur-c7e 3.11.1) : sa copie voisine dans le skill racine, sa source dans
@@ -11240,6 +11471,18 @@ import { NETTOYAGE, SYSTEME } from './verifier-kits.mjs';
 const ICI = dirname(fileURLToPath(import.meta.url));
 const NOYAU = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
 const { SOCLE, baseParDefaut, confronterActions, confronterPatch, ecartsDuManifeste, lireKit, manifesteDuKit, patchDepuis, regleDuDepot, sha256, verifier: verifierProjet } = NOYAU;
+const { CHEMINS_DES_SYSTEMES, LIEU_HORS_LIVRABLE, depotDeLApplication, lieuxHorsLivrable, verifierDepotDeTickets } = DEPOTS;
+
+/**
+ * Entrées de la méthode propres au dépôt de tickets, depuis 1.9.0 (D12) : l'écriture, dans un dépôt de
+ * l'application, de ce qui n'est pas le livrable (D12.INV-1), et toute commande git remote (D12.INV-2). Le noyau
+ * commun ne les porte pas, ni le bloc du projet : la garde les ajoute au bloc vérifié, avec le lieu qu'elles
+ * protègent, que dit docs/c7e/depots.json. Leurs règles, du dépôt, ne se dérogent pas (D10.INV-3).
+ */
+export const METHODE_DU_DEPOT_DE_TICKETS = {
+  argumentsInterdits: [{ argument: 'remote', programme: 'git', regle: 'generateur-skill-ticket:D12.INV-2' }],
+  ecrituresInterdites: [{ lieu: LIEU_HORS_LIVRABLE, regle: 'generateur-skill-ticket:D12.INV-1' }],
+};
 
 const JOUR = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const ENVIRONNEMENTS = ['dev', 'demo'];
@@ -11276,17 +11519,28 @@ export function lieuxDeLArbre(projet, ctx) {
   return { 'sources-du-systeme': skills, fiches: [...new Set(fiches)] };
 }
 
-/** Le bloc du projet, ses lieux complétés de ceux de l'arbre. */
+/**
+ * Le bloc du projet, ses lieux complétés de ceux de l'arbre et, depuis 1.9.0, du lieu hors livrable de chaque dépôt
+ * de l'application, ses entrées précédées de celles de la méthode du dépôt de tickets (D12).
+ */
 function blocDeLArbre(bloc, projet, ctx) {
   const lieux = { ...bloc.lieux };
   for (const [l, chemins] of Object.entries(lieuxDeLArbre(projet, ctx))) lieux[l] = [...new Set([...(lieux[l] ?? []), ...chemins])];
-  return { ...bloc, lieux };
+  lieux[LIEU_HORS_LIVRABLE] = lieuxHorsLivrable(projet);
+  const entrees = { ...bloc.entrees };
+  for (const [liste, ajout] of Object.entries(METHODE_DU_DEPOT_DE_TICKETS)) entrees[liste] = [...ajout, ...(bloc.entrees?.[liste] ?? [])];
+  return { ...bloc, lieux, entrees };
 }
 
-/** Vérifie l'acceptable de l'arbre : { ecarts, socle, bloc, lieux }, bloc et lieux complétés de ceux de l'arbre. */
+/**
+ * Vérifie l'acceptable de l'arbre : { ecarts, socle, bloc, lieux }, bloc et lieux complétés de ceux de l'arbre. Depuis
+ * 1.9.0, la garde du dépôt de tickets d'abord (D12.INV-3), puis l'épinglage du noyau (D10.INV-1).
+ */
 export function verifier(dossier, { contexte: ctx = null, rattachement } = {}) {
   const c = ctx ?? contexte(rattachement);
   const projet = projetDe(dossier);
+  const g = verifierDepotDeTickets(projet);
+  if (g.ecarts.length > 0) return { ecarts: g.ecarts.map((e) => `dépôt de tickets : ${e}`), socle: null, bloc: null, lieux: 0 };
   const v = verifierProjet({ projet });
   if (v.ecarts.length > 0) return { ...v, lieux: 0 };
   const arbre = lieuxDeLArbre(projet, c);
@@ -11372,9 +11626,11 @@ function patchDeDemo(dossier, ctx) {
 
 /**
  * Le kit dev ou démo de l'arbre, produit par la racine. Renvoie { erreur }, { refus } (déposé au champ, aucun
- * manifeste) ou { kit, manifeste, empreinte } (sa remise déposée au champ).
+ * manifeste) ou { kit, manifeste, empreinte } (sa remise déposée au champ). Depuis 1.9.0, le kit dev se lit sur la
+ * branche du ticket du dépôt de l'application que nomme `depot`, requis s'il y en a plusieurs, ses chemins ceux de ce
+ * dépôt ; il s'écrit dans le dépôt de tickets, dev-<nnn>-<nom> quand l'application a plusieurs dépôts (D12.INV-4).
  */
-export function produire(dossier, { environnement, base = null, contexte: ctx = null, rattachement, registre, date, version = versionDuSysteme() } = {}) {
+export function produire(dossier, { environnement, depot: nomDuDepot = null, base = null, contexte: ctx = null, rattachement, registre, date, version = versionDuSysteme() } = {}) {
   if (!ENVIRONNEMENTS.includes(environnement)) throw new Error('environnement : dev ou demo');
   const c = ctx ?? contexte(rattachement);
   const projet = projetDe(dossier);
@@ -11382,16 +11638,25 @@ export function produire(dossier, { environnement, base = null, contexte: ctx = 
   if (v.ecarts.length > 0) return { erreur: `acceptable non conforme : ${v.ecarts[0]}` };
   let patch;
   let fichiers;
+  let racine = projet;
+  let suffixe = '';
   if (environnement === 'dev') {
-    const depuis = base ?? baseParDefaut(projet);
-    ({ patch, fichiers } = patchDepuis(projet, depuis, ['docs/c7e', kitsDe(c)]));
-    if (fichiers.length === 0) return { erreur: `rien à remettre : aucun changement de l'arbre depuis ${depuis.slice(0, 12)}` };
+    const { application } = verifierDepotDeTickets(projet);
+    const choisi = depotDeLApplication(application, nomDuDepot);
+    if (choisi.erreur) return { erreur: choisi.erreur };
+    racine = choisi.depot.racine;
+    if (application.length > 1) suffixe = `-${choisi.depot.nom}`;
+    const depuis = base ?? baseParDefaut(racine);
+    ({ patch, fichiers } = patchDepuis(racine, depuis, CHEMINS_DES_SYSTEMES));
+    if (fichiers.length === 0) return { erreur: `rien à remettre : aucun changement du ticket dans le dépôt de l'application « ${choisi.depot.nom} » depuis ${depuis.slice(0, 12)}` };
   } else {
+    if (nomDuDepot !== null) return { erreur: 'le kit démo ne se lit dans aucun dépôt de l\'application : ses données et leur nettoyage sont dans le dépôt de tickets ; --depot pour le kit dev seulement' };
     const d = patchDeDemo(dossier, c);
     if (d.erreur) return d;
     ({ patch, fichiers } = d);
   }
-  const refus = confronterPatch({ projet, socle: v.socle, bloc: v.bloc, fichiers, patch });
+  // Les chemins du patch sont ceux du dépôt qu'il vise : les lieux s'y résolvent, application-hors-livrable compris.
+  const refus = confronterPatch({ projet: racine, socle: v.socle, bloc: v.bloc, fichiers, patch });
   if (refus) {
     const r = depot(dossier, { type: 'refus', noeud: c.cle, auteur: GARDE, ancre: { type: 'noeud', ref: c.cle }, garde: refus.garde, objet: refus.objet, regles: refus.regles }, { ctx: c, registre, date });
     if (r.erreurs.length > 0) throw new Error(`refus non déposé au champ : ${r.erreurs.join(' ; ')}`);
@@ -11399,8 +11664,8 @@ export function produire(dossier, { environnement, base = null, contexte: ctx = 
   }
   const kits = join(projet, kitsDe(c));
   mkdirSync(kits, { recursive: true });
-  const rang = readdirSync(kits).filter((f) => new RegExp(`^${environnement}-\\d{3}\\.json$`).test(f)).length + 1;
-  const nom = `${environnement}-${String(rang).padStart(3, '0')}`;
+  const rang = readdirSync(kits).filter((f) => new RegExp(`^${environnement}-\\d{3}(?:-[a-z][a-z0-9-]*)?\\.json$`).test(f)).length + 1;
+  const nom = `${environnement}-${String(rang).padStart(3, '0')}${suffixe}`;
   const empreinte = sha256(patch);
   const manifeste = manifesteDuKit({ systeme: SYSTEME, version, environnement, patch: `${nom}.patch`, empreinte, socle: v.socle, fichiers: fichiers.length });
   writeFileSync(join(kits, `${nom}.patch`), patch);
@@ -11443,7 +11708,7 @@ const USAGE = [
   '  node acceptable.mjs verifier <dossier>',
   '  node acceptable.mjs confronter <dossier> --noeud <référence> [--commande "<ligne>"]... [--ecriture <chemin>]... [--intention <nom>]... [--lecon "<texte>"]...',
   '  node acceptable.mjs repondre <dossier> --vise <n> (--deroger | --faux-refus) --nom <nom> --motif "<motif>"',
-  '  node acceptable.mjs kit <dossier> (--dev | --demo) [--base <révision>]',
+  '  node acceptable.mjs kit <dossier> (--dev [--depot <nom>] | --demo) [--base <révision>]',
   '  node acceptable.mjs valider <dossier> --kit <manifeste> --nom <nom>',
   '  node acceptable.mjs declarer <dossier> --kit <manifeste> (--applique | --echec | --retour-arriere) --nom <nom>',
   'Options communes : --rattachement <rattachement.json>, --registre <registre-ecarts.md>',
@@ -11451,7 +11716,7 @@ const USAGE = [
 
 const SORTES = { '--commande': 'commande', '--ecriture': 'ecriture', '--intention': 'intention', '--lecon': 'lecon' };
 const DRAPEAUX = { '--deroger': ['decision', 'deroger'], '--faux-refus': ['decision', 'faux-refus'], '--dev': ['environnement', 'dev'], '--demo': ['environnement', 'demo'], '--applique': ['resultat', 'applique'], '--echec': ['resultat', 'echec'], '--retour-arriere': ['resultat', 'retour-arriere'] };
-const VALEURS = ['--noeud', '--vise', '--nom', '--motif', '--base', '--kit', '--rattachement', '--registre'];
+const VALEURS = ['--noeud', '--vise', '--nom', '--motif', '--depot', '--base', '--kit', '--rattachement', '--registre'];
 
 /** Ligne de commande. Renvoie le code de sortie ; écrit par `sortie` et `erreur`. */
 export function principal(argv, sortie = console.log, erreur = console.error) {
@@ -11477,7 +11742,8 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
         for (const e of v.ecarts) erreur(`acceptable non conforme : ${e}`);
         return 1;
       }
-      const n = Object.values(v.bloc.entrees).flat().length;
+      // Les entrées du projet seules : celles de la méthode du dépôt de tickets citent une règle du dépôt.
+      const n = Object.values(v.bloc.entrees).flat().filter((x) => !regleDuDepot(x.regle)).length;
       sortie(`acceptable de l'arbre ${ctx.cle} conforme : ${SOCLE} ${v.socle.version}, noyau ${v.socle.empreinte.slice(0, 12)}…, ${n} entrée${n > 1 ? 's' : ''} du projet, ${v.lieux} lieu${v.lieux > 1 ? 'x' : ''} de l'arbre`);
       return 0;
     }
@@ -11502,7 +11768,7 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
       return 0;
     }
     if (commande === 'kit' && o.environnement) {
-      const r = produire(dossier, { ...options, environnement: o.environnement, base: o.base ?? null });
+      const r = produire(dossier, { ...options, environnement: o.environnement, depot: o.depot ?? null, base: o.base ?? null });
       if (r.erreur) return (erreur(r.erreur), 1);
       if (r.refus) return (erreur(`REFUS  kit ${LIBELLE[o.environnement]} non remis : refus ${r.refus.garde} : ${r.refus.objet} — ${r.refus.regles.join(', ')} ; refus déposé au champ`), 1);
       sortie(`kit ${LIBELLE[o.environnement]} remis : ${r.kit}, patch ${r.empreinte.slice(0, 12)}…, ${r.manifeste.confrontation.fichiers} fichier(s) confronté(s) ; à valider par le développeur : node acceptable.mjs valider ${dossier} --kit ${r.kit} --nom <nom>`);
@@ -12356,6 +12622,188 @@ En 1.2 :
 **1.2.0** (2026-11-26) : jalon J5a du passage au troisième ordre (`EVOLUTION.md`, section 10), la révision des formes propres. SA7 : le noyau se révise selon la section 10.7 d'`EVOLUTION.md` ; une révision ne fait qu'y ajouter, une entrée ajoutée, ou une entrée qui perd `horsKit`, le renforcent, et le développeur la publie seul, en disant au journal la migration des constitutions ; une entrée qui se retirerait, changerait de règle ou deviendrait permise dans un kit est refusée. SA7.INV-2 renforcé : son contrôle compare le bloc `noyau` à celui de la version archivée précédente. Un faux refus récurrent ne relâche jamais le noyau : la ratification précise la règle propre d'une constitution, après l'examen indépendant, ou refuse la proposition. SA6 et E2 à jour : les étapes des kits s'exportent depuis le socle d'observation 1.3.0. Le bloc `noyau` ne change pas, ni son empreinte. Inclus et épinglé par `agent2dev` 1.4.3 et `agent2test` 1.6.2 ; référencé par `orchestrateur-c7e` 3.8.6 et `generateur-skill-ticket` 1.4.6, où il reste réservé. Décisions ratifiées avant la rédaction : plan du jalon J5, W1 à W4. Archive : `archives/SKILL-v1.1.0.md`.
 <<<FIN socle-acceptable/SKILL.md>>>
 
+<<<FICHIER outils/depots.mjs>>>
+// Dépôt de tickets de l'orchestrateur C7E : sa reconnaissance et sa garde (orchestrateur-c7e, D14, depuis 3.12.0).
+//
+// Les dépôts de l'application, son back et son front, objets des tickets, restent intègres : n'y entre que le
+// livrable de chaque ticket, que le développeur commite (D14.INV-1). Le dépôt de tickets, un par application, est un
+// dépôt Git du poste, sans dépôt distant, jamais poussé (D14.INV-2). Il se reconnaît à docs/c7e/depots.json, au
+// format fermé orchestrateur-c7e.depots/1, qui nomme ses dépôts de l'application. Chaque outil de l'orchestrateur
+// qui écrit le vérifie d'abord, et s'arrête sans rien écrire sur un écart (D14.INV-3). Module natif, sans
+// dépendance ; il n'importe aucun autre outil de l'orchestrateur, qui l'importent tous.
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+
+export const DEPOTS = 'docs/c7e/depots.json';
+export const FORMAT_DEPOTS = 'orchestrateur-c7e.depots/1';
+/** Les chemins des fichiers des systèmes, que le dépôt de tickets porte et qu'aucun dépôt de l'application ne suit. */
+export const CHEMINS_DES_SYSTEMES = ['docs/c7e', 'docs/demandes', 'docs/sonar'];
+/** Ce que l'IA n'écrit jamais dans un dépôt de l'application : les fichiers des systèmes et ceux de l'IA locale. */
+export const HORS_LIVRABLE = [...CHEMINS_DES_SYSTEMES.map((c) => `${c}/`), '.gemini/', '.skills/', 'GEMINI.md', '.geminiignore'];
+/** Le lieu de ces chemins, dans chaque dépôt de l'application, pour la garde de l'écriture (D14.INV-1). */
+export const LIEU_HORS_LIVRABLE = 'application-hors-livrable';
+
+/**
+ * Entrées de la méthode propres à l'orchestrateur, depuis 3.12.0 (module depot-tickets, section 3) : l'écriture, dans
+ * un dépôt de l'application, de ce qui n'est pas le livrable (D14.INV-1), et toute commande git remote (D14.INV-2). Le
+ * noyau commun, outils/noyau.mjs, que le générateur de skills de ticket recopie à l'identique, ne les porte pas :
+ * `avecLeDepotDeTickets` les ajoute au bloc du projet, une fois celui-ci vérifié, avec le lieu qu'elles protègent.
+ */
+export const METHODE_DU_DEPOT_DE_TICKETS = {
+  argumentsInterdits: [{ argument: 'remote', programme: 'git', regle: 'orchestrateur-c7e:D14.INV-2' }],
+  ecrituresInterdites: [{ lieu: LIEU_HORS_LIVRABLE, regle: 'orchestrateur-c7e:D14.INV-1' }],
+};
+const NOM = /^[a-z][a-z0-9-]*$/;
+const estObjet = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+function git(dossier, ...args) {
+  return execFileSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: dossier, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+}
+
+/** Racine du dépôt Git d'un dossier, chemin réel ; null hors d'un dépôt Git. */
+export function racineGit(dossier) {
+  try {
+    if (!existsSync(dossier)) return null;
+    const r = git(dossier, 'rev-parse', '--show-toplevel').trim();
+    // Le chemin réel natif : sous Windows, un nom court (RUNNER~1) se développe, comme Git le rend.
+    return r ? realpathSync.native(r) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Les dépôts distants d'un dépôt Git, par leur nom ; un tableau vide s'il n'en a pas. */
+export function depotsDistants(dossier) {
+  try {
+    return git(dossier, 'remote').split('\n').map((l) => l.trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/** Le dossier est-il dans l'arbre d'un autre, ou le même ? Les deux chemins réels. */
+export const dans = (enfant, parent) => enfant === parent || enfant.startsWith(`${parent}${sep}`);
+
+/**
+ * Écarts d'un docs/c7e/depots.json à son format fermé : { format, application: [{ nom, chemin }] }, au moins un
+ * dépôt de l'application, des noms en minuscules et tirets, distincts, des chemins relatifs au dépôt de tickets ou
+ * absolus.
+ */
+export function ecartsDesDepots(x) {
+  if (!estObjet(x)) return [`${DEPOTS} : objet JSON attendu`];
+  const e = [];
+  for (const k of Object.keys(x)) if (!['format', 'application'].includes(k)) e.push(`${DEPOTS} : clé inconnue ${k}`);
+  if (x.format !== FORMAT_DEPOTS) e.push(`${DEPOTS} : format « ${x.format} », attendu ${FORMAT_DEPOTS}`);
+  if (!Array.isArray(x.application) || x.application.length === 0) return [...e, `${DEPOTS} : application, un tableau d'au moins un dépôt de l'application`];
+  const vus = new Set();
+  x.application.forEach((d, i) => {
+    const ou = `${DEPOTS}, application[${i}]`;
+    if (!estObjet(d)) return e.push(`${ou} : objet attendu, { nom, chemin }`);
+    for (const k of Object.keys(d)) if (!['nom', 'chemin'].includes(k)) e.push(`${ou} : clé inconnue ${k}`);
+    if (typeof d.nom !== 'string' || !NOM.test(d.nom)) e.push(`${ou} : nom en minuscules et tirets, comme back ou front`);
+    else if (vus.has(d.nom)) e.push(`${ou} : nom « ${d.nom} » déjà pris`);
+    else vus.add(d.nom);
+    if (typeof d.chemin !== 'string' || d.chemin === '') e.push(`${ou} : chemin du dépôt de l'application, relatif au dépôt de tickets ou absolu`);
+  });
+  return e;
+}
+
+/**
+ * Les dépôts de l'application d'un dépôt de tickets : { ecarts, application: [{ nom, chemin, racine }] }, `chemin`
+ * tel que le fichier le dit, `racine` le chemin réel de son dépôt Git, null s'il n'en est pas un.
+ */
+export function lireDepots(projet = '.') {
+  const chemin = join(projet, DEPOTS);
+  if (!existsSync(chemin)) return { ecarts: [`pas un dépôt de tickets : ${DEPOTS} absent ; créez-le par depot-tickets.mjs creer (D14.INV-2)`], application: [] };
+  let x;
+  try {
+    x = JSON.parse(readFileSync(chemin, 'utf8').replace(/^﻿/, ''));
+  } catch (err) {
+    return { ecarts: [`${DEPOTS} illisible : ${err.message}`], application: [] };
+  }
+  const ecarts = ecartsDesDepots(x);
+  if (ecarts.length > 0) return { ecarts, application: [] };
+  return { ecarts: [], application: x.application.map((d) => ({ nom: d.nom, chemin: d.chemin, racine: racineGit(isAbsolute(d.chemin) ? d.chemin : resolve(projet, d.chemin)) })) };
+}
+
+/** Fichiers des systèmes qu'un dépôt de l'application suit, ou porte dans son arbre de travail. */
+export function fichiersDesSystemes(racine) {
+  const suivis = git(racine, 'ls-files', '--', ...CHEMINS_DES_SYSTEMES).split('\n').filter(Boolean);
+  const presents = git(racine, 'status', '--porcelain', '--untracked-files=all', '--', ...CHEMINS_DES_SYSTEMES).split('\n').filter(Boolean).map((l) => l.slice(3));
+  return [...new Set([...suivis, ...presents])];
+}
+
+/**
+ * Garde du dépôt de tickets (D14.INV-3) : { ecarts, application, racine }. Un dépôt Git, sans dépôt distant, qui
+ * porte docs/c7e/depots.json ; chacun de ses dépôts de l'application présent, dépôt Git hors du dépôt de tickets, qui
+ * ne le contient pas et ne suit ni ne porte aucun fichier des systèmes. `application` : false pour ne pas examiner les
+ * dépôts de l'application, comme pendant une reprise, avant que le développeur en retire les fichiers repris.
+ */
+export function verifierDepotDeTickets(projet = '.', { application = true } = {}) {
+  const racine = racineGit(projet);
+  if (racine === null) return { ecarts: [`${projet} n'est pas un dépôt Git : le dépôt de tickets est un dépôt Git du poste (D14.INV-2)`], application: [], racine: null };
+  const ecarts = [];
+  const distants = depotsDistants(racine);
+  if (distants.length > 0) ecarts.push(`le dépôt de tickets a un dépôt distant, ${distants.join(', ')} : il reste sur le poste et ne se pousse jamais (D14.INV-2) ; retirez-le par git remote remove`);
+  const lus = lireDepots(racine);
+  ecarts.push(...lus.ecarts);
+  if (application) {
+    for (const d of lus.application) {
+      if (d.racine === null) {
+        ecarts.push(`dépôt de l'application « ${d.nom} » introuvable ou hors de Git : ${d.chemin}`);
+        continue;
+      }
+      if (dans(racine, d.racine)) {
+        ecarts.push(`le dépôt de tickets est dans l'arbre du dépôt de l'application « ${d.nom} » : il y serait un ajout ; placez-le à côté (D14.INV-1)`);
+        continue;
+      }
+      if (dans(d.racine, racine)) {
+        ecarts.push(`le dépôt de l'application « ${d.nom} » est dans l'arbre du dépôt de tickets : placez-les côte à côte`);
+        continue;
+      }
+      const fichiers = fichiersDesSystemes(d.racine);
+      if (fichiers.length > 0) {
+        const n = fichiers.length;
+        ecarts.push(`le dépôt de l'application « ${d.nom} » suit ou porte ${n} fichier${n > 1 ? 's' : ''} des systèmes, dont ${fichiers[0]} : ils vont au dépôt de tickets, par depot-tickets.mjs reprendre, puis le développeur les en retire par un commit (D14.INV-1)`);
+      }
+    }
+  }
+  return { ecarts, application: lus.application, racine };
+}
+
+/** Le dépôt de l'application d'un nom, ou le seul s'il n'y en a qu'un : { depot } ou { erreur }. */
+export function depotDeLApplication(application, nom = null) {
+  if (nom === null) {
+    if (application.length === 1) return { depot: application[0] };
+    return { erreur: `plusieurs dépôts de l'application, ${application.map((d) => d.nom).join(', ')} : --depot <nom> requis` };
+  }
+  const d = application.find((x) => x.nom === nom);
+  return d ? { depot: d } : { erreur: `dépôt de l'application « ${nom} » inconnu ; ${application.map((x) => x.nom).join(', ')}` };
+}
+
+/** Les chemins hors livrable des dépôts de l'application, absolus, pour la garde de l'écriture (D14.INV-1). */
+export function lieuxHorsLivrable(projet = '.') {
+  const lus = lireDepots(projet);
+  return lus.application.filter((d) => d.racine !== null).flatMap((d) => HORS_LIVRABLE.map((c) => (c.endsWith('/') ? `${join(d.racine, c)}${sep}` : join(d.racine, c))));
+}
+
+/**
+ * Le bloc vérifié du projet, pour la garde d'une session ou d'un kit : le lieu hors livrable de chaque dépôt de
+ * l'application, et les entrées de la méthode du dépôt de tickets, en tête des listes du projet. Leurs règles, celles
+ * du dépôt, ne se dérogent pas (D13.INV-3) ; le bloc du fichier d'invariants ne change pas.
+ */
+export function avecLeDepotDeTickets(bloc, projet = '.') {
+  const entrees = { ...bloc.entrees };
+  for (const [liste, ajout] of Object.entries(METHODE_DU_DEPOT_DE_TICKETS)) entrees[liste] = [...ajout, ...(bloc.entrees?.[liste] ?? [])];
+  return { ...bloc, lieux: { ...bloc.lieux, [LIEU_HORS_LIVRABLE]: lieuxHorsLivrable(projet) }, entrees };
+}
+
+/** Chemin d'un fichier, relatif à une racine, en barres obliques. */
+export const relatifA = (racine, chemin) => relative(racine, chemin).split(sep).join('/');
+<<<FIN outils/depots.mjs>>>
+
 <<<FICHIER agents/ticket-abcde-3512-persistance.md>>>
 ---
 name: ticket-abcde-3512-persistance
@@ -12411,6 +12859,7 @@ Tu réalises un à un tes scénarios, ceux du fichier Gherkin de la clé qui por
 - Les invariants hérités s'appliquent : `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md` ; le socle de ta couche, `.gemini/skills/ticket-abcde-3512/socle/couche-persistance.md` ; les invariants du projet de ta couche, que donne `node .gemini/skills/ticket-abcde-3512/outils/invariants.mjs sections --couche persistance` ; les versions cibles et les invariants de ton référentiel, `.gemini/skills/ticket-abcde-3512/references/java/cibles-invariants.md`.
 - Un slot par commit ; chaque commit commence par `ABCDE-3512 : `, ou `ABCDE-3512 Snn : ` pour un scénario, suivi de l'étiquette de son slot (D4.INV-2) ; tu ne pousses, ne fusionnes, ne rebases ni ne poses de tag (D4.INV-3).
 - Tu ne sors pas de ta couche : un besoin hors de ton périmètre remonte au skill du ticket.
+- Ton code et tes tests vont au dépôt de l'application de ta couche, l'un de ceux que nomme `docs/c7e/depots.json` du dépôt de tickets, sur la branche de ABCDE-3512, et rien d'autre n'y entre : ni fichier de `docs/c7e/`, `docs/demandes/` ou `docs/sonar/`, ni skill, ni fichier de l'IA locale ; la garde le refuse, comme toute commande `git remote` (generateur-skill-ticket:D12.INV-1, generateur-skill-ticket:D12.INV-2).
 - Avant toute commande ou écriture que la confrontation de la feuille, avant sa ratification, n'a pas couverte, et avant chaque commit, sur ses fichiers, confronte-la : `node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs confronter docs/demandes/ABCDE-3512 --noeud ABCDE-3512 --commande "<ligne>" --ecriture <chemin>` (module `garde` du skill racine, section 2). Une action refusée ne s'exécute pas : rapporte le refus au skill du ticket, qui le dit au développeur.
 
 ## Rapport
@@ -12476,6 +12925,7 @@ Tu réalises un à un tes scénarios, ceux du fichier Gherkin de la clé qui por
 - Les invariants hérités s'appliquent : `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md` ; le socle de ta couche, `.gemini/skills/ticket-abcde-3512/socle/couche-backend.md` ; les invariants du projet de ta couche, que donne `node .gemini/skills/ticket-abcde-3512/outils/invariants.mjs sections --couche backend` ; les versions cibles et les invariants de ton référentiel, `.gemini/skills/ticket-abcde-3512/references/java/cibles-invariants.md`.
 - Un slot par commit ; chaque commit commence par `ABCDE-3512 : `, ou `ABCDE-3512 Snn : ` pour un scénario, suivi de l'étiquette de son slot (D4.INV-2) ; tu ne pousses, ne fusionnes, ne rebases ni ne poses de tag (D4.INV-3).
 - Tu ne sors pas de ta couche : un besoin hors de ton périmètre remonte au skill du ticket.
+- Ton code et tes tests vont au dépôt de l'application de ta couche, l'un de ceux que nomme `docs/c7e/depots.json` du dépôt de tickets, sur la branche de ABCDE-3512, et rien d'autre n'y entre : ni fichier de `docs/c7e/`, `docs/demandes/` ou `docs/sonar/`, ni skill, ni fichier de l'IA locale ; la garde le refuse, comme toute commande `git remote` (generateur-skill-ticket:D12.INV-1, generateur-skill-ticket:D12.INV-2).
 - Avant toute commande ou écriture que la confrontation de la feuille, avant sa ratification, n'a pas couverte, et avant chaque commit, sur ses fichiers, confronte-la : `node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs confronter docs/demandes/ABCDE-3512 --noeud ABCDE-3512 --commande "<ligne>" --ecriture <chemin>` (module `garde` du skill racine, section 2). Une action refusée ne s'exécute pas : rapporte le refus au skill du ticket, qui le dit au développeur.
 
 ## Rapport
@@ -12541,6 +12991,7 @@ Tu réalises un à un tes scénarios, ceux du fichier Gherkin de la clé qui por
 - Les invariants hérités s'appliquent : `.gemini/skills/ticket-abcde-3512/modules/invariants/SKILL.md` ; le socle de ta couche, `.gemini/skills/ticket-abcde-3512/socle/couche-frontend.md` ; les invariants du projet de ta couche, que donne `node .gemini/skills/ticket-abcde-3512/outils/invariants.mjs sections --couche frontend` ; les versions cibles et les invariants de ton référentiel, `.gemini/skills/ticket-abcde-3512/references/angular/cibles-invariants.md`.
 - Un slot par commit ; chaque commit commence par `ABCDE-3512 : `, ou `ABCDE-3512 Snn : ` pour un scénario, suivi de l'étiquette de son slot (D4.INV-2) ; tu ne pousses, ne fusionnes, ne rebases ni ne poses de tag (D4.INV-3).
 - Tu ne sors pas de ta couche : un besoin hors de ton périmètre remonte au skill du ticket.
+- Ton code et tes tests vont au dépôt de l'application de ta couche, l'un de ceux que nomme `docs/c7e/depots.json` du dépôt de tickets, sur la branche de ABCDE-3512, et rien d'autre n'y entre : ni fichier de `docs/c7e/`, `docs/demandes/` ou `docs/sonar/`, ni skill, ni fichier de l'IA locale ; la garde le refuse, comme toute commande `git remote` (generateur-skill-ticket:D12.INV-1, generateur-skill-ticket:D12.INV-2).
 - Avant toute commande ou écriture que la confrontation de la feuille, avant sa ratification, n'a pas couverte, et avant chaque commit, sur ses fichiers, confronte-la : `node .gemini/skills/ticket-abcde-3512/outils/acceptable.mjs confronter docs/demandes/ABCDE-3512 --noeud ABCDE-3512 --commande "<ligne>" --ecriture <chemin>` (module `garde` du skill racine, section 2). Une action refusée ne s'exécute pas : rapporte le refus au skill du ticket, qui le dit au développeur.
 
 ## Rapport
@@ -12805,8 +13256,8 @@ Lis d'abord la vue entière de l'arbre, `node .gemini/skills/ticket-abcde-3512/o
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    423c4018d0d288c5a3fa786134efbbc0e9bc8603b770b62bbb03d5123b96f6eb  manifest.json
-    7774d08448fd25a6b7e773ce17c202b03c74e9ef043caf3108bdc0f07d0b162b  SKILL.md
+    17b8b9e7a35ca1b5de8ea1a9051671e420675a3a40a4301404bd0104da90a7e3  manifest.json
+    04bad4580f7cc91e728d030e35e1c31bdc3875add62f68f3ae98b8f756ef0137  SKILL.md
     7a6a452a94a9da17762e361f2cc5786f4cc8f5758f46aaf139cb1d4b75d779e6  ticket.toml
     ce951fe7a03b3fd6647efe36561f87ab4543d7e5099967afcf303072cb3d77cd  modules/meso-contrats/SKILL.md
     c61356a0950ba6abfaffc1a04cedb652fa78cf73df8891cd319d64012e154a69  modules/option-persistance-schema/SKILL.md
@@ -12817,17 +13268,17 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     559e99c86f557181a983cf11907b4044f0e9099318e841c44008eebc8742c421  modules/option-frontend-elements_graphiques/SKILL.md
     eadb45d7e346538e497d5808f89211624f2191b917ae66d7b7b7273531135198  modules/option-frontend-fonctionnalites/SKILL.md
     01ceb03924eea81820f3a7f79e625c90bba86552cf9a1af08f861273947863fb  modules/recette/SKILL.md
-    b506e8c992b64a328f999cb08466cae6fc84b0214e03dac231fb41fbd0f7fdbe  modules/documents/SKILL.md
+    b0427828dbb50d73c039eeaaa99dbdf280fe4588a17d8dda33a63b9c1879a489  modules/documents/SKILL.md
     6201aff204519f9f3d1fede185dae45c86e0219837d93a28575baa39252d1ee4  outils/rattachement.json
-    4c9510252fd21771c3a66f52a597152b8257852e0fd245807289825fa7390496  modules/kits/SKILL.md
+    684ef853e23d3a8a538f464879a72b5caa47b2354f2c700eebe3c43040ddae53  modules/kits/SKILL.md
     741e948927f67eb7f66662c13d5d2fe17701985a97c10f5f2888605597a12410  modules/champ/SKILL.md
     252539391df1e29e4fbb35a94a61dc84d2ced8761fa289990f8550268ba45eb6  modules/champ-depot/SKILL.md
     47c6b9702e6b29512baf9904bbf9ec7524c3b1f4bd0a821ddba56a315da67b2e  modules/vue/SKILL.md
     593e7742ede810a062b883665f650bf2c7b49f558fb7b6162ea74ab5591d3447  modules/vue-noeud/SKILL.md
-    39cb48e03c87885e6ca94aa0520bdd05b8815fe8b519b54fd5f93dabe4990484  modules/acceptable/SKILL.md
-    b21c7f026def0ebfdb80f75143195ee6abe494cbc75d0211686004bc10cbba42  modules/garde/SKILL.md
-    c6c2d7e6fe52e1b7ccd0e1c280e1ce3440b4b9ba236cb31fd388d23fd461732e  modules/methode/SKILL.md
-    e6d6d3ad926be3d734d965a4c1744073b058ef02d385285ea96ae2ae887cfc67  modules/invariants/SKILL.md
+    9fcb59bf536aafff82c34635716640d9aa601bf8d0e8bc5e162cb99d78648c5c  modules/acceptable/SKILL.md
+    82f7cee205f120d7dc6a58b3bd3b723917b5873098d21af1b84e30b7c26dbd81  modules/garde/SKILL.md
+    9a2dffe04111b4b4a13b52207019d9c156f264fc24947e177ba4979c84951e3c  modules/methode/SKILL.md
+    5983809cfa0230e72aed92b3dcbe29b901361730b4130cc28af9275928bf9fa3  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
     88b4225f0bff3b69a82c62be1a4a6439ecc5e2cb86f5735a635ac5e89a9897c8  socle/couche-persistance.md
     c11fffd5b78c04b26a172347ec68362698e8fc60f5c6ce6ad54ce09086c642bb  socle/couche-backend.md
@@ -12861,17 +13312,18 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     7b9806cfda2b1fbe83c7f1faca170992ceb9d52b0bfde1bbbefbf6fbf238d63f  outils/extraire-jira.mjs
     c2410a4a5d48acd077ae1df9e6e090d278b62927e623b7a9abfabe5dbbd16bc8  outils/controler-criteres.mjs
     67b7e6eb690b6165d768681203e695839b7c5c42c2fc58f72ff017a8215a02b1  outils/verifier-documents.mjs
-    c763403b4bc0e44f163a7b205e4a4373efce440368da5a25681b69a7617238d1  outils/verifier-kits.mjs
-    56b854396f847c8d22d01c76c3de8874d6cbd65d46c2be487d982f34c2bcd070  outils/champ.mjs
-    264bc13e54bf9943d3eec2c57329d0fb3c013a076b470b60c80b8b7f4bfee004  outils/vue.mjs
+    efde11a0506cbfde1d0ef035da4e670d9b3a04ceefa757e442cd422cb1317db0  outils/verifier-kits.mjs
+    b22c358e99237aef5c1661190fbf7e9a7d7af4065b63a9b9241b9c4e1cbe65ad  outils/champ.mjs
+    75d3479d071e0758032a1f001720d8409a01a037342f4c7db052fdd111275301  outils/vue.mjs
     372750d104e17cd2acf7ab9db67c642ce280fabf7c39726d2f177860bb030b22  outils/invariants.mjs
-    738866e64ed488a7f6bf0d6a3a5a26a28e4eb65354c71596c13eb464f36cb0f5  outils/apprentissage.mjs
-    086c78e995b56fc124c5ebc3c99599adcd059958385a98e67e376e9b234e6a20  outils/acceptable.mjs
+    b6996b71e52eef0f2e995246e91d065d6fef24da4d78b8029c57b5b1bcb9c566  outils/apprentissage.mjs
+    1b626b59ed952bf77d75f213cd4380420673ac61d81e99f2f08804b786936afa  outils/acceptable.mjs
     958858da34a363078faff9a86389f5a64be0f85119c5bd15f3daf1f945777322  outils/noyau.mjs
     044cf887ec8536547553eaf7a7c58e91adb08a5481889967f4dff5452fec4abc  socle-acceptable/SKILL.md
-    aee0544343a8c4f64a24da1a7d5caface99c32c2c12efe58449fbfe4335adc05  agents/ticket-abcde-3512-persistance.md
-    da3ec25ff509e12f8811157d27f5c3640cae3ea57f9257cdaa4cd899d4d27bac  agents/ticket-abcde-3512-back.md
-    551ac080459bba55ce42027ecd9357c797f9baba8233cdc4278af0d9f2cf9477  agents/ticket-abcde-3512-front.md
+    b39edaf3a4aec96396c30d1a194ee7d2bf4126ad4acf61827f30801207e77c42  outils/depots.mjs
+    ade1381596d17efde3e5603512875eaf99fffb30f1ead39644b19a50556135ca  agents/ticket-abcde-3512-persistance.md
+    5764bdf115d3776029cac75bd5798d4312489d2b90a5eb095aecbd4f6e4339a6  agents/ticket-abcde-3512-back.md
+    868f45bf48a4c83a39f397363ca88d4ae18089e718bd69ceda4b5b964bec50d4  agents/ticket-abcde-3512-front.md
     ab98e19f91294a5e0101fb40ddb64a87ebb0f9d42b0ac51f866534e0774ce8ed  agents/ticket-abcde-3512-redacteur.md
     8633588c106017276ec5c52782b7dfc72907c414e93b0a1a631dc6f69729f39e  agents/ticket-abcde-3512-analyste.md
     f7e1ea0f05c4307f4436b3741ff9a0df207d23cc33a60fed1e15c363606eb146  agents/ticket-abcde-3512-relecteur.md

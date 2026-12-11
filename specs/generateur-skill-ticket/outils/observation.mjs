@@ -15,7 +15,9 @@
 // projet, <git-common-dir>/agent2prompt/sel, que partagent ses worktrees et les systèmes qui y exportent ; il
 // n'est jamais versionné, affiché ni exporté. Un enregistrement déjà
 // exporté ne l'est pas deux fois ; une source altérée ou une enveloppe mal formée arrêtent l'export, sans
-// rien écrire. Le développeur versionne le journal et sa tête avec le projet ; l'outil ne commite rien.
+// rien écrire. Le développeur versionne le journal et sa tête avec le projet ; l'outil ne commite rien. Depuis
+// 1.9.0, le projet est le dépôt de tickets de l'application (D12) : l'export en vérifie d'abord la garde, et
+// s'arrête sans rien écrire hors d'un dépôt de tickets conforme.
 //
 // Usage :
 //   node <dépôt>/specs/generateur-skill-ticket/outils/observation.mjs exporter [--projet <dossier>]
@@ -30,7 +32,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEMANDES, FORMAT_REGISTRE, NATURES as NATURES_RELEVE, REGISTRE, lireRegistre, profondeurDAncre, verifierRegistre } from './apprentissage.mjs';
-import { FICHIER as FICHIER_CHAMP, FORMAT as FORMAT_CHAMP, GARDES, TETE as TETE_CHAMP, canonique as canoniqueChamp, lireChamp, sha256 } from './champ.mjs';
+import { FICHIER as FICHIER_CHAMP, FORMAT as FORMAT_CHAMP, GARDES, TETE as TETE_CHAMP, canonique as canoniqueChamp, ecartsDuDepotDeTickets, lireChamp, sha256 } from './champ.mjs';
 
 export const SCHEMA = 'socle-observation.enveloppe/1';
 export const JOURNAL = 'docs/c7e/observations.jsonl';
@@ -479,6 +481,9 @@ function journauxDeLInstance(projet) {
  * de commande ne prend jamais le sel en argument, et la version est celle du manifeste.
  */
 export function exporter({ projet = '.', sel, version = versionDuSysteme() } = {}) {
+  // D12.INV-3 : le journal d'enveloppes et le sel ne sont que dans le dépôt de tickets.
+  const garde = ecartsDuDepotDeTickets(projet);
+  if (garde.length > 0) return refus([...garde, 'rien n\'est exporté (generateur-skill-ticket:D12.INV-3)']);
   const alteration = verifierJournal(projet);
   if (alteration.length > 0) return refus(alteration.map((e) => `journal altéré, ${e} : rien n'est exporté`));
   const { lignes, enveloppes } = lireJournal(projet);
