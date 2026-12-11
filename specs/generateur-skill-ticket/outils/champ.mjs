@@ -29,8 +29,9 @@
 // l'orchestrateur). Quand l'arbre nomme deux modèles, celui de la session et celui de l'observateur d'ordre
 // 3, le script inscrit à chaque observation d'ordre 3 le modèle effectif de son observateur, l'en-tête de son
 // agent installé ou sa surcharge dans les réglages de Gemini CLI, et refuse celle qui retomberait sur le modèle
-// de la session (D11). Codes de sortie : 0, 1 au moindre refus ou écart, 2 pour un usage incorrect.
-// Node 20 ou plus récent, modules natifs uniquement.
+// de la session (D11). Depuis 1.9.0, le projet est le dépôt de tickets de l'application (D12) : un dépôt hors
+// de lui, ou qui n'est pas conforme, ne reçoit rien. Codes de sortie : 0, 1 au moindre refus ou écart, 2 pour
+// un usage incorrect. Node 20 ou plus récent, modules natifs uniquement.
 
 import { createHash } from 'node:crypto';
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -43,6 +44,19 @@ import { COMPARAISON, ecartsDeLaComparaison, verdictDuScenario } from './verifie
 // source dans le dépôt. Il donne les règles du dépôt et l'ordre des étapes d'un kit.
 const ICI = dirname(fileURLToPath(import.meta.url));
 const { REGLE_DU_DEPOT, ecartDOrdre } = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
+
+/**
+ * Le dépôt de tickets de l'orchestrateur C7E (3.12.0, D14), sa reconnaissance et sa garde : outils/depots.mjs, copie
+ * identique voisine dans le skill racine depuis 1.9.0, sa source dans le dépôt. Chaque outil du générateur qui écrit
+ * la passe d'abord, et s'arrête sans rien écrire sur le moindre écart (D12.INV-3).
+ */
+export const DEPOTS = await import(existsSync(join(ICI, 'depots.mjs')) ? './depots.mjs' : '../../orchestrateur-c7e/outils/depots.mjs');
+
+/** Le projet d'un dossier de clé, docs/demandes/<CLÉ> : le dépôt de tickets, depuis 1.9.0. */
+export const projetDuDossier = (dossier) => resolve(dossier, '..', '..', '..');
+
+/** Les écarts du projet à un dépôt de tickets conforme, tels que les dit la garde de l'orchestrateur (D12.INV-3). */
+export const ecartsDuDepotDeTickets = (projet) => DEPOTS.verifierDepotDeTickets(projet).ecarts.map((e) => `dépôt de tickets non conforme : ${e}`);
 
 export const FORMAT = 'skill-ticket.observation/1';
 export const FICHIER = 'champ.jsonl';
@@ -387,7 +401,9 @@ export function controler(e, avant, ctx) {
     if (!ETAPES_KIT.includes(e.etape)) err.push(`${nom} : étape ${e.etape} inconnue (${ETAPES_KIT.join(', ')})`);
     if (!ENVIRONNEMENTS.includes(e.environnement)) err.push(`${nom} : environnement ${e.environnement} inconnu (${ENVIRONNEMENTS.join(', ')})`);
     const dossierDesKits = `docs/demandes/${ctx.cle}/kits/`;
-    if (!cheminSur(e.manifeste ?? '') || !e.manifeste.startsWith(dossierDesKits) || !new RegExp(`/${e.environnement}-\\d{3}\\.json$`).test(e.manifeste)) err.push(`${nom} : manifeste ${e.manifeste}, attendu ${dossierDesKits}${e.environnement}-<nnn>.json`);
+    // Depuis 1.9.0, un kit dev par dépôt de l'application quand il y en a plusieurs : dev-<nnn>-<nom>.json (D12.INV-4).
+    const nomDuKit = e.environnement === 'dev' ? /\/dev-\d{3}(?:-[a-z][a-z0-9-]*)?\.json$/ : new RegExp(`/${e.environnement}-\\d{3}\\.json$`);
+    if (!cheminSur(e.manifeste ?? '') || !e.manifeste.startsWith(dossierDesKits) || !nomDuKit.test(e.manifeste)) err.push(`${nom} : manifeste ${e.manifeste}, attendu ${dossierDesKits}${e.environnement}-<nnn>${e.environnement === 'dev' ? '[-<dépôt>]' : ''}.json`);
     if (!EMPREINTE.test(e.empreinte ?? '')) err.push(`${nom} : empreinte du patch, SHA-256`);
     if (e.etape === 'remis') absents('par');
     else if (!texte(e.par)) err.push(`${nom} : une étape humaine porte le nom du développeur (par)`);
@@ -674,6 +690,9 @@ export function deposer(dossier, partiel, { contexte, rattachement, registre = r
     partiel = { ...partiel, modele: ctx.modeles.effectif };
   }
   if (basename(resolve(dossier)) !== ctx.cle) return { erreurs: [`le dossier doit être celui de la clé ${ctx.cle} : ${dossier}`], deposes: [], attentes: [] };
+  // D12.INV-3 : le champ n'est que dans le dépôt de tickets ; hors de lui, rien n'est déposé.
+  const garde = ecartsDuDepotDeTickets(projetDuDossier(dossier));
+  if (garde.length > 0) return { erreurs: [...garde, 'rien n\'est déposé (generateur-skill-ticket:D12.INV-3)'], deposes: [], attentes: [] };
   mkdirSync(dossier, { recursive: true });
   const liberer = verrouiller(dossier);
   try {

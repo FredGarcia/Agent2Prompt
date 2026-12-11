@@ -1,6 +1,6 @@
 # Remise de ABCDE-3620 : commande sans ses lignes, résumé de la dernière ligne, lignes en temps réel
 
-Arbre clos : ABCDE-3620-1 (ABCDE-3620-1.1, ABCDE-3620-1.2) et ABCDE-3620-2, chacun avec sa remise. Branche feature/ABCDE-3620-commande-resume-temps-reel, 11 commits.
+Arbre clos : ABCDE-3620-1 (ABCDE-3620-1.1, ABCDE-3620-1.2) et ABCDE-3620-2, chacun avec sa remise. Branche feature/ABCDE-3620-commande-resume-temps-reel : au dépôt de tickets, le commit des documents de la clé ; au dépôt de l'application back, 7 commits, et au front, 3, le livrable.
 
 ## Critères
 

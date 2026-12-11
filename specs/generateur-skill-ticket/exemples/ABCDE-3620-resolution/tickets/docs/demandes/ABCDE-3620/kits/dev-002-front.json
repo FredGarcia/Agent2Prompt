@@ -2,19 +2,19 @@
   "format": "socle-acceptable.kit/1",
   "systeme": {
     "nom": "generateur-skill-ticket",
-    "version": "1.8.3"
+    "version": "1.9.0"
   },
   "environnement": "dev",
   "patch": {
-    "chemin": "dev-001.patch",
-    "empreinte": "fb2165743d1b6ce434d2a9236c847f8f2ae99bcdfef18bb542358e6362fbdfba"
+    "chemin": "dev-002-front.patch",
+    "empreinte": "b4431ca657fecaec6a0c72b4c6d0f9ea60416fe6fb1e483541589f9989f28321"
   },
   "noyau": {
     "version": "1.2.0",
     "empreinte": "e815cadf230886d507d56dbbfb5d7cfd0cf3982036d54d0279b70cc8f49b4764"
   },
   "confrontation": {
-    "fichiers": 21,
+    "fichiers": 6,
     "commandes": 0
   },
   "retourArriere": {

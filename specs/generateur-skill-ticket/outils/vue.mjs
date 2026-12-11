@@ -20,13 +20,14 @@
 // generer écrit vue.html, pour le développeur, et vue.md dans le dossier ; avec --noeud, écrit sur la
 // sortie la vue de ce nœud en Markdown, sans rien écrire ; avec --json, le modèle de la vue. verifier
 // compare les vues écrites à celles que donnent le champ et les documents actuels. Un champ altéré ne
-// donne pas de vue. Codes de sortie : 0, 1 au moindre écart, 2 pour un usage incorrect. Node 20 ou plus
-// récent, modules natifs uniquement.
+// donne pas de vue. Depuis 1.9.0, generer n'écrit la vue que dans un dépôt de tickets conforme (D12.INV-3) ; la vue
+// d'un nœud et le modèle se lisent partout. Codes de sortie : 0, 1 au moindre écart, 2 pour un usage incorrect.
+// Node 20 ou plus récent, modules natifs uniquement.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { attentes, chargerRattachement, cleAncre, contexteDe, decrireAncre, desaccords, estFeuille, etatsCriteres, lireChamp, ratifications, sha256, verifierChamp } from './champ.mjs';
+import { attentes, chargerRattachement, cleAncre, contexteDe, decrireAncre, desaccords, ecartsDuDepotDeTickets, estFeuille, etatsCriteres, lireChamp, projetDuDossier, ratifications, sha256, verifierChamp } from './champ.mjs';
 import { criteresDeUs, scenariosDeFeature } from './verifier-documents.mjs';
 
 export const FORMAT_VUE = 'skill-ticket.vue/1';
@@ -879,6 +880,12 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
   // et le modèle se lisent même avant le premier dépôt, sur un champ vide.
   if (!existsSync(dossier)) {
     erreur(`REFUS  dossier absent : ${dossier}`);
+    return 1;
+  }
+  // D12.INV-3 : la vue ne s'écrit que dans le dépôt de tickets.
+  const garde = ecartsDuDepotDeTickets(projetDuDossier(dossier));
+  if (garde.length > 0) {
+    for (const e of [...garde, 'rien n\'est écrit (generateur-skill-ticket:D12.INV-3)']) erreur(`REFUS  ${e}`);
     return 1;
   }
   const contenus = contenusVue(vue);

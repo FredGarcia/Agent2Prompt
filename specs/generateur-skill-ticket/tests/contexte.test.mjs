@@ -34,9 +34,10 @@ const ARBRES = [
   {
     cle: 'ABCDE-3620',
     transmissions: join(EXEMPLES, 'ABCDE-3620-skills', 'transmissions'),
-    projet: join(EXEMPLES, 'ABCDE-3620-resolution'),
-    libelle: 'specs/generateur-skill-ticket/exemples/ABCDE-3620-resolution',
-    regenerer: `${MESURER} specs/generateur-skill-ticket/exemples/ABCDE-3620-skills/transmissions --projet specs/generateur-skill-ticket/exemples/ABCDE-3620-resolution --sortie specs/generateur-skill-ticket/exemples/contexte/ABCDE-3620.md`,
+    // Le projet résolu, depuis 1.9.0 : son dépôt de tickets, où l'arbre s'installe (D12).
+    projet: join(EXEMPLES, 'ABCDE-3620-resolution', 'tickets'),
+    libelle: 'specs/generateur-skill-ticket/exemples/ABCDE-3620-resolution/tickets',
+    regenerer: `${MESURER} specs/generateur-skill-ticket/exemples/ABCDE-3620-skills/transmissions --projet specs/generateur-skill-ticket/exemples/ABCDE-3620-resolution/tickets --sortie specs/generateur-skill-ticket/exemples/contexte/ABCDE-3620.md`,
     // Contextes de chaque nœud : sa session, ses agents de couche, les sous-agents de rôle que sa consigne nomme.
     contextes: {
       'ABCDE-3620': ['session du skill ticket-abcde-3620', 'sous-agent ticket-abcde-3620-redacteur'],

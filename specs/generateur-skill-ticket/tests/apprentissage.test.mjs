@@ -1,7 +1,9 @@
 // Recette de l'apprentissage permanent (generateur-skill-ticket 1.1.0, D8) : relevé du ticket classé par
 // profondeur CRI, chaque entrée avec sa preuve ; remontée tirée du champ d'observation et des écarts
 // entre le plan des commits et la branche ; registre du projet en ajout seul et chaîné ; récurrences
-// proposées, décidées par le développeur seul, veille après deux refus ; arbres d'exemple figés.
+// proposées, décidées par le développeur seul, veille après deux refus ; arbres d'exemple figés. Depuis
+// 1.9.0, le projet est le dépôt de tickets de l'application, et la clôture lit les commits du ticket dans
+// lui et dans ses dépôts de l'application (D12).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,18 +16,22 @@ import { createHash } from 'node:crypto';
 import {
   clore, commitsDeLaBranche, decider, entreesDuPlan, lireRegistre, lireReleve, noter, principal, proposer, recurrences, tendance, verifierRegistre,
 } from '../outils/apprentissage.mjs';
+import { depotDeTickets } from './depot-de-tickets.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const EXEMPLES = join(ICI, '..', 'exemples');
 const OUTIL = join(ICI, '..', 'outils', 'apprentissage.mjs');
 const D1 = '2026-11-17T10:00:00Z';
 
-/** Projet temporaire : docs/demandes et docs/c7e ; avec `champ`, le champ de l'exemple ABCDE-3620. */
+/**
+ * Projet temporaire, le dépôt de tickets de l'application, avec ses dépôts du back et du front : docs/demandes et
+ * docs/c7e ; avec `champ`, le champ de l'exemple ABCDE-3620.
+ */
 function projet({ champ = false } = {}) {
-  const p = mkdtempSync(join(tmpdir(), 'apprentissage-'));
+  const { projet: p, application } = depotDeTickets(join(mkdtempSync(join(tmpdir(), 'apprentissage-')), 'tickets'), { application: ['back', 'front'] });
   mkdirSync(join(p, 'docs', 'demandes'), { recursive: true });
   if (champ) cpSync(join(EXEMPLES, 'ABCDE-3620-champ', 'docs', 'demandes', 'ABCDE-3620'), join(p, 'docs', 'demandes', 'ABCDE-3620'), { recursive: true });
-  return { p, demandes: join(p, 'docs', 'demandes'), registre: join(p, 'docs', 'c7e', 'registre-apprentissage.jsonl') };
+  return { p, ...application, demandes: join(p, 'docs', 'demandes'), registre: join(p, 'docs', 'c7e', 'registre-apprentissage.jsonl') };
 }
 const entree = (x = {}) => ({ profondeur: 'meso-contrats', nature: 'possibilite-inconnue', motif: 'possibilite-batch', cible: 'referentiel', sens: 'descente', resume: 'un job batch passe par la possibilité service', preuve: { type: 'arbre', ref: 'ABCDE-4100' }, ...x });
 const ticketClos = (o, cle, entrees, date) => {
@@ -75,15 +81,17 @@ test('D8 : la clôture classe la remontée du champ par profondeur CRI, depuis l
   assert.deepStrictEqual(r.releve.entrees.map((e) => e.preuve.ref), ['4', '6', '7']);
 });
 
-/** Dépôt Git temporaire dont chaque commit porte les lignes données. */
-function depot(commits) {
-  const d = mkdtempSync(join(tmpdir(), 'branche-'));
+/** Commits dans un dépôt Git, chacun avec les lignes données ; par défaut, un dépôt temporaire. */
+function depot(commits, d = mkdtempSync(join(tmpdir(), 'branche-'))) {
   const git = (...a) => execFileSync('git', a, { cwd: d, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  git('init', '-q');
-  git('config', 'user.email', 'essai@exemple.fr');
-  git('config', 'user.name', 'Essai');
+  if (!existsSync(join(d, '.git'))) {
+    git('init', '-q');
+    git('config', 'user.email', 'essai@exemple.fr');
+    git('config', 'user.name', 'Essai');
+  }
+  const deja = readdirSync(d).filter((f) => /^f\d+\.txt$/.test(f)).length;
   commits.forEach(([titre, ...lignes], k) => {
-    writeFileSync(join(d, `f${k}.txt`), String(k));
+    writeFileSync(join(d, `f${deja + k}.txt`), String(deja + k));
     git('add', '.');
     git('commit', '-q', '-m', [titre, '', ...lignes].join('\n'));
   });
@@ -115,12 +123,29 @@ test('D8 : la clôture relève les écarts entre le plan des commits et la branc
     ['micro', 'commit-hors-plan', 'commit-hors-plan-libelles', 'commit'],
   ]);
   assert.match(ecarts[0].resume, /ABCDE-3620-1\.1:K1 \(persistance, ABCDE-3620-S02\) : 2 commits sur le même slot, É1/);
-  // Par la clôture, avec le rattachement du skill racine.
+  // Par la clôture, avec le rattachement du skill racine : depuis 1.9.0, les documents au dépôt de tickets, le
+  // livrable dans les dépôts de l'application, le back et le front ; la clôture les lit tous (D12.INV-4).
   const o = projet();
-  const r = clore('ABCDE-3620', { demandes: o.demandes, registre: o.registre, rattachement: { plan }, projet: d, date: D1 });
+  depot([['ABCDE-3620 : [É6-C7E] docs(demande): documents de la clé']], o.p);
+  depot([
+    ['ABCDE-3620 S02 : [É1-DATA] test(depot): agrégat', 'Tâche : ABCDE-3620-1.1', 'Scénario : ABCDE-3620-S02', 'Thème : persistance'],
+    ['ABCDE-3620 S02 : [É1-DATA] feat(depot): agrégat', 'Tâche : ABCDE-3620-1.1', 'Scénario : ABCDE-3620-S02', 'Thème : persistance'],
+  ], o.back);
+  depot([
+    ['ABCDE-3620 S04 : [É5-UI] feat(lignes): temps réel', 'Tâche : ABCDE-3620-2', 'Scénario : ABCDE-3620-S04', 'Thème : frontend'],
+    ['ABCDE-3620 : [É5-UI] style(lignes): libellés', 'Tâche : ABCDE-3620-2', 'Thème : libelles'],
+  ], o.front);
+  const r = clore('ABCDE-3620', { demandes: o.demandes, registre: o.registre, rattachement: { plan }, date: D1 });
   assert.deepStrictEqual(r.erreurs, []);
-  assert.equal(r.releve.entrees.filter((e) => e.profondeur === 'micro').length, 3);
-  assert.match(clore('ABCDE-3700', { demandes: o.demandes, registre: o.registre, rattachement: { plan }, projet: mkdtempSync(join(tmpdir(), 'vide-')), date: D1 }).erreurs[0], /branche HEAD illisible/);
+  assert.deepStrictEqual(r.releve.entrees.filter((e) => e.profondeur === 'micro').map((e) => e.nature), ecarts.map((e) => e.nature), 'les mêmes écarts, lus dans les trois dépôts');
+  // Une branche illisible partout : dans le dépôt de tickets comme dans ses dépôts de l'application.
+  const vide = projet();
+  assert.match(clore('ABCDE-3700', { demandes: vide.demandes, registre: vide.registre, rattachement: { plan }, date: D1 }).erreurs[0], /branche HEAD illisible dans le dépôt de tickets, .*, et dans ses dépôts de l'application/);
+  // Hors d'un dépôt de tickets, rien n'est écrit : ni relevé, ni registre (D12.INV-3).
+  const hors = mkdtempSync(join(tmpdir(), 'hors-'));
+  const refus = clore('ABCDE-3700', { demandes: join(hors, 'docs', 'demandes'), registre: join(hors, 'docs', 'c7e', 'registre-apprentissage.jsonl'), date: D1 });
+  assert.match(refus.erreurs[0], /^dépôt de tickets non conforme : .* n'est pas un dépôt Git/);
+  assert.equal(existsSync(join(hors, 'docs')), false);
 });
 
 test('1.1.1 : la clôture ne relève que les commits du ticket ; un commit planifié réalisé sur plusieurs slots n\'est pas un écart', () => {
@@ -143,7 +168,17 @@ test('1.1.1 : la clôture ne relève que les commits du ticket ; un commit plani
   assert.deepStrictEqual(commitsDeLaBranche(d).map((c) => c.slot), ['É5', 'É3', 'É1', 'É3', 'É3', 'É3', 'É5']);
   const o = projet();
   const rattachement = { cle: 'ABCDE-3620', noeuds: [{ reference: 'ABCDE-3620-1.2' }, { reference: 'ABCDE-3620-2' }], plan };
-  const r = clore('ABCDE-3620', { demandes: o.demandes, registre: o.registre, rattachement, projet: d, date: D1 });
+  // Le dépôt du back porte cet historique ; la clôture se lance depuis le dépôt de tickets.
+  depot([
+    ['ABCDE-3512 S01 : [É5-UI] feat(liste): filtre', 'Tâche : ABCDE-3512', 'Scénario : ABCDE-3512-S01', 'Thème : frontend'],
+    ['ABCDE-3410 : [É3-API] fix(api): code retour', 'Tâche : ABCDE-3410-2', 'Thème : backend'],
+    ['ABCDE-3620 S01 : [É1-DATA] feat(depot): requête inchangée', 'Tâche : ABCDE-3620-1.2', 'Scénario : ABCDE-3620-S01', 'Thème : backend'],
+    ['ABCDE-3620 S01 : [É3-API] test(api): réponse inchangée', 'Tâche : ABCDE-3620-1.2', 'Scénario : ABCDE-3620-S01', 'Thème : backend'],
+    ['ABCDE-3620 S02 : [É3-API] feat(api): vue résumée', 'Tâche : ABCDE-3620-1.2', 'Scénario : ABCDE-3620-S02', 'Thème : backend'],
+    ['ABCDE-3620 S02 : [É3-API] fix(api): vue résumée', 'Tâche : ABCDE-3620-1.2', 'Scénario : ABCDE-3620-S02', 'Thème : backend'],
+    ['ABCDE-3620 : [É5-UI] style(lignes): libellés', 'Tâche : ABCDE-3620-2', 'Thème : libelles'],
+  ], o.back);
+  const r = clore('ABCDE-3620', { demandes: o.demandes, registre: o.registre, rattachement, date: D1 });
   assert.deepStrictEqual(r.erreurs, []);
   const micro = r.releve.entrees.filter((e) => e.profondeur === 'micro');
   assert.deepStrictEqual(micro.map((e) => [e.nature, e.motif]), [
@@ -194,8 +229,9 @@ test('D8 : un même motif dans deux tickets devient une proposition, décidée p
   assert.deepStrictEqual(decider(n, { decision: 'retenue', par: 'Fred', raison: 'ajouter une possibilité « batch » au référentiel', registre: o.registre, date: D1 }).erreurs, []);
   assert.match(decider(n, { decision: 'refusee', par: 'Fred', raison: 'x', registre: o.registre, date: D1 }).erreurs[0], /déjà décidée : retenue/);
   // Le script n'écrit que le relevé et le registre : ni référentiel, ni consigne, ni autre fichier.
-  const fichiers = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).map((x) => join(x.parentPath ?? x.path, x.name).slice(o.p.length + 1).replace(/\\/g, '/')).sort();
-  assert.deepStrictEqual(fichiers(o.p), ['docs/c7e/registre-apprentissage.jsonl', ...['ABCDE-4100', 'ABCDE-4200', 'ABCDE-4300'].flatMap((c) => [`docs/demandes/${c}/releve.json`, `docs/demandes/${c}/releve.md`])]);
+  // Le dépôt de tickets porte en plus son docs/c7e/depots.json et son dépôt Git.
+  const fichiers = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).map((x) => join(x.parentPath ?? x.path, x.name).slice(o.p.length + 1).replace(/\\/g, '/')).filter((f) => !f.startsWith('.git/')).sort();
+  assert.deepStrictEqual(fichiers(o.p), ['docs/c7e/depots.json', 'docs/c7e/registre-apprentissage.jsonl', ...['ABCDE-4100', 'ABCDE-4200', 'ABCDE-4300'].flatMap((c) => [`docs/demandes/${c}/releve.json`, `docs/demandes/${c}/releve.md`])]);
 });
 
 test('D8 : deux refus mettent un motif en veille ; une proposition retenue ne se repropose pas', () => {

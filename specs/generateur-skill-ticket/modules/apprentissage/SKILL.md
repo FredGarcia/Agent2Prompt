@@ -52,13 +52,13 @@ Depuis la racine du projet, avec la copie du skill racine installé, `node .gemi
 |---|---|
 | `noter <clé> …` | ajoute une entrée au relevé du ticket |
 | `qualifier <clé> --cout <p> --preuve <type>:<ref>` | note le coût de l'arbre, en pourcentage du point d'entrée de l'orchestrateur |
-| `clore <clé> [--rattachement <fichier>] [--branche <ref>]` | remontée du champ et de la branche, versement au registre |
+| `clore <clé> [--rattachement <fichier>] [--branche <ref>]` | remontée du champ et de la branche, versement au registre ; depuis 1.9.0, la branche se lit dans le dépôt de tickets et dans chacun de ses dépôts de l'application |
 | `registre verifier`, `etat`, `tendance` | intégrité, propositions et veille, tendance |
 | `registre proposer` | récurrences nouvelles, ajoutées comme propositions |
 | `registre decider <n> …` | décision du développeur sur une proposition |
 | `registre propositions [--cible <c>]` | propositions retenues ou en attente, en Markdown |
 
-Options communes : `--demandes <dossier>`, `--registre <fichier>`, `--date <AAAA-MM-JJTHH:MM:SSZ>`. Code de sortie 1 pour un refus ou un registre altéré, 2 pour un usage incorrect.
+Options communes : `--demandes <dossier>`, `--registre <fichier>`, `--date <AAAA-MM-JJTHH:MM:SSZ>`. Code de sortie 1 pour un refus ou un registre altéré, 2 pour un usage incorrect. Depuis 1.9.0, `noter`, `qualifier`, `clore`, `registre proposer` et `registre decider` vérifient d'abord le dépôt de tickets, et s'arrêtent sans rien écrire sur un écart (module `depot-tickets`).
 
 ## 6. Recette
 

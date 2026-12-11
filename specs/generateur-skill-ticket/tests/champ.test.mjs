@@ -2,7 +2,8 @@
 // développeur, les observations et les écarts. Sur retours simulés, une correction répétée fait attendre
 // une proposition d'ordre 2, un écart dans un sous-ticket menace le critère du parent qu'il soutient, un
 // désaccord entre nœuds va au registre des écarts (critère P5). Un champ altéré se voit, un dépôt hors
-// schéma est refusé sans rien écrire.
+// schéma est refusé sans rien écrire. Depuis 1.9.0, le projet est le dépôt de tickets de l'application,
+// seul à recevoir un champ (D12.INV-3).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,6 +16,7 @@ import { lireTexte } from '../outils/referentiel.mjs';
 import { CritereChamp, chargerModeles, contexteDe, controler, deposer, enregistrementDe, estRatifie, etatChamp, etatsCriteres, formaterEtat, lireChamp, verifierChamp } from '../outils/champ.mjs';
 import { CHAMPS, CONTEXTE, RATTACHEMENT, projetDe, rejouer } from './champ-scenarios.mjs';
 import { decrireEnregistrement } from '../outils/vue.mjs';
+import { depotDeTickets } from './depot-de-tickets.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const OUTIL = join(ICI, '..', 'outils', 'champ.mjs');
@@ -26,7 +28,7 @@ const O3 = 'ticket-abcde-3620-observateur-3';
 
 const temporaire = (prefixe) => mkdtempSync(join(tmpdir(), prefixe));
 const attendreEcart = (ecarts, motif) => assert.ok(ecarts.some((e) => motif.test(e)), `écart attendu ${motif} ; reçus :\n${ecarts.join('\n') || '(aucun)'}`);
-const projetVide = () => join(temporaire('champ-'), 'projet');
+const projetVide = () => depotDeTickets(join(temporaire('champ-'), 'projet')).projet;
 const etats = (dossier) => Object.fromEntries(etatsCriteres(lireChamp(dossier).enregistrements, CONTEXTE).map((c) => [c.ref, c.etat]));
 const nombreDeLignes = (dossier) => lireChamp(dossier).lignes.length;
 
@@ -253,7 +255,8 @@ const refus18 = [
   ['étape humaine sans le nom du développeur', etapeKit({ etape: 'appliqué' }), /une étape humaine porte le nom du développeur \(par\)/],
   ['refus qui cite deux fois la même règle', { ...refusGarde, regles: ['socle-acceptable:SA2.INV-1', 'socle-acceptable:SA2.INV-1'] }, /un refus cite ses règles, distinctes/],
   ['étape de kit qui ne vient pas de la garde', etapeKit({ etape: 'remis', auteur: 'ticket-abcde-3620' }), /une étape de kit se dépose par la garde de l'arbre, acceptable\.mjs/],
-  ['étape de kit hors du dossier des kits de la clé', etapeKit({ etape: 'remis', manifeste: 'docs/demandes/AUTRE-1/kits/dev-001.json' }), /manifeste docs\/demandes\/AUTRE-1\/kits\/dev-001\.json, attendu docs\/demandes\/ABCDE-3620\/kits\/dev-<nnn>\.json/],
+  ['étape de kit hors du dossier des kits de la clé', etapeKit({ etape: 'remis', manifeste: 'docs/demandes/AUTRE-1/kits/dev-001.json' }), /manifeste docs\/demandes\/AUTRE-1\/kits\/dev-001\.json, attendu docs\/demandes\/ABCDE-3620\/kits\/dev-<nnn>\[-<dépôt>\]\.json/],
+  ['kit démo nommé comme un kit dev d\'un dépôt, depuis 1.9.0', etapeKit({ etape: 'remis', environnement: 'demo', manifeste: 'docs/demandes/ABCDE-3620/kits/demo-001-back.json' }), /manifeste docs\/demandes\/ABCDE-3620\/kits\/demo-001-back\.json, attendu docs\/demandes\/ABCDE-3620\/kits\/demo-<nnn>\.json/],
 ];
 for (const [nom, partiel, motif] of refus18) {
   test(`schéma fermé, depuis 1.8.0 : dépôt refusé, ${nom}`, () => {
@@ -372,7 +375,7 @@ test('D11 : dans un arbre à deux modèles, champ.mjs inscrit à chaque observat
 
 /** Skill racine installé dans un projet temporaire : rattachement, manifeste, agent de l'observateur d'ordre 3. */
 function installe() {
-  const projet = temporaire('installe-');
+  const { projet } = depotDeTickets(temporaire('installe-'));
   const gemini = join(projet, '.gemini');
   const skill = join(gemini, 'skills', 'ticket-abcde-3620');
   mkdirSync(join(skill, 'outils'), { recursive: true });

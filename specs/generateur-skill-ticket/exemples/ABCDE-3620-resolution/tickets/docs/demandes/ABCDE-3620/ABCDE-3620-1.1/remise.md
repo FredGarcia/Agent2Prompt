@@ -1,14 +1,14 @@
 # Remise de ABCDE-3620-1.1 : date-heure de la dernière ligne par une requête d'agrégat
 
 - **Sous-ticket** : ABCDE-3620-1.1, feuille de ABCDE-3620-1 ; méso-contrat M02 ; ratifié le 2026-11-03.
-- **Branche** : feature/ABCDE-3620-commande-resume-temps-reel.
+- **Branche** : feature/ABCDE-3620-commande-resume-temps-reel, au dépôt de l'application back.
 
 ## Modifications par slot
 
 | Slot | Commit | Scénario | Fichiers |
 |---|---|---|---|
-| É1 | `d7e25cc` | S04 | LigneCommandeRepository.java, LigneCommandeRepositoryAgregatTest.java |
-| É1 | `9a77ef8` | S03 | LigneCommandeRepositorySansLigneTest.java |
+| É1 | `3ae046b` | S04 | LigneCommandeRepository.java, LigneCommandeRepositoryAgregatTest.java |
+| É1 | `186b1e6` | S03 | LigneCommandeRepositorySansLigneTest.java |
 
 ## Dossier de preuves
 
@@ -32,8 +32,8 @@ Gates : `./mvnw verify` vert. Aucune migration : la colonne `ligne_commande.enre
 
 ## Contributions aux kits
 
-- Commits :
-- `d7e25cc2d75a3d3d97adbe24a9f403b01b68a6c5` : ABCDE-3620 S04 : [É1-DB] feat(jpa): date-heure maximale des lignes par une requête d'agrégat
-- `9a77ef847b3446f034aafe656067940d65556c45` : ABCDE-3620 S03 : [É1-DB] test(jpa): agrégat vide pour une commande sans ligne
+- Commits, au dépôt de l'application back :
+- `3ae046b59dcf1640f529fdd2549f6d88c777962c` : ABCDE-3620 S04 : [É1-DB] feat(jpa): date-heure maximale des lignes par une requête d'agrégat
+- `186b1e6c46baf2ca38a4119217c7077cf3bbe071` : ABCDE-3620 S03 : [É1-DB] test(jpa): agrégat vide pour une commande sans ligne
 - Tests : `back/src/test/java/fr/exemple/commande/LigneCommandeRepositoryAgregatTest.java` (ABCDE-3620-S04) ; `back/src/test/java/fr/exemple/commande/LigneCommandeRepositorySansLigneTest.java` (ABCDE-3620-S03).
 - Démonstration : ni données ni commande propres.

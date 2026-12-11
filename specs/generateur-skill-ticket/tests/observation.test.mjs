@@ -1,7 +1,8 @@
 // Recette de l'export vers le socle d'observation (generateur-skill-ticket 1.3.1, D9 ; socle-observation
 // 1.1.0, SO1 à SO4) : ce que l'export lit et écrit, le sel de l'instance, l'export incrémental et
 // idempotent, puis les sept invariants du socle appliqués au générateur, sur le champ de l'arbre d'exemple
-// ABCDE-3620, un registre d'apprentissage et des champs écrits pour l'épreuve.
+// ABCDE-3620, un registre d'apprentissage et des champs écrits pour l'épreuve. Depuis 1.9.0, le projet est
+// le dépôt de tickets de l'application, seul à recevoir le journal d'enveloppes et le sel (D12.INV-3).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,6 +17,7 @@ import {
   JOURNAL, SCHEMA, SEL, TETE, controlerEnveloppe, empreinteSalee, exporter, lireJournal, lireSel, principal, repertoireGitCommun, verifierJournal,
 } from '../outils/observation.mjs';
 import { JOURNAL as JOURNAL_ORCHESTRATEUR, exporter as exporterOrchestrateur } from '../../orchestrateur-c7e/outils/observation.mjs';
+import { depotDeTickets } from './depot-de-tickets.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const SPEC = join(ICI, '..');
@@ -36,12 +38,15 @@ const memeChemin = (a, b) => {
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 
-/** Projet temporaire, dans un dépôt Git ; avec `champ`, le champ de l'exemple ABCDE-3620. */
+/**
+ * Projet temporaire, un dépôt de tickets, qui nomme son dépôt de l'application, à côté de lui ; sans `depot`, un
+ * dossier hors de Git ; avec `champ`, le champ de l'exemple ABCDE-3620.
+ */
 function projet({ champ = true, depot = true } = {}) {
   const p = mkdtempSync(join(tmpdir(), 'observation-'));
   mkdirSync(join(p, 'docs', 'demandes'), { recursive: true });
   if (champ) cpSync(EXEMPLE, join(p, 'docs', 'demandes', 'ABCDE-3620'), { recursive: true });
-  if (depot) git(p, 'init', '-q');
+  if (depot) depotDeTickets(p);
   return p;
 }
 
@@ -191,10 +196,11 @@ test('D9 : sans le sel, un journal existant arrête l\'export, rien n\'est écri
   assert.match(lancer('verifier', '--projet', p).erreur, /le sel de ce clone n'est pas celui de l'instance du journal/);
   assert.equal(texteDe(p, JOURNAL), journal);
 
+  // Hors d'un dépôt de tickets, ni journal ni sel : depuis 1.9.0, la garde du dépôt de tickets l'arrête d'abord (D12.INV-3).
   const horsDepot = projet({ depot: false });
   const r3 = lancer('exporter', '--projet', horsDepot);
   assert.equal(r3.code, 1);
-  assert.match(r3.erreur, /n'est pas dans un dépôt Git : le sel de l'instance se garde dans son répertoire Git commun/);
+  assert.match(r3.erreur, /^REFUS {2}dépôt de tickets non conforme : .* n'est pas un dépôt Git : le dépôt de tickets est un dépôt Git du poste/m);
   assert.equal(existsSync(join(horsDepot, JOURNAL)), false);
 });
 
@@ -203,12 +209,8 @@ test('D9 : le journal d\'un autre système du projet compte aussi : sans le sel,
   const registre = '# Registre des écarts\n\n| Date | Ticket | Invariant concerné | Écart constaté | Décision (respecter, ou dérogation validée par) |\n|---|---|---|---|---|\n| 2026-11-04 | ABCDE-3620 | java:D4.INV-1 | changeset modifié en place | respecter : un nouveau changeset |\n';
   mkdirSync(join(p, 'docs', 'c7e'), { recursive: true });
   writeFileSync(join(p, 'docs', 'c7e', 'registre-ecarts.md'), registre);
-  // Depuis l'orchestrateur 3.12.0, son export ne travaille que dans un dépôt de tickets, qui nomme ses dépôts de
-  // l'application, côte à côte avec lui (orchestrateur-c7e, D14.INV-3).
-  const application = `${p}-application`;
-  mkdirSync(application);
-  git(application, 'init', '-q');
-  writeFileSync(join(p, 'docs', 'c7e', 'depots.json'), `${JSON.stringify({ format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'application', chemin: relative(p, application).split(sep).join('/') }] }, null, 2)}\n`);
+  // Le projet est un dépôt de tickets, qui nomme ses dépôts de l'application, côte à côte avec lui : l'orchestrateur
+  // (3.12.0, D14.INV-3) et le générateur (1.9.0, D12.INV-3) n'exportent que là.
   git(p, 'add', '--', 'docs/c7e/registre-ecarts.md', 'docs/c7e/depots.json');
   git(p, '-c', 'user.name=Epreuve', '-c', 'user.email=epreuve@exemple.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'registre des ecarts');
   const selOrchestrateur = 'e'.repeat(64);

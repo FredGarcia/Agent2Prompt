@@ -4,7 +4,8 @@
 // skills sont découverts et les agents chargés : la partie du critère P4 qui se vérifie sans modèle. Au
 // lot 4, les sous-agents de rôle de la racine s'installent avec les agents de couche, et la racine
 // commence par les documents de la clé. Au lot 5, les observateurs d'ordre 2 et 3 s'y ajoutent, et l'état
-// des nœuds se lit dans le champ d'observation de l'arbre.
+// des nœuds se lit dans le champ d'observation de l'arbre. Depuis 1.9.0, chaque workspace d'épreuve est le dépôt
+// de tickets de l'application, seul à recevoir un arbre (D12.INV-3).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,6 +18,7 @@ import { relire } from '../../../tools/bundle.mjs';
 import { lireTexte } from '../outils/referentiel.mjs';
 import { phraseActivation, sha256 } from '../outils/fabrique.mjs';
 import { generer } from '../outils/monteur.mjs';
+import { depotDeTickets } from './depot-de-tickets.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const OUTIL = join(ICI, '..', 'outils', 'installer-arbre.mjs');
@@ -36,14 +38,18 @@ const lancer = (args, options = {}) => spawnSync(process.execPath, [OUTIL, ...ar
 const installer = (ws, ...autres) => lancer(['installer', TRANSMISSIONS, '--workspace', ws, ...autres]);
 const fichiersDe = (nom) => new Map(relire(lireTexte(join(TRANSMISSIONS, `${nom}-1.0.0.md`))).fichiers.map((f) => [f.rel, f.contenu]));
 const git = (ws, ...args) => spawnSync('git', ['-C', ws, ...args], { encoding: 'utf8' });
+/** Un workspace d'épreuve : le dépôt de tickets de l'application, à côté de son dépôt de l'application. */
+const espace = (prefixe) => depotDeTickets(temporaire(prefixe)).projet;
+/** Un workspace dont docs/c7e/depots.json est commité : git status y est vide. */
 const depotGit = () => {
-  const ws = temporaire('ws-git-');
-  git(ws, 'init', '-q');
+  const ws = espace('ws-git-');
+  git(ws, 'add', '--', 'docs/c7e/depots.json');
+  git(ws, 'commit', '-q', '-m', 'dépôt de tickets');
   return ws;
 };
 
 test('installer : cinq skills, neuf agents, cinq commandes, un relevé', () => {
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   const r = installer(ws);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /arbre ABCDE-3620 installé : 5 skills, 9 agents, 5 commandes/);
@@ -64,7 +70,7 @@ test('installer : cinq skills, neuf agents, cinq commandes, un relevé', () => {
 });
 
 test('installer deux fois : rien ne change, l\'installation est intacte', () => {
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   assert.equal(installer(ws).status, 0);
   const releve = readFileSync(join(ws, '.gemini', 'skill-ticket', 'ABCDE-3620', 'installation.json'), 'utf8');
   const r = installer(ws);
@@ -74,7 +80,7 @@ test('installer deux fois : rien ne change, l\'installation est intacte', () => 
 });
 
 test('un agent modifié depuis l\'installation n\'est remplacé qu\'avec --forcer', () => {
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   assert.equal(installer(ws).status, 0);
   const agent = join(ws, '.gemini', 'agents', 'ticket-abcde-3620-2-front.md');
   const original = readFileSync(agent, 'utf8');
@@ -87,7 +93,7 @@ test('un agent modifié depuis l\'installation n\'est remplacé qu\'avec --force
 });
 
 test('un fichier étranger à la place d\'une commande n\'est pas écrasé', () => {
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   mkdirSync(join(ws, '.gemini', 'commands', 'ticket'), { recursive: true });
   writeFileSync(join(ws, '.gemini', 'commands', 'ticket', 'abcde-3620.toml'), 'description = "à moi"\nprompt = "x"\n');
   const r = installer(ws);
@@ -99,7 +105,7 @@ test('un fichier étranger à la place d\'une commande n\'est pas écrasé', () 
 test('un arbre incomplet ou une transmission altérée ne s\'installe pas', () => {
   const quatre = temporaire('transmissions-');
   for (const f of readdirSync(TRANSMISSIONS).filter((f) => !f.startsWith('ticket-abcde-3620-2-'))) cpSync(join(TRANSMISSIONS, f), join(quatre, f));
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   const incomplet = lancer(['installer', quatre, '--workspace', ws]);
   assert.equal(incomplet.status, 1);
   assert.match(incomplet.stderr, /ABCDE-3620 : son sous-ticket ABCDE-3620-2 manque/);
@@ -108,7 +114,8 @@ test('un arbre incomplet ou une transmission altérée ne s\'installe pas', () =
   const refus = lancer(['installer', alteree, '--workspace', ws]);
   assert.equal(refus.status, 1);
   assert.match(refus.stderr, /empreinte fausse|invariant omis/);
-  assert.deepStrictEqual(readdirSync(ws), []);
+  assert.deepStrictEqual(readdirSync(ws).sort(), ['.git', 'docs'], 'rien d\'autre que le dépôt de tickets lui-même');
+  assert.equal(existsSync(join(ws, '.gemini')), false);
 });
 
 test('dépôt Git : tout est masqué, git status reste vide ; retirer remet l\'exclusion locale en l\'état', () => {
@@ -152,7 +159,7 @@ const dossierDans = (ws) => (...p) => {
 };
 
 test('liste : état de chaque nœud, des documents de la clé à la clôture, d\'après le champ de l\'arbre', () => {
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   assert.equal(installer(ws).status, 0);
   const etats = () => lister(ws).etats;
   assert.deepStrictEqual(etats(), {
@@ -209,7 +216,7 @@ test('liste : état de chaque nœud, des documents de la clé à la clôture, d\
 });
 
 test('liste : un arbre installé avant le lot 5 garde sa ratification dans retours.md ; une décision du champ l\'emporte', () => {
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   assert.equal(installer(ws).status, 0);
   const dossier = dossierDans(ws);
   writeFileSync(join(dossier(), 'us.md'), '# ABCDE-3620 : US et critères d\'acceptation\n');
@@ -226,7 +233,7 @@ test('liste : un arbre installé avant le lot 5 garde sa ratification dans retou
 });
 
 test('verifier : fichiers intacts, puis un agent modifié est signalé', () => {
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   assert.equal(installer(ws).status, 0);
   const ok = lancer(['verifier', 'ABCDE-3620', '--workspace', ws], { env: { PATH: '' } });
   assert.equal(ok.status, 0, ok.stderr);
@@ -239,7 +246,7 @@ test('verifier : fichiers intacts, puis un agent modifié est signalé', () => {
 });
 
 test('lancer : Gemini CLI en mode interactif, sur la phrase qui active le skill du nœud, dans le workspace', () => {
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   assert.equal(installer(ws).status, 0);
   const essai = lancer(['lancer', 'ABCDE-3620', '--workspace', ws, '--essai']);
   assert.equal(essai.status, 0);
@@ -268,7 +275,7 @@ test('lancer : Gemini CLI en mode interactif, sur la phrase qui active le skill 
 });
 
 test('retirer : transmissions archivées dans le dossier du ticket, plus rien dans .gemini', () => {
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   assert.equal(installer(ws).status, 0);
   const essai = lancer(['retirer', 'ABCDE-3620', '--workspace', ws, '--essai']);
   assert.equal(essai.status, 0);
@@ -313,7 +320,7 @@ test('D11 : lancer ouvre la session d\'un nœud sur le modèle que nomme son man
   const sortie = temporaire('modeles-');
   const g = generer({ arbre: join(ICI, '..', 'exemples', 'ABCDE-3620'), sortie, modeles: { session: 'gemini-3-pro-preview', observateur: 'gemini-3-flash-preview' } });
   assert.deepStrictEqual(g.erreurs, []);
-  const ws = temporaire('ws-');
+  const ws = espace('ws-');
   const inst = lancer(['installer', join(sortie, 'transmissions'), '--workspace', ws]);
   assert.equal(inst.status, 0, inst.stderr);
   const essai = lancer(['lancer', 'ABCDE-3620-1.2', '--workspace', ws, '--essai']);

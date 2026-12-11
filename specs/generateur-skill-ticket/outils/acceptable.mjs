@@ -18,6 +18,8 @@
 //   kit         la racine, à la clôture : le kit dev, les commits de l'arbre depuis leur base, ou le kit démo, les
 //               données de démonstration des feuilles et leur nettoyage ; confronté, son manifeste
 //               socle-acceptable.kit/1 et sa remise au champ ; refusé, son refus au champ, et aucun manifeste ;
+//               depuis 1.9.0, le kit dev se lit sur la branche du ticket du dépôt de l'application que nomme
+//               --depot, requis s'il y en a plusieurs, et s'écrit dans le dépôt de tickets, dev-<nnn>-<nom> ;
 //   valider     le développeur : le kit, à l'empreinte de son patch ;
 //   declarer    le développeur, après la validation : appliqué, échec, ou retour arrière. Un patch dont l'empreinte
 //               n'est plus celle du manifeste n'est plus le kit validé : KIT_MODIFIE, et rien n'est déposé. Aucune IA
@@ -28,19 +30,23 @@
 //   node acceptable.mjs confronter <dossier> --noeud <référence> [--commande "<ligne>"]... [--ecriture <chemin>]...
 //        [--intention <nom>]... [--lecon "<texte>"]...
 //   node acceptable.mjs repondre <dossier> --vise <n> (--deroger | --faux-refus) --nom <nom> --motif "<motif>"
-//   node acceptable.mjs kit <dossier> (--dev | --demo) [--base <révision>]
+//   node acceptable.mjs kit <dossier> (--dev [--depot <nom>] | --demo) [--base <révision>]
 //   node acceptable.mjs valider <dossier> --kit <manifeste> --nom <nom>
 //   node acceptable.mjs declarer <dossier> --kit <manifeste> (--applique | --echec | --retour-arriere) --nom <nom>
 // <dossier> : docs/demandes/<CLÉ>, depuis la racine du projet ; options communes : --rattachement <rattachement.json>,
-// par défaut à côté de ce script, et --registre <registre-ecarts.md>, comme champ.mjs. Codes de sortie : 0 ; 1 pour
-// un refus, un acceptable non conforme, une réponse refusée, un kit modifié ou une étape hors de son ordre ; 2 pour un
-// usage incorrect. Node 20 ou plus récent, modules natifs uniquement, git pour un kit.
+// par défaut à côté de ce script, et --registre <registre-ecarts.md>, comme champ.mjs. Depuis 1.9.0, le projet est le
+// dépôt de tickets de l'application (D12) : chaque commande en vérifie d'abord la garde, outils/depots.mjs, copie
+// identique de celle de l'orchestrateur C7E, et un écart arrête le nœud ; la garde refuse aussi d'écrire dans un dépôt
+// de l'application ce qui n'est pas le livrable, au lieu application-hors-livrable (D12.INV-1), et toute commande git
+// remote (D12.INV-2), sans dérogation. Codes de sortie : 0 ; 1 pour un refus, un acceptable non conforme, une réponse
+// refusée, un kit modifié ou une étape hors de son ordre ; 2 pour un usage incorrect. Node 20 ou plus récent, modules
+// natifs uniquement, git pour un kit.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GARDE, chargerModeles, chargerRattachement, contexteDe, deposer, lireChamp, reponseAuRefus } from './champ.mjs';
+import { DEPOTS, GARDE, chargerModeles, chargerRattachement, contexteDe, deposer, lireChamp, reponseAuRefus } from './champ.mjs';
 import { NETTOYAGE, SYSTEME } from './verifier-kits.mjs';
 
 // Le noyau commun de l'acceptable (orchestrateur-c7e 3.11.1) : sa copie voisine dans le skill racine, sa source dans
@@ -48,6 +54,18 @@ import { NETTOYAGE, SYSTEME } from './verifier-kits.mjs';
 const ICI = dirname(fileURLToPath(import.meta.url));
 const NOYAU = await import(existsSync(join(ICI, 'noyau.mjs')) ? './noyau.mjs' : '../../orchestrateur-c7e/outils/noyau.mjs');
 const { SOCLE, baseParDefaut, confronterActions, confronterPatch, ecartsDuManifeste, lireKit, manifesteDuKit, patchDepuis, regleDuDepot, sha256, verifier: verifierProjet } = NOYAU;
+const { CHEMINS_DES_SYSTEMES, LIEU_HORS_LIVRABLE, depotDeLApplication, lieuxHorsLivrable, verifierDepotDeTickets } = DEPOTS;
+
+/**
+ * Entrées de la méthode propres au dépôt de tickets, depuis 1.9.0 (D12) : l'écriture, dans un dépôt de
+ * l'application, de ce qui n'est pas le livrable (D12.INV-1), et toute commande git remote (D12.INV-2). Le noyau
+ * commun ne les porte pas, ni le bloc du projet : la garde les ajoute au bloc vérifié, avec le lieu qu'elles
+ * protègent, que dit docs/c7e/depots.json. Leurs règles, du dépôt, ne se dérogent pas (D10.INV-3).
+ */
+export const METHODE_DU_DEPOT_DE_TICKETS = {
+  argumentsInterdits: [{ argument: 'remote', programme: 'git', regle: 'generateur-skill-ticket:D12.INV-2' }],
+  ecrituresInterdites: [{ lieu: LIEU_HORS_LIVRABLE, regle: 'generateur-skill-ticket:D12.INV-1' }],
+};
 
 const JOUR = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const ENVIRONNEMENTS = ['dev', 'demo'];
@@ -84,17 +102,28 @@ export function lieuxDeLArbre(projet, ctx) {
   return { 'sources-du-systeme': skills, fiches: [...new Set(fiches)] };
 }
 
-/** Le bloc du projet, ses lieux complétés de ceux de l'arbre. */
+/**
+ * Le bloc du projet, ses lieux complétés de ceux de l'arbre et, depuis 1.9.0, du lieu hors livrable de chaque dépôt
+ * de l'application, ses entrées précédées de celles de la méthode du dépôt de tickets (D12).
+ */
 function blocDeLArbre(bloc, projet, ctx) {
   const lieux = { ...bloc.lieux };
   for (const [l, chemins] of Object.entries(lieuxDeLArbre(projet, ctx))) lieux[l] = [...new Set([...(lieux[l] ?? []), ...chemins])];
-  return { ...bloc, lieux };
+  lieux[LIEU_HORS_LIVRABLE] = lieuxHorsLivrable(projet);
+  const entrees = { ...bloc.entrees };
+  for (const [liste, ajout] of Object.entries(METHODE_DU_DEPOT_DE_TICKETS)) entrees[liste] = [...ajout, ...(bloc.entrees?.[liste] ?? [])];
+  return { ...bloc, lieux, entrees };
 }
 
-/** Vérifie l'acceptable de l'arbre : { ecarts, socle, bloc, lieux }, bloc et lieux complétés de ceux de l'arbre. */
+/**
+ * Vérifie l'acceptable de l'arbre : { ecarts, socle, bloc, lieux }, bloc et lieux complétés de ceux de l'arbre. Depuis
+ * 1.9.0, la garde du dépôt de tickets d'abord (D12.INV-3), puis l'épinglage du noyau (D10.INV-1).
+ */
 export function verifier(dossier, { contexte: ctx = null, rattachement } = {}) {
   const c = ctx ?? contexte(rattachement);
   const projet = projetDe(dossier);
+  const g = verifierDepotDeTickets(projet);
+  if (g.ecarts.length > 0) return { ecarts: g.ecarts.map((e) => `dépôt de tickets : ${e}`), socle: null, bloc: null, lieux: 0 };
   const v = verifierProjet({ projet });
   if (v.ecarts.length > 0) return { ...v, lieux: 0 };
   const arbre = lieuxDeLArbre(projet, c);
@@ -180,9 +209,11 @@ function patchDeDemo(dossier, ctx) {
 
 /**
  * Le kit dev ou démo de l'arbre, produit par la racine. Renvoie { erreur }, { refus } (déposé au champ, aucun
- * manifeste) ou { kit, manifeste, empreinte } (sa remise déposée au champ).
+ * manifeste) ou { kit, manifeste, empreinte } (sa remise déposée au champ). Depuis 1.9.0, le kit dev se lit sur la
+ * branche du ticket du dépôt de l'application que nomme `depot`, requis s'il y en a plusieurs, ses chemins ceux de ce
+ * dépôt ; il s'écrit dans le dépôt de tickets, dev-<nnn>-<nom> quand l'application a plusieurs dépôts (D12.INV-4).
  */
-export function produire(dossier, { environnement, base = null, contexte: ctx = null, rattachement, registre, date, version = versionDuSysteme() } = {}) {
+export function produire(dossier, { environnement, depot: nomDuDepot = null, base = null, contexte: ctx = null, rattachement, registre, date, version = versionDuSysteme() } = {}) {
   if (!ENVIRONNEMENTS.includes(environnement)) throw new Error('environnement : dev ou demo');
   const c = ctx ?? contexte(rattachement);
   const projet = projetDe(dossier);
@@ -190,16 +221,25 @@ export function produire(dossier, { environnement, base = null, contexte: ctx = 
   if (v.ecarts.length > 0) return { erreur: `acceptable non conforme : ${v.ecarts[0]}` };
   let patch;
   let fichiers;
+  let racine = projet;
+  let suffixe = '';
   if (environnement === 'dev') {
-    const depuis = base ?? baseParDefaut(projet);
-    ({ patch, fichiers } = patchDepuis(projet, depuis, ['docs/c7e', kitsDe(c)]));
-    if (fichiers.length === 0) return { erreur: `rien à remettre : aucun changement de l'arbre depuis ${depuis.slice(0, 12)}` };
+    const { application } = verifierDepotDeTickets(projet);
+    const choisi = depotDeLApplication(application, nomDuDepot);
+    if (choisi.erreur) return { erreur: choisi.erreur };
+    racine = choisi.depot.racine;
+    if (application.length > 1) suffixe = `-${choisi.depot.nom}`;
+    const depuis = base ?? baseParDefaut(racine);
+    ({ patch, fichiers } = patchDepuis(racine, depuis, CHEMINS_DES_SYSTEMES));
+    if (fichiers.length === 0) return { erreur: `rien à remettre : aucun changement du ticket dans le dépôt de l'application « ${choisi.depot.nom} » depuis ${depuis.slice(0, 12)}` };
   } else {
+    if (nomDuDepot !== null) return { erreur: 'le kit démo ne se lit dans aucun dépôt de l\'application : ses données et leur nettoyage sont dans le dépôt de tickets ; --depot pour le kit dev seulement' };
     const d = patchDeDemo(dossier, c);
     if (d.erreur) return d;
     ({ patch, fichiers } = d);
   }
-  const refus = confronterPatch({ projet, socle: v.socle, bloc: v.bloc, fichiers, patch });
+  // Les chemins du patch sont ceux du dépôt qu'il vise : les lieux s'y résolvent, application-hors-livrable compris.
+  const refus = confronterPatch({ projet: racine, socle: v.socle, bloc: v.bloc, fichiers, patch });
   if (refus) {
     const r = depot(dossier, { type: 'refus', noeud: c.cle, auteur: GARDE, ancre: { type: 'noeud', ref: c.cle }, garde: refus.garde, objet: refus.objet, regles: refus.regles }, { ctx: c, registre, date });
     if (r.erreurs.length > 0) throw new Error(`refus non déposé au champ : ${r.erreurs.join(' ; ')}`);
@@ -207,8 +247,8 @@ export function produire(dossier, { environnement, base = null, contexte: ctx = 
   }
   const kits = join(projet, kitsDe(c));
   mkdirSync(kits, { recursive: true });
-  const rang = readdirSync(kits).filter((f) => new RegExp(`^${environnement}-\\d{3}\\.json$`).test(f)).length + 1;
-  const nom = `${environnement}-${String(rang).padStart(3, '0')}`;
+  const rang = readdirSync(kits).filter((f) => new RegExp(`^${environnement}-\\d{3}(?:-[a-z][a-z0-9-]*)?\\.json$`).test(f)).length + 1;
+  const nom = `${environnement}-${String(rang).padStart(3, '0')}${suffixe}`;
   const empreinte = sha256(patch);
   const manifeste = manifesteDuKit({ systeme: SYSTEME, version, environnement, patch: `${nom}.patch`, empreinte, socle: v.socle, fichiers: fichiers.length });
   writeFileSync(join(kits, `${nom}.patch`), patch);
@@ -251,7 +291,7 @@ const USAGE = [
   '  node acceptable.mjs verifier <dossier>',
   '  node acceptable.mjs confronter <dossier> --noeud <référence> [--commande "<ligne>"]... [--ecriture <chemin>]... [--intention <nom>]... [--lecon "<texte>"]...',
   '  node acceptable.mjs repondre <dossier> --vise <n> (--deroger | --faux-refus) --nom <nom> --motif "<motif>"',
-  '  node acceptable.mjs kit <dossier> (--dev | --demo) [--base <révision>]',
+  '  node acceptable.mjs kit <dossier> (--dev [--depot <nom>] | --demo) [--base <révision>]',
   '  node acceptable.mjs valider <dossier> --kit <manifeste> --nom <nom>',
   '  node acceptable.mjs declarer <dossier> --kit <manifeste> (--applique | --echec | --retour-arriere) --nom <nom>',
   'Options communes : --rattachement <rattachement.json>, --registre <registre-ecarts.md>',
@@ -259,7 +299,7 @@ const USAGE = [
 
 const SORTES = { '--commande': 'commande', '--ecriture': 'ecriture', '--intention': 'intention', '--lecon': 'lecon' };
 const DRAPEAUX = { '--deroger': ['decision', 'deroger'], '--faux-refus': ['decision', 'faux-refus'], '--dev': ['environnement', 'dev'], '--demo': ['environnement', 'demo'], '--applique': ['resultat', 'applique'], '--echec': ['resultat', 'echec'], '--retour-arriere': ['resultat', 'retour-arriere'] };
-const VALEURS = ['--noeud', '--vise', '--nom', '--motif', '--base', '--kit', '--rattachement', '--registre'];
+const VALEURS = ['--noeud', '--vise', '--nom', '--motif', '--depot', '--base', '--kit', '--rattachement', '--registre'];
 
 /** Ligne de commande. Renvoie le code de sortie ; écrit par `sortie` et `erreur`. */
 export function principal(argv, sortie = console.log, erreur = console.error) {
@@ -285,7 +325,8 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
         for (const e of v.ecarts) erreur(`acceptable non conforme : ${e}`);
         return 1;
       }
-      const n = Object.values(v.bloc.entrees).flat().length;
+      // Les entrées du projet seules : celles de la méthode du dépôt de tickets citent une règle du dépôt.
+      const n = Object.values(v.bloc.entrees).flat().filter((x) => !regleDuDepot(x.regle)).length;
       sortie(`acceptable de l'arbre ${ctx.cle} conforme : ${SOCLE} ${v.socle.version}, noyau ${v.socle.empreinte.slice(0, 12)}…, ${n} entrée${n > 1 ? 's' : ''} du projet, ${v.lieux} lieu${v.lieux > 1 ? 'x' : ''} de l'arbre`);
       return 0;
     }
@@ -310,7 +351,7 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
       return 0;
     }
     if (commande === 'kit' && o.environnement) {
-      const r = produire(dossier, { ...options, environnement: o.environnement, base: o.base ?? null });
+      const r = produire(dossier, { ...options, environnement: o.environnement, depot: o.depot ?? null, base: o.base ?? null });
       if (r.erreur) return (erreur(r.erreur), 1);
       if (r.refus) return (erreur(`REFUS  kit ${LIBELLE[o.environnement]} non remis : refus ${r.refus.garde} : ${r.refus.objet} — ${r.refus.regles.join(', ')} ; refus déposé au champ`), 1);
       sortie(`kit ${LIBELLE[o.environnement]} remis : ${r.kit}, patch ${r.empreinte.slice(0, 12)}…, ${r.manifeste.confrontation.fichiers} fichier(s) confronté(s) ; à valider par le développeur : node acceptable.mjs valider ${dossier} --kit ${r.kit} --nom <nom>`);

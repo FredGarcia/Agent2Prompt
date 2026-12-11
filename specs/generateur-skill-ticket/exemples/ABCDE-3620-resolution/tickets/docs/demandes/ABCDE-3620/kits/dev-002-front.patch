@@ -1,0 +1,160 @@
+diff --git a/src/app/commande/lignes-commande.annonce.spec.ts b/src/app/commande/lignes-commande.annonce.spec.ts
+new file mode 100644
+index 0000000..3064b67
+--- /dev/null
++++ b/src/app/commande/lignes-commande.annonce.spec.ts
+@@ -0,0 +1,22 @@
++import { TestBed } from '@angular/core/testing';
++import { LignesCommandeComponent } from './lignes-commande.component';
++import { CanalLignesCommandeSimule, configurerCanalSimule } from './testing/canal-simule';
++
++describe('ABCDE-3620-S06 : une mise à jour est annoncée sans déplacer le focus', () => {
++  it('annonce dans la région polie et laisse le focus en place', () => {
++    configurerCanalSimule({ lignes: 3, dernier: '2026-11-02T10:15:00+01:00', etag: 3 });
++    const fixture = TestBed.createComponent(LignesCommandeComponent);
++    fixture.componentRef.setInput('commandeId', 1);
++    fixture.detectChanges();
++    const retour = document.createElement('button');
++    document.body.appendChild(retour);
++    retour.focus();
++
++    TestBed.inject(CanalLignesCommandeSimule).emettre({ sequence: 4, type: 'modifiee', lignesDernierEnregistrement: '2026-11-02T10:15:00+01:00' });
++    fixture.detectChanges();
++
++    const region = fixture.nativeElement.querySelector('[aria-live="polite"]');
++    expect(region.textContent.trim()).toBe('Lignes de la commande mises à jour');
++    expect(document.activeElement).toBe(retour);
++  });
++});
+diff --git a/src/app/commande/lignes-commande.component.html b/src/app/commande/lignes-commande.component.html
+new file mode 100644
+index 0000000..bfe36d9
+--- /dev/null
++++ b/src/app/commande/lignes-commande.component.html
+@@ -0,0 +1,10 @@
++<section aria-labelledby="titre-lignes">
++  <h2 id="titre-lignes">Lignes de la commande</h2>
++  <p>Dernier enregistrement : {{ store.dernierEnregistrement() | date: 'dd/MM/yyyy HH:mm' }}</p>
++  <ul>
++    @for (ligne of store.lignes(); track ligne.id) {
++      <li>{{ ligne.libelle }}, {{ ligne.quantite }}</li>
++    }
++  </ul>
++  <div class="visually-hidden" aria-live="polite">{{ store.annonce() }}</div>
++</section>
+diff --git a/src/app/commande/lignes-commande.component.ts b/src/app/commande/lignes-commande.component.ts
+new file mode 100644
+index 0000000..bd05f8e
+--- /dev/null
++++ b/src/app/commande/lignes-commande.component.ts
+@@ -0,0 +1,19 @@
++import { ChangeDetectionStrategy, Component, OnInit, inject, input } from '@angular/core';
++import { DatePipe } from '@angular/common';
++import { LignesCommandeStore } from './lignes-commande.store';
++
++@Component({
++  selector: 'app-lignes-commande',
++  templateUrl: './lignes-commande.component.html',
++  imports: [DatePipe],
++  providers: [LignesCommandeStore],
++  changeDetection: ChangeDetectionStrategy.OnPush,
++})
++export class LignesCommandeComponent implements OnInit {
++  readonly commandeId = input.required<number>();
++  protected readonly store = inject(LignesCommandeStore);
++
++  ngOnInit(): void {
++    this.store.ouvrir(this.commandeId());
++  }
++}
+diff --git a/src/app/commande/lignes-commande.reprise.spec.ts b/src/app/commande/lignes-commande.reprise.spec.ts
+new file mode 100644
+index 0000000..9178dc3
+--- /dev/null
++++ b/src/app/commande/lignes-commande.reprise.spec.ts
+@@ -0,0 +1,19 @@
++import { TestBed } from '@angular/core/testing';
++import { LignesCommandeStore } from './lignes-commande.store';
++import { CanalLignesCommandeSimule, configurerCanalSimule } from './testing/canal-simule';
++
++describe('ABCDE-3620-S07 : après une coupure, l\'écran reprend par l\'instantané', () => {
++  it('relit l\'instantané et son ETag à la reconnexion', () => {
++    configurerCanalSimule({ lignes: 3, dernier: '2026-11-02T10:15:00+01:00', etag: 3 });
++    const store = TestBed.inject(LignesCommandeStore);
++    store.ouvrir(1);
++    const canal = TestBed.inject(CanalLignesCommandeSimule);
++
++    canal.couper();
++    canal.instantaneSuivant({ lignes: 4, dernier: '2026-11-02T11:00:00+01:00', etag: 4 });
++    canal.retablir();
++
++    expect(store.nombre()).toBe(4);
++    expect(store.dernierEnregistrement()).toBe('2026-11-02T11:00:00+01:00');
++  });
++});
+diff --git a/src/app/commande/lignes-commande.store.ts b/src/app/commande/lignes-commande.store.ts
+new file mode 100644
+index 0000000..fc313b8
+--- /dev/null
++++ b/src/app/commande/lignes-commande.store.ts
+@@ -0,0 +1,38 @@
++import { Injectable, computed, inject, signal } from '@angular/core';
++import { CanalLignesCommande, EvenementLigne, InstantaneLignes } from './canal-lignes-commande';
++import { LigneCommandeDto } from '../api/model/ligne-commande-dto';
++
++/** État de l'écran : abonnement au canal, puis instantané, puis événements dans l'ordre des séquences. */
++@Injectable()
++export class LignesCommandeStore {
++  private readonly canal = inject(CanalLignesCommande);
++  readonly lignes = signal<LigneCommandeDto[]>([]);
++  readonly dernierEnregistrement = signal<string | null>(null);
++  readonly annonce = signal('');
++  readonly etat = signal<'chargement' | 'à jour' | 'reconnexion' | 'erreur'>('chargement');
++  readonly nombre = computed(() => this.lignes().length);
++  private sequence = 0;
++
++  ouvrir(commandeId: number): void {
++    this.canal.abonner(commandeId, (e) => this.appliquer(e), () => this.reprendre(commandeId));
++    this.reprendre(commandeId);
++  }
++
++  private reprendre(commandeId: number): void {
++    this.etat.set('reconnexion');
++    this.canal.instantane(commandeId).subscribe((i: InstantaneLignes) => {
++      this.lignes.set(i.lignes);
++      this.dernierEnregistrement.set(i.lignesDernierEnregistrement);
++      this.sequence = i.etag;
++      this.etat.set('à jour');
++    });
++  }
++
++  private appliquer(e: EvenementLigne): void {
++    if (e.sequence <= this.sequence) return;
++    this.sequence = e.sequence;
++    this.lignes.update((l) => e.appliquer(l));
++    this.dernierEnregistrement.set(e.lignesDernierEnregistrement);
++    this.annonce.set('Lignes de la commande mises à jour');
++  }
++}
+diff --git a/src/app/commande/lignes-commande.temps-reel.spec.ts b/src/app/commande/lignes-commande.temps-reel.spec.ts
+new file mode 100644
+index 0000000..fe7b4bb
+--- /dev/null
++++ b/src/app/commande/lignes-commande.temps-reel.spec.ts
+@@ -0,0 +1,16 @@
++import { TestBed } from '@angular/core/testing';
++import { LignesCommandeStore } from './lignes-commande.store';
++import { CanalLignesCommandeSimule, configurerCanalSimule } from './testing/canal-simule';
++
++describe('ABCDE-3620-S05 : une ligne ajoutée apparaît à l\'écran et met à jour la date-heure', () => {
++  it('ajoute la ligne et met à jour la date-heure sans recharger', () => {
++    configurerCanalSimule({ lignes: 3, dernier: '2026-11-02T10:15:00+01:00', etag: 3 });
++    const store = TestBed.inject(LignesCommandeStore);
++    store.ouvrir(1);
++
++    TestBed.inject(CanalLignesCommandeSimule).emettre({ sequence: 4, type: 'creee', lignesDernierEnregistrement: '2026-11-02T11:00:00+01:00' });
++
++    expect(store.nombre()).toBe(4);
++    expect(store.dernierEnregistrement()).toBe('2026-11-02T11:00:00+01:00');
++  });
++});

@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -181,8 +181,9 @@ test('1.8.0 : un refus de la garde et sa réponse sur l\'ancre de son nœud, les
   const { vue } = vueDe(DOSSIER_RESOLUTION);
   const racine = vue.ancres.get(`noeud:${CLE}`);
   const calques = Object.fromEntries(racine.calques().map((c) => [c.nom, c.enregistrements.map((x) => `${x.n}:${x.type}${x.etape ? `:${x.etape}` : ''}`)]));
-  assert.deepStrictEqual(calques['ordre-1'], ['13:refus', '14:kit:remis', '15:kit:remis']);
-  assert.deepStrictEqual(calques.humain, ['1:retour', '16:kit:validé', '17:kit:validé', '18:kit:appliqué', '19:kit:appliqué', '23:kit:retour arrière']);
+  // Depuis 1.9.0, un kit dev par dépôt de l'application, le back et le front, et le kit démo.
+  assert.deepStrictEqual(calques['ordre-1'], ['13:refus', '14:kit:remis', '15:kit:remis', '16:kit:remis']);
+  assert.deepStrictEqual(calques.humain, ['1:retour', '17:kit:validé', '18:kit:validé', '19:kit:validé', '20:kit:appliqué', '21:kit:appliqué', '22:kit:appliqué', '26:kit:retour arrière']);
   assert.equal(racine.base().etat, 'ratifié', 'les calques ne changent pas l\'état du nœud');
   // Les observations de la démo, relevées par la racine, sur l'ancre de chaque scénario du parcours.
   for (const s of ['S05', 'S06', 'S07']) assert.deepStrictEqual(vue.ancres.get(`scenario:${CLE}-${s}`).calques().map((c) => [c.nom, c.enregistrements.map((x) => x.preuve?.nature)]), [['ordre-1', ['rapport']]], s);
@@ -375,4 +376,10 @@ test('ligne de commande : generer, --noeud, --json, verifier, codes de sortie', 
   const ecrit = lancer('generer', neuf);
   assert.equal(ecrit.status, 1);
   assert.match(ecrit.stderr, /REFUS {2}dossier absent/);
+  // Depuis 1.9.0, la vue ne s'écrit que dans un dépôt de tickets ; ailleurs, elle se lit sans rien écrire (D12.INV-3).
+  mkdirSync(neuf, { recursive: true });
+  const horsDuDepot = lancer('generer', neuf);
+  assert.equal(horsDuDepot.status, 1);
+  assert.match(horsDuDepot.stderr, /^REFUS {2}dépôt de tickets non conforme : .* n'est pas un dépôt Git/m);
+  assert.deepStrictEqual(readdirSync(neuf), [], 'aucun fichier de la vue');
 });

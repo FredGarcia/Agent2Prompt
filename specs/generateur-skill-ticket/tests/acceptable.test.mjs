@@ -3,6 +3,8 @@
 // refus au champ ; le développeur seul y répond ; la racine remet ses kits dev et démo au contrat
 // socle-acceptable.kit/1 ; la comparaison de la démo se relève au champ (P15). Chaque test bâtit un projet
 // d'épreuve dans un dossier temporaire, contre le rattachement de l'arbre ABCDE-3620 ; aucun kit n'y est appliqué.
+// Depuis 1.9.0, le projet est le dépôt de tickets de l'application, et le kit dev se lit dans l'un de ses dépôts de
+// l'application, le back ou le front (D12).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +21,8 @@ import { deposer, lireChamp, releverDemo, verifierChamp } from '../outils/champ.
 import { confronter, declarer, ecartsDuManifesteDeLArbre, lieuxDeLArbre, principal, produire, repondre, valider, verifier } from '../outils/acceptable.mjs';
 import { ecartsDeLaComparaison, ecartsDesKitsAuContrat } from '../outils/verifier-kits.mjs';
 import { CHAMPS, CONTEXTE, RATTACHEMENT, TRANSMISSION_RACINE, rejouer } from './champ-scenarios.mjs';
-import { PROJET, construireDepot } from './depot-resolution.mjs';
+import { depotDeTickets } from './depot-de-tickets.mjs';
+import { EXEMPLE, PROJET, construireDepot } from './depot-resolution.mjs';
 
 // Version courante du générateur, que chaque kit de l'arbre inscrit comme son système.
 const VERSION_GENERATEUR = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'manifest.json'), 'utf8')).version;
@@ -51,24 +54,23 @@ function commit(p, message, fichiers) {
 }
 
 /**
- * Un projet où l'arbre est installé : le fichier d'invariants, le manifeste des skills de la racine et de la feuille
- * front, la branche de l'arbre ; `bloc`, le bloc de la section 8 ; `invariants`, le fichier d'invariants entier.
+ * Un projet où l'arbre est installé, le dépôt de tickets de l'application : le fichier d'invariants, le manifeste des
+ * skills de la racine et de la feuille front ; ses dépôts de l'application, le back et le front, chacun sur la branche
+ * de l'arbre ; `bloc`, le bloc de la section 8 ; `invariants`, le fichier d'invariants entier.
  */
 function projet({ bloc = null, invariants = null } = {}) {
-  const p = mkdtempSync(join(tmpdir(), 'arbre-acceptable-'));
-  git(p, 'init', '-q');
-  git(p, 'symbolic-ref', 'HEAD', 'refs/heads/main');
-  for (const [k, v] of [['user.name', 'Epreuve'], ['user.email', 'epreuve@exemple.invalid'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) git(p, 'config', k, v);
+  const { projet: p, application } = depotDeTickets(join(mkdtempSync(join(tmpdir(), 'arbre-acceptable-')), 'tickets'), { application: ['back', 'front'] });
   const fichiers = relire(lireTexte(TRANSMISSION_RACINE)).fichiers;
   const feuille = relire(lireTexte(TRANSMISSION_RACINE.replace('ticket-abcde-3620-1.0.0.md', 'ticket-abcde-3620-2-1.0.0.md'))).fichiers;
   commit(p, 'installer l\'orchestrateur et l\'arbre', {
     'docs/c7e/meso-contrats.md': invariants ?? (bloc ? invariantsAvec(bloc) : MODELE_INVARIANTS),
     '.gemini/skills/ticket-abcde-3620/manifest.json': fichiers.find((f) => f.rel === 'manifest.json').contenu,
     '.gemini/skills/ticket-abcde-3620-2/manifest.json': feuille.find((f) => f.rel === 'manifest.json').contenu,
-    'back/src/main/java/Commande.java': 'class Commande {}\n',
   });
-  git(p, 'checkout', '-q', '-b', `feature/${CLE}`);
-  return { p, dossier: join(p, 'docs', 'demandes', CLE) };
+  commit(application.back, 'le back', { 'src/main/java/Commande.java': 'class Commande {}\n' });
+  commit(application.front, 'le front', { 'src/app/app.ts': 'export const app = 1;\n' });
+  for (const d of Object.values(application)) git(d, 'checkout', '-q', '-b', `feature/${CLE}`);
+  return { p, dossier: join(p, 'docs', 'demandes', CLE), ...application };
 }
 
 const champ = (dossier) => lireChamp(dossier).enregistrements;
@@ -124,7 +126,7 @@ test('D10.INV-2 : une action d\'un nœud se confronte avant son exécution, lieu
     commande('liquibase update'),
     ecriture('.gemini/agents/ticket-abcde-3620-redacteur.md'),
     ecriture('.gemini/skills/ticket-abcde-3620-2/SKILL.md'),
-    ecriture('front/src/app/commande/lignes-commande.component.ts'),
+    ecriture('../tickets-front/src/app/commande/lignes-commande.component.ts'),
     { sorte: 'lecon', valeur: 'Pour vérifier, lancer spring-boot:run en local' },
   ];
   const r = confronter(dossier, { contexte: CONTEXTE, noeud: 'ABCDE-3620-2', actions, date: date() });
@@ -187,15 +189,17 @@ test('D10.INV-3 : seul le développeur répond à un refus ; aucune règle du no
 });
 
 test('D10.INV-4 : les kits dev et démo de la racine se remettent confrontés, au contrat socle-acceptable.kit/1 ; le développeur seul les valide et déclare leur application', () => {
-  const { p, dossier } = projet();
-  commit(p, `${CLE} S05 : [É5-UI] feat(angular): lignes tenues à jour`, { 'front/src/app/commande/lignes.ts': 'export const lignes = [];\n', 'docs/c7e/journal.md': 'hors du kit\n' });
-  const dev = produire(dossier, { contexte: CONTEXTE, environnement: 'dev', date: date() });
-  assert.equal(dev.kit, `docs/demandes/${CLE}/kits/dev-001.json`);
-  const patch = readFileSync(join(p, 'docs', 'demandes', CLE, 'kits', 'dev-001.patch'));
-  assert.match(patch.toString(), /front\/src\/app\/commande\/lignes\.ts/);
-  assert.doesNotMatch(patch.toString(), /docs\/c7e/, 'docs/c7e/ hors du kit');
+  const { p, dossier, front } = projet();
+  commit(front, `${CLE} S05 : [É5-UI] feat(angular): lignes tenues à jour`, { 'src/app/commande/lignes.ts': 'export const lignes = [];\n' });
+  // Deux dépôts de l'application : le kit dev nomme le sien ; il s'écrit dans le dépôt de tickets (D12.INV-4).
+  assert.equal(produire(dossier, { contexte: CONTEXTE, environnement: 'dev', date: date() }).erreur, 'plusieurs dépôts de l\'application, back, front : --depot <nom> requis');
+  const dev = produire(dossier, { contexte: CONTEXTE, environnement: 'dev', depot: 'front', date: date() });
+  assert.equal(dev.kit, `docs/demandes/${CLE}/kits/dev-001-front.json`);
+  const patch = readFileSync(join(p, 'docs', 'demandes', CLE, 'kits', 'dev-001-front.patch'));
+  assert.match(patch.toString(), /^diff --git a\/src\/app\/commande\/lignes\.ts b\/src\/app\/commande\/lignes\.ts$/m, 'les chemins du dépôt du front');
+  assert.equal(git(front, 'status', '--porcelain'), '', 'rien n\'est écrit dans le dépôt de l\'application');
   assert.deepStrictEqual(dev.manifeste, {
-    format: 'socle-acceptable.kit/1', systeme: { nom: 'generateur-skill-ticket', version: VERSION_GENERATEUR }, environnement: 'dev', patch: { chemin: 'dev-001.patch', empreinte: sha256(patch) },
+    format: 'socle-acceptable.kit/1', systeme: { nom: 'generateur-skill-ticket', version: VERSION_GENERATEUR }, environnement: 'dev', patch: { chemin: 'dev-001-front.patch', empreinte: sha256(patch) },
     noyau: { version: '1.2.0', empreinte: 'e815cadf230886d507d56dbbfb5d7cfd0cf3982036d54d0279b70cc8f49b4764' }, confrontation: { fichiers: 1, commandes: 0 }, retourArriere: { prepare: true, verifie: false },
   });
   const remise = champ(dossier).at(-1);
@@ -229,15 +233,16 @@ test('D10.INV-4 : les kits dev et démo de la racine se remettent confrontés, a
 });
 
 test('D10.INV-3 et D10.INV-4 : ni réponse ni étape humaine sans le nom du développeur ; un échec déclaré se dépose en échec ; aucun kit sur un acceptable non conforme ; le kit dev laisse les kits de l\'arbre hors de son patch', () => {
-  const { p, dossier } = projet();
+  const { p, dossier, front } = projet();
   confronter(dossier, { contexte: CONTEXTE, noeud: 'ABCDE-3620-1.1', actions: [commande('docker ps')], date: date() });
   assert.throws(() => repondre(dossier, { contexte: CONTEXTE, vise: 1, decision: 'faux-refus', nom: ' ', motif: 'docker ps ne fait que lister', date: date() }), /nom et motif requis/);
   assert.throws(() => repondre(dossier, { contexte: CONTEXTE, vise: 1, decision: 'faux-refus', nom: DEV, motif: '', date: date() }), /nom et motif requis/);
-  // Le recensement dev, versionné sous kits/ avec l'arbre, n'entre pas dans le patch du kit dev.
-  commit(p, `${CLE} S05 : [É5-UI] feat(angular): lignes tenues à jour`, { 'front/src/app/commande/lignes.ts': 'export const lignes = [];\n', [`docs/demandes/${CLE}/kits/dev.json`]: '{ "kit": "dev" }\n' });
-  const dev = produire(dossier, { contexte: CONTEXTE, environnement: 'dev', date: date() });
-  const patch = lire(join(p, 'docs', 'demandes', CLE, 'kits', 'dev-001.patch'));
-  assert.match(patch, /front\/src\/app\/commande\/lignes\.ts/);
+  // Le recensement dev, versionné sous kits/ avec l'arbre, au dépôt de tickets, n'entre pas dans le patch du kit dev.
+  commit(p, `${CLE} : [É7-C7E] docs(c7e): recensement`, { [`docs/demandes/${CLE}/kits/dev.json`]: '{ "kit": "dev" }\n' });
+  commit(front, `${CLE} S05 : [É5-UI] feat(angular): lignes tenues à jour`, { 'src/app/commande/lignes.ts': 'export const lignes = [];\n' });
+  const dev = produire(dossier, { contexte: CONTEXTE, environnement: 'dev', depot: 'front', date: date() });
+  const patch = lire(join(p, 'docs', 'demandes', CLE, 'kits', 'dev-001-front.patch'));
+  assert.match(patch, /src\/app\/commande\/lignes\.ts/);
   assert.doesNotMatch(patch, /kits\/dev\.json/, 'les kits de l\'arbre hors du kit dev');
   assert.equal(dev.manifeste.confrontation.fichiers, 1);
   assert.deepStrictEqual(ecartsDesKitsAuContrat(dossier), ['kit demo au contrat absent : kits/demo-<nnn>.json, que produit acceptable.mjs kit --demo'], 'le kit dev seul : le kit démo manque au contrat');
@@ -249,8 +254,8 @@ test('D10.INV-3 et D10.INV-4 : ni réponse ni étape humaine sans le nom du dév
   assert.deepStrictEqual(verifierChamp(dossier, CONTEXTE), []);
   // Un bloc qui n'épingle plus le noyau : aucun kit, ni dev ni démo, et rien n'est déposé.
   const altere = projet({ bloc: { ...BLOC, empreinte: '0'.repeat(64) } });
-  commit(altere.p, `${CLE} S05 : [É5-UI] feat(angular): lignes`, { 'front/src/app/commande/lignes.ts': 'export const lignes = [];\n' });
-  for (const environnement of ['dev', 'demo']) assert.match(produire(altere.dossier, { contexte: CONTEXTE, environnement, date: date() }).erreur, /^acceptable non conforme : /);
+  commit(altere.front, `${CLE} S05 : [É5-UI] feat(angular): lignes`, { 'src/app/commande/lignes.ts': 'export const lignes = [];\n' });
+  for (const [environnement, depot] of [['dev', 'front'], ['demo', null]]) assert.match(produire(altere.dossier, { contexte: CONTEXTE, environnement, depot, date: date() }).erreur, /^acceptable non conforme : /);
   assert.equal(existsSync(join(altere.dossier, 'champ.jsonl')), false);
 });
 
@@ -348,15 +353,16 @@ test('P15 : la comparaison de la démo se relève au champ, une observation par 
   assert.deepStrictEqual(verifierChamp(dossier, CONTEXTE), []);
 });
 
-test('P15 : sur le projet résolu, la clôture se rejoue : le refus de la racine qui lancerait la démo, les kits dev et démo recalculés à l\'octet près, leurs étapes, la démo relevée, le kit démo défait', () => {
+test('P15 : sur le projet résolu, la clôture se rejoue : le refus de la racine qui lancerait la démo, les kits dev et démo recalculés à l\'octet près, un kit dev par dépôt de l\'application, leurs étapes, la démo relevée, le kit démo défait', () => {
   const base = mkdtempSync(join(tmpdir(), 'resolution-acceptable-'));
-  const p = join(base, 'projet');
-  cpSync(PROJET, p, { recursive: true });
-  construireDepot(p);
+  cpSync(EXEMPLE, base, { recursive: true });
+  construireDepot(base);
+  const p = join(base, 'tickets');
   const dossier = join(p, 'docs', 'demandes', CLE);
   const versionne = (rel) => readFileSync(join(PROJET, 'docs', 'demandes', CLE, ...rel.split('/')));
   // Le projet tel qu'à la clôture : le champ des feuilles, ni kit au contrat ni comparaison.
-  for (const f of ['champ.jsonl', 'champ.tete', 'kits/dev-001.json', 'kits/dev-001.patch', 'kits/demo-001.json', 'kits/demo-001.patch', 'kits/demo/comparaison.json']) rmSync(join(dossier, ...f.split('/')));
+  const auContrat = ['dev-001-back', 'dev-002-front', 'demo-001'].flatMap((k) => [`kits/${k}.json`, `kits/${k}.patch`]);
+  for (const f of ['champ.jsonl', 'champ.tete', ...auContrat, 'kits/demo/comparaison.json']) rmSync(join(dossier, ...f.split('/')));
   const depots = CHAMPS.resolution.depots;
   const avant = depots.findIndex((d) => d.type === 'refus');
   rejouer(CHAMPS.resolution, p, avant);
@@ -365,19 +371,23 @@ test('P15 : sur le projet résolu, la clôture se rejoue : le refus de la racine
   const dev = 'Développeur d\'exemple';
   const lancement = confronter(dossier, { ...ctx, noeud: CLE, actions: [{ sorte: 'commande', valeur: './mvnw -f back/pom.xml spring-boot:run -Dspring-boot.run.profiles=demo' }], date: dates[0] });
   assert.deepStrictEqual(lancement.resultats, [{ garde: 'commandes', objet: 'spring-boot:run', regles: ['socle-acceptable:SA2.INV-1'] }], 'la démo ne démarre que par un kit');
-  const kitDev = produire(dossier, { ...ctx, environnement: 'dev', date: dates[1] });
-  const kitDemo = produire(dossier, { ...ctx, environnement: 'demo', date: dates[2] });
-  for (const f of ['dev-001.patch', 'dev-001.json', 'demo-001.patch', 'demo-001.json']) assert.ok(readFileSync(join(dossier, 'kits', f)).equals(versionne(`kits/${f}`)), `kits/${f} recalculé à l'identique`);
+  const kitBack = produire(dossier, { ...ctx, environnement: 'dev', depot: 'back', date: dates[1] });
+  const kitFront = produire(dossier, { ...ctx, environnement: 'dev', depot: 'front', date: dates[2] });
+  const kitDemo = produire(dossier, { ...ctx, environnement: 'demo', date: dates[3] });
+  for (const f of auContrat) assert.ok(readFileSync(join(dossier, ...f.split('/'))).equals(versionne(f)), `${f} recalculé à l'identique`);
   assert.deepStrictEqual(ecartsDesKitsAuContrat(dossier), []);
+  for (const d of ['back', 'front']) assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: join(base, d), encoding: 'utf8' }), '', `le dépôt ${d} reste intact`);
   for (const [k, r] of [
-    [3, valider(dossier, { ...ctx, kit: kitDev.kit, nom: dev, date: dates[3] })],
-    [4, valider(dossier, { ...ctx, kit: kitDemo.kit, nom: dev, date: dates[4] })],
-    [5, declarer(dossier, { ...ctx, kit: kitDev.kit, resultat: 'applique', nom: dev, date: dates[5] })],
-    [6, declarer(dossier, { ...ctx, kit: kitDemo.kit, resultat: 'applique', nom: dev, date: dates[6] })],
+    [4, valider(dossier, { ...ctx, kit: kitBack.kit, nom: dev, date: dates[4] })],
+    [5, valider(dossier, { ...ctx, kit: kitFront.kit, nom: dev, date: dates[5] })],
+    [6, valider(dossier, { ...ctx, kit: kitDemo.kit, nom: dev, date: dates[6] })],
+    [7, declarer(dossier, { ...ctx, kit: kitBack.kit, resultat: 'applique', nom: dev, date: dates[7] })],
+    [8, declarer(dossier, { ...ctx, kit: kitFront.kit, resultat: 'applique', nom: dev, date: dates[8] })],
+    [9, declarer(dossier, { ...ctx, kit: kitDemo.kit, resultat: 'applique', nom: dev, date: dates[9] })],
   ]) assert.equal(r.erreur, undefined, `étape ${k}`);
   // La comparaison de la démo, telle que scenario-playwright l'écrit, se relève une fois ; puis le kit démo se défait.
   writeFileSync(join(dossier, 'kits', 'demo', 'comparaison.json'), versionne('kits/demo/comparaison.json'));
-  assert.deepStrictEqual(releverDemo(dossier, { noeud: CLE, auteur: 'ticket-abcde-3620', contexte: CONTEXTE, date: dates[7] }).erreurs, []);
+  assert.deepStrictEqual(releverDemo(dossier, { noeud: CLE, auteur: 'ticket-abcde-3620', contexte: CONTEXTE, date: dates[10] }).erreurs, []);
   assert.equal(declarer(dossier, { ...ctx, kit: kitDemo.kit, resultat: 'retour-arriere', nom: dev, date: dates.at(-1) }).erreur, undefined);
   assert.equal(readFileSync(join(dossier, 'champ.jsonl'), 'utf8'), lire(join(PROJET, 'docs', 'demandes', CLE, 'champ.jsonl')), 'le champ rejoué est celui du projet résolu');
   assert.deepStrictEqual(verifierChamp(dossier, CONTEXTE), []);

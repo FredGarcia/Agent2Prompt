@@ -40,7 +40,7 @@ Depuis le projet, avec Node 20 ou plus récent :
 | `observation.mjs verifier [--projet <dossier>]` | vérifie le journal : schéma fermé, numéros, dates, chaîne, tête, et son instance quand le sel est là |
 | `observation.mjs etat [--projet <dossier>] [--json]` | enveloppes par type, par ordre et niveau, par sujet ; sources ; enregistrements en attente d'export |
 
-`<dossier>` est la racine du projet, par défaut le dossier courant. Codes de sortie : 0 ; 1 pour un refus ou un journal altéré ; 2 pour un usage incorrect. Aucun skill de ticket ne porte cet outil ni ce module : l'export ne passe pas par eux.
+`<dossier>` est la racine du projet, le dépôt de tickets, par défaut le dossier courant ; depuis 1.9.0, `exporter` le vérifie d'abord, et s'arrête sans rien écrire sur un écart (module `depot-tickets`). Codes de sortie : 0 ; 1 pour un refus ou un journal altéré ; 2 pour un usage incorrect. Aucun skill de ticket ne porte cet outil ni ce module : l'export ne passe pas par eux.
 
 ## 5. Point d'extension
 
