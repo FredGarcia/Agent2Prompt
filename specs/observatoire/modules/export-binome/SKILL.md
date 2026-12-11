@@ -1,6 +1,6 @@
 ---
 name: export-binome
-description: Export des refus, des kits, des points de validation et des révisions de la constitution du binôme Agent2Dev et Agent2Test vers le socle d'observation (outil export-binome.mjs, lancé depuis le clone ; rubriques acceptable, kits, points et revisions d'un livrable ou d'un journal de tests traduites selon les correspondances du socle, une enveloppe par refus, par réponse, par étape d'un kit, par présentation d'un point et par décision, avec son délai, par examen et par publication d'une constitution, datée par la rubrique ; une révision que portent plusieurs sources, une seule fois ; un journal par système dans le projet de l'application, chaîné, sous le sel de l'instance ; rubrique réécrite refusée ; rien dans le magasin). À lire pour exporter les refus d'une demande ou d'une campagne.
+description: Export des refus, des kits, des points de validation et des révisions de la constitution du binôme Agent2Dev et Agent2Test vers le socle d'observation (outil export-binome.mjs, lancé depuis le clone ; rubriques acceptable, kits, points et revisions d'un livrable ou d'un journal de tests traduites selon les correspondances du socle, une enveloppe par refus, par réponse, par étape d'un kit, par présentation d'un point et par décision, avec son délai, par examen et par publication d'une constitution, datée par la rubrique ; une révision que portent plusieurs sources, une seule fois ; un journal par système dans le dépôt de tickets de l'application, chaîné, sous le sel de l'instance ; rubrique réécrite refusée ; rien dans le magasin). À lire pour exporter les refus d'une demande ou d'une campagne.
 dimensions: [D7]
 status: active
 ---
@@ -14,12 +14,12 @@ Agent2Dev et Agent2Test se construisent hors du dépôt, qui tient leurs spécif
 Depuis le clone, avec Node 20 ou plus récent :
 
 ```text
-node specs/observatoire/outils/export-binome.mjs exporter --projet <application> <fichier>...
-node specs/observatoire/outils/export-binome.mjs verifier --projet <application>
-node specs/observatoire/outils/export-binome.mjs etat --projet <application> [--json]
+node specs/observatoire/outils/export-binome.mjs exporter --projet <tickets> <fichier>...
+node specs/observatoire/outils/export-binome.mjs verifier --projet <tickets>
+node specs/observatoire/outils/export-binome.mjs etat --projet <tickets> [--json]
 ```
 
-- `<application>` : la racine du projet de l'application, dépôt Git ; sans `--projet`, le dossier courant.
+- `<tickets>` : le projet, le dépôt de tickets de l'application, depuis 1.16.0 ; sans `--projet`, le dossier courant. `exporter` le vérifie d'abord, et s'arrête sans rien écrire hors d'un dépôt de tickets conforme (module `depot-tickets`, D15.INV-1).
 - `<fichier>` : le livrable d'une demande d'Agent2Dev, `<sortie>/<CLÉ>/livrable.json`, ou le journal de tests d'une campagne d'Agent2Test, `rapports/<campagne>/journal-de-tests.json` dans le projet Agent2Test ; son format dit son système.
 - L'IA de l'observatoire ne lance pas l'outil : elle en donne la commande au développeur.
 
@@ -39,7 +39,7 @@ node specs/observatoire/outils/export-binome.mjs etat --projet <application> [--
 
 ## 3. Journaux et sel
 
-- Un journal par système, dans le projet de l'application : `docs/c7e/observations-agent2dev.jsonl` et `docs/c7e/observations-agent2test.jsonl`, chacun avec sa tête, en ajout seul, chaque ligne chaînée à la précédente (D7.INV-2). Les refus d'Agent2Test relèvent de l'instance de l'application testée, non du projet Agent2Test.
+- Un journal par système, dans le projet, le dépôt de tickets de l'application : `docs/c7e/observations-agent2dev.jsonl` et `docs/c7e/observations-agent2test.jsonl`, chacun avec sa tête, en ajout seul, chaque ligne chaînée à la précédente (D7.INV-2). Les refus d'Agent2Test relèvent de l'instance de l'application testée, non du projet Agent2Test.
 - Le sel est celui de l'instance, que partagent les systèmes du projet, dans `<git-common-dir>/agent2prompt/sel`. L'outil le tire, en mode 0600, quand aucun journal d'enveloppes n'existe encore dans le projet ; s'il en existe un, il refuse de tirer un nouveau sel, qui changerait l'identité de l'instance, et un sel étranger à l'un des journaux arrête l'export.
 - Un enregistrement déjà exporté ne l'est pas deux fois. Une réponse qui paraît dans la rubrique après l'export de son refus s'ajoute, et vise l'enveloppe de son refus ; une étape d'un kit qui paraît après l'export des précédentes s'ajoute, et une validation vise l'enveloppe de sa remise ; une décision qui paraît après l'export de sa présentation s'ajoute, et la vise, sa date avancée au besoin, son délai jamais. Une révision que portent plusieurs sources, livrables de demandes différentes ou journaux de tests de campagnes différentes, ne s'exporte qu'une fois : la première source, par sa clé, la donne, et toutes doivent la dire de même.
 - Les sources d'un système se fusionnent par date, chacune dans l'ordre de ses numéros ; à date égale, la clé de demande ou de campagne qui vient la première passe d'abord. Une date antérieure à la dernière ligne prend la date de celle-ci.

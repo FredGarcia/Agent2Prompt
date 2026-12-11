@@ -23,12 +23,15 @@
 // déjà exporté ne l'est pas deux fois, ni une révision que portent plusieurs sources ; une rubrique réécrite
 // depuis son export, deux sources qui disent autrement une même révision, comme une enveloppe mal formée,
 // arrêtent l'export, sans rien écrire. L'outil n'écrit rien dans le magasin de l'observatoire, et ne versionne rien.
+// Depuis 1.16.0, le projet est le dépôt de tickets de l'application, que tient l'orchestrateur C7E (D15) : exporter
+// passe d'abord sa garde, outils/depots.mjs, et s'arrête sans rien écrire hors d'un dépôt de tickets conforme, un
+// dépôt de l'application ne recevant que le livrable de chaque ticket.
 //
 // Usage, depuis le clone :
 //   node specs/observatoire/outils/export-binome.mjs exporter --projet <dossier> <fichier>...
 //   node specs/observatoire/outils/export-binome.mjs verifier --projet <dossier>
 //   node specs/observatoire/outils/export-binome.mjs etat --projet <dossier> [--json]
-// <dossier> : la racine du projet de l'application, dépôt Git ; sans --projet, le dossier courant. <fichier> : le
+// <dossier> : le dépôt de tickets de l'application, depuis 1.16.0 ; sans --projet, le dossier courant. <fichier> : le
 // livrable.json d'une demande d'Agent2Dev, ou le journal-de-tests.json d'une campagne d'Agent2Test. Codes de
 // sortie : 0 ; 1 pour un refus ou un journal altéré ; 2 pour un usage incorrect. Node 20 ou plus récent, modules
 // natifs uniquement.
@@ -38,6 +41,8 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCHEMA, canonique, controlerEnveloppe, repertoireGitCommun, sha256, verifierJournal } from './observatoire.mjs';
+// La garde du dépôt de tickets est celle de l'orchestrateur : l'observatoire se lance toujours depuis le clone (D15).
+import { verifierDepotDeTickets } from '../../orchestrateur-c7e/outils/depots.mjs';
 
 export const SEL = 'agent2prompt/sel'; // sous le répertoire Git commun du projet, partagé par les systèmes de l'instance
 // Les deux formats que traduit l'export, chacun avec son système, son journal d'enveloppes, la clé qui désigne une
@@ -399,7 +404,7 @@ function journauxDuProjet(projet) {
 /** Sel de l'instance, s'il a été tiré, et son emplacement ; le sel n'est jamais affiché ni exporté. */
 export function lireSel(projet = '.') {
   const commun = repertoireGitCommun(projet);
-  if (!commun) return { erreur: `${projet} n'est pas dans un dépôt Git : le sel de l'instance se garde dans le répertoire Git commun du projet de l'application` };
+  if (!commun) return { erreur: `${projet} n'est pas dans un dépôt Git : le sel de l'instance se garde dans le répertoire Git commun du dépôt de tickets` };
   const chemin = join(commun, SEL);
   if (!existsSync(chemin)) return { chemin, sel: null };
   const sel = readFileSync(chemin, 'utf8').trim();
@@ -419,6 +424,8 @@ const refus = (erreurs) => ({ erreurs, journaux: [], selTire: false });
  */
 export function exporter({ projet = '.', fichiers = [], sel } = {}) {
   if (fichiers.length === 0) return refus(['aucun fichier désigné : le livrable d\'une demande d\'Agent2Dev, ou le journal de tests d\'une campagne d\'Agent2Test']);
+  const ecarts = verifierDepotDeTickets(projet).ecarts;
+  if (ecarts.length > 0) return refus([...ecarts.map((e) => `dépôt de tickets non conforme : ${e}`), 'rien n\'est exporté (observatoire:D15.INV-1)']);
   const journaux = new Map();
   for (const f of Object.values(FORMATS)) {
     const j = lireJournal(projet, f.journal);

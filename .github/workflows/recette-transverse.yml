@@ -1,0 +1,72 @@
+name: Recette transverse du dépôt de tickets
+
+# La recette transverse, recettes/transverse/, fait travailler ensemble sur un même dépôt de tickets l'orchestrateur
+# C7E, le générateur de skills de ticket, scenario-playwright, sonarqube, l'export du binôme et l'observatoire, sous
+# Linux et sous Windows ; à chaque étape, elle vérifie que les dépôts de l'application ne reçoivent que le livrable.
+# Ses étapes de scenario-playwright et de sonarqube lisent leurs skills matérialisés depuis leurs transmissions par
+# preparer.mjs, qui installe playwright-core sans navigateur : aucune étape ne se saute ici.
+
+on:
+  pull_request:
+    paths:
+      - 'recettes/transverse/**'
+      - 'specs/orchestrateur-c7e/**'
+      - 'specs/generateur-skill-ticket/**'
+      - 'specs/observatoire/outils/**'
+      - 'specs/scenario-playwright/manifest.json'
+      - 'specs/sonarqube/manifest.json'
+      - 'transmissions/scenario-playwright-*.md'
+      - 'transmissions/sonarqube-*.md'
+      - 'tools/bundle.mjs'
+      - '.github/workflows/recette-transverse.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'recettes/transverse/**'
+      - 'specs/orchestrateur-c7e/**'
+      - 'specs/generateur-skill-ticket/**'
+      - 'specs/observatoire/outils/**'
+      - 'specs/scenario-playwright/manifest.json'
+      - 'specs/sonarqube/manifest.json'
+      - 'transmissions/scenario-playwright-*.md'
+      - 'transmissions/sonarqube-*.md'
+      - 'tools/bundle.mjs'
+      - '.github/workflows/recette-transverse.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  recette:
+    name: recette (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Matérialiser scenario-playwright et sonarqube depuis leurs transmissions
+        shell: bash
+        run: node recettes/transverse/preparer.mjs "$RUNNER_TEMP/skills"
+
+      - name: Recette, sans étape sautée
+        shell: bash
+        env:
+          RECETTE_SCENARIO_PLAYWRIGHT: ${{ runner.temp }}/skills/scenario-playwright
+          RECETTE_SONARQUBE: ${{ runner.temp }}/skills/sonarqube
+        run: |
+          node --version
+          git --version
+          statut=0
+          node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=recette.tap recettes/transverse/transverse.test.mjs || statut=$?
+          if [ "$statut" -eq 0 ] && ! grep -qx '# skipped 0' recette.tap; then
+            echo "::error title=Recette transverse::une étape sautée : les skills matérialisés manquent"
+            statut=1
+          fi
+          exit $statut

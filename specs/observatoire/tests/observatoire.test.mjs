@@ -809,6 +809,30 @@ test('D1 : inscrire --essai dit ce que l\'observatoire lirait d\'un projet, ses 
   assert.equal(lancer(lieux, 'inscrire', '--essai').code, 2);
 });
 
+test('D15.INV-2 : l\'observatoire n\'inscrit que le dépôt de tickets d\'une application : inscrire et son essai refusent un dépôt de l\'application, même porteur de journaux, et un dépôt de tickets non conforme, sans rien écrire au magasin', () => {
+  const a = INSTANCES.A('1.3.0');
+  // Un dépôt de l'application qui porte encore les journaux d'une installation d'avant le dépôt de tickets.
+  const application = temporaire('application');
+  git(application, 'init', '-q');
+  mkdirSync(join(application, 'docs', 'c7e'), { recursive: true });
+  for (const f of readdirSync(join(a, 'docs', 'c7e')).filter((x) => /^observations/.test(x))) cpSync(join(a, 'docs', 'c7e', f), join(application, 'docs', 'c7e', f));
+  const distant = INSTANCES.A('1.3.0');
+  git(distant, 'remote', 'add', 'origin', 'https://forge.exemple.invalid/equipe/tickets.git');
+  const lieux = { magasin: join(temporaire('magasin'), MAGASIN), depot: depot() };
+  for (const [nom, p, ecart] of [['un dépôt de l\'application', application, /pas un dépôt de tickets : docs\/c7e\/depots\.json absent/], ['un dépôt de tickets avec un dépôt distant', distant, /le dépôt de tickets a un dépôt distant, origin/]]) {
+    for (const r of [inscrire(p, lieux), essayerInscription(p, lieux)]) {
+      assert.match(r.erreurs[0], new RegExp(`^dépôt de tickets non conforme : .*${ecart.source}`), nom);
+      assert.equal(r.erreurs.at(-1), `${resolve(p)} : l'observatoire n'inscrit que le dépôt de tickets d'une application (observatoire:D15.INV-2)`, nom);
+    }
+    const cli = lancer(lieux, 'inscrire', '--projet', p);
+    assert.equal(cli.code, 1, nom);
+    assert.deepStrictEqual(lancer(lieux, 'inscrire', '--projet', p, '--essai'), cli, `${nom} : l'essai refuse comme l'inscription`);
+    assert.ok(!existsSync(lieux.magasin), `${nom} : rien n'est écrit, pas même le magasin`);
+  }
+  // Le dépôt de tickets conforme s'inscrit.
+  assert.deepStrictEqual(inscrire(a, lieux).erreurs, []);
+});
+
 test('D3 : etat --ligne résume le magasin du poste en une ligne à citer, des nombres et des noms de spécification seulement ; le vérificateur en contrôle la forme, sans en recalculer les nombres', () => {
   const [a, b] = [INSTANCES.A('1.3.0'), INSTANCES.B('1.4.0')];
   const d = projet('D');

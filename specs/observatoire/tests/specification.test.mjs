@@ -45,19 +45,19 @@ function registre() {
   return new Map(lignes.slice(2).map(cellules).map((c) => [c[0], { statut: c[i('Statut')], ordre: c[i('Ordre')], module: c[i('Module')].replace(/`/g, '') }]));
 }
 
-test('spécification : version du point d\'entrée, de son titre et du manifeste ; quatorze dimensions actives, un module chacune, et leur ordre déclaré', () => {
+test('spécification : version du point d\'entrée, de son titre et du manifeste ; quinze dimensions actives, un module chacune, et leur ordre déclaré', () => {
   assert.match(ENTREE, new RegExp(`^version: ${MANIFESTE.version.replace(/\./g, '\\.')}$`, 'm'));
   assert.match(ENTREE, new RegExp(`^# Observatoire de l'écosystème, version ${MANIFESTE.version.replace(/\./g, '\\.')}$`, 'm'));
   assert.match(ENTREE, new RegExp(`\\| ID \\| Dimension \\| Introduite \\| Statut ${MANIFESTE.version.replace(/\./g, '\\.')} \\| Ordre \\|`));
   const r = registre();
-  assert.deepStrictEqual([...r.keys()], ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14']);
-  assert.deepStrictEqual([...r.values()].map((d) => d.ordre), ['OC1', 'OC3', 'OC3', 'OC3', 'OC3', 'OC3', 'OC1', 'OC3', 'OC3', 'OC3', 'OC3', 'OC3', 'OC3', 'OC3'], 'D1 régule l\'entrée du magasin, D7 la sortie d\'une instance pour le binôme ; D2 à D6 et D8 font la boucle du troisième ordre, que D9 observe pour les kits et D10 pour les signaux, et où D11 met un examen indépendant avant la ratification, que D12 prolonge dans les instances en comptant les révisions de leurs constitutions ; D13 la tourne vers le dépôt lui-même ; D14 ferme celle du deuxième couplage par les campagnes');
+  assert.deepStrictEqual([...r.keys()], ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15']);
+  assert.deepStrictEqual([...r.values()].map((d) => d.ordre), ['OC1', 'OC3', 'OC3', 'OC3', 'OC3', 'OC3', 'OC1', 'OC3', 'OC3', 'OC3', 'OC3', 'OC3', 'OC3', 'OC3', 'OC1'], 'D1 régule l\'entrée du magasin, D7 la sortie d\'une instance pour le binôme ; D2 à D6 et D8 font la boucle du troisième ordre, que D9 observe pour les kits et D10 pour les signaux, et où D11 met un examen indépendant avant la ratification, que D12 prolonge dans les instances en comptant les révisions de leurs constitutions ; D13 la tourne vers le dépôt lui-même ; D14 ferme celle du deuxième couplage par les campagnes');
   for (const m of MANIFESTE.modules) {
     assert.equal(m.status, 'active', m.id);
     assert.deepStrictEqual(m.dimensions.map((d) => r.get(d).module), [m.id]);
   }
-  assert.equal(DEFINITIONS.length, 35);
-  assert.deepStrictEqual(MANIFESTE.previousVersions.map((p) => p.version), ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.8.1', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.13.0', '1.14.0'], 'les versions précédentes, archivées');
+  assert.equal(DEFINITIONS.length, 37);
+  assert.deepStrictEqual(MANIFESTE.previousVersions.map((p) => p.version), ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.8.1', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.15.0'], 'les versions précédentes, archivées');
 });
 
 test('spécification : chaque invariant a sa ligne de recette dans son module, et chaque test cité existe sous ce titre', () => {
