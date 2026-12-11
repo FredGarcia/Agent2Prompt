@@ -423,6 +423,12 @@
     ] },
     { "pr": 129, "branche": "spec/binome-depot-de-tickets", "fusion": "b32aed3d321f6bb08d00e1bc5684b3386354cea3", "commits": [
       { "sha": "0d0d7f2b7f0db0014f3b7e2a9cd234032ca842cd", "controles": 37, "refus": [] }
+    ] },
+    { "pr": 130, "branche": "docs/ratification-129", "fusion": "ba8d034d0fb33d5145d3073fc6741ca376dc4289", "commits": [
+      { "sha": "c5da149f8cddbb0edc71ab26a4397437d19f4e2e", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 131, "branche": "spec/generateur-depot-de-tickets", "fusion": "73e8b84e4bc702ec38f3d2567faa98c6273c91f7", "commits": [
+      { "sha": "05b8c076f0b47ff6b0f69b28fe201013c3643965", "controles": 30, "refus": [] }
     ] }
   ]
 }
