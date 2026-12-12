@@ -429,6 +429,12 @@
     ] },
     { "pr": 131, "branche": "spec/generateur-depot-de-tickets", "fusion": "73e8b84e4bc702ec38f3d2567faa98c6273c91f7", "commits": [
       { "sha": "05b8c076f0b47ff6b0f69b28fe201013c3643965", "controles": 30, "refus": [] }
+    ] },
+    { "pr": 132, "branche": "docs/ratification-131", "fusion": "f4bec7a9634e2d3caf1cd717d3b383d80047a1c2", "commits": [
+      { "sha": "b9b2658fcc0bd5184f389d53d2d23755e0e0cb31", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 133, "branche": "spec/recette-transverse", "fusion": "aa3aca0c4bbdaccd2741c186dd0228f7817e17a7", "commits": [
+      { "sha": "6fa65b468c1c94ba4a529d7b0eafba788d46d069", "controles": 18, "refus": [] }
     ] }
   ]
 }
