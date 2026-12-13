@@ -448,6 +448,12 @@
     ] },
     { "pr": 137, "branche": "spec/j6f-debit", "fusion": "589da261dc00abe912750a52cc8e0cd6eea5a5db", "commits": [
       { "sha": "847ee83c0e9fcaebf55b633867fc27abe48ed60e", "controles": 18, "refus": [] }
+    ] },
+    { "pr": 138, "branche": "docs/ratification-137", "fusion": "6d45773cfcb245a217a4444e07317cd3f1cd87db", "commits": [
+      { "sha": "7e005df95695cc042ae789fa9d3667e51844accd", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 139, "branche": "spec/j6g-accord", "fusion": "83aa0689895e6f6125389c0d3de3488d98f55eb0", "commits": [
+      { "sha": "83f766b4df46e7c89472123adf4b711ce32a053f", "controles": 18, "refus": [] }
     ] }
   ]
 }
