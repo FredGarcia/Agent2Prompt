@@ -19,7 +19,8 @@
 // refus de la CI dans l'export versionné, observatoire/ci/controles.json, qu'il traduit d'un relevé de la forge fait
 // hors de lui, par releve-ci.mjs ; il recalcule les comptes que chaque plan cite au CHANGELOG, au commit qu'il a lu, et contrôle le contrat d'évolution,
 // EVOLUTION.md, forme propre du dépôt, contre sa version archivée précédente, que tools/verifier.mjs applique,
-// comme le plafond des pull requests de jalon, points hors plan et lignes relisibles, contre la base de chacune. Il
+// comme le plafond des pull requests de jalon, points hors plan et lignes relisibles, contre la base de chacune, et la
+// certification des correctifs de références, qui ne changent que des versions déclarées et des empreintes. Il
 // propose et n'applique jamais : il ne modifie aucune spécification, n'écrit aucun examen, ne commite ni ne
 // publie. Il ne lit des instances que leurs enveloppes : jamais leur sel ; l'export du binôme, qui agit à la
 // source, est un outil à part, export-binome.mjs.
@@ -1503,6 +1504,9 @@ export function observerDepot({ depot = RACINE, depuis, jusqua } = {}) {
     }
     plafond.auDela.sort((a, b) => a.pr - b.pr);
   }
+  // Les correctifs de références (D13.INV-10) : dès qu'une section en nomme, leur nombre et celui des sections ; sinon rien.
+  const nommees = texteChangelog === null ? [] : sectionsDuChangelog(texteChangelog).filter((s) => s.cascades.length > 0);
+  const cascades = nommees.length > 0 ? { versions: nommees.reduce((n, s) => n + (versionsNommees(s.cascades[0])?.length ?? 0), 0), sections: nommees.length } : null;
   return {
     erreurs: [],
     avertissements,
@@ -1522,6 +1526,7 @@ export function observerDepot({ depot = RACINE, depuis, jusqua } = {}) {
       },
       refusCi: exportCi === null ? 'non mesurés' : mesurerCi(exportCi, new Set(fusions.filter(dedans).map((f) => f.pr))),
       ...(plafond ? { plafond } : {}),
+      ...(cascades ? { cascades } : {}),
     },
   };
 }
@@ -1542,6 +1547,8 @@ export function ligneDesComptes(x) {
     ...(typeof x.refusCi === 'object' ? [segmentCi(x.refusCi)] : []),
     // Depuis 1.17.0 (D13.INV-9) : le plafond, dès qu'une section déclare ses points hors plan ; sinon la ligne ne change pas.
     ...(x.plafond ? [segmentPlafond(x.plafond)] : []),
+    // Depuis 1.18.0 (D13.INV-10) : les correctifs de références, dès qu'une section en nomme ; sinon la ligne ne change pas.
+    ...(x.cascades ? [`correctifs de références : ${x.cascades.versions}`] : []),
   ].join(' ; ');
 }
 
@@ -1605,6 +1612,7 @@ function sectionsDuChangelog(texte) {
     declarations: s.lignes.map((l) => POINTS_DECLARES.exec(l)).filter(Boolean),
     revise: s.lignes.some((l) => PLAN_REVISE.test(l)),
     consignations: s.lignes.map((l) => RATIFIEES.exec(l)).filter(Boolean).map((m) => ({ pr: Number(m[1]), points: pointsHorsPlan(m[2]) })),
+    cascades: s.lignes.map((l) => CASCADE.exec(l)).filter(Boolean).map((m) => m[1]),
   }));
 }
 
@@ -1674,6 +1682,187 @@ export function controlerPullRequest({ depot = RACINE, base } = {}) {
     erreurs.push(`pull request de jalon au-delà du plafond, ${accord(bilan.points, 'point hors plan', 'points hors plan')} et ${accord(bilan.lignes, 'ligne relisible', 'lignes relisibles')} pour ${PLAFOND.points} et ${PLAFOND.lignes} au plus : la scinder, ou réviser son plan avant la fusion, une ligne « - Plan révisé avant la fusion : … » dans sa section (EVOLUTION.md, EV37)`);
   }
   return { erreurs, bilan };
+}
+
+// ---- D13.INV-10 : les correctifs de références ----
+
+/** Une entrée de journal qui commence ainsi est celle d'un correctif de références (EVOLUTION.md, EV38). */
+const CORRECTIF_DE_REFERENCES = /^correctif de références\b/;
+const CASCADE = /^- Cascade : (.*)$/;
+const VERSION_NOMMEE = /^([a-z0-9][a-z0-9-]*) (\d+\.\d+\.\d+)$/;
+// Ce qui peut changer dans une ligne d'un correctif de références : une version, ou une empreinte sha256.
+const JETON = /(\b\d+\.\d+\.\d+\b|\b[0-9a-f]{64}\b)/;
+const SHA256 = /^[0-9a-f]{64}$/;
+
+/**
+ * Les versions qu'une ligne « - Cascade : » nomme, « skill X.Y.Z » séparés par des virgules, un point final
+ * permis ; `null` si l'une ne se lit pas.
+ */
+export function versionsNommees(texte) {
+  const lues = texte.trim().replace(/\.$/, '').split(/,\s*/).map((x) => VERSION_NOMMEE.exec(x.trim()));
+  return lues.every(Boolean) ? lues.map((m) => ({ nom: m[1], version: m[2] })) : null;
+}
+
+/** Le texte de l'entrée de journal d'une version, après sa date ; `null` si le point d'entrée n'en a pas. */
+const entreeDeJournal = (texte, version) => new RegExp(`^\\*\\*${version.replace(/\./g, '\\.')}\\*\\* \\([^)]*\\) : (.*)$`, 'm').exec(texte)?.[1] ?? null;
+
+/**
+ * Les correctifs de références que nomme le CHANGELOG (D13.INV-10 ; EVOLUTION.md, EV38) : une section les nomme en
+ * une ligne, « - Cascade : skill X.Y.Z, … », et chacun a son entrée au journal du skill, qui commence par
+ * « correctif de références ».
+ */
+export function controlerCascades({ depot = RACINE } = {}) {
+  const chemin = join(depot, 'CHANGELOG.md');
+  if (!existsSync(chemin)) return { erreurs: [], versions: 0, sections: 0 };
+  const erreurs = [];
+  let versions = 0;
+  let sections = 0;
+  for (const s of sectionsDuChangelog(lire(chemin))) {
+    if (s.cascades.length === 0) continue;
+    sections++;
+    const ou = `CHANGELOG, « ${s.titre} »`;
+    if (s.cascades.length > 1) erreurs.push(`${ou} : ${s.cascades.length} lignes « Cascade », une seule attendue`);
+    const nommees = versionsNommees(s.cascades[0]);
+    if (nommees === null) {
+      erreurs.push(`${ou} : « Cascade : ${s.cascades[0]} », des versions « skill X.Y.Z » séparées par des virgules attendues`);
+      continue;
+    }
+    for (const { nom, version } of nommees) {
+      versions++;
+      const point = join(depot, 'specs', nom, 'SKILL.md');
+      const entree = existsSync(point) ? entreeDeJournal(lire(point), version) : null;
+      if (entree === null) erreurs.push(`${ou} : ${nom} ${version}, sans entrée au journal de ${nom}`);
+      else if (!CORRECTIF_DE_REFERENCES.test(entree)) erreurs.push(`${ou} : ${nom} ${version}, dont l'entrée de journal ne commence pas par « correctif de références » (EVOLUTION.md, EV38)`);
+    }
+  }
+  return { erreurs, versions, sections };
+}
+
+/**
+ * Ce qui distingue deux textes au-delà des versions permises et des empreintes sha256, ou `null` : hors des lignes
+ * vides, ils ont les mêmes lignes, qui ne changent que par un couple de versions permis ou une empreinte.
+ */
+function ecartDeLignes(chemin, x, y, permis) {
+  const avant = x.split('\n').filter((l) => l.trim() !== '');
+  const apres = y.split('\n').filter((l) => l.trim() !== '');
+  if (avant.length !== apres.length) return `${chemin}, des lignes ${apres.length > avant.length ? 'ajoutées' : 'retirées'}`;
+  for (let i = 0; i < avant.length; i++) {
+    if (avant[i] === apres[i]) continue;
+    const u = avant[i].split(JETON);
+    const v = apres[i].split(JETON);
+    const ligne = `${chemin}, ligne « ${apres[i].trim().slice(0, 80)} »`;
+    if (u.length !== v.length) return `${ligne} changée`;
+    for (let k = 0; k < u.length; k++) {
+      if (u[k] === v[k]) continue;
+      if (k % 2 === 0) return `${ligne} changée`;
+      if (SHA256.test(u[k]) && SHA256.test(v[k])) continue;
+      if (!permis.has(`${u[k]}→${v[k]}`)) return `${chemin}, ${u[k]} devenu ${v[k]}, une version qu'elle ne monte pas`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Ce qui empêche une version d'être un correctif de références, ou `null` (D13.INV-10) : hors de l'archive de sa
+ * version précédente, que seule elle ajoute, de son entrée de journal et de la version précédente que son manifeste
+ * ajoute à ses `previousVersions`, chaque fichier de sa spécification garde ses lignes, qui ne changent que par les
+ * versions permises, la sienne et celles qu'elle monte, ou par des empreintes sha256.
+ */
+function ecartDeCascade({ git, montrer, depart, nom, de, a, permis }) {
+  const dossier = `specs/${nom}/`;
+  const changes = git('diff', '--name-status', '--no-renames', depart, 'HEAD', '--', dossier).split('\n').filter(Boolean).map((l) => l.split('\t'));
+  for (const [statut, chemin] of changes) {
+    if (statut === 'A' && chemin === `${dossier}archives/SKILL-v${de}.md`) continue;
+    if (statut !== 'M') return `${chemin} ${statut === 'A' ? 'ajouté' : statut === 'D' ? 'retiré' : 'changé de nature'}`;
+    const x = montrer(depart, chemin);
+    const y = montrer('HEAD', chemin);
+    if (x === null || y === null || x.includes('\0') || y.includes('\0')) return `${chemin}, fichier binaire, changé`;
+    if (chemin === `${dossier}manifest.json`) {
+      // Le manifeste se lit en JSON : ses versions précédentes gagnent la sienne, le reste suit la même règle.
+      const m1 = JSON.parse(x);
+      const m2 = JSON.parse(y);
+      const attendues = [...(m1.previousVersions ?? []), { version: de, file: `archives/SKILL-v${de}.md` }];
+      if (JSON.stringify(m2.previousVersions ?? []) !== JSON.stringify(attendues)) return `${chemin}, previousVersions autres que les précédentes et ${de}`;
+      const reste = (m) => JSON.stringify({ ...m, previousVersions: undefined }, null, 2);
+      const ecart = ecartDeLignes(chemin, reste(m1), reste(m2), permis);
+      if (ecart) return ecart;
+      continue;
+    }
+    const sansEntree = (t) => t.split('\n').filter((l) => !l.startsWith(`**${a}** (`)).join('\n');
+    const ecart = ecartDeLignes(chemin, x, sansEntree(y), permis);
+    if (ecart) return ecart;
+  }
+  return null;
+}
+
+/**
+ * Les versions qu'une pull request publie, contre sa base (D13.INV-10 ; EVOLUTION.md, EV38) : celles dont le
+ * manifeste change de version, du point où elle quitte sa base à HEAD. Un correctif de références se certifie : ses
+ * fichiers ne changent que par sa version, par les versions qu'il monte de ses références et de ses fichiers
+ * partagés, et par des empreintes. Une version certifiée se dit correctif de références à son journal, une version qui
+ * s'en dit l'est, et les lignes « - Cascade : … » qu'ajoute la pull request les nomment toutes, et elles seules. Les
+ * commits seuls comptent, pas l'arbre de travail.
+ */
+export function certifierCascades({ depot = RACINE, base } = {}) {
+  const git = (...args) => execFileSync('git', args, { cwd: depot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
+  if (typeof base !== 'string' || !/^[\w./-]+$/.test(base) || base.startsWith('-')) return { erreurs: [`base « ${base} » : une révision attendue, comme origin/main ou une empreinte`], bilan: null };
+  let depart;
+  try {
+    depart = git('merge-base', base, 'HEAD').trim();
+  } catch {
+    return { erreurs: [`base ${base} : introuvable, ou sans ancêtre commun avec HEAD ; l'historique entier est attendu`], bilan: null };
+  }
+  const montrer = (revision, chemin) => {
+    try {
+      return git('show', `${revision}:${chemin}`).replace(/^﻿/, '').replace(/\r\n/g, '\n');
+    } catch {
+      return null;
+    }
+  };
+  const versions = [];
+  for (const dossier of git('ls-tree', '--name-only', 'HEAD', 'specs/').split('\n').filter(Boolean)) {
+    const nom = dossier.replace(/^specs\//, '');
+    const apres = montrer('HEAD', `specs/${nom}/manifest.json`);
+    const avant = montrer(depart, `specs/${nom}/manifest.json`);
+    if (apres === null || avant === null) continue;
+    const m2 = JSON.parse(apres);
+    const m1 = JSON.parse(avant);
+    if (m1.version === m2.version) continue;
+    const permis = new Set([`${m1.version}→${m2.version}`]);
+    for (const r of m2.references ?? []) {
+      const x = (m1.references ?? []).find((y) => y.name === r.name);
+      if (x && x.version !== r.version) permis.add(`${x.version}→${r.version}`);
+    }
+    for (const s of m2.shared ?? []) {
+      const x = (m1.shared ?? []).find((y) => y.path === s.path);
+      if (x && x.version !== s.version) permis.add(`${x.version}→${s.version}`);
+    }
+    const ecart = ecartDeCascade({ git, montrer, depart, nom, de: m1.version, a: m2.version, permis });
+    const entree = entreeDeJournal(montrer('HEAD', `specs/${nom}/SKILL.md`) ?? '', m2.version) ?? '';
+    versions.push({ nom, de: m1.version, a: m2.version, marque: CORRECTIF_DE_REFERENCES.test(entree), certifiee: ecart === null, ecart });
+  }
+  const lignes = (revision) => (montrer(revision, 'CHANGELOG.md') ?? '').split('\n').filter((l) => CASCADE.test(l));
+  const deja = new Set(lignes(depart));
+  const nouvelles = lignes('HEAD').filter((l) => !deja.has(l));
+  const erreurs = [];
+  const nommees = [];
+  for (const l of nouvelles) {
+    const lues = versionsNommees(CASCADE.exec(l)[1]);
+    if (lues === null) erreurs.push(`CHANGELOG : « ${l.slice(2)} », des versions « skill X.Y.Z » séparées par des virgules attendues`);
+    else nommees.push(...lues);
+  }
+  const nommee = (v) => nommees.some((n) => n.nom === v.nom && n.version === v.a);
+  for (const v of versions) {
+    const ici = `${v.nom} ${v.a}`;
+    if (v.marque && !v.certifiee) erreurs.push(`${ici} : se dit correctif de références, mais ${v.ecart} (EVOLUTION.md, EV38)`);
+    else if (!v.marque && v.certifiee) erreurs.push(`${ici} : ne fait que suivre ses références ; son entrée de journal commence par « correctif de références » (EVOLUTION.md, EV38)`);
+    else if (v.marque && !nommee(v)) erreurs.push(`${ici} : un correctif de références, que la section de sa pull request nomme, « - Cascade : … » (EVOLUTION.md, EV38)`);
+  }
+  for (const n of nommees) {
+    if (!versions.some((v) => v.nom === n.nom && v.a === n.version)) erreurs.push(`CHANGELOG : « Cascade » nomme ${n.nom} ${n.version}, que la pull request ne publie pas (EVOLUTION.md, EV38)`);
+  }
+  const cascades = versions.filter((v) => v.marque && v.certifiee);
+  return { erreurs, bilan: { base: depart.slice(0, 7), versions: versions.map((v) => `${v.nom} ${v.a}`), cascades: cascades.map((v) => `${v.nom} ${v.a}`) } };
 }
 
 /**
@@ -2685,6 +2874,8 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
       }
       const p = x.plafond;
       if (p) sortie(`  plafond des jalons, ${PLAFOND.points} points hors plan et ${PLAFOND.lignes} lignes relisibles : ${accord(p.declarees, 'pull request déclarée', 'pull requests déclarées')} et consignée${p.declarees > 1 ? 's' : ''} ; au-delà : ${p.auDela.length > 0 ? p.auDela.map((y) => `#${y.pr}, ${y.points === null ? '? points' : accord(y.points, 'point', 'points')}, ${accord(y.lignes, 'ligne', 'lignes')}${y.revise ? ', plan révisé' : ''}`).join(' ; ') : 'aucune'}`);
+      const q = x.cascades;
+      if (q) sortie(`  correctifs de références : ${q.versions}, ${accord(q.sections, 'section du CHANGELOG les nomme', 'sections du CHANGELOG les nomment')}`);
       if (enDirect && enDirect.code === 0) sortie(enDirect.sortie);
     }
     const code = rendre(r);

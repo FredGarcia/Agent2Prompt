@@ -30,7 +30,7 @@ import {
   controlerInstancesLues, controlerLigneDesInstances, essayerInscription, ligneDesInstances, resumerInstances,
   controlerExportCi, controlerProposition, controlerRatifications, ecrireExportCi, empreinteDesRegles, etat, importerCi, inscrire, ligneDesComptes, lireContrat, lireExamens,
   lireExportCi, lirePropositions, magasinParDefaut, observerDepot, pointsHorsPlan, principal, proposer, relever, repertoireGitCommun, sha256, suivre, valeursJson, verifier,
-  PLAFOND, controlerPlafonds, controlerPullRequest, lignesRelisibles,
+  PLAFOND, controlerPlafonds, controlerPullRequest, lignesRelisibles, certifierCascades, controlerCascades, versionsNommees,
 } from '../outils/observatoire.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
@@ -1466,6 +1466,113 @@ test('D13 : la consignation d\'une section qui déclare ses points hors plan en 
   // Déclarée mais pas encore consignée, une pull request ne se compte pas encore.
   const fusion3 = git(d, 'rev-parse', 'HEAD~1').slice(0, 7);
   assert.deepStrictEqual(observerDepot({ depot: d, jusqua: fusion3 }).resume.plafond, { declarees: 1, auDela: [{ pr: 1, points: 1, lignes: lignes1, revise: false }] });
+});
+
+// ---- D13.INV-10 : les correctifs de références ----
+
+/** Le manifeste d'une spécification d'épreuve. */
+const manifesteEpreuve = (nom, version, references = [], precedentes = []) => `${JSON.stringify({ name: nom, version, references, previousVersions: precedentes }, null, 2)}\n`;
+/** Le point d'entrée d'une spécification d'épreuve, son journal en dernier, l'entrée la plus récente en tête. */
+const pointEpreuve = (nom, version, corps, journal) => `---\nname: ${nom}\nversion: ${version}\n---\n\n# ${nom}, version ${version}\n\n${corps}\n\n## Journal\n\n${journal.join('\n\n')}\n`;
+const ENTREE_A = '**1.0.0** (2026-12-01) : création.';
+const POINT_A = pointEpreuve('a', '1.0.0', 'Reprend b 1.0.0 (`b:D1.INV-1`).', [ENTREE_A]);
+const POINT_B = pointEpreuve('b', '1.0.0', '- **D1.INV-1** : la règle de b.', ['**1.0.0** (2026-12-01) : création.']);
+const outilDeA = (b, empreinte, analyseur) => `Empreinte de l'outil de b ${b} : \`${empreinte}\`.\nAnalyseur ${analyseur}.\n`;
+/** Un dépôt d'épreuve : b, que a référence, chacun en 1.0.0, sur la branche principale. */
+function depotDesReferences() {
+  const d = depotDesJalons();
+  commiterFichiers(d, '2026-12-01T09:00:00', 'Spécifications', {
+    'specs/b/manifest.json': manifesteEpreuve('b', '1.0.0'),
+    'specs/b/SKILL.md': POINT_B,
+    'specs/a/manifest.json': manifesteEpreuve('a', '1.0.0', [{ name: 'b', version: '1.0.0' }]),
+    'specs/a/SKILL.md': POINT_A,
+    'specs/a/modules/outil/SKILL.md': outilDeA('1.0.0', 'a'.repeat(64), '2.1.2'),
+  });
+  return d;
+}
+/** b 1.1.0, une version qui change une règle. */
+const VERSION_B = {
+  'specs/b/manifest.json': manifesteEpreuve('b', '1.1.0', [], [{ version: '1.0.0', file: 'archives/SKILL-v1.0.0.md' }]),
+  'specs/b/archives/SKILL-v1.0.0.md': POINT_B,
+  'specs/b/SKILL.md': pointEpreuve('b', '1.1.0', '- **D1.INV-1** : la règle de b.\n- **D1.INV-2** : une règle nouvelle.', ['**1.1.0** (2026-12-02) : D1.INV-2.', '**1.0.0** (2026-12-01) : création.']),
+};
+/** a 1.0.1, qui suit b 1.1.0 : sa version, sa référence, une empreinte ; ou, par ses options, un peu plus. */
+const cascadeDeA = ({ entree = 'correctif de références, b 1.1.0.', prose = 'Reprend b 1.1.0 (`b:D1.INV-1`).', analyseur = '2.1.2' } = {}) => ({
+  'specs/a/manifest.json': manifesteEpreuve('a', '1.0.1', [{ name: 'b', version: '1.1.0' }], [{ version: '1.0.0', file: 'archives/SKILL-v1.0.0.md' }]),
+  'specs/a/archives/SKILL-v1.0.0.md': POINT_A,
+  'specs/a/SKILL.md': pointEpreuve('a', '1.0.1', prose, [`**1.0.1** (2026-12-02) : ${entree}`, ENTREE_A]),
+  'specs/a/modules/outil/SKILL.md': outilDeA('1.1.0', 'b'.repeat(64), analyseur),
+});
+const TITRE_B = '2026-12-02 : plan du jalon B';
+const sectionDeB = (...lignes) => ({ 'CHANGELOG.md': journalDesPlans([TITRE_B, planDuJalon('B'), pointsDeclares('aucun'), ...lignes], ANCIEN) });
+
+test('D13 : un correctif de références se certifie contre la base de sa pull request : ses fichiers ne changent que par sa version, par celles qu\'il monte et par des empreintes ; son journal le dit et sa section le nomme ; sinon, refusé', () => {
+  const d = depotDesReferences();
+  const base = git(d, 'rev-parse', 'principale').slice(0, 7);
+  let n = 0;
+  const brancher = (fichiers) => {
+    git(d, 'checkout', '-q', '-b', `spec/b-${++n}`, 'principale');
+    commiterFichiers(d, '2026-12-02T09:00:00', `spec: b, essai ${n}`, fichiers);
+    return certifierCascades({ depot: d, base: 'principale' });
+  };
+  assert.deepStrictEqual(versionsNommees('generateur-skill-ticket 1.9.1, scenario-playwright 1.8.1.'), [{ nom: 'generateur-skill-ticket', version: '1.9.1' }, { nom: 'scenario-playwright', version: '1.8.1' }]);
+  assert.equal(versionsNommees('scenario-playwright, 1.8.1'), null);
+  // b 1.1.0 change une règle ; a 1.0.1 ne fait que la suivre, se dit correctif de références et sa section le nomme.
+  assert.deepStrictEqual(brancher({ ...VERSION_B, ...cascadeDeA(), ...sectionDeB('- Cascade : a 1.0.1.') }), {
+    erreurs: [], bilan: { base, versions: ['a 1.0.1', 'b 1.1.0'], cascades: ['a 1.0.1'] },
+  });
+  const EV38 = '(EVOLUTION.md, EV38)';
+  // Un correctif de références qui change aussi sa prose, ou une version qu'il ne monte pas, est refusé.
+  assert.deepStrictEqual(brancher({ ...VERSION_B, ...cascadeDeA({ prose: 'Reprend b 1.1.0 (`b:D1.INV-1`), et davantage.' }), ...sectionDeB('- Cascade : a 1.0.1.') }).erreurs, [
+    `a 1.0.1 : se dit correctif de références, mais specs/a/SKILL.md, ligne « Reprend b 1.1.0 (\`b:D1.INV-1\`), et davantage. » changée ${EV38}`,
+  ]);
+  assert.deepStrictEqual(brancher({ ...VERSION_B, ...cascadeDeA({ analyseur: '2.1.3' }), ...sectionDeB('- Cascade : a 1.0.1.') }).erreurs, [
+    `a 1.0.1 : se dit correctif de références, mais specs/a/modules/outil/SKILL.md, 2.1.2 devenu 2.1.3, une version qu'elle ne monte pas ${EV38}`,
+  ]);
+  // Une version qui ne fait que suivre ses références le dit à son journal ; sa section la nomme, et seulement ce que publie la pull request.
+  assert.deepStrictEqual(brancher({ ...VERSION_B, ...cascadeDeA({ entree: 'correctif, b 1.1.0.' }), ...sectionDeB() }).erreurs, [
+    `a 1.0.1 : ne fait que suivre ses références ; son entrée de journal commence par « correctif de références » ${EV38}`,
+  ]);
+  assert.deepStrictEqual(brancher({ ...VERSION_B, ...cascadeDeA(), ...sectionDeB() }).erreurs, [`a 1.0.1 : un correctif de références, que la section de sa pull request nomme, « - Cascade : … » ${EV38}`]);
+  assert.deepStrictEqual(brancher({ ...VERSION_B, ...cascadeDeA(), ...sectionDeB('- Cascade : a 1.0.1, c 2.0.0.') }).erreurs, [`CHANGELOG : « Cascade » nomme c 2.0.0, que la pull request ne publie pas ${EV38}`]);
+  assert.deepStrictEqual(brancher({ ...VERSION_B, ...cascadeDeA(), ...sectionDeB('- Cascade : a.') }).erreurs, [
+    'CHANGELOG : « Cascade : a. », des versions « skill X.Y.Z » séparées par des virgules attendues',
+    `a 1.0.1 : un correctif de références, que la section de sa pull request nomme, « - Cascade : … » ${EV38}`,
+  ]);
+  // Une version qui change ses règles n'est pas un correctif de références : rien n'est exigé d'elle.
+  assert.deepStrictEqual(brancher({ ...VERSION_B, ...sectionDeB() }), { erreurs: [], bilan: { base, versions: ['b 1.1.0'], cascades: [] } });
+  assert.deepStrictEqual(certifierCascades({ depot: d, base: '--all' }), { erreurs: ['base « --all » : une révision attendue, comme origin/main ou une empreinte'], bilan: null });
+});
+
+test('D13 : le CHANGELOG nomme les correctifs de références en une ligne par section, chacun marqué au journal de son skill ; la ligne des comptes les compte dès qu\'une section en nomme, sinon elle ne change pas', () => {
+  const d = depotDesReferences();
+  const avant = git(d, 'rev-parse', 'HEAD').slice(0, 7);
+  git(d, 'checkout', '-q', '-b', 'spec/b', 'principale');
+  commiterFichiers(d, '2026-12-02T09:00:00', 'spec: b', { ...VERSION_B, ...cascadeDeA(), ...sectionDeB('- Cascade : a 1.0.1.') });
+  git(d, 'checkout', '-q', 'principale');
+  execFileSync('git', ['merge', '-q', '--no-ff', '-m', 'Merge pull request #1 from Epreuve/spec/b', 'spec/b'], { cwd: d, env: datee('2026-12-02T10:00:00'), stdio: 'ignore' });
+  assert.deepStrictEqual(controlerCascades({ depot: temporaire('sans-changelog') }), { erreurs: [], versions: 0, sections: 0 });
+  assert.deepStrictEqual(controlerCascades({ depot: d }), { erreurs: [], versions: 1, sections: 1 });
+  const ou = `CHANGELOG, « ${TITRE_B} »`;
+  const erreursDe = (...lignes) => {
+    writeFileSync(join(d, 'CHANGELOG.md'), sectionDeB(...lignes)['CHANGELOG.md']);
+    return controlerCascades({ depot: d }).erreurs;
+  };
+  assert.deepStrictEqual(erreursDe('- Cascade : b 1.1.0.'), [`${ou} : b 1.1.0, dont l'entrée de journal ne commence pas par « correctif de références » (EVOLUTION.md, EV38)`]);
+  assert.deepStrictEqual(erreursDe('- Cascade : a 1.0.2.'), [`${ou} : a 1.0.2, sans entrée au journal de a`]);
+  assert.deepStrictEqual(erreursDe('- Cascade : a 1.0.1.', '- Cascade : a 1.0.1.'), [`${ou} : 2 lignes « Cascade », une seule attendue`]);
+  assert.deepStrictEqual(erreursDe('- Cascade : la cascade d\'a.'), [`${ou} : « Cascade : la cascade d'a. », des versions « skill X.Y.Z » séparées par des virgules attendues`]);
+  git(d, 'checkout', '-q', '--', 'CHANGELOG.md');
+  // Les comptes : dès qu'une section nomme un correctif de références, la ligne qu'un plan cite les compte.
+  const r = observerDepot({ depot: d });
+  assert.deepStrictEqual(r.resume.cascades, { versions: 1, sections: 1 });
+  assert.match(ligneDesComptes(r.resume), / ; correctifs de références : 1$/);
+  const cli = lancer({ magasin: join(temporaire('magasin-cascades'), MAGASIN), depot: d }, 'depot');
+  assert.equal(cli.sortie.split('\n').at(-1), '  correctifs de références : 1, 1 section du CHANGELOG les nomme');
+  // Avant, aucune section n'en nomme : la ligne ne change pas, et les plans d'avant se recalculent à l'identique.
+  const r0 = observerDepot({ depot: d, jusqua: avant });
+  assert.ok(!('cascades' in r0.resume));
+  assert.doesNotMatch(ligneDesComptes(r0.resume), /correctifs de références/);
 });
 
 // ---- D13.INV-8 : le bilan de la trajectoire ----

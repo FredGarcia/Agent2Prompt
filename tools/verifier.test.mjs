@@ -8,7 +8,8 @@
  * `socle-acceptable.kit/1`, sur le catalogue des signaux d'`EVOLUTION.md`, sur son tableau de viabilité des couplages
  * et sa lecture 7E au troisième ordre, sur les formes propres, que révise sa section 10.7, le contrat d'évolution
  * compris, sur les comptes que chaque plan cite au CHANGELOG, sur les examens et les ratifications de
- * l'observatoire, sur les copies qu'un manifeste déclare, et sur le débit des jalons ; elle tourne dans
+ * l'observatoire, sur les copies qu'un manifeste déclare, sur le débit des jalons et sur les correctifs de
+ * références ; elle tourne dans
  * `.github/workflows/verifier.yml`.
  */
 import assert from 'node:assert/strict';
@@ -141,6 +142,17 @@ test('débit des jalons : le vérificateur ne prend que --base ; hors de Git, la
   attendreErreurs(alterer({ 'CHANGELOG.md': remplacer(['## Socle et experts back-front\n\n', '## Socle et experts back-front\n\n### 2026-12-14 : correctif\n\n- Points hors plan : deux.\n\n']) }), [
     'CHANGELOG, « 2026-12-14 : correctif » : des points hors plan déclarés, sans plan ratifié dans la section',
   ]);
+});
+
+test('correctifs de références : une section qui nomme une version dont le journal ne la dit pas correctif de références, ou qui ne se lit pas, est relevée ; hors de Git, aucune version ne se certifie', () => {
+  const nommer = (ligne) => alterer({ 'CHANGELOG.md': remplacer(['## Socle et experts back-front\n\n', `## Socle et experts back-front\n\n### 2026-12-14 : cascade\n\n${ligne}\n\n`]) });
+  attendreErreurs(nommer('- Cascade : scenario-playwright 1.8.1.'), [
+    'CHANGELOG, « 2026-12-14 : cascade » : scenario-playwright 1.8.1, dont l\'entrée de journal ne commence pas par « correctif de références » (EVOLUTION.md, EV38)',
+  ]);
+  attendreErreurs(nommer('- Cascade : scenario-playwright.'), [
+    'CHANGELOG, « 2026-12-14 : cascade » : « Cascade : scenario-playwright. », des versions « skill X.Y.Z » séparées par des virgules attendues',
+  ]);
+  assert.match(verifier().stdout, /^ok {2}correctifs de références : aucun nommé au CHANGELOG ; sans --base, aucune version certifiée$/m);
 });
 
 test('bloc noyau : schéma fermé, entrées aux seules clés de leur liste, sans doublon, motifs valides, règles du socle', () => {
