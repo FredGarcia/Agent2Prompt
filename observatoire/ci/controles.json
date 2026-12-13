@@ -442,6 +442,12 @@
     { "pr": 135, "branche": "spec/scenario-playwright-1.8.0", "fusion": "b8698402593ca764926ec553011c4a2d499b1572", "commits": [
       { "sha": "50b8361c7583aa202bbff6bd56efc61f434e5744", "controles": 0, "refus": [] },
       { "sha": "dcbfdc6fac50a70588be5fb2a0f6fc4bb27e1f86", "controles": 20, "refus": [] }
+    ] },
+    { "pr": 136, "branche": "docs/ratification-135", "fusion": "d961c664b7c3478d1a6d60b183bf3985ee182513", "commits": [
+      { "sha": "5a859b9de44624b8499ff7e3990bdea6302ec0b1", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 137, "branche": "spec/j6f-debit", "fusion": "589da261dc00abe912750a52cc8e0cd6eea5a5db", "commits": [
+      { "sha": "847ee83c0e9fcaebf55b633867fc27abe48ed60e", "controles": 18, "refus": [] }
     ] }
   ]
 }
