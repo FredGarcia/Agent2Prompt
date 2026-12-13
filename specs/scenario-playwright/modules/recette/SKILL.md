@@ -138,7 +138,7 @@ Le projet de démonstration, `tests/projet-demo.mjs`, s'écrit dans un dossier t
 
 ## 4. Contrôle de la recette elle-même
 
-Deux cent douze défauts, réintroduits un à un dans le code, font chacun échouer la recette par le scénario attendu. M1 à M190 : essai du 23 novembre 2026, Node 26.13.0, Chromium 159, les cent quatre-vingt-dix rejoués en 1.6.1, sur le code publié, avant R44. M191 à M212, propres à la démo et à `--etiquettes` : essai du 30 novembre 2026, Node 22.23.5, Chrome for Testing 153, chacun réintroduit dans le code de 1.7.0 et rejoué contre R44, seul scénario qui joue ce code :
+Deux cent vingt-sept défauts, réintroduits un à un dans le code, font chacun échouer la recette par le scénario attendu. M1 à M190 : essai du 23 novembre 2026, Node 26.13.0, Chromium 159, les cent quatre-vingt-dix rejoués en 1.6.1, sur le code publié, avant R44. M191 à M212, propres à la démo et à `--etiquettes` : essai du 30 novembre 2026, Node 22.23.5, Chrome for Testing 153, chacun réintroduit dans le code de 1.7.0 et rejoué contre R44, seul scénario qui joue ce code. M213 à M227, propres au dépôt de tickets : essai du 13 décembre 2026, Node 22.23.5, Chrome for Testing 158, chacun réintroduit dans le code de 1.8.0 et rejoué contre la recette entière :
 
 | ID | Défaut réintroduit | Scénarios en échec | Contrôles en échec |
 |---|---|---|---|
@@ -354,6 +354,21 @@ Deux cent douze défauts, réintroduits un à un dans le code, font chacun écho
 | M210 | Sous `--etiquettes`, le texte d'un scénario non retenu est dit disparu | R44 | 1 |
 | M211 | Une étiquette qu'aucun scénario ne porte passe sous silence | R44 | 1 |
 | M212 | `--etiquettes` est accepté pour toute source | R44 | 1 |
+| M213 | `importer.mjs` écrit sans vérifier le dépôt de tickets | R45, R47 | 3 |
+| M214 | `indexer.mjs` écrit sans vérifier le dépôt de tickets | R45, R47 | 4 |
+| M215 | `traduire.mjs` écrit sans vérifier le dépôt de tickets | R45, R47 | 3 |
+| M216 | `jouer.mjs` écrit sans vérifier le dépôt de tickets | R45, R47 | 3 |
+| M217 | `resultats.mjs` ignore les écarts du dépôt de tickets | R45, R47 | 3 |
+| M218 | `demo.mjs` ignore les écarts du dépôt de tickets | R45, R47 | 2 |
+| M219 | `jouer.mjs` vérifie le dépôt de tickets après avoir ouvert le navigateur | R45 | 1 |
+| M220 | `exporter.mjs` n'a plus de garde du livrable | R46 | 2 |
+| M221 | `exporter.mjs` ne garde que le dossier du premier scénario | R46 | 2 |
+| M222 | Le livrable se garde depuis le dossier de tests, non depuis celui des scénarios | R46 | 2 |
+| M223 | Hors de Git, l'écriture est acceptée | R45 | 1 |
+| M224 | Les écarts du dépôt de tickets sont ignorés : dépôt distant, `depots.json` mal formé, dépôt de l'application | R45, R46 | 5 |
+| M225 | Le livrable est accepté sous un chemin des systèmes du dépôt de l'application | R46 | 1 |
+| M226 | Le livrable est accepté hors du dépôt de tickets et de ses dépôts de l'application | R46 | 1 |
+| M227 | La copie de la garde de l'orchestrateur, `scripts/depots.mjs`, altérée d'un octet | R47 | 1 |
 
 Chaque défaut a été retiré après son essai ; la recette du code publié passe en entier. Sous chacun, la recette est allée jusqu'au bout : un contrôle qui ne trouve pas ce qu'il lit échoue, sans arrêter les suivants.
 
