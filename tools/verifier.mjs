@@ -1198,11 +1198,14 @@ if (ciConforme && ci.bilan) {
 }
 if (debitConforme) {
   const n = plafonds.declarees;
-  const sections = n === 0 ? 'aucune section ne déclare ses points hors plan' : `${n} section${n > 1 ? 's' : ''} qui déclare${n > 1 ? 'nt' : ''} ses points hors plan, chaque consignation au même nombre`;
+  const sections = n === 0 ? 'aucune section ne déclare ses points hors plan' : `${n} section${n > 1 ? 's' : ''} qui déclare${n > 1 ? 'nt leurs' : ' ses'} points hors plan, chaque consignation au même nombre`;
   const b = pullRequest?.bilan;
+  // 0 et 1 au singulier, comme en français : « 1 ligne relisible », « 0 point hors plan ».
+  const relisibles = b && `${b.lignes} ligne${b.lignes > 1 ? 's' : ''} relisible${b.lignes > 1 ? 's' : ''}`;
+  const horsPlan = b && `${b.points} point${b.points > 1 ? 's' : ''} hors plan`;
   if (!b) console.log(`ok  débit des jalons : ${sections} ; sans --base, aucune pull request contrôlée`);
-  else if (b.jalons.length === 0) console.log(`ok  débit des jalons : ${sections} ; pull request contre ${b.base}, sans plan de jalon, ${b.lignes} lignes relisibles, hors plafond`);
-  else console.log(`ok  débit des jalons : ${sections} ; pull request de jalon contre ${b.base}, ${b.points} points hors plan et ${b.lignes} lignes relisibles, pour ${PLAFOND.points} et ${PLAFOND.lignes} au plus${b.revise ? ', plan révisé avant la fusion' : ''}`);
+  else if (b.jalons.length === 0) console.log(`ok  débit des jalons : ${sections} ; pull request contre ${b.base}, sans plan de jalon, ${relisibles}, hors plafond`);
+  else console.log(`ok  débit des jalons : ${sections} ; pull request de jalon contre ${b.base}, ${horsPlan} et ${relisibles}, pour ${PLAFOND.points} et ${PLAFOND.lignes} au plus${b.revise ? ', plan révisé avant la fusion' : ''}`);
 }
 if (erreurs.length === avantHistorique) console.log(`ok  historique caché à Gemini CLI (${motifsCaches} motifs de .geminiignore), aucun nom d'un autre hôte d'IA ailleurs`);
 const uniques = [...new Set(erreurs)];

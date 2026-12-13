@@ -96,6 +96,15 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-13 : observatoire 1.17.1, l'accord des comptes du débit
+
+- **observatoire 1.17.1** : correctif, jalon J6g. Les comptes du débit des jalons (D13.INV-9) s'accordent, 0 et 1 au singulier, « 1 point hors plan », « 1 ligne relisible » : dans le refus d'une pull request au-delà du plafond, dans celui d'une consignation qui ne concorde pas et dans la ligne « plafond des jalons » de la commande `depot`. Sa recette l'éprouve sur une pull request au-delà par ses lignes d'un seul point, sur une consignation d'un seul point et sur la commande `depot`. Aucune dimension ni aucun invariant modifié. Archive : `archives/SKILL-v1.17.0.md`.
+- **Vérificateur** : sa ligne « débit des jalons » s'accorde de même, « 1 ligne relisible » sur une consignation d'une ligne, et « 2 sections qui déclarent leurs points hors plan ».
+- README, mode d'emploi de l'observatoire, glossaire et transmission à jour.
+- Décisions ratifiées avant la rédaction (plan du jalon J6g) : le correctif proposé après la fusion de la pull request n° 137, les comptes du débit des jalons accordés au singulier, dans le vérificateur et l'observatoire, et les limites du module `depot-tickets` de l'orchestrateur complétées, l'observatoire et scenario-playwright y manquant (K1) ; en deux livraisons, l'accord d'abord, puis l'orchestrateur, dont les références font monter le générateur de skills de ticket et scenario-playwright (K2, (c), contre la recommandation, qui reportait les limites à la prochaine version de l'orchestrateur).
+- Comptes lus avant le plan (commit `589da26`) : 99 pull requests, délai médian 27 min, maximum 41,1 h ; 22 reprises, 31 commits de plus ; 264 points hors plan, médiane 9, lus sur 32 des 35 lignes ; 36 consignations, délai médian 2,3 h, maximum 76,0 h ; en attente : n° 137 ; 7 commits refusés sur 141 contrôlés, dans 4 des 133 pull requests relevées ; fusion malgré un refus : n° 14 ; au-delà du plafond : aucune
+- Points hors plan : trois, à ratifier par la fusion.
+
 ### 2026-12-13 : EVOLUTION.md 1.2.0, le débit de la ratification ; observatoire 1.17.0
 
 - **EVOLUTION.md 1.2.0** : jalon J6f, le débit de la ratification. `EV37`, nouvelle : une pull request de jalon porte au plus dix points hors plan et deux mille lignes relisibles ; sa section du CHANGELOG déclare ses points hors plan, que sa consignation ratifie au même nombre ; au-delà, elle se scinde ou son plan se révise avant la fusion ; le vérificateur le contrôle sur la pull request, contre sa base, et les comptes nomment celles qui dépassent ; une règle ajoutée, un renforcement, sans examen. Section 10.5 : la phrase qui disait le générateur réservant encore l'application du noyau, périmée depuis J3g, remplacée par ce que J3g a fait. Sections 10.8 et 10.9 : la ligne du dépôt règle son débit, `observatoire:D13.INV-9` à ses preuves. Archive : `archives/EVOLUTION-v1.1.0.md`.

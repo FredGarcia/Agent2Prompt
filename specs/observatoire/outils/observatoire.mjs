@@ -1630,7 +1630,7 @@ export function controlerPlafonds({ depot = RACINE } = {}) {
       continue;
     }
     for (const c of s.consignations) {
-      if (c.points !== n) erreurs.push(`${ou} : la consignation de la pull request n° ${c.pr} ${c.points === null ? 'ne dit pas le nombre des points qu\'elle ratifie' : `ratifie ${c.points} points hors plan`}, la section en déclare ${n} (EVOLUTION.md, EV37)`);
+      if (c.points !== n) erreurs.push(`${ou} : la consignation de la pull request n° ${c.pr} ${c.points === null ? 'ne dit pas le nombre des points qu\'elle ratifie' : `ratifie ${accord(c.points, 'point hors plan', 'points hors plan')}`}, la section en déclare ${n} (EVOLUTION.md, EV37)`);
     }
   }
   return { erreurs, declarees };
@@ -1671,7 +1671,7 @@ export function controlerPullRequest({ depot = RACINE, base } = {}) {
     else erreurs.push(`CHANGELOG, « ${s.titre} » : une pull request de jalon déclare ses points hors plan, une ligne « - Points hors plan : N », d'un nombre en lettres ou en chiffres (EVOLUTION.md, EV37)`);
   }
   if ((bilan.points > PLAFOND.points || bilan.lignes > PLAFOND.lignes) && !bilan.revise) {
-    erreurs.push(`pull request de jalon au-delà du plafond, ${bilan.points} points hors plan et ${bilan.lignes} lignes relisibles pour ${PLAFOND.points} et ${PLAFOND.lignes} au plus : la scinder, ou réviser son plan avant la fusion, une ligne « - Plan révisé avant la fusion : … » dans sa section (EVOLUTION.md, EV37)`);
+    erreurs.push(`pull request de jalon au-delà du plafond, ${accord(bilan.points, 'point hors plan', 'points hors plan')} et ${accord(bilan.lignes, 'ligne relisible', 'lignes relisibles')} pour ${PLAFOND.points} et ${PLAFOND.lignes} au plus : la scinder, ou réviser son plan avant la fusion, une ligne « - Plan révisé avant la fusion : … » dans sa section (EVOLUTION.md, EV37)`);
   }
   return { erreurs, bilan };
 }
@@ -2684,7 +2684,7 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
         if (c.controles.length > 0) sortie(`  contrôles qui refusent : ${c.controles.map((k) => `${k.nom} ${k.refus}`).join(', ')}`);
       }
       const p = x.plafond;
-      if (p) sortie(`  plafond des jalons, ${PLAFOND.points} points hors plan et ${PLAFOND.lignes} lignes relisibles : ${accord(p.declarees, 'pull request déclarée', 'pull requests déclarées')} et consignée${p.declarees > 1 ? 's' : ''} ; au-delà : ${p.auDela.length > 0 ? p.auDela.map((y) => `#${y.pr}, ${y.points ?? '?'} points, ${y.lignes} lignes${y.revise ? ', plan révisé' : ''}`).join(' ; ') : 'aucune'}`);
+      if (p) sortie(`  plafond des jalons, ${PLAFOND.points} points hors plan et ${PLAFOND.lignes} lignes relisibles : ${accord(p.declarees, 'pull request déclarée', 'pull requests déclarées')} et consignée${p.declarees > 1 ? 's' : ''} ; au-delà : ${p.auDela.length > 0 ? p.auDela.map((y) => `#${y.pr}, ${y.points === null ? '? points' : accord(y.points, 'point', 'points')}, ${accord(y.lignes, 'ligne', 'lignes')}${y.revise ? ', plan révisé' : ''}`).join(' ; ') : 'aucune'}`);
       if (enDirect && enDirect.code === 0) sortie(enDirect.sortie);
     }
     const code = rendre(r);
