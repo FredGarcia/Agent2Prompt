@@ -1,6 +1,6 @@
 # Mode d'emploi : jouer un scénario côté utilisateur avec Playwright
 
-Ce mode d'emploi installe [`scenario-playwright`](../../specs/scenario-playwright/SKILL.md) 1.7.4 : faire faire à Chrome, sur votre poste, les manipulations d'un utilisateur décrites par un scénario. Vous écrivez le scénario en français ou en anglais, dans un texte inspiré de Gherkin, ou vous l'importez, sans IA, d'une demande Jira, d'un fichier `.feature`, d'un cas de test de Xray ou de Zephyr Scale, ou de la page d'un test de Xray enregistrée sur votre poste ; le skill indexe, sans IA, le code de votre projet ; l'IA traduit le scénario en TOML exécutable, en s'aidant de l'index ; vous ratifiez la traduction ; le skill joue le scénario, sans IA, prépare avant lui les données dont il a besoin et les nettoie après, vérifie ce qui s'affiche et ce qui se passe hors de l'écran, et rend un rapport avec ses captures. Plusieurs scénarios se jouent en campagne, dans une seule fenêtre : chaque test reçoit son verdict, conforme, non conforme ou bloqué, avec ses copies d'écran, et le rapport de conformité s'écrit prêt à coller dans Jira. Le scénario ratifié se met ensuite, sans IA, dans les tests `@playwright/test` de votre projet, que votre équipe rejoue dans sa CI, et les résultats d'une exécution ou d'une campagne s'écrivent au format d'import de Xray ou de Zephyr Scale. La démo d'un arbre de skills de ticket se joue de même, en campagne, sur l'environnement de démonstration, après l'application de son kit démo : chaque capture se compare à son image de l'objectif, l'IA en décrit les écarts, et vous jugez. Vous gardez la main : chaque connexion se fait par vous, dans la fenêtre, et aucune donnée n'est modifiée hors de votre poste sans votre accord pour l'exécution.
+Ce mode d'emploi installe [`scenario-playwright`](../../specs/scenario-playwright/SKILL.md) 1.8.0 : faire faire à Chrome, sur votre poste, les manipulations d'un utilisateur décrites par un scénario. Vous écrivez le scénario en français ou en anglais, dans un texte inspiré de Gherkin, ou vous l'importez, sans IA, d'une demande Jira, d'un fichier `.feature`, d'un cas de test de Xray ou de Zephyr Scale, ou de la page d'un test de Xray enregistrée sur votre poste ; le skill indexe, sans IA, le code de votre projet ; l'IA traduit le scénario en TOML exécutable, en s'aidant de l'index ; vous ratifiez la traduction ; le skill joue le scénario, sans IA, prépare avant lui les données dont il a besoin et les nettoie après, vérifie ce qui s'affiche et ce qui se passe hors de l'écran, et rend un rapport avec ses captures. Plusieurs scénarios se jouent en campagne, dans une seule fenêtre : chaque test reçoit son verdict, conforme, non conforme ou bloqué, avec ses copies d'écran, et le rapport de conformité s'écrit prêt à coller dans Jira. Le scénario ratifié se met ensuite, sans IA, dans les tests `@playwright/test` de votre projet, que votre équipe rejoue dans sa CI, et les résultats d'une exécution ou d'une campagne s'écrivent au format d'import de Xray ou de Zephyr Scale. La démo d'un arbre de skills de ticket se joue de même, en campagne, sur l'environnement de démonstration, après l'application de son kit démo : chaque capture se compare à son image de l'objectif, l'IA en décrit les écarts, et vous jugez. Vous gardez la main : chaque connexion se fait par vous, dans la fenêtre, et aucune donnée n'est modifiée hors de votre poste sans votre accord pour l'exécution. Tout ce que le skill écrit va au dépôt de tickets de votre application ; ses dépôts, le back et le front, ne reçoivent que les tests exportés (§ 2).
 
 ```mermaid
 flowchart LR
@@ -30,6 +30,7 @@ flowchart LR
 - Chrome installé sur le poste ; à défaut Edge, ou le Chromium de Playwright.
 - Sous Windows avec WSL2 : installer et lancer le skill côté Windows, à côté de Chrome.
 - Pour l'agent et les commandes : Gemini CLI 0.67.0.
+- Git, et le dépôt de tickets de votre application, que crée l'orchestrateur C7E (§ 2).
 
 ## 2. Installer, avec l'IA
 
@@ -43,7 +44,19 @@ cd ~/.gemini/skills/scenario-playwright && npm ci && npm test
 
 L'installateur pose le skill dans `~/.gemini/skills/scenario-playwright/`, avec l'agent `pilote-scenario` et les commandes `/scenario:importer`, `/scenario:indexer`, `/scenario:traduire`, `/scenario:jouer`, `/scenario:designer`, `/scenario:exporter`, `/scenario:resultats` et `/scenario:demo`. Dans une session ouverte : `/skills reload`, `/agents reload`, `/commands reload`. Sous Linux sans écran, la recette se lance par `xvfb-run -a npm test`.
 
-Sans clone, remettez à l'IA la transmission [`transmissions/scenario-playwright-1.7.4.md`](../../transmissions/scenario-playwright-1.7.4.md) : elle matérialise le skill, vérifie les empreintes, installe les dépendances et lance la recette. `npm ci` installe `playwright-core`, la seule dépendance du skill, et `@playwright/test`, avec lequel la recette joue les tests exportés.
+Sans clone, remettez à l'IA la transmission [`transmissions/scenario-playwright-1.8.0.md`](../../transmissions/scenario-playwright-1.8.0.md) : elle matérialise le skill, vérifie les empreintes, installe les dépendances et lance la recette. `npm ci` installe `playwright-core`, la seule dépendance du skill, et `@playwright/test`, avec lequel la recette joue les tests exportés.
+
+### Le dépôt de tickets de l'application
+
+Depuis 1.8.0, le skill n'écrit qu'au dépôt de tickets de votre application : un dépôt Git de votre poste, sans dépôt distant, à côté des dépôts de l'application, son back et son front, qui ne reçoivent que le livrable de chaque ticket. Si l'orchestrateur C7E ne l'a pas déjà créé ([mode d'emploi de l'orchestrateur](../orchestrateur-c7e/mode-emploi.md)), créez-le, depuis le dossier qui contient les dépôts de l'application :
+
+```bash
+node ~/dev/Agent2Prompt/specs/orchestrateur-c7e/outils/depot-tickets.mjs creer --projet tickets --application back=application-back --application front=application-front
+```
+
+Rangez-y vos textes et vos scénarios, par exemple dans `tickets/scenarios/`, et lancez-y les commandes du skill ; ajoutez `resultats/` et `jira/` au `.gitignore` du dépôt de tickets. Le code de l'application s'indexe dans son dépôt (§ 6), et les tests exportés vont au dossier de tests de son dépôt (§ 12) : rien d'autre n'entre dans un dépôt de l'application. Une commande lancée hors du dépôt de tickets, ou sur des scénarios rangés dans un dépôt de l'application, est refusée sans rien écrire, et dit pourquoi (§ 18).
+
+Avec 1.7.4, vos scénarios étaient peut-être rangés dans le dépôt de l'application : déplacez-les, avec leurs résultats, au dépôt de tickets, et retirez par un commit les lignes `resultats/` et `jira/` que 1.7.4 faisait ajouter au `.gitignore` de ce dépôt.
 
 ## 3. Écrire le texte de départ
 
@@ -134,13 +147,13 @@ node %USERPROFILE%\.gemini\skills\scenario-playwright\scripts\importer.mjs pages
 
 ## 6. Indexer le code du projet
 
-Si le code de l'application est sur votre poste, front, back ou les deux, faites-le indexer avant de traduire. Dans Gemini CLI : `/scenario:indexer ~/dev/boutique`. Sans l'agent, depuis le dossier du projet :
+Si le code de l'application est sur votre poste, front, back ou les deux, faites-le indexer avant de traduire. Dans Gemini CLI : `/scenario:indexer ../application-front`. Sans l'agent, depuis le dépôt de tickets :
 
 ```bash
-node ~/.gemini/skills/scenario-playwright/scripts/indexer.mjs . --dossier scenarios --langue fr
+node ~/.gemini/skills/scenario-playwright/scripts/indexer.mjs ../application-front --dossier scenarios --langue fr
 ```
 
-- Le skill lit le code sans rien exécuter, construire ni modifier, et écrit `scenarios/index/code.json` et `scenarios/index/code.md` : les routes, les boutons, liens et champs avec leurs noms tels qu'un lecteur d'écran les annonce, les libellés traduits dans la langue choisie, les identifiants de test, les endpoints du back et les appels du front, les contraintes de validation et leurs messages, chacun avec son fichier et sa ligne.
+- Le skill lit le code sans rien exécuter, construire ni modifier, et écrit, au dépôt de tickets, `scenarios/index/code.json` et `scenarios/index/code.md` : les routes, les boutons, liens et champs avec leurs noms tels qu'un lecteur d'écran les annonce, les libellés traduits dans la langue choisie, les identifiants de test, les endpoints du back et les appels du front, les contraintes de validation et leurs messages, chacun avec son fichier et sa ligne.
 - Il ne lit ni `node_modules`, ni `dist` ou `target`, ni les fichiers de test, ni les fichiers cachés comme `.env` ; de `application.properties`, il ne retient que le chemin de contexte, jamais un mot de passe.
 - Quand le code change, l'index est périmé : le skill le dit et ne l'emploie plus jusqu'à la prochaine indexation.
 
@@ -269,19 +282,19 @@ Rien n'est envoyé : vous collez, joignez et importez vous-même.
 
 ## 12. Mettre le scénario dans les tests du projet
 
-Un scénario ratifié se rejoue aussi sans le skill, dans la CI de votre équipe, à côté de ses autres tests. Dans Gemini CLI : `/scenario:exporter scenarios/creer-client.toml dans e2e`. Sans l'agent :
+Un scénario ratifié se rejoue aussi sans le skill, dans la CI de votre équipe, à côté de ses autres tests. Dans Gemini CLI : `/scenario:exporter scenarios/creer-client.toml dans ../application-front/e2e`. Sans l'agent, depuis le dépôt de tickets :
 
 ```bash
-node ~/.gemini/skills/scenario-playwright/scripts/exporter.mjs scenarios/creer-client.toml --dossier e2e
+node ~/.gemini/skills/scenario-playwright/scripts/exporter.mjs scenarios/creer-client.toml --dossier ../application-front/e2e
 ```
 
-- Le skill écrit, sans IA, dans le dossier de tests que vous désignez, et seulement là : `e2e/creer-client.spec.ts`, un test par jeu, chaque étape en `test.step` avec son numéro et sa ligne du texte ; `e2e/scenario-playwright.aides.ts`, les aides communes, qui reprennent le comportement du skill (attentes, vérifications qui se poursuivent, préparation, nettoyage même après un échec, garde des origines) ; en TypeScript si votre projet a un `tsconfig.json` ou un `playwright.config.ts`, en JavaScript sinon, ou selon `--langage`.
+- Le skill écrit, sans IA, dans le dossier de tests que vous désignez, dans un dépôt de l'application que nomme le dépôt de tickets, et seulement là, jamais sous `docs/c7e/`, `docs/demandes/` ni `docs/sonar/` : `e2e/creer-client.spec.ts`, un test par jeu, chaque étape en `test.step` avec son numéro et sa ligne du texte ; `e2e/scenario-playwright.aides.ts`, les aides communes, qui reprennent le comportement du skill (attentes, vérifications qui se poursuivent, préparation, nettoyage même après un échec, garde des origines) ; en TypeScript si votre projet a un `tsconfig.json` ou un `playwright.config.ts`, en JavaScript sinon, ou selon `--langage`.
 - Les étiquettes du scénario deviennent des tags du test : `@ECR-80`, la clé d'un test importé de Xray, se retrouve dans le rapport de Playwright.
 - **La connexion** : une étape à la main appelle `seConnecter`, dans `e2e/scenario-playwright.connexion.ts`. Le skill n'en pose qu'une souche, qui fait échouer le test en disant ce qui manque : votre équipe y écrit la connexion de son application, avec le compte de test et les secrets de sa CI, ou une session préparée par Playwright. Le skill n'y écrit jamais d'identifiant, et ne remplace jamais ce fichier.
 - **Ailleurs que sur le poste** : `SCENARIO_ORIGINES="http://127.0.0.1:4200=https://recette.exemple.fr,http://127.0.0.1:8080=https://api-recette.exemple.fr"` fait jouer le test contre l'environnement de recette. Un test qui y modifie des données est sauté, avec son motif, sans `SCENARIO_AUTORISER_MUTATIONS=1`, que votre équipe définit là où elle l'autorise.
 - **Le scénario reste la source** : ne retouchez pas le test. Quand le scénario change et se ratifie, `verifier.mjs e2e/creer-client.spec.ts` dit le test périmé ; `exporter.mjs … --comparer` montre ce qui changerait, `--remplacer` le régénère. Un test retouché à la main est d'abord gardé à côté (`creer-client.spec.ts.avant-20261122T081500Z`) ; un fichier que le skill n'a pas écrit n'est jamais remplacé.
 
-Puis, comme vos autres tests : `npx playwright test e2e`. Un dossier imbriqué s'écrit avec des « / », sous Windows aussi : `npx playwright test tests/e2e` ; avec des « \ », Playwright n'y trouve aucun test, et `exporter.mjs` l'écrit donc ainsi.
+Puis, dans le dépôt de l'application, comme vos autres tests : `npx playwright test e2e`. Un dossier imbriqué s'écrit avec des « / », sous Windows aussi : `npx playwright test tests/e2e` ; avec des « \ », Playwright n'y trouve aucun test, et `exporter.mjs` l'écrit donc ainsi.
 
 ## 13. Rendre les résultats à Xray ou à Zephyr Scale
 
@@ -301,7 +314,7 @@ node ~/.gemini/skills/scenario-playwright/scripts/resultats.mjs scenarios/result
 
 ## 14. Jouer la démo d'un arbre de skills de ticket
 
-Un arbre de skills de ticket remet à sa clôture un kit démo : des données de démonstration et leur nettoyage, que la fabrication de l'hôte applique à votre environnement de démonstration, et que vous déclarez appliqué ([mode d'emploi du générateur](../generateur-skill-ticket/mode-emploi.md), section 5). Son recensement, `docs/demandes/<CLÉ>/kits/demo.json`, cite les scénarios du parcours, chacun avec son image de l'objectif, s'il en a une. La démo se joue ensuite, depuis la racine du projet, avec `/scenario:demo docs/demandes/ECR-80`, ou :
+Un arbre de skills de ticket remet à sa clôture un kit démo : des données de démonstration et leur nettoyage, que la fabrication de l'hôte applique à votre environnement de démonstration, et que vous déclarez appliqué ([mode d'emploi du générateur](../generateur-skill-ticket/mode-emploi.md), section 5). Son recensement, `docs/demandes/<CLÉ>/kits/demo.json`, cite les scénarios du parcours, chacun avec son image de l'objectif, s'il en a une. La démo se joue ensuite, depuis la racine du dépôt de tickets, où l'arbre est installé, avec `/scenario:demo docs/demandes/ECR-80`, ou :
 
 ```bash
 node ~/.gemini/skills/scenario-playwright/scripts/demo.mjs preparer docs/demandes/ECR-80 --adresse https://demo.exemple.fr
@@ -330,7 +343,8 @@ La racine de l'arbre relève ensuite la comparaison à son champ ; vous déclare
 - Une préparation ou un nettoyage ne vient que d'une ligne que vous avez marquée ; un appel ne part qu'avec votre session, vers une origine du texte, une seule fois, sans suivre de redirection.
 - Hors de votre poste, une étape, un appel ou un scénario de préparation qui modifie des données n'est joué qu'avec `--autoriser-mutations`, que l'agent ne passe qu'avec votre accord, pour une exécution.
 - Le skill ne rejoue aucune étape : un échec reste un échec, à examiner.
-- Dans votre projet, le skill n'écrit que ses tests, ses aides et la souche de connexion, dans le dossier que vous désignez, sans aucun identifiant ; il ne remplace ni un fichier qu'il n'a pas écrit, ni la connexion de votre équipe, et garde un test retouché avant de le régénérer.
+- Le skill n'écrit qu'au dépôt de tickets de votre application ; chaque commande qui écrit le vérifie d'abord, par la garde de l'orchestrateur, et s'arrête sans rien écrire hors de lui. Il ne crée, ne range ni ne déplace rien lui-même.
+- Dans un dépôt de l'application, le skill n'écrit que ses tests, ses aides et la souche de connexion, dans le dossier de tests que vous désignez, sans aucun identifiant ; il ne remplace ni un fichier qu'il n'a pas écrit, ni la connexion de votre équipe, et garde un test retouché avant de le régénérer.
 - Une page de test enregistrée n'est que lue, sans rien exécuter ; son diagnostic ne contient aucune de ses valeurs.
 - Les résultats pour Xray et Zephyr Scale, et le rapport de conformité, sont des fichiers : rien n'est envoyé, vous les importez ou les collez vous-même.
 - La démo d'un arbre ne se joue qu'après votre déclaration de l'application de son kit démo ; l'IA décrit les écarts de chaque capture à son image de l'objectif, vous seul jugez, et rien ne s'écrit dans le projet hors de `kits/demo/`.
@@ -342,12 +356,15 @@ La racine de l'arbre relève ensuite la comparaison à son champ ; vous déclare
 - [`capture-sprint-jira`](../../specs/capture-sprint-jira/SKILL.md) : ses captures MHTML des tickets d'un sprint s'importent telles quelles, sans rouvrir Jira.
 - [`agent2test`](../../specs/agent2test/SKILL.md) : son navigateur partage le vocabulaire du scénario ; la remise d'un scénario ratifié à Agent2Test est réservée.
 - [`generateur-skill-ticket`](../../specs/generateur-skill-ticket/SKILL.md) : ce skill joue la démo de ses arbres, après l'application déclarée de leur kit démo (§ 14) ; la racine de l'arbre relève la comparaison à son champ ([mode d'emploi du générateur](../generateur-skill-ticket/mode-emploi.md), section 5).
+- [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) : il crée le dépôt de tickets de votre application, où le skill écrit tout ; sa garde, recopiée à l'identique dans le skill, vérifie ce dépôt avant chaque écriture.
 
 ## 18. Dépannage
 
 | Constat | Conduite |
 |---|---|
 | `navigateur chrome introuvable` | installer Chrome, ou `SCENARIO_PLAYWRIGHT_CANAL=msedge` ou `chromium` |
+| `… n'est dans aucun dépôt Git` ou `… n'est pas un dépôt de tickets conforme` | ranger les scénarios au dépôt de tickets et y lancer la commande ; le créer s'il manque (§ 2) ; chaque raison qui suit dit ce qui manque, comme un dépôt distant à retirer par `git remote remove` |
+| `… ni dans le dépôt de tickets, ni dans un dépôt de l'application qu'il nomme` ou `… n'est pas le livrable` | exporter vers le dossier de tests d'un dépôt de l'application, hors de `docs/c7e/`, `docs/demandes/` et `docs/sonar/` |
 | `le profil … est déjà ouvert` | fermer l'autre fenêtre du même profil |
 | `cible ambiguë, 3 éléments trouvés` | préciser la cible : nom exact, ou `dans` une ligne ou un dialogue ; le message cite les éléments |
 | `délai de 10 s dépassé` | la cible n'existe pas encore, ou plus : vérifier la capture et l'instantané ARIA, ou désigner la cible |

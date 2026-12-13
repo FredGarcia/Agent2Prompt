@@ -28,6 +28,10 @@
  *   `**SAn.INV-k**`) est repris dans au moins un module, et chaque invariant cité est défini ; un identifiant
  *   préfixé par un nom de skill, comme `java:D4.INV-2`, désigne un autre skill du dépôt
  *   et doit être défini dans son point d'entrée ;
+ * - une copie déclarée par le manifeste (`copies`), un fichier d'une autre spécification recopié dans un
+ *   bloc de module (`<!-- fichier : chemin -->`), est identique à sa source, au même octet en LF ; ses
+ *   citations d'invariants sont celles de sa source, et ne se vérifient pas dans la spécification qui la
+ *   recopie, comme celles de la source elle-même, hors de tout point d'entrée et de tout module ;
  * - le socle de l'acceptable porte un seul bloc `noyau`, au schéma fermé `socle-acceptable.noyau/1` :
  *   six listes non vides, des entrées aux seules clés de leur liste, sans doublon, des motifs qui sont des
  *   expressions régulières valides, et des règles qui sont des invariants du socle ;
@@ -140,6 +144,8 @@ const DEFINITION = /\*\*((?:D|SC|SO|SA)\d+\.INV-\d+)\*\*/g;
 const CITATION = /(?<![\w:-])((?:D|SC|SO|SA)\d+\.INV-\d+)/g;
 // Identifiant d'un autre skill, préfixé par son nom : `java:D4.INV-2`, `socle-observation:SO1.INV-1`.
 const CITATION_EXTERNE = /(?<![\w-])([a-z][a-z0-9-]*):((?:D|SC|SO|SA)\d+\.INV-\d+)/g;
+// Bloc d'un fichier exécutable dans un module, tel que le lit la commande d'extraction d'une spécification.
+const BLOC_FICHIER = /^<!-- fichier : (\S+) -->\n```[a-z]*\n([\s\S]*?)\n```\n/gm;
 
 // Bloc `noyau` du socle de l'acceptable : la forme lisible par machine que reprennent les constitutions.
 const SOCLE_ACCEPTABLE = 'socle-acceptable';
@@ -568,6 +574,29 @@ function verifierSpec(dossier) {
     if (clotures % 2 !== 0) erreur(`${rel(fichier)} : bloc de code non fermé`);
   }
 
+  // Copies : un fichier d'une autre spécification, recopié à l'identique dans un bloc de module, se compare à sa
+  // source ; ses citations d'invariants sont celles de la source, et ne se vérifient pas ici.
+  const copies = new Set();
+  for (const copie of manifeste.copies ?? []) {
+    if (typeof copie?.path !== 'string' || typeof copie?.from !== 'string' || !/^specs\/[a-z0-9-]+\/[^\s]+$/.test(copie.from) || copie.from.startsWith(`specs/${nomDossier}/`)) {
+      erreur(`copie ${copie?.path} : { path, from } attendu, from un fichier d'une autre spécification, specs/<nom>/…`);
+      continue;
+    }
+    const source = join(racine, copie.from);
+    if (!existsSync(source)) {
+      erreur(`copie ${copie.path} : source absente, ${copie.from}`);
+      continue;
+    }
+    const blocs = textesModules.flatMap((texte) => [...texte.matchAll(BLOC_FICHIER)].filter((m) => m[1] === copie.path));
+    if (blocs.length !== 1) {
+      erreur(`copie ${copie.path} : ${blocs.length} bloc <!-- fichier : ${copie.path} --> dans les modules, un seul attendu`);
+      continue;
+    }
+    if (`${blocs[0][2]}\n` !== lire(source)) erreur(`copie ${copie.path} : diffère de sa source, ${copie.from}`);
+    copies.add(copie.path);
+  }
+  const horsCopies = (texte) => texte.replace(BLOC_FICHIER, (bloc, chemin) => (copies.has(chemin) ? '' : bloc));
+
   // Invariants : couverture et citations.
   const definisLocaux = definitions(texteEntree);
   if (manifeste.name === SOCLE_ACCEPTABLE) verifierNoyau(texteEntree, definisLocaux, erreur);
@@ -581,7 +610,7 @@ function verifierSpec(dossier) {
       }
     }
   }
-  for (const texte of [texteEntree, ...textesModules]) {
+  for (const texte of [texteEntree, ...textesModules.map(horsCopies)]) {
     for (const [, id] of texte.matchAll(CITATION)) {
       if (!definis.has(id)) erreur(`${id} est cité mais n'est défini ni dans le point d'entrée ni dans un fichier partagé`);
     }

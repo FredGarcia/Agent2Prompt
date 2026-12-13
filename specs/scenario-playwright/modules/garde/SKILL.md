@@ -47,7 +47,7 @@ Le skill ne demande, ne lit, ne stocke ni ne saisit aucun identifiant (D6.INV-2)
 ## 4. Trace et résultats (D7.INV-3)
 
 - La trace de Playwright (`trace.zip`) n'est enregistrée qu'avec `--trace` : elle contient les cookies, les en-têtes et le contenu des pages. Le rapport le rappelle ; elle reste sur le poste et ne se partage pas.
-- Captures, instantanés, téléchargements et rapports restent dans le dossier de résultats, sur le poste, écarté de Git (D1.INV-2). Le skill n'envoie rien nulle part.
+- Captures, instantanés, téléchargements et rapports restent dans le dossier de résultats, sur le poste, au dépôt de tickets, écarté de Git (D1.INV-2, D23.INV-1). Le skill n'envoie rien nulle part.
 
 ## 5. Ce que la garde ne couvre pas
 

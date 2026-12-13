@@ -30,10 +30,10 @@ node <skill>/scripts/indexer.mjs <dossier du projet> [--dossier scenarios] [--la
 ```
 
 - `<dossier du projet>` : la racine du code, front et back ensemble, ou l'un des deux.
-- `--dossier` : le dossier des scénarios, `scenarios` du dossier courant par défaut, comme pour `importer.mjs` ; l'index s'y écrit, dans `index/`, et ce dossier est écarté de la lecture. Il ne peut pas être le projet lui-même.
+- `--dossier` : le dossier des scénarios, `scenarios` du dossier courant par défaut, comme pour `importer.mjs` ; l'index s'y écrit, dans `index/`, et ce dossier est écarté de la lecture. Il ne peut pas être le projet lui-même, et il est au dépôt de tickets, le code se lisant dans son dépôt de l'application (D23.INV-1).
 - `--langue` : la langue des libellés traduits, `fr` par défaut ; un code comme `en` ou `fr-ca`.
 
-Sortie : une ligne de bilan, une ligne `LIMITE …` par borne atteinte ou fichier non lu, puis les deux fichiers écrits. Code 0 quand l'index est écrit, 2 quand une option est refusée ou que le projet est introuvable.
+Sortie : une ligne de bilan, une ligne `LIMITE …` par borne atteinte ou fichier non lu, puis les deux fichiers écrits. Code 0 quand l'index est écrit, 2 quand une option est refusée, que le projet est introuvable ou que le dossier des scénarios est hors du dépôt de tickets.
 
 ```text
 index du code : 412 fichiers lus ; 38 routes, 640 éléments d'interface, 905 textes, 74 endpoints et appels, 51 contraintes de validation ; 3 fichiers de traduction (fr)
@@ -215,7 +215,7 @@ Lecteurs sans dépendance : texte, `.properties`, YAML minimal ; jetons JavaScri
 
 <!-- fichier : scripts/lecteurs.mjs -->
 ```javascript
-// scenario-playwright 1.7.4 : lecteurs du code du projet, pour l'index du code (D18).
+// scenario-playwright 1.8.0 : lecteurs du code du projet, pour l'index du code (D18).
 //
 // Chaque lecteur lit un texte sans jamais l'exécuter ni l'importer (D18.INV-1), et rend ce qu'un testeur
 // humain voit ou peut observer : éléments d'interface et leurs noms accessibles possibles, textes,
@@ -2088,7 +2088,7 @@ Parcours du projet, nature des fichiers, empreinte, construction et écriture de
 
 <!-- fichier : scripts/code.mjs -->
 ```javascript
-// scenario-playwright 1.7.4 : index du code du projet, produit sans IA et sans exécuter le code (D18).
+// scenario-playwright 1.8.0 : index du code du projet, produit sans IA et sans exécuter le code (D18).
 //
 // L'index relève dans le code front et back du projet ce qu'un testeur humain voit et ce que la page
 // échange : routes, éléments d'interface et leurs noms accessibles possibles, identifiants de test,
@@ -2104,7 +2104,7 @@ import { cibleToml, strategie } from './cibles.mjs';
 import * as L from './lecteurs.mjs';
 
 export const FORMAT_INDEX = 'scenario-playwright.index/1';
-export const VERSION = '1.7.4';
+export const VERSION = '1.8.0';
 export const DOSSIER_INDEX = 'index';
 export const LIMITES_INDEX = { fichiers: 20000, octets: 1048576, total: 209715200, profondeur: 40 };
 export const RE_LANGUE = /^[a-z]{2}(?:-[a-z]{2,4})?$/;
@@ -2731,7 +2731,7 @@ export function candidatsAppel(index, phrase) {
 <!-- fichier : scripts/indexer.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.7.4 : index du code du projet, sans IA et sans exécuter le code (D18).
+// scenario-playwright 1.8.0 : index du code du projet, sans IA et sans exécuter le code (D18).
 //
 // Usage : node <dossier du skill>/scripts/indexer.mjs <dossier du projet> [--dossier scenarios] [--langue fr]
 // Lit le code front et back du projet sans rien y écrire ni rien exécuter (D18.INV-1), et écrit
@@ -2743,6 +2743,7 @@ import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ecrireIndex, indexerProjet, RE_LANGUE } from './code.mjs';
+import { garderEcriture } from './ecriture.mjs';
 
 const USAGE = 'Usage : node scripts/indexer.mjs <dossier du projet> [--dossier scenarios] [--langue fr]';
 
@@ -2764,6 +2765,9 @@ export function main(args) {
   if (!RE_LANGUE.test(langue)) { console.error(`ERREUR --langue ${o.langue} : un code de langue comme fr, en ou fr-ca attendu`); return 2; }
   const dossier = resolve(o.dossier);
   if (dossier === resolve(o.projet)) { console.error('ERREUR le dossier des scénarios est le projet lui-même : --dossier désigne le dossier des scénarios'); return 2; }
+  // Le dépôt de tickets d'abord : hors de lui, rien ne s'écrit (D23.INV-1).
+  const garde = garderEcriture(dossier);
+  if (garde.ecarts.length) { for (const e of garde.ecarts) console.error(`ERREUR ${e}`); return 2; }
   const index = indexerProjet(o.projet, { dossierScenarios: dossier, langue });
   const { json, md } = ecrireIndex(dossier, o.projet, index);
   const n = (x, un, plusieurs = `${un}s`) => `${x} ${x > 1 ? plusieurs : un}`;

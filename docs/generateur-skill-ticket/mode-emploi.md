@@ -22,7 +22,7 @@ flowchart LR
 - Gemini CLI 0.67.0, lancé dans le dépôt de tickets, que le développeur a marqué de confiance.
 - La clé du ticket racine, et sa demande : capture MHTML du ticket Jira, ou son texte.
 - La copie du projet du fichier d'invariants, `docs/c7e/meso-contrats.md`, avec le bloc de l'acceptable de sa section 8 : sans lui, la génération est refusée (section 5). Facultatif : son référentiel, `docs/c7e/referentiel-meso-contrats.toml` ; à défaut, le modèle de l'orchestrateur.
-- Pour jouer la démo : [`scenario-playwright`](../scenario-playwright/mode-emploi.md) 1.7.4, et un environnement de démonstration auquel la fabrication de l'hôte applique les kits.
+- Pour jouer la démo : [`scenario-playwright`](../scenario-playwright/mode-emploi.md) 1.8.0, et un environnement de démonstration auquel la fabrication de l'hôte applique les kits.
 
 ## 2. Installer le générateur
 
