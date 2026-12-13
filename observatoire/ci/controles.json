@@ -435,6 +435,13 @@
     ] },
     { "pr": 133, "branche": "spec/recette-transverse", "fusion": "aa3aca0c4bbdaccd2741c186dd0228f7817e17a7", "commits": [
       { "sha": "6fa65b468c1c94ba4a529d7b0eafba788d46d069", "controles": 18, "refus": [] }
+    ] },
+    { "pr": 134, "branche": "docs/ratification-133", "fusion": "3cc1c885ed66d627a307b1c0f903b304f7130c77", "commits": [
+      { "sha": "7dd9c86f2ff50ffff2042da869090e29e188eefc", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 135, "branche": "spec/scenario-playwright-1.8.0", "fusion": "b8698402593ca764926ec553011c4a2d499b1572", "commits": [
+      { "sha": "50b8361c7583aa202bbff6bd56efc61f434e5744", "controles": 0, "refus": [] },
+      { "sha": "dcbfdc6fac50a70588be5fb2a0f6fc4bb27e1f86", "controles": 20, "refus": [] }
     ] }
   ]
 }
