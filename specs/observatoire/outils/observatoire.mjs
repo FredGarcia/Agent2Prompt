@@ -18,7 +18,8 @@
 // délais de ratification et de consignation, reprises des pull requests, points hors plan ratifiés (D13), et ses
 // refus de la CI dans l'export versionné, observatoire/ci/controles.json, qu'il traduit d'un relevé de la forge fait
 // hors de lui, par releve-ci.mjs ; il recalcule les comptes que chaque plan cite au CHANGELOG, au commit qu'il a lu, et contrôle le contrat d'évolution,
-// EVOLUTION.md, forme propre du dépôt, contre sa version archivée précédente, que tools/verifier.mjs applique. Il
+// EVOLUTION.md, forme propre du dépôt, contre sa version archivée précédente, que tools/verifier.mjs applique,
+// comme le plafond des pull requests de jalon, points hors plan et lignes relisibles, contre la base de chacune. Il
 // propose et n'applique jamais : il ne modifie aucune spécification, n'écrit aucun examen, ne commite ni ne
 // publie. Il ne lit des instances que leurs enveloppes : jamais leur sel ; l'export du binôme, qui agit à la
 // source, est un outil à part, export-binome.mjs.
@@ -1416,7 +1417,7 @@ export function observerDepot({ depot = RACINE, depuis, jusqua } = {}) {
       if (!m || !p2) return [];
       const dates = git('log', '--format=%cI', `${p1}..${p2}`).split('\n').filter(Boolean).map((d) => Date.parse(d));
       if (dates.length === 0) return [];
-      return [{ pr: Number(m[1]), branche: m[2], fusion: enUtc(date), premier: enUtc(Math.min(...dates)), commits: dates.length }];
+      return [{ pr: Number(m[1]), branche: m[2], fusion: enUtc(date), premier: enUtc(Math.min(...dates)), commits: dates.length, commit: ligne.split('\t')[0], parent: p1 }];
     });
   } catch {
     return { erreurs: [`historique Git illisible dans ${depot} : un clone du dépôt est attendu`] };
@@ -1478,6 +1479,30 @@ export function observerDepot({ depot = RACINE, depuis, jusqua } = {}) {
   const delais = pullRequests.map((x) => x.delai);
   const consignees = pullRequests.filter((x) => x.consignation);
   const lisibles = pullRequests.filter((x) => x.horsPlan !== null);
+  // Le débit des jalons (D13.INV-9) : dès qu'une section déclare ses points hors plan, les pull requests de jalon
+  // déclarées et consignées, au-delà du plafond, par leurs points ratifiés ou leurs lignes relisibles ; sinon rien.
+  let plafond = null;
+  const declarees = texteChangelog === null ? [] : sectionsDuChangelog(texteChangelog).filter((s) => s.declarations.length > 0);
+  if (declarees.length > 0) {
+    plafond = { declarees: 0, auDela: [] };
+    const parPr = new Map(pullRequests.map((x) => [x.pr, x]));
+    const fusionDe = new Map(fusions.filter((f) => !CONSIGNATION.test(f.branche)).map((f) => [f.pr, f]));
+    for (const s of declarees) for (const c of s.consignations) {
+      const x = parPr.get(c.pr);
+      const f = fusionDe.get(c.pr);
+      if (!x || !f) continue;
+      plafond.declarees++;
+      const points = c.points ?? nombreDeclare(s.declarations[0][1]);
+      let lignesPr;
+      try {
+        lignesPr = lignesRelisibles(git('diff', '--numstat', '-M', f.parent, f.commit));
+      } catch {
+        return { erreurs: [`historique Git illisible dans ${depot} : la fusion de la pull request n° ${c.pr} ne se relit pas`] };
+      }
+      if ((points ?? 0) > PLAFOND.points || lignesPr > PLAFOND.lignes) plafond.auDela.push({ pr: c.pr, points, lignes: lignesPr, revise: s.revise });
+    }
+    plafond.auDela.sort((a, b) => a.pr - b.pr);
+  }
   return {
     erreurs: [],
     avertissements,
@@ -1496,6 +1521,7 @@ export function observerDepot({ depot = RACINE, depuis, jusqua } = {}) {
         enAttente: derniere ? toutes.filter((x) => !x.consignation && x.fusion > derniere.fusion && dedans(x)).map((x) => x.pr) : [],
       },
       refusCi: exportCi === null ? 'non mesurés' : mesurerCi(exportCi, new Set(fusions.filter(dedans).map((f) => f.pr))),
+      ...(plafond ? { plafond } : {}),
     },
   };
 }
@@ -1514,8 +1540,13 @@ export function ligneDesComptes(x) {
     `en attente : ${x.consignation.enAttente.length > 0 ? x.consignation.enAttente.map((n) => `n° ${n}`).join(', ') : 'aucune'}`,
     // Depuis 1.11.0 (D13.INV-6) : les refus de la CI, quand l'export existe au commit lu ; sinon la ligne ne change pas.
     ...(typeof x.refusCi === 'object' ? [segmentCi(x.refusCi)] : []),
+    // Depuis 1.17.0 (D13.INV-9) : le plafond, dès qu'une section déclare ses points hors plan ; sinon la ligne ne change pas.
+    ...(x.plafond ? [segmentPlafond(x.plafond)] : []),
   ].join(' ; ');
 }
+
+/** Le segment du plafond dans la ligne des comptes : les pull requests de jalon au-delà, ou aucune. */
+const segmentPlafond = (p) => `au-delà du plafond : ${p.auDela.length > 0 ? p.auDela.map((x) => `n° ${x.pr}${x.revise ? ' (plan révisé)' : ''}`).join(', ') : 'aucune'}`;
 
 /** Le segment des refus de la CI dans la ligne des comptes. */
 const segmentCi = (c) => `${accord(c.commits.refuses, 'commit refusé', 'commits refusés')} sur ${c.commits.controles} contrôlé${c.commits.controles > 1 ? 's' : ''}, dans ${c.refusees.length} des ${accord(c.pullRequests, 'pull request relevée', 'pull requests relevées')} ; fusion malgré un refus : ${c.fusionsMalgreRefus.length > 0 ? c.fusionsMalgreRefus.map((n) => `n° ${n}`).join(', ') : 'aucune'}`;
@@ -1523,6 +1554,127 @@ const segmentCi = (c) => `${accord(c.commits.refuses, 'commit refusé', 'commits
 const SECTION_CHANGELOG = /^### (\d{4}-\d{2}-\d{2}) : /;
 const PLAN_RATIFIE = /^- Décisions ratifiées avant la rédaction \(plan du jalon /;
 const COMPTES_DU_PLAN = /^- Comptes lus avant le plan \(commit `([^`]*)`\) : (.*)$/;
+
+// ---- D13.INV-9 : le débit des jalons ----
+
+/** Le plafond d'une pull request de jalon (EVOLUTION.md, EV37) : ses points hors plan et ses lignes relisibles. */
+export const PLAFOND = Object.freeze({ points: 10, lignes: 2000 });
+const POINTS_DECLARES = /^- Points hors plan : ([a-z-]+|\d+)\b/;
+const PLAN_REVISE = /^- Plan révisé avant la fusion : \S/;
+// Les fichiers qui ne se relisent pas : générés ou archivés, l'export de la CI, le glossaire.
+const NON_RELISIBLE = /(?:^|\/)(?:transmissions|archives)\/|^glossaire\.md$|^observatoire\/ci\/controles\.json$/;
+
+/** Le nombre d'une ligne « Points hors plan », en lettres ou en chiffres ; `null` s'il ne se lit pas. */
+export const nombreDeclare = (mot) => (/^\d+$/.test(mot) ? Number(mot) : mot === 'aucun' ? 0 : NOMBRES[mot] ?? null);
+
+/**
+ * Les lignes relisibles d'un diff, tel que l'écrit `git diff --numstat` : ses lignes ajoutées et retirées, hors des
+ * fichiers dont un chemin passe par `transmissions/` ou `archives/`, de `glossaire.md`, de l'export de la CI et des
+ * fichiers binaires (D13.INV-9).
+ */
+export function lignesRelisibles(numstat) {
+  let n = 0;
+  for (const l of numstat.split('\n')) {
+    const [ajoutees, retirees, chemin] = l.split('\t');
+    if (chemin === undefined || ajoutees === '-' || NON_RELISIBLE.test(chemin)) continue;
+    n += Number(ajoutees) + Number(retirees);
+  }
+  return n;
+}
+
+/**
+ * Les sections datées du CHANGELOG, « ### AAAA-MM-JJ : … », et ce qu'elles consignent : plans ratifiés, points hors
+ * plan déclarés, plan révisé avant la fusion, consignations et le nombre de points qu'elles ratifient.
+ */
+function sectionsDuChangelog(texte) {
+  const sections = [];
+  let courante = null;
+  for (const l of texte.split('\n')) {
+    if (/^## /.test(l)) {
+      courante = null;
+      continue;
+    }
+    if (SECTION_CHANGELOG.test(l)) {
+      courante = { titre: l.slice(4), lignes: [] };
+      sections.push(courante);
+    } else if (courante) courante.lignes.push(l);
+  }
+  return sections.map((s) => ({
+    titre: s.titre,
+    plans: s.lignes.filter((l) => PLAN_RATIFIE.test(l)),
+    declarations: s.lignes.map((l) => POINTS_DECLARES.exec(l)).filter(Boolean),
+    revise: s.lignes.some((l) => PLAN_REVISE.test(l)),
+    consignations: s.lignes.map((l) => RATIFIEES.exec(l)).filter(Boolean).map((m) => ({ pr: Number(m[1]), points: pointsHorsPlan(m[2]) })),
+  }));
+}
+
+/**
+ * Le débit des jalons dans le CHANGELOG (D13.INV-9 ; EVOLUTION.md, EV37) : une section qui déclare ses points hors
+ * plan, « Points hors plan : N », consigne un plan ratifié et les déclare une fois, d'un nombre lisible ; sa
+ * consignation, dès qu'elle existe, en ratifie le même nombre, qu'elle dit.
+ */
+export function controlerPlafonds({ depot = RACINE } = {}) {
+  const chemin = join(depot, 'CHANGELOG.md');
+  if (!existsSync(chemin)) return { erreurs: [], declarees: 0 };
+  const erreurs = [];
+  let declarees = 0;
+  for (const s of sectionsDuChangelog(lire(chemin))) {
+    if (s.declarations.length === 0) continue;
+    declarees++;
+    const ou = `CHANGELOG, « ${s.titre} »`;
+    if (s.plans.length === 0) erreurs.push(`${ou} : des points hors plan déclarés, sans plan ratifié dans la section`);
+    if (s.declarations.length > 1) erreurs.push(`${ou} : ${s.declarations.length} lignes « Points hors plan », une seule attendue`);
+    const n = nombreDeclare(s.declarations[0][1]);
+    if (n === null) {
+      erreurs.push(`${ou} : « Points hors plan : ${s.declarations[0][1]} », un nombre en lettres ou en chiffres attendu`);
+      continue;
+    }
+    for (const c of s.consignations) {
+      if (c.points !== n) erreurs.push(`${ou} : la consignation de la pull request n° ${c.pr} ${c.points === null ? 'ne dit pas le nombre des points qu\'elle ratifie' : `ratifie ${c.points} points hors plan`}, la section en déclare ${n} (EVOLUTION.md, EV37)`);
+    }
+  }
+  return { erreurs, declarees };
+}
+
+/**
+ * Une pull request contre sa base (D13.INV-9 ; EVOLUTION.md, EV37), telle que sa CI la donne au vérificateur. Elle
+ * est de jalon quand les lignes qu'elle ajoute au CHANGELOG portent un plan ratifié : sa section déclare alors ses
+ * points hors plan, et ses lignes relisibles se comptent dans son diff, du point où elle quitte sa base à sa tête,
+ * HEAD ; au-delà du plafond, la section porte un plan révisé avant la fusion. Les commits seuls comptent, pas l'arbre
+ * de travail.
+ */
+export function controlerPullRequest({ depot = RACINE, base } = {}) {
+  const git = (...args) => execFileSync('git', args, { cwd: depot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
+  if (typeof base !== 'string' || !/^[\w./-]+$/.test(base) || base.startsWith('-')) return { erreurs: [`base « ${base} » : une révision attendue, comme origin/main ou une empreinte`], bilan: null };
+  let depart;
+  try {
+    depart = git('merge-base', base, 'HEAD').trim();
+  } catch {
+    return { erreurs: [`base ${base} : introuvable, ou sans ancêtre commun avec HEAD ; l'historique entier est attendu`], bilan: null };
+  }
+  const journal = (revision) => {
+    try {
+      return git('show', `${revision}:CHANGELOG.md`).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+    } catch {
+      return '';
+    }
+  };
+  const avant = new Set(journal(depart).split('\n').filter((l) => PLAN_RATIFIE.test(l)));
+  const jalons = sectionsDuChangelog(journal('HEAD')).filter((s) => s.plans.some((l) => !avant.has(l)));
+  const bilan = { base: depart.slice(0, 7), jalons: jalons.map((s) => s.titre), points: null, lignes: lignesRelisibles(git('diff', '--numstat', '-M', depart, 'HEAD')), revise: jalons.some((s) => s.revise) };
+  if (jalons.length === 0) return { erreurs: [], bilan };
+  const erreurs = [];
+  bilan.points = 0;
+  for (const s of jalons) {
+    const n = s.declarations.length === 1 ? nombreDeclare(s.declarations[0][1]) : null;
+    if (n !== null) bilan.points += n;
+    else erreurs.push(`CHANGELOG, « ${s.titre} » : une pull request de jalon déclare ses points hors plan, une ligne « - Points hors plan : N », d'un nombre en lettres ou en chiffres (EVOLUTION.md, EV37)`);
+  }
+  if ((bilan.points > PLAFOND.points || bilan.lignes > PLAFOND.lignes) && !bilan.revise) {
+    erreurs.push(`pull request de jalon au-delà du plafond, ${bilan.points} points hors plan et ${bilan.lignes} lignes relisibles pour ${PLAFOND.points} et ${PLAFOND.lignes} au plus : la scinder, ou réviser son plan avant la fusion, une ligne « - Plan révisé avant la fusion : … » dans sa section (EVOLUTION.md, EV37)`);
+  }
+  return { erreurs, bilan };
+}
 
 /**
  * Les comptes lus avant chaque plan (D13.INV-4). Une section du CHANGELOG qui consigne un plan ratifié, « Décisions
@@ -2531,6 +2683,8 @@ export function principal(argv, sortie = console.log, erreur = console.error, co
         sortie(`  refus de la CI : ${accord(c.commits.refuses, 'commit refusé', 'commits refusés')} sur ${c.commits.controles} contrôlé${c.commits.controles > 1 ? 's' : ''}, ${c.commits.sansControle} sans contrôle, dans ${c.refusees.length} des ${accord(c.pullRequests, 'pull request relevée', 'pull requests relevées')}${c.refusees.length > 0 ? ` : ${liste(c.refusees)}` : ''} ; fusion malgré un refus : ${liste(c.fusionsMalgreRefus)} ; non relevées : ${liste(c.nonRelevees)}`);
         if (c.controles.length > 0) sortie(`  contrôles qui refusent : ${c.controles.map((k) => `${k.nom} ${k.refus}`).join(', ')}`);
       }
+      const p = x.plafond;
+      if (p) sortie(`  plafond des jalons, ${PLAFOND.points} points hors plan et ${PLAFOND.lignes} lignes relisibles : ${accord(p.declarees, 'pull request déclarée', 'pull requests déclarées')} et consignée${p.declarees > 1 ? 's' : ''} ; au-delà : ${p.auDela.length > 0 ? p.auDela.map((y) => `#${y.pr}, ${y.points ?? '?'} points, ${y.lignes} lignes${y.revise ? ', plan révisé' : ''}`).join(' ; ') : 'aucune'}`);
       if (enDirect && enDirect.code === 0) sortie(enDirect.sortie);
     }
     const code = rendre(r);

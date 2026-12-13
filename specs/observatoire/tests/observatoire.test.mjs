@@ -30,6 +30,7 @@ import {
   controlerInstancesLues, controlerLigneDesInstances, essayerInscription, ligneDesInstances, resumerInstances,
   controlerExportCi, controlerProposition, controlerRatifications, ecrireExportCi, empreinteDesRegles, etat, importerCi, inscrire, ligneDesComptes, lireContrat, lireExamens,
   lireExportCi, lirePropositions, magasinParDefaut, observerDepot, pointsHorsPlan, principal, proposer, relever, repertoireGitCommun, sha256, suivre, valeursJson, verifier,
+  PLAFOND, controlerPlafonds, controlerPullRequest, lignesRelisibles,
 } from '../outils/observatoire.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
@@ -1336,6 +1337,128 @@ test('D13 : chaque plan cite les comptes lus avant lui, recalculés à l\'identi
   const superficiel = join(temporaire('superficiel'), 'clone');
   execFileSync('git', ['clone', '-q', '--depth', '1', pathToFileURL(d).href, superficiel], { stdio: 'ignore' });
   assert.deepStrictEqual(controlerComptesDesPlans({ depot: superficiel }), { erreurs: ['clone superficiel : l\'historique est tronqué, les comptes lus avant les plans ne se recalculent pas ; extraire l\'historique entier'], lignes: 1, verifie: false });
+});
+
+// ---- D13.INV-9 : le débit des jalons ----
+
+const pointsDeclares = (mot) => `- Points hors plan : ${mot}, à ratifier par la fusion.`;
+const PLAN_REVISE_EPREUVE = '- Plan révisé avant la fusion : la pull request garde ses deux parties, ratifié par le développeur.';
+/** Des lignes de texte numérotées, le contenu d'un fichier d'épreuve. */
+const lignesDe = (n) => `${Array.from({ length: n }, (_, k) => `ligne ${k + 1}`).join('\n')}\n`;
+/** Écrit des fichiers et les commite, à la date dite, sur la branche courante. */
+const commiterFichiers = (d, iso, message, fichiers) => {
+  for (const [chemin, texte] of Object.entries(fichiers)) {
+    mkdirSync(dirname(join(d, chemin)), { recursive: true });
+    writeFileSync(join(d, chemin), texte);
+    git(d, 'add', chemin);
+  }
+  execFileSync('git', ['commit', '-q', '-m', message], { cwd: d, env: datee(iso), stdio: 'ignore' });
+};
+/** Un dépôt d'épreuve dont la branche principale consigne un plan, sans déclaration. */
+function depotDesJalons() {
+  const d = temporaire('jalons');
+  git(d, 'init', '-q', '-b', 'principale');
+  for (let k = 0; k < ARBITRE.length; k += 2) git(d, 'config', ARBITRE[k], ARBITRE[k + 1]);
+  commiterFichiers(d, '2026-12-01T08:00:00', 'Départ', { 'CHANGELOG.md': journalDesPlans(['2026-12-01 : plan du jalon A', planDuJalon('A')]) });
+  return d;
+}
+const ANCIEN = ['2026-12-01 : plan du jalon A', planDuJalon('A')];
+
+test('D13 : une pull request de jalon se contrôle contre sa base : ses points hors plan déclarés, ses lignes relisibles hors des fichiers générés et archivés ; au-delà du plafond, un plan révisé avant la fusion ; sans déclaration, refusée', () => {
+  assert.deepStrictEqual(PLAFOND, { points: 10, lignes: 2000 });
+  const numstat = ['3\t1\tspecs/a/SKILL.md', '-\t-\tdocs/image.png', '500\t0\ttransmissions/a-1.0.0.md', '40\t0\tspecs/a/archives/SKILL-v1.0.0.md', '7\t0\tarchives/EVOLUTION-v1.0.0.md',
+    '9\t9\tglossaire.md', '12\t0\tobservatoire/ci/controles.json', '80\t0\tspecs/b/exemples/arbre/transmissions/b-1.0.0.md', '2\t2\tspecs/a/{x.md => y.md}', ''];
+  assert.equal(lignesRelisibles(numstat.join('\n')), 8, 'seuls le point d\'entrée et le fichier renommé se relisent');
+  const d = depotDesJalons();
+  const base = () => git(d, 'merge-base', 'principale', 'HEAD').slice(0, 7);
+  const duJournal = () => git(d, 'diff', '--numstat', git(d, 'merge-base', 'principale', 'HEAD'), 'HEAD', '--', 'CHANGELOG.md').split('\t').slice(0, 2).reduce((s, n) => s + Number(n), 0);
+  const brancher = (nom, iso, fichiers) => {
+    git(d, 'checkout', '-q', '-b', nom, 'principale');
+    commiterFichiers(d, iso, `spec: ${nom}`, fichiers);
+    return controlerPullRequest({ depot: d, base: 'principale' });
+  };
+  const jalon = (titre, ...lignes) => journalDesPlans([titre, planDuJalon(titre.slice(-1)), ...lignes], ANCIEN);
+  // Trois points déclarés ; les fichiers générés, archivés, le glossaire et l'export de la CI ne se relisent pas.
+  const b = brancher('spec/b', '2026-12-02T09:00:00', {
+    'CHANGELOG.md': jalon('2026-12-02 : plan du jalon B', pointsDeclares('trois')), 'specs/b/SKILL.md': lignesDe(40),
+    'transmissions/b-1.0.0.md': lignesDe(5000), 'specs/b/archives/SKILL-v0.9.0.md': lignesDe(3000), 'glossaire.md': lignesDe(2500), 'observatoire/ci/controles.json': lignesDe(2200),
+  });
+  const lignesB = 40 + duJournal();
+  assert.deepStrictEqual(b, { erreurs: [], bilan: { base: base(), jalons: ['2026-12-02 : plan du jalon B'], points: 3, lignes: lignesB, revise: false } });
+  // La base avance : seule compte la pull request, du point où elle la quitte.
+  git(d, 'checkout', '-q', 'principale');
+  commiterFichiers(d, '2026-12-02T10:00:00', 'correctif d\'ailleurs', { 'specs/c/SKILL.md': lignesDe(3000) });
+  git(d, 'checkout', '-q', 'spec/b');
+  assert.equal(controlerPullRequest({ depot: d, base: 'principale' }).bilan.lignes, lignesB);
+  const auDela = (points, lignes) => `pull request de jalon au-delà du plafond, ${points} points hors plan et ${lignes} lignes relisibles pour 10 et 2000 au plus : la scinder, ou réviser son plan avant la fusion, une ligne « - Plan révisé avant la fusion : … » dans sa section (EVOLUTION.md, EV37)`;
+  // Au-delà, par ses points.
+  const c = brancher('spec/c', '2026-12-03T09:00:00', { 'CHANGELOG.md': jalon('2026-12-03 : plan du jalon C', pointsDeclares('onze')), 'specs/c/outil.mjs': lignesDe(10) });
+  assert.deepStrictEqual(c.erreurs, [auDela(11, 10 + duJournal())]);
+  // Au-delà, par ses lignes ; puis son plan révisé avant la fusion.
+  const dd = brancher('spec/d', '2026-12-04T09:00:00', { 'CHANGELOG.md': jalon('2026-12-04 : plan du jalon D', pointsDeclares('2')), 'specs/d/outil.mjs': lignesDe(2100) });
+  assert.deepStrictEqual(dd.erreurs, [auDela(2, 2100 + duJournal())]);
+  commiterFichiers(d, '2026-12-04T10:00:00', 'docs: plan D révisé', { 'CHANGELOG.md': jalon('2026-12-04 : plan du jalon D', pointsDeclares('2'), PLAN_REVISE_EPREUVE) });
+  assert.deepStrictEqual(controlerPullRequest({ depot: d, base: 'principale' }), { erreurs: [], bilan: { base: base(), jalons: ['2026-12-04 : plan du jalon D'], points: 2, lignes: 2100 + duJournal(), revise: true } });
+  // Sans déclaration, ou d'un nombre illisible, une pull request de jalon est refusée.
+  const sansDeclaration = 'CHANGELOG, « 2026-12-05 : plan du jalon E » : une pull request de jalon déclare ses points hors plan, une ligne « - Points hors plan : N », d\'un nombre en lettres ou en chiffres (EVOLUTION.md, EV37)';
+  assert.deepStrictEqual(brancher('spec/e', '2026-12-05T09:00:00', { 'CHANGELOG.md': jalon('2026-12-05 : plan du jalon E'), 'specs/e/outil.mjs': lignesDe(10) }).erreurs, [sansDeclaration]);
+  commiterFichiers(d, '2026-12-05T10:00:00', 'docs: E', { 'CHANGELOG.md': jalon('2026-12-05 : plan du jalon E', pointsDeclares('beaucoup')) });
+  assert.deepStrictEqual(controlerPullRequest({ depot: d, base: 'principale' }).erreurs, [sansDeclaration]);
+  // Sans plan ratifié dans ses lignes, une pull request n'est pas de jalon : aucun plafond, quelle que soit sa taille.
+  const consignation = journalDesPlans(['2026-12-01 : plan du jalon A', planDuJalon('A'), ratifiees(1, 'les deux points au-delà du plan')]);
+  assert.deepStrictEqual(brancher('docs/ratification-1', '2026-12-06T09:00:00', { 'CHANGELOG.md': consignation, 'specs/f/outil.mjs': lignesDe(3000) }), {
+    erreurs: [], bilan: { base: base(), jalons: [], points: null, lignes: 3000 + duJournal(), revise: false },
+  });
+  // Une base introuvable, ou qui n'est pas une révision, est refusée.
+  assert.deepStrictEqual(controlerPullRequest({ depot: d, base: 'inexistante' }), { erreurs: ['base inexistante : introuvable, ou sans ancêtre commun avec HEAD ; l\'historique entier est attendu'], bilan: null });
+  assert.deepStrictEqual(controlerPullRequest({ depot: d, base: '--all' }), { erreurs: ['base « --all » : une révision attendue, comme origin/main ou une empreinte'], bilan: null });
+});
+
+test('D13 : la consignation d\'une section qui déclare ses points hors plan en ratifie le même nombre ; la ligne des comptes nomme alors les pull requests de jalon au-delà du plafond, sinon elle ne change pas', () => {
+  const ici = temporaire('plafonds');
+  const erreursDe = (...sections) => {
+    writeFileSync(join(ici, 'CHANGELOG.md'), journalDesPlans(...sections, ANCIEN));
+    return controlerPlafonds({ depot: ici });
+  };
+  const titre = '2026-12-03 : plan du jalon B';
+  const ou = `CHANGELOG, « ${titre} »`;
+  assert.deepStrictEqual(controlerPlafonds({ depot: temporaire('sans-changelog') }), { erreurs: [], declarees: 0 });
+  assert.deepStrictEqual(erreursDe(), { erreurs: [], declarees: 0 }, 'aucune section ne déclare : rien n\'est exigé');
+  assert.deepStrictEqual(erreursDe([titre, planDuJalon('B'), pointsDeclares('neuf')]), { erreurs: [], declarees: 1 }, 'pas encore consignée');
+  assert.deepStrictEqual(erreursDe([titre, planDuJalon('B'), pointsDeclares('neuf'), ratifiees(7, 'les neuf points au-delà du plan, un, deux')]), { erreurs: [], declarees: 1 });
+  assert.deepStrictEqual(erreursDe([titre, planDuJalon('B'), pointsDeclares('neuf'), ratifiees(7, 'les huit points au-delà du plan')]).erreurs, [`${ou} : la consignation de la pull request n° 7 ratifie 8 points hors plan, la section en déclare 9 (EVOLUTION.md, EV37)`]);
+  assert.deepStrictEqual(erreursDe([titre, planDuJalon('B'), pointsDeclares('neuf'), ratifiees(7, 'la rédaction de la section 10')]).erreurs, [`${ou} : la consignation de la pull request n° 7 ne dit pas le nombre des points qu'elle ratifie, la section en déclare 9 (EVOLUTION.md, EV37)`]);
+  assert.deepStrictEqual(erreursDe([titre, planDuJalon('B'), pointsDeclares('neuf'), pointsDeclares('neuf')]).erreurs, [`${ou} : 2 lignes « Points hors plan », une seule attendue`]);
+  assert.deepStrictEqual(erreursDe([titre, planDuJalon('B'), pointsDeclares('beaucoup')]).erreurs, [`${ou} : « Points hors plan : beaucoup », un nombre en lettres ou en chiffres attendu`]);
+  assert.deepStrictEqual(erreursDe(['2026-12-03 : correctif', pointsDeclares('deux')]).erreurs, ['CHANGELOG, « 2026-12-03 : correctif » : des points hors plan déclarés, sans plan ratifié dans la section']);
+  // Les comptes : #1, de jalon, déclarée, au-delà par ses lignes, consignée par #2 ; #3, de jalon, déclarée, sous le plafond, consignée par #4.
+  const d = depotDesJalons();
+  const avant = git(d, 'rev-parse', 'HEAD').slice(0, 7);
+  const fusionner = (n, branche, iso, fichiers, fusion) => {
+    git(d, 'checkout', '-q', '-b', branche, 'principale');
+    commiterFichiers(d, iso, `spec: ${branche}`, fichiers);
+    git(d, 'checkout', '-q', 'principale');
+    execFileSync('git', ['merge', '-q', '--no-ff', '-m', `Merge pull request #${n} from Epreuve/${branche}`, branche], { cwd: d, env: datee(fusion), stdio: 'ignore' });
+  };
+  const sectionB = ['2026-12-02 : plan du jalon B', planDuJalon('B'), pointsDeclares('trois')];
+  fusionner(1, 'spec/b', '2026-12-02T09:00:00', { 'CHANGELOG.md': journalDesPlans(sectionB, ANCIEN), 'specs/b/outil.mjs': lignesDe(2100) }, '2026-12-02T10:00:00');
+  const lignes1 = lignesRelisibles(git(d, 'diff', '--numstat', '-M', 'HEAD^1', 'HEAD'));
+  fusionner(2, 'docs/ratification-1', '2026-12-02T11:00:00', { 'CHANGELOG.md': journalDesPlans([...sectionB, ratifiees(1, 'les trois points au-delà du plan')], ANCIEN) }, '2026-12-02T12:00:00');
+  const sectionC = ['2026-12-03 : plan du jalon C', planDuJalon('C'), pointsDeclares('deux')];
+  fusionner(3, 'spec/c', '2026-12-03T09:00:00', { 'CHANGELOG.md': journalDesPlans(sectionC, [...sectionB, ratifiees(1, 'les trois points au-delà du plan')], ANCIEN), 'specs/c/outil.mjs': lignesDe(30) }, '2026-12-03T10:00:00');
+  fusionner(4, 'docs/ratification-3', '2026-12-03T11:00:00', { 'CHANGELOG.md': journalDesPlans([...sectionC, ratifiees(3, 'les deux points au-delà du plan')], [...sectionB, ratifiees(1, 'les trois points au-delà du plan')], ANCIEN) }, '2026-12-03T12:00:00');
+  assert.ok(lignes1 > 2100, `${lignes1} lignes relisibles pour #1`);
+  const r = observerDepot({ depot: d });
+  assert.deepStrictEqual(r.resume.plafond, { declarees: 2, auDela: [{ pr: 1, points: 3, lignes: lignes1, revise: false }] });
+  assert.match(ligneDesComptes(r.resume), / ; en attente : aucune ; au-delà du plafond : n° 1$/);
+  assert.deepStrictEqual(controlerPlafonds({ depot: d }), { erreurs: [], declarees: 2 });
+  // Avant toute déclaration, la ligne et le résumé ne changent pas : les plans d'avant se recalculent à l'identique.
+  const r0 = observerDepot({ depot: d, jusqua: avant });
+  assert.ok(!('plafond' in r0.resume));
+  assert.equal(ligneDesComptes(r0.resume), '0 pull request, délai médian —, maximum — ; 0 reprise, 0 commit de plus ; 0 point hors plan, lus sur 0 des 0 ligne ; 0 consignation, délai médian —, maximum — ; en attente : aucune');
+  // Déclarée mais pas encore consignée, une pull request ne se compte pas encore.
+  const fusion3 = git(d, 'rev-parse', 'HEAD~1').slice(0, 7);
+  assert.deepStrictEqual(observerDepot({ depot: d, jusqua: fusion3 }).resume.plafond, { declarees: 1, auDela: [{ pr: 1, points: 3, lignes: lignes1, revise: false }] });
 });
 
 // ---- D13.INV-8 : le bilan de la trajectoire ----

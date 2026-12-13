@@ -4,7 +4,10 @@
  *
  * Usage, depuis la racine du dépôt :
  *
- *     node tools/verifier.mjs
+ *     node tools/verifier.mjs [--base <révision>]
+ *
+ * `--base`, que la CI d'une pull request donne, la base de la pull request : son débit se contrôle contre elle
+ * (`observatoire`, D13.INV-9 ; EVOLUTION.md, EV37).
  *
  * Pour chaque dossier de `specs/` qui contient un `manifest.json` :
  *
@@ -85,6 +88,10 @@
  * - l'export des contrôles de la CI, `observatoire/ci/controles.json`, au format `observatoire.ci/1`, couvre toute
  *   pull request dont le CHANGELOG consigne les décisions et, avec l'historique Git, chaque pull request fusionnée
  *   avant le commit qui l'écrit, ses commits dans l'historique (`observatoire`, D13.INV-6 ; EVOLUTION.md, EV36) ;
+ * - le débit des jalons : une section du CHANGELOG qui déclare ses points hors plan consigne un plan ratifié, et sa
+ *   consignation en ratifie le même nombre ; avec `--base`, une pull request de jalon déclare ses points hors plan et
+ *   porte au plus dix points hors plan et deux mille lignes relisibles, ou un plan révisé avant la fusion
+ *   (`observatoire`, D13.INV-9 ; EVOLUTION.md, EV37) ;
  * - les noms d'un autre hôte d'IA et de son éditeur ne figurent dans aucun fichier suivi, hors de
  *   l'historique figé que `.geminiignore` cache à Gemini CLI : archives des versions publiées et
  *   anciennes transmissions ; et `.geminiignore` ne cache rien d'autre, aucune version courante.
@@ -102,9 +109,16 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assembler, relire, sourcePartagee } from './bundle.mjs';
 import { CHEMIN_GLOSSAIRE, genererGlossaire } from './glossaire.mjs';
-import { BILAN, EXAMENS, PROPOSITIONS, controlerBilan, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerInstancesLues, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
+import { BILAN, EXAMENS, PLAFOND, PROPOSITIONS, controlerBilan, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerInstancesLues, controlerPlafonds, controlerPullRequest, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
 
 const racine = dirname(dirname(fileURLToPath(import.meta.url)));
+// La base d'une pull request, que sa CI donne : son débit se contrôle contre elle (D13.INV-9 ; EVOLUTION.md, EV37).
+const parametres = process.argv.slice(2);
+if (parametres.length > 0 && (parametres.length !== 2 || parametres[0] !== '--base')) {
+  console.error('usage : node tools/verifier.mjs [--base <révision>]');
+  process.exit(2);
+}
+const basePullRequest = parametres.length === 2 ? parametres[1] : null;
 const dossierSpecs = join(racine, 'specs');
 const erreurs = [];
 // Fins de ligne : une extraction Windows (core.autocrlf) écrit des CRLF, que le dépôt stocke en LF ; tout se lit en LF.
@@ -1118,6 +1132,13 @@ const avantCi = erreurs.length;
 const ci = controlerExportCi({ depot: racine });
 erreurs.push(...ci.erreurs);
 const ciConforme = erreurs.length === avantCi;
+// Débit des jalons : la concordance des consignations, et, avec --base, le plafond de la pull request (D13.INV-9, EV37).
+const avantDebit = erreurs.length;
+const plafonds = controlerPlafonds({ depot: racine });
+erreurs.push(...plafonds.erreurs);
+const pullRequest = basePullRequest === null ? null : controlerPullRequest({ depot: racine, base: basePullRequest });
+if (pullRequest) erreurs.push(...pullRequest.erreurs);
+const debitConforme = erreurs.length === avantDebit;
 const avantHistorique = erreurs.length;
 const versionsCourantes = new Map(
   readdirSync(dossierSpecs)
@@ -1174,6 +1195,14 @@ if (ciConforme && ci.bilan) {
   const mesure = `${b.pullRequests} pull requests, ${b.refuses} commit${b.refuses > 1 ? 's' : ''} refusé${b.refuses > 1 ? 's' : ''} sur ${b.controles} contrôlés`;
   if (!b.verifie) console.log(`ATTENTION  refus de la CI : export de ${mesure}, sa forme et ses consignations vérifiées ; sans historique Git, sa couverture et ses commits ne le sont pas, la CI les vérifie`);
   else console.log(`ok  refus de la CI : export de ${mesure} ; il couvre chaque consignation et les ${b.fusionsCouvertes} fusions d'avant le commit qui l'écrit, ses commits dans l'historique`);
+}
+if (debitConforme) {
+  const n = plafonds.declarees;
+  const sections = n === 0 ? 'aucune section ne déclare ses points hors plan' : `${n} section${n > 1 ? 's' : ''} qui déclare${n > 1 ? 'nt' : ''} ses points hors plan, chaque consignation au même nombre`;
+  const b = pullRequest?.bilan;
+  if (!b) console.log(`ok  débit des jalons : ${sections} ; sans --base, aucune pull request contrôlée`);
+  else if (b.jalons.length === 0) console.log(`ok  débit des jalons : ${sections} ; pull request contre ${b.base}, sans plan de jalon, ${b.lignes} lignes relisibles, hors plafond`);
+  else console.log(`ok  débit des jalons : ${sections} ; pull request de jalon contre ${b.base}, ${b.points} points hors plan et ${b.lignes} lignes relisibles, pour ${PLAFOND.points} et ${PLAFOND.lignes} au plus${b.revise ? ', plan révisé avant la fusion' : ''}`);
 }
 if (erreurs.length === avantHistorique) console.log(`ok  historique caché à Gemini CLI (${motifsCaches} motifs de .geminiignore), aucun nom d'un autre hôte d'IA ailleurs`);
 const uniques = [...new Set(erreurs)];
