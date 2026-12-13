@@ -8,7 +8,7 @@
  * `socle-acceptable.kit/1`, sur le catalogue des signaux d'`EVOLUTION.md`, sur son tableau de viabilité des couplages
  * et sa lecture 7E au troisième ordre, sur les formes propres, que révise sa section 10.7, le contrat d'évolution
  * compris, sur les comptes que chaque plan cite au CHANGELOG, sur les examens et les ratifications de
- * l'observatoire, et sur les copies qu'un manifeste déclare ; elle tourne dans
+ * l'observatoire, sur les copies qu'un manifeste déclare, et sur le débit des jalons ; elle tourne dans
  * `.github/workflows/verifier.yml`.
  */
 import assert from 'node:assert/strict';
@@ -131,6 +131,16 @@ test('copies : un fichier d\'une autre spécification recopié dans un module, i
     citee('D14.INV-1'),
   ]);
   attendreErreurs(alterer({ [MANIFESTE]: remplacer([declaration, '']) }), [citee('D14.INV-1'), citee('D14.INV-3'), citee('D13.INV-3')]);
+});
+
+test('débit des jalons : le vérificateur ne prend que --base ; hors de Git, la base ne se trouve pas ; une section qui déclare ses points hors plan sans plan ratifié est relevée', () => {
+  const lancer = (...args) => spawnSync(process.execPath, [join(copie, 'tools', 'verifier.mjs'), ...args], { cwd: copie, encoding: 'utf8' });
+  const usage = lancer('--bas', 'main');
+  assert.deepStrictEqual([usage.status, usage.stderr.trim()], [2, 'usage : node tools/verifier.mjs [--base <révision>]']);
+  attendreErreurs(lancer('--base', 'main'), ["base main : introuvable, ou sans ancêtre commun avec HEAD ; l'historique entier est attendu"]);
+  attendreErreurs(alterer({ 'CHANGELOG.md': remplacer(['## Socle et experts back-front\n\n', '## Socle et experts back-front\n\n### 2026-12-14 : correctif\n\n- Points hors plan : deux.\n\n']) }), [
+    'CHANGELOG, « 2026-12-14 : correctif » : des points hors plan déclarés, sans plan ratifié dans la section',
+  ]);
 });
 
 test('bloc noyau : schéma fermé, entrées aux seules clés de leur liste, sans doublon, motifs valides, règles du socle', () => {

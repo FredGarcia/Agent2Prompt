@@ -24,8 +24,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
+      # Sur une pull request, sa base : le débit d'une pull request de jalon, ses points hors plan et ses lignes
+      # relisibles, se contrôle contre elle (observatoire, D13.INV-9 ; EVOLUTION.md, EV37).
       - name: Spécifications, transmissions, README et glossaire
-        run: node tools/verifier.mjs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node tools/verifier.mjs ${BASE:+--base "$BASE"}
       # Le vérificateur, lancé sur une copie altérée du dépôt, et le glossaire : espaces d'identifiants des socles,
       # dont le préfixe SA du socle de l'acceptable, et bloc noyau au schéma fermé.
       - name: Recette du vérificateur et du glossaire

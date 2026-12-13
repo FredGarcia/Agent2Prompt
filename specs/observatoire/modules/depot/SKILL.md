@@ -1,13 +1,13 @@
 ---
 name: depot
-description: Le dépôt observé (D13) : la gouvernance du dépôt Agent2Prompt lue dans son historique Git et son CHANGELOG, hors ligne, sans jeton ; par pull request fusionnée, le délai de son premier commit à sa fusion, ses reprises, les points hors plan que sa consignation dit ratifiés et le délai de cette consignation ; des comptes, médiane et maximum, recalculés à chaque appel, lus avant chaque plan de jalon et cités au CHANGELOG, que le vérificateur recalcule ; le contrat d'évolution, forme propre, comparé à sa version archivée ; les refus de la CI, dans un export versionné que chaque consignation complète d'un relevé de la forge, par le seul outil au réseau, en lecture seule, et dont la CI contrôle la fidélité ; l'état présent de la forge, en direct, jamais cité ; le bilan de la trajectoire, figé à un commit et recalculé à ce commit ; rien n'est écrit ni proposé. À lire pour lancer et lire la commande depot, citer ses comptes dans un plan, réviser EVOLUTION.md, relever la forge à une consignation, ou figer un bilan.
+description: Le dépôt observé (D13) : la gouvernance du dépôt Agent2Prompt lue dans son historique Git et son CHANGELOG, hors ligne, sans jeton ; par pull request fusionnée, le délai de son premier commit à sa fusion, ses reprises, les points hors plan que sa consignation dit ratifiés et le délai de cette consignation ; des comptes, médiane et maximum, recalculés à chaque appel, lus avant chaque plan de jalon et cités au CHANGELOG, que le vérificateur recalcule ; le contrat d'évolution, forme propre, comparé à sa version archivée ; les refus de la CI, dans un export versionné que chaque consignation complète d'un relevé de la forge, par le seul outil au réseau, en lecture seule, et dont la CI contrôle la fidélité ; l'état présent de la forge, en direct, jamais cité ; le bilan de la trajectoire, figé à un commit et recalculé à ce commit ; le débit des jalons, plafonné par pull request de jalon, contrôlé contre sa base dans la CI, et nommé dans les comptes au-delà du plafond ; rien n'est écrit ni proposé. À lire pour lancer et lire la commande depot, citer ses comptes dans un plan, réviser EVOLUTION.md, relever la forge à une consignation, ou figer un bilan.
 dimensions: [D13]
 status: active
 ---
 
 # Module `depot` (D13)
 
-Le dépôt donne le troisième ordre à ses systèmes ; il se l'applique ici à lui-même (`EVOLUTION.md`, section 10.8). Sa gouvernance a une forme fixe : un plan, sa ratification par le développeur, une pull request par jalon, sa fusion, puis sa consignation, une pull request qui inscrit au CHANGELOG les points au-delà du plan que le développeur a ratifiés, sur une ligne « Décisions ratifiées (pull request n° N) ». Le développeur ratifie seul : sa charge, que l'analyse du passage au troisième ordre nommait déjà comme le goulet, devient observable. Ce module dit ce que l'observatoire en lit, et ce qu'il n'en lit pas ; depuis la version 1.10.0, comment chaque plan cite les comptes lus avant lui, et comment le contrat d'évolution, `EVOLUTION.md`, se garde comme une forme propre ; depuis la version 1.11.0, comment les refus de la CI entrent dans le dépôt, et se comptent ; depuis la version 1.12.0, comment le relevé s'outille, et ce que le réseau peut toucher ; depuis la version 1.15.0, comment le bilan de la trajectoire se fige, et ce qui s'y vérifie.
+Le dépôt donne le troisième ordre à ses systèmes ; il se l'applique ici à lui-même (`EVOLUTION.md`, section 10.8). Sa gouvernance a une forme fixe : un plan, sa ratification par le développeur, une pull request par jalon, sa fusion, puis sa consignation, une pull request qui inscrit au CHANGELOG les points au-delà du plan que le développeur a ratifiés, sur une ligne « Décisions ratifiées (pull request n° N) ». Le développeur ratifie seul : sa charge, que l'analyse du passage au troisième ordre nommait déjà comme le goulet, devient observable. Ce module dit ce que l'observatoire en lit, et ce qu'il n'en lit pas ; depuis la version 1.10.0, comment chaque plan cite les comptes lus avant lui, et comment le contrat d'évolution, `EVOLUTION.md`, se garde comme une forme propre ; depuis la version 1.11.0, comment les refus de la CI entrent dans le dépôt, et se comptent ; depuis la version 1.12.0, comment le relevé s'outille, et ce que le réseau peut toucher ; depuis la version 1.15.0, comment le bilan de la trajectoire se fige, et ce qui s'y vérifie ; depuis la version 1.17.0, comment son débit se règle, par un plafond que la CI tient sur chaque pull request de jalon.
 
 ## 1. Ce que la commande lit
 
@@ -180,7 +180,30 @@ et tout ce qu'il cite du dépôt se vérifie à ce commit, par `controlerBilan`,
 
 Le commit figé est un ancêtre du commit qui écrit l'en-tête, ou de la branche courante tant qu'il n'est pas commité, et le bilan est daté au plus tôt du jour de ce commit. Rien de ce qui vient après ne change le bilan : un bilan nouveau se fige à un commit plus récent, et remplace le précédent, que l'historique garde. Le bilan ne cite rien d'un journal tenu hors du dépôt : une décision ou un choix que le CHANGELOG ne marque pas se consigne d'abord, par une pull request, avant d'entrer au bilan qui se fige après elle ; ses cellules libres résument sans rien citer d'autre. Sans historique Git, sa forme seule se vérifie, et le vérificateur le signale sans échouer ; un clone superficiel est refusé.
 
-## 8. Recette
+## 8. Le débit des jalons
+
+Depuis la version 1.17.0, le débit de la ratification se règle (D13.INV-9 ; `EVOLUTION.md`, EV37). Une pull request de jalon, celle dont les lignes ajoutées au CHANGELOG portent un plan ratifié, déclare dans sa section ses points hors plan, sous son plan :
+
+```
+- Points hors plan : sept, à ratifier par la fusion.
+```
+
+Elle porte au plus :
+
+| Plafond | Ce qu'il compte |
+|---|---|
+| 10 points hors plan | le nombre que la section déclare, en lettres ou en chiffres ; sa consignation en ratifie le même, qu'elle dit |
+| 2 000 lignes relisibles | les lignes ajoutées et retirées de son diff, du point où elle quitte sa base à sa tête, hors des fichiers dont un chemin passe par `transmissions/` ou `archives/`, de `glossaire.md`, de l'export de la CI et des fichiers binaires |
+
+Au-delà, elle se scinde, ou son plan se révise et se ratifie avant la fusion, et sa section le dit, « - Plan révisé avant la fusion : … ».
+
+- `tools/verifier.mjs --base <révision>`, que la CI de chaque pull request lance avec sa base, appelle `controlerPullRequest` : une pull request de jalon sans déclaration, ou au-delà sans plan révisé, est refusée avant la fusion ; une fusion malgré ce refus se lit dans l'export de la CI (section 6). Sans `--base`, rien n'est contrôlé ; seuls les commits comptent, pas l'arbre de travail.
+- `controlerPlafonds`, à chaque vérification : une section qui déclare consigne un plan ratifié et déclare une fois ; sa consignation, dès qu'elle existe, ratifie le même nombre.
+- Une pull request sans plan dans ses lignes, consignation, correctif ou documentation, n'a pas de plafond.
+- Dès qu'une section déclare, la commande `depot` et la ligne qu'un plan cite nomment les pull requests de jalon déclarées et consignées au-delà du plafond, par leurs points ratifiés ou les lignes relisibles de leur fusion, plan révisé ou non : « au-delà du plafond : n° 140 (plan révisé) », ou « aucune ». Avant toute déclaration, elles ne changent pas, et les plans d'avant se recalculent à l'identique.
+- Le plafond ne mesure ni la difficulté d'un jalon ni la qualité de sa relecture : il borne ce que le développeur ratifie d'un coup, seul sujet qui ratifie.
+
+## 9. Recette
 
 | Invariant | Tests |
 |---|---|
@@ -192,3 +215,4 @@ Le commit figé est un ancêtre du commit qui écrit l'en-tête, ou de la branch
 | D13.INV-6 | `tests/observatoire.test.mjs` : « D13 : un relevé de la forge se traduit hors ligne en export observatoire.ci/1, déterministe ; un relevé incomplet, un contrôle en cours ou deux dépôts sont refusés » ; « D13 : l'export au commit lu donne les refus de la CI, par pull request et au résumé, et un segment de la ligne ; sans export, non mesurés, la ligne inchangée » ; « D13 : l'export couvre chaque pull request consignée et chaque fusion d'avant le commit qui l'écrit, ses commits dans l'historique (EV36) » |
 | D13.INV-7 | `tests/releve-ci.test.mjs` : « D13 : le relevé de la forge refait l'export en entier, puis n'ajoute que les pull requests fusionnées qu'il ne couvre pas ; le même export, à l'octet près » ; « D13 : le client de la forge n'appelle que gh api, une adresse relative au dépôt, sans champ, méthode ni corps » ; « D13 : verifier refait le relevé des pull requests que l'export ajoute ou change depuis une révision, et les compare, entrée par entrée ; un écart est nommé » ; « D13 : l'état présent de la forge, ses pull requests ouvertes et leurs contrôles, et les fusionnées que l'export ne couvre pas, ne s'écrit nulle part » ; `tests/observatoire.test.mjs` : « D13 : ci importer --ajout complète l'export des pull requests d'un relevé, sans toucher aux autres ; un autre dépôt ou une pull request déjà présente sont refusés » ; « D13 : depot --direct montre l'état présent de la forge, par releve-ci.mjs dans un processus à part, marqué en direct, ni cité ni lu à un commit passé » ; `tests/specification.test.mjs` : « spécification : la règle « Local », au degré 2 : un seul outil au réseau, releve-ci.mjs, en lecture seule, sans le magasin ; observatoire.mjs ne le lance que pour depot --direct » |
 | D13.INV-8 | `tests/observatoire.test.mjs` : « D13 : le bilan de la trajectoire, figé à un commit, s'y vérifie : ses comptes, les couplages de la section 10.8, les fusions de ses jalons et de leurs consignations, dans l'ordre, avec leurs points hors plan, ses décisions et ses choix contre la recommandation, tous ceux que le CHANGELOG marque ; altéré, il est refusé » ; « D13 : sans bilan, rien n'est exigé ; sans historique Git, sa forme seule se vérifie ; un commit qui n'est pas un ancêtre de celui qui l'écrit, et un clone superficiel, sont refusés » |
+| D13.INV-9 | `tests/observatoire.test.mjs` : « D13 : une pull request de jalon se contrôle contre sa base : ses points hors plan déclarés, ses lignes relisibles hors des fichiers générés et archivés ; au-delà du plafond, un plan révisé avant la fusion ; sans déclaration, refusée » ; « D13 : la consignation d'une section qui déclare ses points hors plan en ratifie le même nombre ; la ligne des comptes nomme alors les pull requests de jalon au-delà du plafond, sinon elle ne change pas » |
