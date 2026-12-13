@@ -51,13 +51,13 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
       {
         "path": "modules/invariants/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.12.2",
+        "version": "3.12.3",
         "invariants": 33
       },
       {
         "path": "modules/methode/SKILL.md",
         "from": "specs/orchestrateur-c7e/SKILL.md",
-        "version": "3.12.2",
+        "version": "3.12.3",
         "sections": [
           "6",
           "7.2",
@@ -321,9 +321,9 @@ Suis `SKILL.md` à partir de sa section 4. Rien n'est modifié avant la ratifica
     ],
     "genere_par": {
       "generateur": "generateur-skill-ticket",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "fabrique": "java-angular-postgresql",
-      "orchestrateur": "3.12.2"
+      "orchestrateur": "3.12.3"
     }
   },
   "modules": [
@@ -625,7 +625,7 @@ version: 1.0.0
 
 # Skill de ticket ABCDE-3620
 
-> Produit par generateur-skill-ticket 1.9.0, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.12.2. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
+> Produit par generateur-skill-ticket 1.9.1, fabrique `java-angular-postgresql`, référentiel des méso-contrats 3.3.0, orchestrateur-c7e 3.12.3. Ce skill remplace la fiche de transformation comme objet ratifié avant toute modification ; il reste identique à sa transmission. Si tu y relèves une ambiguïté ou une contradiction, signale-la au développeur ; ne corrige pas le skill toi-même.
 
 ## 1. Place dans l'arbre
 
@@ -1657,7 +1657,7 @@ description: Acceptable de l'arbre ABCDE-3620, l'épinglage du noyau vérifié a
 
 # Acceptable de l'arbre ABCDE-3620
 
-L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` de la section 8 de son fichier d'invariants, `docs/c7e/meso-contrats.md`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde lit. La garde, `outils/acceptable.mjs`, confronte avec le noyau commun de l'orchestrateur C7E 3.12.2, `outils/noyau.mjs`, copie identique, et dépose au champ de l'arbre par `champ.mjs`. Ses commandes se lancent depuis la racine du projet, le dépôt de tickets de l'application ; elles sortent en code 1 sur un refus ou un écart.
+L'arbre applique l'acceptable du projet : le bloc `orchestrateur.acceptable/1` de la section 8 de son fichier d'invariants, `docs/c7e/meso-contrats.md`, qui épingle le noyau commun et y ajoute les entrées du projet. Le noyau est celui du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde lit. La garde, `outils/acceptable.mjs`, confronte avec le noyau commun de l'orchestrateur C7E 3.12.3, `outils/noyau.mjs`, copie identique, et dépose au champ de l'arbre par `champ.mjs`. Ses commandes se lancent depuis la racine du projet, le dépôt de tickets de l'application ; elles sortent en code 1 sur un refus ou un écart.
 
 ## 1. Vérification, au lancement de chaque nœud
 
@@ -1789,12 +1789,12 @@ Seul le développeur répond à un refus, une fois : il lance lui-même la comma
 <<<FICHIER modules/methode/SKILL.md>>>
 ---
 name: methode
-description: Sections de la méthode de l'orchestrateur C7E 3.12.2 dont le skill de ticket ABCDE-3620 a besoin, recopiées mot pour mot (§ 6, § 7.2, § 11.5).
+description: Sections de la méthode de l'orchestrateur C7E 3.12.3 dont le skill de ticket ABCDE-3620 a besoin, recopiées mot pour mot (§ 6, § 7.2, § 11.5).
 ---
 
 # Méthode C7E pour ABCDE-3620
 
-Sections recopiées mot pour mot de l'orchestrateur C7E 3.12.2 : § 6, § 7.2, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
+Sections recopiées mot pour mot de l'orchestrateur C7E 3.12.3 : § 6, § 7.2, § 11.5. La fiche dont elles parlent est ce skill, avec son analyse et sa remise (module `invariants`, correspondances). Un renvoi à un paragraphe absent de ce module est informatif.
 
 ## 6. Boucle cybernétique de second ordre
 
@@ -1897,7 +1897,7 @@ Une contradiction entre deux niveaux se signale et s'inscrit au registre des éc
 <<<FICHIER modules/invariants/SKILL.md>>>
 ---
 name: invariants
-description: Invariants dont hérite le skill de ticket ABCDE-3620, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.12.2 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
+description: Invariants dont hérite le skill de ticket ABCDE-3620, sans affaiblissement, avec ceux de l'orchestrateur C7E 3.12.3 recopiés mot pour mot et leurs correspondances dans un skill de ticket.
 ---
 
 # Invariants hérités par ABCDE-3620
@@ -1908,7 +1908,7 @@ Ce skill hérite, sans affaiblissement :
 - des invariants du projet : sa copie du fichier d'invariants, comparée au démarrage à `projet/meso-contrats.md` ;
 - du noyau du socle de l'acceptable 1.2.0, inclus en entier dans le skill racine, que seule la garde de l'arbre lit : épinglé par la section 8 du fichier d'invariants du projet, il s'applique, avec les entrées du projet, à toute action de l'arbre, avant son exécution (module `acceptable`) ;
 - des skills dont les sous-agents de rôle appliquent la méthode, recopiés dans `references/` et `outils/` à leur version épinglée (agent-tdd-jira 1.4.0, agent2test 1.7.2, java 1.2.0, angular 1.0.1, analyse-projet 1.1.0, sonarqube 1.2.0) : leurs invariants s'appliquent au travail fait avec eux, cités avec le nom de leur skill (`agent-tdd-jira:D10.INV-1`) ;
-- des invariants de l'orchestrateur C7E 3.12.2 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, ne s'y recopient pas non plus : l'arbre applique le dépôt de tickets du générateur, sa dimension D12, par sa garde et ses outils, qui vérifient le dépôt de tickets avant d'écrire.
+- des invariants de l'orchestrateur C7E 3.12.3 qui s'appliquent à la résolution d'un ticket, ci-dessous, mot pour mot ; ceux de sa campagne de mesure et de l'export de ses registres, ses dimensions D9 et D12, ne s'y appliquent pas et restent dans l'orchestrateur ; ceux de son acceptable, sa dimension D13, ne s'y recopient pas non plus : l'arbre applique l'acceptable du générateur, sa dimension D10, par sa garde, qui dépose au champ ; ceux de son dépôt de tickets, sa dimension D14, ne s'y recopient pas non plus : l'arbre applique le dépôt de tickets du générateur, sa dimension D12, par sa garde et ses outils, qui vérifient le dépôt de tickets avant d'écrire.
 
 Un invariant ne s'affaiblit jamais. Une contradiction entre deux niveaux suit la précédence du module `methode` (§ 11.5) ; un écart s'inscrit au registre des écarts, avec sa décision (D6.INV-3).
 
@@ -1929,7 +1929,7 @@ Les invariants de l'orchestrateur parlent de sa fiche de transformation. Dans un
 | la qualification et la confirmation de la composition (D10.INV-1, D11) | faites avant la génération de ce skill ; si l'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4) |
 | un paragraphe de l'orchestrateur (§ n) | le texte recopié dans le module `methode` s'il y figure ; sinon un renvoi informatif |
 
-## Invariants de l'orchestrateur C7E 3.12.2
+## Invariants de l'orchestrateur C7E 3.12.3
 
 - **D1.INV-1** : chaque modification du ticket est rattachée à un slot (É1 à É7) et à une profondeur (d=0 à d=3), dans la fiche et dans le message de son commit.
 - **D1.INV-2** : les slots É1 à É7 portent les sept termes de l'Axiome 7E, dans leur ordre ; É0, l'Outillage, est une précondition hors axiome, qui ne livre rien.
@@ -11409,8 +11409,8 @@ Lis d'abord la vue entière de l'arbre, `node .gemini/skills/ticket-abcde-3620/o
 
 Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichiers ont été matérialisés.
 
-    610d46eefbb56e279eeafd83bb6eb974bba90b38ebf39eb23a4406ace10e103a  manifest.json
-    3814ada905ed6039ea6ca0ed0ac2048640093ca6ee467cac4c6a0e4def5da8a7  SKILL.md
+    da362ab263be6d9fb9813460b9ca846ff60b42f70e618c35663a514bf89750b4  manifest.json
+    77fdb2db9476b4577897dcf76c168c8fc0446780db623f15522976d41e0e3e02  SKILL.md
     99f8d264ef101abf040d4648830305caa54de9a772ecd8f48eb4f2265ce1d75e  ticket.toml
     132002bb56c3b49254191bd44b9edfff7fd5dad422095a09bc1392ec046201cf  modules/meso-contrats/SKILL.md
     def6289cfdd5ad0505e021abead226caa9c78467aad516cec7807c653711d861  modules/recette/SKILL.md
@@ -11422,10 +11422,10 @@ Format compatible `sha256sum -c`, à exécuter depuis le dossier où les fichier
     5465ab4fa94f68399dba402262044cf69484fc0f0ff753f4c9d6d9b6e253c037  modules/champ-depot/SKILL.md
     5fff7f440cad68e58135c14495899e370af5d8402f3e76468af0fb436053521c  modules/vue/SKILL.md
     398b5f2ea070aa5cd9fd6bc3d29f4edc6a6af95c4e3f3e528e95bcc16ad9612f  modules/vue-noeud/SKILL.md
-    aa7bb7752dc385c6ad588283050c1f7af9edc1ab9dfd77a24285ce5eb57c432c  modules/acceptable/SKILL.md
+    d5f544a894050d42ef27d4ecf09aaef3fcdfade0f8fac8af4b1180ad9f1e3bb0  modules/acceptable/SKILL.md
     beee6edd761722456a5ca6999ba6b8f00bf6671997b9512b8b13722cfc1b0205  modules/garde/SKILL.md
-    24475af9fe86e447786e9ec4ec1b12645501a0c1595a75dd5392a42371f00ee2  modules/methode/SKILL.md
-    0e1a7128325f4a917cd970c7223c4348a9cb792a3521517d8b5ce48b09acc104  modules/invariants/SKILL.md
+    5bcb5cace2cb783340f36387cf630d9cee42fa93d09c287042f031a8e6e7dc42  modules/methode/SKILL.md
+    6168c73846e963938a9bc306184f9d1d1a58622af7d85cf9da38fe02f4274862  modules/invariants/SKILL.md
     f9456b0bbcdce8cd1ebc06446c3d505829a0354f398f4aa819204e4e9c135f54  socle/SKILL.md
     9b75a48d578bd69d55782cb5e0ad6eb0ad40095696cfe4119e9ebe4513c8132c  projet/meso-contrats.md
     de5a8d530a49a2b017e8939ed968afbb18994e5606057dd806981ea36ae95cc4  references/agent-tdd-jira.md

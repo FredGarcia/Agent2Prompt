@@ -96,6 +96,16 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-13 : orchestrateur-c7e 3.12.3, generateur-skill-ticket 1.9.1, scenario-playwright 1.8.1
+
+- **orchestrateur-c7e 3.12.3** : correctif, jalon J6g, deuxième livraison. La limite du module `depot-tickets` dit aussi qui d'autre reprend la règle : l'observatoire depuis 1.16.0, par sa dimension D15, et `scenario-playwright` depuis 1.8.0, par sa dimension D23, qui recopie `outils/depots.mjs` à l'identique ; son mode d'emploi de même. Aucune dimension ni aucun invariant modifié ; outils inchangés. Archive : `archives/SKILL-v3.12.2.md`.
+- **generateur-skill-ticket 1.9.1** : correctif. Référence montée : orchestrateur-c7e 3.12.3. Skills de ticket d'exemple régénérés, dont seules les versions citées et les empreintes changent ; kits du projet résolu en 1.9.1 ; rapports de contexte régénérés. Aucune dimension ni aucun invariant modifié. Archive : `archives/SKILL-v1.9.0.md`.
+- **scenario-playwright 1.8.1** : correctif. Références montées : orchestrateur-c7e 3.12.3 et generateur-skill-ticket 1.9.1 ; `scripts/depots.mjs` reste la copie identique de `outils/depots.mjs`, à la même empreinte. Version 1.8.1 dans chaque script, chaque description et chaque exemple de rapport, empreintes recalculées (module `execution`, § 8). Aucune dimension ni aucun invariant modifié. Archive : `archives/SKILL-v1.8.0.md`.
+- README, modes d'emploi de l'orchestrateur, du générateur de skills de ticket et des scénarios Playwright, glossaire et transmissions à jour.
+- Décisions ratifiées avant la rédaction (plan du jalon J6g, deuxième livraison) : les limites du module `depot-tickets` de l'orchestrateur complétées, l'observatoire et scenario-playwright y manquant (K1) ; la cascade de ses références dans cette deuxième livraison, orchestrateur-c7e 3.12.3, generateur-skill-ticket 1.9.1 et scenario-playwright 1.8.1 (K2).
+- Comptes lus avant le plan (commit `589da26`) : 99 pull requests, délai médian 27 min, maximum 41,1 h ; 22 reprises, 31 commits de plus ; 264 points hors plan, médiane 9, lus sur 32 des 35 lignes ; 36 consignations, délai médian 2,3 h, maximum 76,0 h ; en attente : n° 137 ; 7 commits refusés sur 141 contrôlés, dans 4 des 133 pull requests relevées ; fusion malgré un refus : n° 14 ; au-delà du plafond : aucune
+- Points hors plan : deux, à ratifier par la fusion.
+
 ### 2026-12-13 : observatoire 1.17.1, l'accord des comptes du débit
 
 - **observatoire 1.17.1** : correctif, jalon J6g. Les comptes du débit des jalons (D13.INV-9) s'accordent, 0 et 1 au singulier, « 1 point hors plan », « 1 ligne relisible » : dans le refus d'une pull request au-delà du plafond, dans celui d'une consignation qui ne concorde pas et dans la ligne « plafond des jalons » de la commande `depot`. Sa recette l'éprouve sur une pull request au-delà par ses lignes d'un seul point, sur une consignation d'un seul point et sur la commande `depot`. Aucune dimension ni aucun invariant modifié. Archive : `archives/SKILL-v1.17.0.md`.

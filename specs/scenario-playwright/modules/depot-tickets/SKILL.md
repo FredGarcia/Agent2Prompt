@@ -46,7 +46,7 @@ La vérification est celle de l'orchestrateur, `verifierDepotDeTickets` : le dos
 
 ## 5. La garde recopiée (D23.INV-3)
 
-La règle n'a qu'une mise en œuvre, celle de l'orchestrateur : `scripts/depots.mjs` est la copie identique de `outils/depots.mjs` d'orchestrateur-c7e 3.12.2, d'empreinte sha256 `b39edaf3a4aec96396c30d1a194ee7d2bf4126ad4acf61827f30801207e77c42`, comme le générateur de skills de ticket la recopie dans le skill racine de ses arbres. Le manifeste la déclare, `copies` : le vérificateur du dépôt Agent2Prompt la compare à sa source, au même octet, et lit les citations d'invariants de ses commentaires comme celles de l'orchestrateur, sans les chercher dans ce skill. `scripts/ecriture.mjs` l'appelle, sans en réécrire aucune fonction : `garderEcriture(dossier)` pour une commande qui écrit, `garderLivrable(dossier de tests, dossier des scénarios)` pour l'export. Une version de l'orchestrateur qui change sa garde demande une version de ce skill qui la recopie.
+La règle n'a qu'une mise en œuvre, celle de l'orchestrateur : `scripts/depots.mjs` est la copie identique de `outils/depots.mjs` d'orchestrateur-c7e 3.12.3, d'empreinte sha256 `b39edaf3a4aec96396c30d1a194ee7d2bf4126ad4acf61827f30801207e77c42`, comme le générateur de skills de ticket la recopie dans le skill racine de ses arbres. Le manifeste la déclare, `copies` : le vérificateur du dépôt Agent2Prompt la compare à sa source, au même octet, et lit les citations d'invariants de ses commentaires comme celles de l'orchestrateur, sans les chercher dans ce skill. `scripts/ecriture.mjs` l'appelle, sans en réécrire aucune fonction : `garderEcriture(dossier)` pour une commande qui écrit, `garderLivrable(dossier de tests, dossier des scénarios)` pour l'export. Une version de l'orchestrateur qui change sa garde demande une version de ce skill qui la recopie.
 
 ## 6. Créer le dépôt de tickets
 
@@ -78,7 +78,7 @@ Des scénarios rangés dans un dépôt de l'application sont refusés à leur pr
 
 ## 10. Source `scripts/depots.mjs`
 
-La garde du dépôt de tickets de l'orchestrateur C7E, copie identique de `outils/depots.mjs` d'orchestrateur-c7e 3.12.2.
+La garde du dépôt de tickets de l'orchestrateur C7E, copie identique de `outils/depots.mjs` d'orchestrateur-c7e 3.12.3.
 
 <!-- fichier : scripts/depots.mjs -->
 ```javascript
@@ -269,7 +269,7 @@ La garde des écritures du skill : `garderEcriture` et `garderLivrable`, qui app
 
 <!-- fichier : scripts/ecriture.mjs -->
 ```javascript
-// scenario-playwright 1.8.0 : le dépôt de tickets, garde des écritures du skill (D23).
+// scenario-playwright 1.8.1 : le dépôt de tickets, garde des écritures du skill (D23).
 //
 // Les dépôts de l'application, objets des tickets, restent intègres : le skill n'y écrit que le livrable, les tests
 // exportés, dans le dossier de tests désigné (D23.INV-2). Tout le reste, textes de départ, scénarios, index du code,
