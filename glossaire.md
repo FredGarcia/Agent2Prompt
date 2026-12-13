@@ -34,7 +34,7 @@ La colonne « Repris dans » cite les modules de la spécification qui reprennen
 | [`explication-hote-ia`](#explication-hote-ia-110) | 1.1.0 | 10 | 2 | 37 |
 | [`generateur-skill-ticket`](#generateur-skill-ticket-190) | 1.9.0 | 12 | 0 | 44 |
 | [`java`](#java-120) | 1.2.0 | 8 | 1 | 32 |
-| [`observatoire`](#observatoire-1170) | 1.17.0 | 15 | 0 | 38 |
+| [`observatoire`](#observatoire-1171) | 1.17.1 | 15 | 0 | 38 |
 | [`orchestrateur-c7e`](#orchestrateur-c7e-3122) | 3.12.2 | 14 | 0 | 49 |
 | [`scenario-playwright`](#scenario-playwright-180) | 1.8.0 | 19 | 4 | 82 |
 | [`skill4appli`](#skill4appli-111) | 1.1.1 | 9 | 3 | 34 |
@@ -1253,7 +1253,7 @@ Dimension réservée : aucun invariant en vigueur dans cette version.
 | **D9.INV-2** | la suite d'une revue consigne dans son annexe, pour chaque constat et chaque préférence, la décision du développeur, `corrige`, `ecarte`, `conteste`, `reporte` ou `attend`, avec sa raison dans ses mots quand il conteste ou écarte ; l'expert n'invente aucune décision, ne reclasse jamais une préférence contestée en constat, ne retire ni n'affaiblit la preuve d'un constat contesté, et ne tire aucune règle d'une suite. | `suite` |
 | **D9.INV-3** | la revue suivante du même périmètre lit la suite précédente et le dit dans sa synthèse : les constats et les préférences contestés, comptés avec les constats acceptés ; un constat corrigé dont le défaut persiste est dit persistant, et un constat contesté qui reparaît n'est pas compté comme nouveau. | `suite` |
 
-## observatoire 1.17.0
+## observatoire 1.17.1
 
 Observatoire de l'écosystème Agent2Prompt, sur le poste : relève les journaux d'enveloppes des projets selon le socle d'observation, dont ceux qu'il écrit pour le binôme Agent2Dev et Agent2Test à partir de leurs refus, de leurs kits, de leurs décisions aux points de validation et des révisions de leurs constitutions, les confronte entre instances, entre systèmes par les invariants du dépôt que citent leurs écarts, et par règle de l'acceptable que citent les refus, compte les kits, les signaux et les révisions, propose à Agent2Dev un signal au-delà de son seuil, observe l'état de l'écosystème, qu'il résume en une ligne minimisée à citer, écrit des propositions minimisées que le développeur apporte au dépôt par pull request, contrôle les examens indépendants qui précèdent leur ratification, et suit l'effet des propositions ratifiées ; compte aussi la gouvernance du dépôt lui-même, dans son historique Git et son CHANGELOG, et ses refus de la CI dans un export versionné, relevés de la forge par son seul outil au réseau, en lecture seule, recalcule les comptes que chaque plan y cite et le bilan de la trajectoire, au commit où il se fige, contrôle le contrat d'évolution, forme propre, et le plafond de chaque pull request de jalon ; premier et troisième couplages du troisième ordre, deuxième ouvert, le dépôt observé, il propose et n'applique jamais ; il n'inscrit que le dépôt de tickets d'une application, où l'export du binôme écrit, jamais un dépôt de l'application. Point d'entrée : [`specs/observatoire/SKILL.md`](specs/observatoire/SKILL.md).
 
