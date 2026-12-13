@@ -15,7 +15,7 @@ Un scénario ratifié décrit ce que fait un testeur ; le skill le joue sur le p
 
 L'export suit la règle de la traduction : rien n'y est laissé à l'IA. Le test s'écrit sans IA depuis le scénario valide, dont la traduction est contrôlée ; le même scénario donne le même test, octet pour octet, et `verifier.mjs` dit périmé un test dont le scénario a changé (D21.INV-1). Le scénario reste la source : un test exporté ne se retouche pas, il se régénère.
 
-L'export n'écrit rien d'autre dans le projet que ses propres fichiers, dans le dossier de tests que le développeur désigne, et jamais d'identifiant (D21.INV-2). La connexion, qui revient au développeur lors d'une étape à la main, revient dans un test exporté à l'équipe : elle l'écrit une fois, avec les comptes de test et les secrets de sa CI.
+L'export n'écrit rien d'autre dans le projet que ses propres fichiers, dans le dossier de tests que le développeur désigne, et jamais d'identifiant (D21.INV-2) ; ce dossier est dans un dépôt de l'application que nomme le dépôt de tickets des scénarios, hors des chemins des systèmes, et les scénarios au dépôt de tickets (module `depot-tickets`, D23.INV-2). La connexion, qui revient au développeur lors d'une étape à la main, revient dans un test exporté à l'équipe : elle l'écrit une fois, avec les comptes de test et les secrets de sa CI.
 
 ## 2. La commande
 
@@ -38,7 +38,7 @@ Sortie : une ligne par fichier, `écrit`, `à jour`, `périmé`, `retouché`, `c
 |---|---|
 | 0 | chaque fichier est écrit ou à jour |
 | 1 | un fichier n'est pas écrit : conflit, test périmé ou retouché sans `--remplacer` ; avec `--comparer`, un fichier changerait |
-| 2 | option, dossier ou scénario refusé, avant toute écriture |
+| 2 | option, dossier ou scénario refusé, avant toute écriture ; dossier de tests hors du livrable, ou scénario hors du dépôt de tickets (D23.INV-2) |
 
 ## 3. Les fichiers écrits (D21.INV-2)
 
@@ -141,7 +141,7 @@ node <skill>/scripts/resultats.mjs <dossier de résultats | rapport.json | dossi
 - **Zephyr Scale**, `zephyr-<scénario>.json` et `zephyr-<scénario>.zip`, au format « custom » d'import des résultats d'automatisation : `version` 1 et une exécution par rapport, `source`, `result`, celui du verdict (`Passed`, `Failed` ou `Blocked`), et `testCase.key` ; l'archive, un seul fichier stocké et contrôlé par son CRC-32, est celle qui s'envoie. Ce format ne porte ni pas ni pièce jointe : `--preuves` et `--execution` y sont refusés.
 - **Plusieurs rapports** : un fichier, un test ou une exécution par rapport, `xray-resultats.json` ou `zephyr-resultats.json`, dans le dossier de `--sortie`, sinon le dossier courant ; une campagne : `xray-campagne.json` ou `zephyr-campagne.json`, dans son dossier ; un seul rapport : à côté de lui. `--cle` ne vaut que pour un seul rapport.
 
-Les messages viennent du rapport, où les secrets sont déjà masqués (D19.INV-2, D20.INV-2). Code 0 quand le fichier est écrit, 2 quand une option, un rapport ou une clé est refusé, et rien n'est alors écrit.
+Les messages viennent du rapport, où les secrets sont déjà masqués (D19.INV-2, D20.INV-2). Code 0 quand le fichier est écrit, 2 quand une option, un rapport ou une clé est refusé, ou que le dossier où il s'écrirait est hors du dépôt de tickets (D23.INV-1), et rien n'est alors écrit.
 
 ## 9. Contrôle de sortie
 
@@ -156,7 +156,7 @@ Les messages viennent du rapport, où les secrets sont déjà masqués (D19.INV-
 
 <!-- fichier : scripts/export.mjs -->
 ```javascript
-// scenario-playwright 1.7.4 : export d'un scénario ratifié en test @playwright/test du projet (D21).
+// scenario-playwright 1.8.0 : export d'un scénario ratifié en test @playwright/test du projet (D21).
 //
 // Le test s'écrit sans IA depuis le scénario TOML valide, dont la traduction est contrôlée : même scénario,
 // même test. Chaque étape garde son numéro et sa ligne, chaque cible devient le même localisateur de
@@ -171,7 +171,7 @@ import { strategie } from './cibles.mjs';
 import { positionsPreparation } from './moteur.mjs';
 import { DELAI_DEFAUT, DELAI_MAIN_DEFAUT, lireScenario, mutationsDe, resumeEntree, resumeEtape } from './scenario.mjs';
 
-export const VERSION = '1.7.4';
+export const VERSION = '1.8.0';
 export const NOM_AIDES = 'scenario-playwright.aides';
 export const NOM_CONNEXION = 'scenario-playwright.connexion';
 const RE_EMPREINTE = /^\/\/ Empreinte : ([0-9a-f]{64})$/;
@@ -492,7 +492,7 @@ Les aides, telles qu'elles s'écrivent dans le projet, sous leur en-tête : ouve
 
 <!-- fichier : scripts/aides-export.mjs -->
 ```javascript
-// scenario-playwright 1.7.4 : aides des tests exportés, copiées dans le dossier de tests du projet (D21).
+// scenario-playwright 1.8.0 : aides des tests exportés, copiées dans le dossier de tests du projet (D21).
 //
 // Un test exporté ne dépend que de @playwright/test et de ce fichier. Les aides reprennent la sémantique du
 // moteur du skill : attentes bornées sur un état, aucune étape rejouée, vérifications qui se poursuivent après
@@ -1048,17 +1048,20 @@ class Jeu {
 <!-- fichier : scripts/exporter.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.7.4 : exporte des scénarios ratifiés en tests @playwright/test du projet (D21).
+// scenario-playwright 1.8.0 : exporte des scénarios ratifiés en tests @playwright/test du projet (D21).
 //
 // Usage : node <dossier du skill>/scripts/exporter.mjs <scénario.toml>... --dossier <dossier de tests du projet>
 //           [--langage ts|js] [--comparer] [--remplacer]
 // Écrit, dans le dossier désigné seulement, un test par scénario, les aides communes, et une fois la souche de
 // connexion que l'équipe complète. Un fichier que le skill n'a pas écrit n'est jamais remplacé ; un test
 // périmé ne l'est qu'avec --remplacer, et un test retouché à la main est d'abord gardé à côté (D21.INV-2).
+// Les scénarios sont au dépôt de tickets, et le dossier de tests dans un dépôt de l'application qu'il nomme, hors
+// des chemins des systèmes, ou dans le dépôt de tickets lui-même ; sinon, rien ne s'écrit (D23.INV-2).
 // --comparer dit ce qui changerait, sans rien écrire. Code 0 si tout est écrit ou à jour, 1 si un fichier
 // n'est pas écrit (conflit, périmé ou retouché sans --remplacer), 2 si un scénario ou une option est refusé.
 import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
-import { basename, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { garderLivrable } from './ecriture.mjs';
 import { pathToFileURL } from 'node:url';
 import { contenuAides, contenuConnexion, estSouche, etatFichier, genererTest, langageDuProjet, NOM_AIDES, NOM_CONNEXION } from './export.mjs';
 import { estLocale } from './session.mjs';
@@ -1090,6 +1093,12 @@ export function main(args) {
   if (comparer && remplacer) { console.error(`ERREUR --comparer et --remplacer ne vont pas ensemble\n${USAGE}`); return 2; }
   const cible = resolve(dossier);
   if (!existsSync(cible) || !statSync(cible).isDirectory()) { console.error(`ERREUR dossier introuvable : ${dossier} ; le créer d'abord, le skill n'écrit que dans un dossier de tests existant (D21.INV-2)`); return 2; }
+  if (!comparer) {
+    // Le livrable seul, depuis le dépôt de tickets de chaque scénario (D23.INV-2).
+    const dossiers = [...new Set(scenarios.map((s) => dirname(resolve(s))))];
+    const ecarts = [...new Set(dossiers.flatMap((d) => garderLivrable(cible, d).ecarts))];
+    if (ecarts.length) { for (const e of ecarts) console.error(`ERREUR ${e}`); return 2; }
+  }
   const lang = langage ?? langageDuProjet(cible);
   const ext = lang === 'ts' ? 'ts' : 'mjs';
   const tests = [];
@@ -1157,7 +1166,7 @@ Lecture des rapports et des campagnes, clé du test, verdicts recalculés, JSON 
 <!-- fichier : scripts/resultats.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.7.4 : résultats d'une exécution ou d'une campagne aux formats d'import de Xray et de
+// scenario-playwright 1.8.0 : résultats d'une exécution ou d'une campagne aux formats d'import de Xray et de
 // Zephyr Scale (D21), et rapport de conformité à coller dans Jira (D22).
 //
 // Usage : node <dossier du skill>/scripts/resultats.mjs <dossier de résultats | rapport.json | dossier de campagne>...
@@ -1181,6 +1190,7 @@ import { pathToFileURL } from 'node:url';
 import { crc32 } from 'node:zlib';
 import { capturesDuRapport, rapportHtml, rapportWiki } from './conformite.mjs';
 import { lireProvenance } from './jira.mjs';
+import { garderEcriture } from './ecriture.mjs';
 import { FORMAT_CAMPAGNE, LIBELLES_VERDICT, verdictDe, verdictDuJeu } from './rapport.mjs';
 import { analyserTexte, empreinteTexte } from './texte.mjs';
 import { lireToml } from './toml.mjs';
@@ -1437,6 +1447,9 @@ export function main(args) {
   if (refus) { console.log('Rien n\'est écrit.'); return 2; }
   const dossierSortie = resolve(sortie ?? campagne ?? (lus.length === 1 ? lus[0].dossier : '.'));
   if (!existsSync(dossierSortie)) { console.log(`ERREUR dossier de sortie introuvable : ${sortie}`); return 2; }
+  // Le dépôt de tickets d'abord : hors de lui, rien ne s'écrit (D23.INV-1).
+  const garde = garderEcriture(dossierSortie);
+  if (garde.ecarts.length) { for (const e of garde.ecarts) console.log(`ERREUR ${e}`); console.log('Rien n\'est écrit.'); return 2; }
   const nomBase = campagne ? 'campagne' : lus.length === 1 ? souche(lus[0].rapport.scenario.fichier) : 'resultats';
   const rel = (f) => relative(process.cwd(), f) || f;
 

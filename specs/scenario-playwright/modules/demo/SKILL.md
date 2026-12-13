@@ -28,7 +28,7 @@ flowchart LR
 
 ## 2. Les commandes
 
-Depuis la racine du projet, `<dossier>` étant `docs/demandes/<CLÉ>` :
+Depuis la racine du dépôt de tickets, le projet de l'arbre, `<dossier>` étant `docs/demandes/<CLÉ>` :
 
 | Commande | Ce qu'elle fait |
 |---|---|
@@ -59,7 +59,7 @@ Les scénarios du parcours sont ceux du recensement démo, `scenarios`, dans l'o
 | `campagne` | le chemin de `campagne.json`, ou du `rapport.json` d'un parcours d'un seul scénario |
 | `scenarios[]` | dans l'ordre du parcours : `scenario` ; `jeu`, le verdict du test, `conforme`, `non-conforme` ou `bloque` ; `capture`, `{ chemin, sha256 }` de la capture nommée par le scénario, ou `null` ; `image`, l'image de l'objectif du recensement démo, ou `null` ; `description`, `{ texte, origine: "ia" }`, ou `null` ; `jugement`, `{ verdict: "conforme", par }` ou `{ verdict: "ecart", motif, par }`, ou `null` |
 
-Les chemins partent de la racine du projet. La comparaison se contrôle au schéma fermé à chaque écriture : un champ inconnu ou absent, un jugement avant la description, la refusent.
+Les chemins partent de la racine du dépôt de tickets. La comparaison se contrôle au schéma fermé à chaque écriture : un champ inconnu ou absent, un jugement avant la description, la refusent.
 
 ## 6. Décrire, comparer, juger (D12.INV-2)
 
@@ -79,7 +79,7 @@ Dans le projet, sous `docs/demandes/<CLÉ>/kits/demo/` seulement : les textes et
 - `preparer` n'importe que les scénarios du parcours ; `jouer` refuse un scénario sans traduction ou sans son étape `capturer`, puis joue le parcours en campagne, dans son ordre, et écrit la comparaison, chaque scénario avec son jeu, sa capture et son image (D12.INV-2).
 - Une description ne vient que d'une capture qui a son image, avant le jugement ; un jugement, qu'après la description, avec le nom du développeur ; la comparaison reste au schéma fermé (D12.INV-2).
 - La page de la comparaison est autonome, ses images incluses, son texte échappé.
-- Rien ne s'écrit hors de `kits/demo/` (D12.INV-2).
+- Rien ne s'écrit hors de `kits/demo/` (D12.INV-2) ; hors du dépôt de tickets, chaque commande est refusée, code 2, sans rien écrire (D23.INV-1).
 - Jouée contre l'application de démonstration, sur un arbre d'épreuve et son kit démo appliqué, la démo se vérifie de bout en bout (module `recette`, R44).
 
 ## 9. Source `scripts/demo.mjs`
@@ -89,10 +89,10 @@ La démo d'un arbre de skills de ticket : le kit démo appliqué, le parcours, l
 <!-- fichier : scripts/demo.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.7.4 : la démo d'un arbre de skills de ticket (generateur-skill-ticket 1.9.0), jouée sur
+// scenario-playwright 1.8.0 : la démo d'un arbre de skills de ticket (generateur-skill-ticket 1.9.0), jouée sur
 // l'environnement de démonstration après l'application déclarée de son kit démo (D12).
 //
-// Usage, depuis la racine du projet, <dossier> étant docs/demandes/<CLÉ> :
+// Usage, depuis la racine du dépôt de tickets, le projet de l'arbre, <dossier> étant docs/demandes/<CLÉ> :
 //   node <dossier du skill>/scripts/demo.mjs preparer <dossier> --adresse <url> [--origines o1,o2] [--profil nom] [--remplacer]
 //   node <dossier du skill>/scripts/demo.mjs jouer <dossier> [--sans-tete] [--ralenti ms] [--autoriser-mutations]
 //   node <dossier du skill>/scripts/demo.mjs decrire <dossier> --scenario <id> --description "<texte>"
@@ -107,11 +107,13 @@ La démo d'un arbre de skills de ticket : le kit démo appliqué, le parcours, l
 // description des écarts entre une capture et son image de l'objectif, d'origine IA ; comparer écrit la page
 // autonome kits/demo/comparaison.html ; juger, le verdict du développeur, seul à trancher, après la description
 // (D12.INV-2). Rien ne s'écrit dans le projet hors de kits/demo/. Codes de sortie : 0 ; 1 un scénario joué en
-// échec, ou une description ou un jugement refusé ; 2 un refus avant toute action, ou un usage incorrect.
+// échec, ou une description ou un jugement refusé ; 2 un refus avant toute action, ou un usage incorrect. Hors du
+// dépôt de tickets, chaque commande est refusée, code 2, sans rien écrire (D23.INV-1).
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
+import { garderEcriture } from './ecriture.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { main as importer } from './importer.mjs';
 import { lireToml } from './toml.mjs';
@@ -421,6 +423,9 @@ export async function main(args) {
     return 2;
   }
   const { commande, dossier, options: o } = lu;
+  // Le dépôt de tickets d'abord : hors de lui, rien ne s'écrit (D23.INV-1).
+  const garde = garderEcriture(dossier);
+  if (garde.ecarts.length) { for (const e of garde.ecarts) console.error(`ERREUR ${e}`); return 2; }
   try {
     if (commande === 'preparer') return await preparer(dossier, o);
     if (commande === 'jouer') return await jouer(dossier, o);

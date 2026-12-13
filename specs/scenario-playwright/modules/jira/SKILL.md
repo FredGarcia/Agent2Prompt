@@ -80,7 +80,7 @@ Un scénario que le format texte n'exprime pas n'est pas écrit, et l'import dit
 ## 5. Le texte importé (D16.INV-4)
 
 ```text
-# Importé de Jira par importer.mjs (scenario-playwright 1.7.4), sans IA : le scénario est recopié tel qu'écrit dans Jira.
+# Importé de Jira par importer.mjs (scenario-playwright 1.8.0), sans IA : le scénario est recopié tel qu'écrit dans Jira.
 # Demande : DEMO-8, « Créer un client depuis Jira »
 # Scénario : @DEMO-8-S03, description
 # Source : https://jira.exemple.fr/browse/DEMO-8
@@ -141,7 +141,7 @@ Les textes du dossier dont la provenance désigne la même demande sont comparé
 | `--adresse <url>` | adresse de l'application, ligne « Adresse : » des textes ; obligatoire, sauf avec `--comparer` |
 | `--origines o1,o2` | ligne « Origines : » ; doit contenir l'origine de `--adresse` |
 | `--profil <nom>` | ligne « Profil : » |
-| `--dossier <dossier>` | dossier des textes, `scenarios` par défaut ; la page enregistrée par l'adresse va dans son sous-dossier `jira/` |
+| `--dossier <dossier>` | dossier des textes, `scenarios` par défaut, au dépôt de tickets (D23.INV-1) ; la page enregistrée par l'adresse va dans son sous-dossier `jira/` |
 | `--commentaires` | lit aussi les commentaires (D16.INV-2) ; pour une demande Jira seulement |
 | `--remplacer` | remplace les textes des scénarios modifiés dans Jira (§ 6) |
 | `--comparer` | compare sans rien écrire ; exclut `--remplacer` |
@@ -156,7 +156,7 @@ Sortie : `page enregistrée : …` par l'adresse, une ligne `Demande <CLÉ> (Jir
 |---|---|---|
 | 0 | chaque scénario est écrit, remplacé ou inchangé | chaque scénario est identique, aucun n'a disparu |
 | 1 | un scénario n'est pas écrit : modifié sans `--remplacer`, conflit, refus, doublon, test introuvable ; ou aucun scénario | une différence, un refus, un test introuvable, ou aucun scénario |
-| 2 | option, réglage, page, fichier, archive, variable d'environnement, requête à une API ou navigateur refusé, demande non affichée dans le délai, avant toute écriture de texte | idem |
+| 2 | option, réglage, page, fichier, archive, variable d'environnement, requête à une API ou navigateur refusé, demande non affichée dans le délai, dossier des textes hors du dépôt de tickets (D23.INV-1), avant toute écriture de texte | idem, hors du dépôt de tickets compris, `--comparer` n'écrivant rien |
 
 ## 8. Contrôle de sortie
 
@@ -173,7 +173,7 @@ Le lecteur, sans navigateur : MHTML, demande, lignes du HTML, scénarios, étiqu
 
 <!-- fichier : scripts/jira.mjs -->
 ```javascript
-// scenario-playwright 1.7.4 : scénarios Gherkin d'une demande Jira enregistrée en MHTML, lus sans IA.
+// scenario-playwright 1.8.0 : scénarios Gherkin d'une demande Jira enregistrée en MHTML, lus sans IA.
 //
 // Le décodage du MHTML (en-têtes, frontière, quoted-printable, base64, jeu de caractères) et les
 // marqueurs de Jira Cloud et de Jira Data Center sont repris d'agent-tdd-jira 1.3.4 (module
@@ -621,7 +621,7 @@ export function texteImporte(sc, { cle, resume, source, page = null, date, adres
   const jira = origine.nom === 'Jira';
   const facon = sc.manuel ? 'chaque pas du test manuel devient « Quand <action> », avec ses données, puis « Alors <résultat attendu> »' : `le scénario est recopié tel qu'écrit ${origine.dans}`;
   const entete = [
-    `# Importé ${origine.de} par importer.mjs (scenario-playwright 1.7.4), sans IA : ${facon}.`,
+    `# Importé ${origine.de} par importer.mjs (scenario-playwright 1.8.0), sans IA : ${facon}.`,
     jira ? `# Demande : ${cle}${resume ? `, « ${resume} »` : ''}` : `# Lot : ${lot}`,
     `# Scénario : @${sc.etiquette}, ${sc.provenance}`,
     `# Source : ${source}`,
@@ -727,7 +727,7 @@ La ligne de commande : options, genre de la source, page par l'adresse (capture)
 <!-- fichier : scripts/importer.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.7.4 : importe en textes de départ, sans IA, les scénarios Gherkin d'une demande Jira,
+// scenario-playwright 1.8.0 : importe en textes de départ, sans IA, les scénarios Gherkin d'une demande Jira,
 // d'un fichier .feature ou d'une archive .zip d'un export, les tests de Xray et de Zephyr Scale lus par leur
 // API, et les pages de tests de Xray enregistrées en HTML complet.
 //
@@ -762,6 +762,7 @@ import { pathToFileURL } from 'node:url';
 import { adresseApi, ErreurCas, identitesGherkin, lignesDe, lireJetons, lireSource, lireTests, lireZip, OUTILS, prefixeDe, scenariosDesTests } from './cas.mjs';
 import { attribuerEtiquettes, comparer, ErreurJira, extraireScenarios, lireDemande, lireMhtml, ORIGINES, texteImporte, textesImportes, verifierReglages } from './jira.mjs';
 import { diagnostic, ErreurPage, LIMITES_PAGES, lirePage, pagesDuDossier, testDePage } from './pages.mjs';
+import { garderEcriture } from './ecriture.mjs';
 import { dossierProfil, lireReglages, ouvrirNavigateur } from './session.mjs';
 import { origineDe, RE_PROFIL } from './texte.mjs';
 
@@ -909,7 +910,7 @@ async function lireJira(o, source, { reglages, dossier }) {
     fichierPage = join(dossier, 'jira', `${demande?.cle ?? 'page'}-${horodatage()}.mhtml`);
     mkdirSync(join(dossier, 'jira'), { recursive: true });
     writeFileSync(fichierPage, octets);
-    console.log(`page enregistrée : ${fichierPage} (elle reste sur le poste : l'écarter du dépôt du projet)`);
+    console.log(`page enregistrée : ${fichierPage} (elle reste sur le poste : jira/ s'écarte de Git, au .gitignore du dépôt de tickets)`);
   }
   if (erreurPage) return { code: refus(`${o.source} : ${erreurPage}`) };
   const { scenarios, horsScenario } = extraireScenarios(demande.zones);
@@ -1168,6 +1169,11 @@ export async function main(args, env = process.env) {
   const { reglages, erreurs: erreursEnv } = lireReglages(env);
   if (erreursEnv.length) return refus(erreursEnv);
   const dossier = resolve(o.dossier);
+  // Le dépôt de tickets d'abord : hors de lui, rien ne s'écrit (D23.INV-1).
+  if (!o.comparer && !o.diagnostic) {
+    const garde = garderEcriture(dossier);
+    if (garde.ecarts.length) return refus(garde.ecarts);
+  }
   let lecture;
   if (source.genre === 'jira') lecture = await lireJira(o, source, { reglages, dossier });
   else if (source.genre === 'api') lecture = await lireApi(o, source, env);

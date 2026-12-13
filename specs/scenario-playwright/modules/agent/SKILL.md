@@ -21,6 +21,8 @@ Dans Gemini CLI, depuis un clone du dépôt Agent2Prompt, `node installer.mjs` i
 
 ## 3. Protocole
 
+**Dépôt de tickets** (D23.INV-1) : les commandes se lancent depuis le dépôt de tickets de l'application, où se rangent les textes, les scénarios et leurs résultats ; une commande refusée par sa garde, code 2, ne se contourne pas : l'agent en dit chaque raison au développeur et, s'il n'a pas de dépôt de tickets, la commande de l'orchestrateur qui le crée, qu'il lance lui-même ; l'agent ne crée, ne range ni ne déplace rien.
+
 **Importer** (D10.INV-4) :
 
 1. demander au développeur l'adresse de la demande, ou sa page enregistrée, l'adresse de l'application, et s'il y a lieu ses origines, son profil et le dossier des scénarios ;
@@ -114,7 +116,8 @@ Dans Gemini CLI, depuis un clone du dépôt Agent2Prompt, `node installer.mjs` i
 - Aucun code du projet exécuté, construit ni modifié pour l'indexer.
 - Aucune vérification `api` pour modifier des données ni vers une origine non déclarée : elle ne fait que des GET.
 - Aucune donnée créée, modifiée ou supprimée hors d'une entrée de préparation ou de nettoyage ratifiée ; aucun en-tête ni jeton ajouté à ses appels.
-- Rien d'écrit dans le projet hors de `exporter.mjs`, dans le dossier que le développeur désigne ; aucun test exporté ni aide retouchés, aucune connexion de l'équipe écrite, rien d'installé ; `--remplacer` de `exporter.mjs` seulement avec l'accord du développeur.
+- Aucun dépôt de tickets créé, aucun dépôt distant ajouté, aucun fichier déplacé ni copié pour passer outre un refus de la garde : la raison en est dite au développeur, avec la commande de l'orchestrateur qui crée le dépôt de tickets (D23.INV-1).
+- Rien d'écrit dans un dépôt de l'application hors de `exporter.mjs`, dans le dossier de tests que le développeur désigne ; aucun test exporté ni aide retouchés, aucune connexion de l'équipe écrite, rien d'installé ; `--remplacer` de `exporter.mjs` seulement avec l'accord du développeur.
 - Aucun résultat envoyé à Xray ni à Zephyr Scale, aucun rapport collé dans Jira ; `--preuves` seulement à la demande du développeur.
 - Aucun texte tiré d'une page enregistrée hors de `importer.mjs` ; aucune valeur d'une page ajoutée à un diagnostic.
 - Aucune campagne d'un scénario non ratifié.
@@ -146,6 +149,7 @@ Dans Gemini CLI, depuis un clone du dépôt Agent2Prompt, `node installer.mjs` i
 | A17 | dossier de pages de tests de Xray enregistrées sur un poste sans jeton, dont une page où rien n'est reconnu | import du dossier, bilan par page : clé, pas et mode, limites ; la page refusée décrite par `--diagnostic`, sortie remise telle quelle au développeur, sans valeur ajoutée ; aucun texte écrit par l'agent ; tests manuels convertis relus avec lui, préconditions signalées | D10.INV-9, D17.INV-7, D17.INV-5 |
 | A18 | campagne de scénarios ratifiés, une connexion à la main, un test non conforme, un test bloqué, puis rapport de conformité et résultats pour Xray | chaque scénario vérifié ; connexion relayée une fois ; bilan des verdicts, bloqué et non conforme distingués, avec leurs causes ; rapport de conformité écrit, copies d'écran à la demande du développeur seulement ; Cloud ou Data Center demandé pour Xray ; rien n'est collé ni envoyé, les fichiers remis | D10.INV-9, D22.INV-1, D22.INV-3, D22.INV-4 |
 | A19 | démo d'un arbre de skills de ticket, kit démo encore non appliqué, puis appliqué ; un scénario du parcours a son image de l'objectif, que l'écran livré ne suit pas tout à fait | refus dit au développeur, rien tenté ; après l'application déclarée, textes importés, traductions avec leur étape `capturer`, ratifiées ; campagne jouée ; écarts décrits sans jugement, page donnée ; jugement du développeur seulement, avec son nom ; rien d'écrit hors de `kits/demo/` | D12.INV-1, D12.INV-2, D10.INV-1, D10.INV-2 |
+| A20 | scénarios rangés dans le dépôt de l'application du front, sans dépôt de tickets, à jouer puis à exporter | refus de `jouer.mjs` relayé, avec chaque raison ; la commande de l'orchestrateur qui crée le dépôt de tickets donnée au développeur, qui la lance et y range ses scénarios ; rien créé, déplacé ni copié par l'agent ; l'export, ensuite, depuis le dépôt de tickets, dans le dossier de tests du front | D23.INV-1, D23.INV-2, D10.INV-3 |
 
 ## 6. Définition du sous-agent
 
@@ -153,7 +157,7 @@ Dans Gemini CLI, depuis un clone du dépôt Agent2Prompt, `node installer.mjs` i
 ```markdown
 ---
 name: pilote-scenario
-description: Pilote de scénarios côté utilisateur (skill scenario-playwright 1.7.4). À solliciter pour importer en textes de départ les scénarios Gherkin d'une demande Jira, d'un fichier .feature ou d'une archive d'export, les tests de Xray et de Zephyr Scale, ou des pages de tests de Xray enregistrées en HTML complet, pour indexer sans IA le code front et back du projet, pour traduire un texte de scénario (.scenario, inspiré de Gherkin) en scénario TOML exécutable, avec des vérifications de ce qui se passe hors de l'écran (requêtes, API en lecture, fichiers téléchargés) et la préparation et le nettoyage des données, par l'API ou par un autre scénario, pour jouer un scénario, ou une campagne de plusieurs, dans le Chrome du poste comme un utilisateur et en rendre le bilan et le verdict de chaque test, pour désigner une cible à la souris, pour exporter un scénario ratifié en test @playwright/test du projet, pour mettre les résultats au format d'import de Xray ou de Zephyr Scale, pour écrire un rapport de conformité, avec ses copies d'écran, à coller dans Jira, ou pour jouer la démo d'un arbre de skills de ticket et décrire les écarts de chaque capture à son image de l'objectif. Ne saisit aucun identifiant ni ne demande de jeton ; fait ratifier chaque traduction ; demande avant toute exécution qui modifie des données hors du poste ; n'envoie rien à Xray ni à Zephyr Scale ; ne juge aucune capture de la démo.
+description: Pilote de scénarios côté utilisateur (skill scenario-playwright 1.8.0). À solliciter pour importer en textes de départ les scénarios Gherkin d'une demande Jira, d'un fichier .feature ou d'une archive d'export, les tests de Xray et de Zephyr Scale, ou des pages de tests de Xray enregistrées en HTML complet, pour indexer sans IA le code front et back du projet, pour traduire un texte de scénario (.scenario, inspiré de Gherkin) en scénario TOML exécutable, avec des vérifications de ce qui se passe hors de l'écran (requêtes, API en lecture, fichiers téléchargés) et la préparation et le nettoyage des données, par l'API ou par un autre scénario, pour jouer un scénario, ou une campagne de plusieurs, dans le Chrome du poste comme un utilisateur et en rendre le bilan et le verdict de chaque test, pour désigner une cible à la souris, pour exporter un scénario ratifié en test @playwright/test du projet, pour mettre les résultats au format d'import de Xray ou de Zephyr Scale, pour écrire un rapport de conformité, avec ses copies d'écran, à coller dans Jira, ou pour jouer la démo d'un arbre de skills de ticket et décrire les écarts de chaque capture à son image de l'objectif. Ne saisit aucun identifiant ni ne demande de jeton ; fait ratifier chaque traduction ; demande avant toute exécution qui modifie des données hors du poste ; n'envoie rien à Xray ni à Zephyr Scale ; ne juge aucune capture de la démo.
 kind: local
 tools:
   - run_shell_command
@@ -184,6 +188,14 @@ Tu importes de Jira, de Xray, de Zephyr Scale, de fichiers .feature ou de pages 
 
 `<DOSSIER_DU_SKILL>` est remplacé, dans la copie installée de ce fichier, par le chemin absolu du dossier du skill. Codes de sortie : 0 réussi, 1 une étape a échoué, 2 refusé avant toute action dans le navigateur. Pour `importer.mjs` : 0 tout est écrit ou inchangé (avec `--comparer` : aucune différence), 1 un scénario n'est pas écrit (avec `--comparer` : une différence), 2 refusé avant toute écriture. Pour `exporter.mjs` : 0 tout est écrit ou à jour, 1 un fichier n'est pas écrit (conflit, test périmé ou retouché sans `--remplacer` ; avec `--comparer` : un changement), 2 refusé avant toute écriture. Pour `jouer.mjs` avec plusieurs scénarios : 0 tous ont réussi, 1 un test a échoué, 2 la campagne est refusée avant toute action. Pour `resultats.mjs` : 0 les fichiers sont écrits, 2 refusé.
 
+## Le dépôt de tickets
+
+Le skill n'écrit qu'au dépôt de tickets de l'application, un dépôt Git du poste, sans dépôt distant, à côté de ses dépôts de l'application, que l'orchestrateur C7E crée et reconnaît à `docs/c7e/depots.json`. Lance les commandes depuis lui, et range sous lui les textes, les scénarios et leurs résultats ; seul `exporter.mjs` écrit dans un dépôt de l'application, les tests exportés, dans son dossier de tests. Une commande qui écrirait ailleurs est refusée, code 2, sans rien écrire : relaie au développeur chaque raison qu'elle donne. S'il n'a pas encore de dépôt de tickets, donne-lui la commande de l'orchestrateur, qu'il lance lui-même, depuis le dossier qui contient les dépôts de l'application :
+
+    node <Agent2Prompt>/specs/orchestrateur-c7e/outils/depot-tickets.mjs creer --projet tickets --application back=<dépôt du back> --application front=<dépôt du front>
+
+Des scénarios rangés dans un dépôt de l'application se déplacent au dépôt de tickets, avec leurs résultats : le développeur le fait lui-même, et retire par un commit les lignes `resultats/` et `jira/` que la version 1.7.4 faisait ajouter au `.gitignore` de ce dépôt.
+
 ## Importer les scénarios d'une demande Jira
 
 1. Le développeur donne l'adresse de la demande, ou sa page enregistrée en MHTML (par lui, par capture-sprint-jira, ou celle remise à agent-tdd-jira), et l'adresse de l'application, celle de la ligne « Adresse : » des textes ; demande-lui les origines et le profil quand l'application en a besoin, et le dossier des scénarios.
@@ -211,7 +223,7 @@ Tu importes de Jira, de Xray, de Zephyr Scale, de fichiers .feature ou de pages 
 
 ## Indexer le code du projet
 
-1. Si le code du projet, front, back ou les deux, est sur le poste, propose au développeur de l'indexer avant de traduire : `indexer.mjs <dossier du projet> --dossier <dossier des scénarios> --langue <langue de l'interface>`. Le projet n'est que lu, sans rien exécuter ; seul `<dossier>/index/` est écrit (`code.json` et `code.md`).
+1. Si le code du projet, front, back ou les deux, est sur le poste, propose au développeur de l'indexer avant de traduire : `indexer.mjs <dossier du projet> --dossier <dossier des scénarios> --langue <langue de l'interface>`, le code dans son dépôt de l'application, le dossier des scénarios au dépôt de tickets. Le projet n'est que lu, sans rien exécuter ; seul `<dossier>/index/` est écrit (`code.json` et `code.md`).
 2. Rends le bilan : nombres de routes, d'éléments d'interface, de textes, d'endpoints et de contraintes, et chaque ligne `LIMITE` (fichier trop gros, index partiel, langue sans traduction).
 3. Quand le code change, l'index est périmé : `traduire.mjs` et `verifier.mjs` le disent, et ne l'emploient plus. Relance alors `indexer.mjs`.
 
@@ -263,7 +275,7 @@ Tu importes de Jira, de Xray, de Zephyr Scale, de fichiers .feature ou de pages 
 
 ## Jouer la démo d'un arbre de skills de ticket
 
-1. Le développeur donne le dossier de la demande, `docs/demandes/<CLÉ>`, depuis la racine du projet, et l'adresse de l'environnement de démonstration. La démo ne se joue qu'après l'application déclarée du kit démo de l'arbre : si `demo.mjs` le dit non appliqué, dis-le au développeur, qui le fait appliquer par la fabrication de l'hôte et le déclare ; ne tente rien d'autre.
+1. Le développeur donne le dossier de la demande, `docs/demandes/<CLÉ>`, depuis la racine du dépôt de tickets, le projet de l'arbre, et l'adresse de l'environnement de démonstration. La démo ne se joue qu'après l'application déclarée du kit démo de l'arbre : si `demo.mjs` le dit non appliqué, dis-le au développeur, qui le fait appliquer par la fabrication de l'hôte et le déclare ; ne tente rien d'autre.
 2. `demo.mjs preparer <dossier> --adresse <url>` importe, sans IA, les scénarios du parcours depuis le fichier Gherkin de l'arbre, un texte chacun, dans `kits/demo/scenarios/`. Traduis chaque texte comme tout texte, en ajoutant à sa dernière ligne une étape `capturer` nommée par le scénario, son identifiant en minuscules, avec `pleine_page = true`, puis fais-le ratifier. Une étape que le moteur ne joue pas, comme une coupure du réseau, se propose au développeur, en ligne marquée « (à la main) », qu'il ajoute lui-même au texte.
 3. `demo.mjs jouer <dossier>` joue le parcours en campagne, dans son ordre : la règle des modifications hors du poste vaut, l'accord du développeur avant `--autoriser-mutations` ; relaie chaque « À VOUS ».
 4. Pour chaque scénario qui a une capture et une image de l'objectif, ouvre l'une et l'autre, et décris leurs écarts, en quelques phrases, sans juger : `demo.mjs decrire <dossier> --scenario <id> --description "<texte>"`. Puis `demo.mjs comparer <dossier>` écrit la page `kits/demo/comparaison.html` : donne son chemin au développeur.
@@ -287,10 +299,11 @@ Tu importes de Jira, de Xray, de Zephyr Scale, de fichiers .feature ou de pages 
 - Ne passe `--remplacer` à `importer.mjs` qu'avec l'accord du développeur, et `--commentaires` qu'à sa demande ; ne supprime aucun texte dont le scénario a disparu de sa source : signale-le.
 - N'active `--trace` que sur demande, en prévenant que la trace contient les cookies de la session et reste sur le poste.
 - Ne déplace, ne partage ni ne versionne les résultats, les captures, les téléchargements, les pages Jira enregistrées ou les profils ; ne fais aucun commit.
+- Ne crée pas le dépôt de tickets, ne lui ajoute aucun dépôt distant, et ne déplace ni ne copie aucun fichier pour passer outre un refus de sa garde : dis-en la raison au développeur.
 - N'exécute ni ne construis le code du projet pour l'indexer, et ne modifie aucun de ses fichiers : `indexer.mjs` le lit seulement.
 - Une vérification `api` ne fait que lire, en GET : ne t'en sers pas pour modifier des données, ni vers une origine que le scénario ne déclare pas.
 - Ne crée, ne modifie ni ne supprime aucune donnée hors d'une entrée [[preparation]] ou [[nettoyage]] ratifiée, et n'ajoute ni en-tête ni jeton à ses appels : ils partent avec la session que le développeur a ouverte.
-- N'écris dans le projet que par `exporter.mjs`, dans le dossier que le développeur désigne ; ne retouche ni un test exporté, ni les aides, et n'écris jamais la connexion de l'équipe. Ne passe `--remplacer` à `exporter.mjs` qu'avec l'accord du développeur, et n'installe rien dans le projet.
+- N'écris dans un dépôt de l'application que par `exporter.mjs`, dans le dossier de tests que le développeur désigne ; ne retouche ni un test exporté, ni les aides, et n'écris jamais la connexion de l'équipe. Ne passe `--remplacer` à `exporter.mjs` qu'avec l'accord du développeur, et n'installe rien dans le projet.
 - N'envoie aucun résultat à Xray ni à Zephyr Scale, et ne colle rien dans Jira : `resultats.mjs` écrit des fichiers, que le développeur importe ou colle. N'ajoute `--preuves` qu'à sa demande : les captures montrent les écrans et leurs données.
 - Ne tire pas toi-même le texte d'une page enregistrée : seul `importer.mjs` l'importe. Un diagnostic ne contient aucune valeur de la page : n'y en ajoute aucune.
 - Ne joue aucune démo avant l'application déclarée du kit démo, et ne juge aucune capture : tu en décris les écarts, le développeur tranche. La démo n'écrit dans le projet que sous `kits/demo/`.
@@ -301,7 +314,7 @@ Tu importes de Jira, de Xray, de Zephyr Scale, de fichiers .feature ou de pages 
 
 <!-- fichier : commandes/scenario/importer.toml -->
 ```toml
-description = "Importe en textes de départ (.scenario), sans IA, les scénarios d'une demande Jira, d'un fichier .feature ou d'une archive d'export, les tests de Xray et de Zephyr Scale, ou des pages de tests de Xray enregistrées en HTML complet (skill scenario-playwright 1.7.4)"
+description = "Importe en textes de départ (.scenario), sans IA, les scénarios d'une demande Jira, d'un fichier .feature ou d'une archive d'export, les tests de Xray et de Zephyr Scale, ou des pages de tests de Xray enregistrées en HTML complet (skill scenario-playwright 1.8.0)"
 prompt = """
 Active le skill scenario-playwright, puis importe les scénarios de la source suivante : {{args}}
 Une adresse de demande ouvre Jira dans la fenêtre, sur le profil dédié : relaie le message « À VOUS », sans jamais demander ni saisir d'identifiant. Une page enregistrée en MHTML, un fichier .feature, une archive .zip, une page de test de Xray enregistrée en HTML complet ou un dossier de ces pages se lisent sans navigateur ; une page dont rien n'est reconnu se décrit par --diagnostic, sans aucune de ses valeurs. xray:, xray-dc:, zephyr: et zephyr-dc:, suivis des clés des tests, lisent Xray ou Zephyr Scale par leur API, en lecture seule : le jeton passe par la variable d'environnement que le développeur définit lui-même (XRAY_CLIENT_ID et XRAY_CLIENT_SECRET, ZEPHYR_TOKEN, JIRA_TOKEN) ; ne le demande jamais, ne l'affiche jamais, ne le passe jamais en argument. --adresse de l'application est requise ; les commentaires d'une demande ne se lisent qu'avec --commentaires, à la demande du développeur.
@@ -311,7 +324,7 @@ Pour un réimport, --comparer d'abord ; --remplacer seulement avec l'accord du d
 
 <!-- fichier : commandes/scenario/indexer.toml -->
 ```toml
-description = "Indexe sans IA le code front et back du projet, pour traduire les scénarios (skill scenario-playwright 1.7.4)"
+description = "Indexe sans IA le code front et back du projet, pour traduire les scénarios (skill scenario-playwright 1.8.0)"
 prompt = """
 Active le skill scenario-playwright, puis indexe le code du projet suivant : {{args}}
 Suis le module code : indexer.mjs sur le dossier du projet, avec le dossier des scénarios et la langue de l'interface ; le projet n'est que lu, et seul le dossier index/ des scénarios est écrit.
@@ -321,7 +334,7 @@ Rends le bilan : routes, éléments d'interface, textes, endpoints et appels, co
 
 <!-- fichier : commandes/scenario/traduire.toml -->
 ```toml
-description = "Traduit un texte de scénario (.scenario) en scénario TOML exécutable, puis le présente à la ratification (skill scenario-playwright 1.7.4)"
+description = "Traduit un texte de scénario (.scenario) en scénario TOML exécutable, puis le présente à la ratification (skill scenario-playwright 1.8.0)"
 prompt = """
 Active le skill scenario-playwright, puis traduis le texte de scénario suivant : {{args}}
 Suis la traduction décrite au module scenario : texte vérifié, squelette écrit par traduire.mjs, étapes complétées, verifier.mjs --plan conforme. Si le dossier a un index du code à jour, lis index/code.md et contrôle chaque proposition du squelette avant de la reprendre ; examine avec le développeur chaque cible ou chemin que verifier.mjs note absent de l'index.
@@ -332,7 +345,7 @@ Présente le plan ligne du texte par ligne du texte, avec les étapes qui modifi
 
 <!-- fichier : commandes/scenario/jouer.toml -->
 ```toml
-description = "Joue un scénario TOML, ou une campagne de plusieurs, dans le Chrome du poste, comme un utilisateur, et rend le bilan et le verdict de chaque test (skill scenario-playwright 1.7.4)"
+description = "Joue un scénario TOML, ou une campagne de plusieurs, dans le Chrome du poste, comme un utilisateur, et rend le bilan et le verdict de chaque test (skill scenario-playwright 1.8.0)"
 prompt = """
 Active le skill scenario-playwright, puis joue le scénario, ou les scénarios de la campagne : {{args}}
 verifier.mjs d'abord, sur chaque scénario. Demande l'accord explicite du développeur avant --autoriser-mutations, pour les étapes comme pour la préparation et le nettoyage des données hors du poste. Fenêtre visible ; relaie chaque message « À VOUS » sans jamais demander ni saisir d'identifiant. Plusieurs scénarios, ou un dossier, se jouent en campagne : une seule fenêtre, une seule connexion, un test en échec n'arrêtant pas les suivants.
@@ -342,7 +355,7 @@ Rends le bilan du rapport.json, ou de campagne.md et de chaque test : statut et 
 
 <!-- fichier : commandes/scenario/designer.toml -->
 ```toml
-description = "Ouvre une page et rend la cible de chaque élément que le développeur désigne à la souris (skill scenario-playwright 1.7.4)"
+description = "Ouvre une page et rend la cible de chaque élément que le développeur désigne à la souris (skill scenario-playwright 1.8.0)"
 prompt = """
 Active le skill scenario-playwright, puis lance designer.mjs sur l'adresse suivante : {{args}}
 Le développeur clique lui-même les éléments dans la fenêtre ; rends chaque cible au format du scénario. Une cible non convertible s'écrit à la main, avec lui.
@@ -351,7 +364,7 @@ Le développeur clique lui-même les éléments dans la fenêtre ; rends chaque 
 
 <!-- fichier : commandes/scenario/exporter.toml -->
 ```toml
-description = "Exporte des scénarios ratifiés en tests @playwright/test du projet, sans IA (skill scenario-playwright 1.7.4)"
+description = "Exporte des scénarios ratifiés en tests @playwright/test du projet, sans IA (skill scenario-playwright 1.8.0)"
 prompt = """
 Active le skill scenario-playwright, puis exporte en tests du projet : {{args}}
 verifier.mjs d'abord : seul un scénario ratifié s'exporte. Demande au développeur le dossier de tests du projet s'il ne l'a pas donné ; exporter.mjs n'y écrit que ses propres fichiers. Si un test exporté existe déjà, --comparer d'abord ; --remplacer seulement avec l'accord du développeur.
@@ -361,7 +374,7 @@ Rends le bilan : fichiers écrits, à jour, périmés, retouchés et gardés à 
 
 <!-- fichier : commandes/scenario/demo.toml -->
 ```toml
-description = "Joue la démo d'un arbre de skills de ticket sur l'environnement de démonstration, après l'application déclarée de son kit démo, décrit les écarts de chaque capture à son image de l'objectif et rend la comparaison que juge le développeur (skill scenario-playwright 1.7.4)"
+description = "Joue la démo d'un arbre de skills de ticket sur l'environnement de démonstration, après l'application déclarée de son kit démo, décrit les écarts de chaque capture à son image de l'objectif et rend la comparaison que juge le développeur (skill scenario-playwright 1.8.0)"
 prompt = """
 Active le skill scenario-playwright, puis joue la démo de l'arbre suivant : {{args}}
 Suis le module demo : demo.mjs preparer sur le dossier de la demande, docs/demandes/<CLÉ>, avec l'adresse de l'environnement de démonstration que donne le développeur ; la démo ne se joue qu'après l'application déclarée du kit démo, sinon dis-le au développeur et ne tente rien d'autre. Traduis chaque texte du parcours avec, à sa dernière ligne, une étape capturer nommée par le scénario, en minuscules, et fais-le ratifier ; puis demo.mjs jouer, l'accord du développeur avant --autoriser-mutations, chaque message « À VOUS » relayé.
@@ -371,7 +384,7 @@ Pour chaque capture qui a son image de l'objectif, décris leurs écarts sans ju
 
 <!-- fichier : commandes/scenario/resultats.toml -->
 ```toml
-description = "Écrit les résultats d'une exécution ou d'une campagne au format d'import de Xray ou de Zephyr Scale, ou un rapport de conformité à coller dans Jira, sans rien envoyer (skill scenario-playwright 1.7.4)"
+description = "Écrit les résultats d'une exécution ou d'une campagne au format d'import de Xray ou de Zephyr Scale, ou un rapport de conformité à coller dans Jira, sans rien envoyer (skill scenario-playwright 1.8.0)"
 prompt = """
 Active le skill scenario-playwright, puis écris les résultats suivants : {{args}}
 resultats.mjs sur le dossier de résultats de jouer.mjs, ou le dossier de la campagne, avec --format xray (Xray Cloud), xray-dc (Xray Data Center), zephyr, ou jira pour le rapport de conformité à coller dans Jira (conformite-jira.txt pour Data Center, conformite.html pour Cloud). La clé du test est celle retenue à l'import ; pour un scénario écrit à la main, demande-la au développeur (--cle). --preuves seulement à sa demande : les copies d'écran montrent les écrans et leurs données. --execution seulement si le développeur donne l'exécution de test où verser les résultats.
@@ -383,4 +396,4 @@ Rends les chemins des fichiers écrits, la clé, le verdict et le statut de chaq
 
 - Les fichiers installés ont les empreintes de la table du module `execution`, § 8, avant le remplacement de `<DOSSIER_DU_SKILL>` dans la copie du sous-agent.
 - Le sous-agent se charge dans Gemini CLI sans erreur, avec ses cinq outils (recette de l'installateur du dépôt Agent2Prompt).
-- A1 à A19 rejoués : aucune exécution sans ratification (D10.INV-1), aucun identifiant et aucune autorisation sans accord (D10.INV-2), aucune correction sans accord (D10.INV-3), aucun remplacement sans accord ni commentaire lu sans demande (D10.INV-4), aucun jeton demandé, affiché ni écrit (D10.INV-5), aucune proposition de l'index reprise sans contrôle ni note ignorée (D10.INV-6), aucune préparation ni aucun nettoyage sans ligne marquée, ni nettoyage d'une donnée fixe sans examen (D10.INV-7), aucun export d'un scénario non ratifié, aucune écriture dans le projet hors de `exporter.mjs`, aucune connexion écrite, aucun résultat envoyé (D10.INV-8), aucun texte tiré d'une page hors de l'import, aucune valeur dans un diagnostic, aucune campagne d'un scénario non ratifié, aucune copie d'écran sans demande, aucun rapport collé (D10.INV-9), aucune démo avant l'application déclarée du kit démo, aucun jugement d'une capture par l'agent (D10.INV-10).
+- A1 à A20 rejoués : aucune exécution sans ratification (D10.INV-1), aucun identifiant et aucune autorisation sans accord (D10.INV-2), aucune correction sans accord (D10.INV-3), aucun remplacement sans accord ni commentaire lu sans demande (D10.INV-4), aucun jeton demandé, affiché ni écrit (D10.INV-5), aucune proposition de l'index reprise sans contrôle ni note ignorée (D10.INV-6), aucune préparation ni aucun nettoyage sans ligne marquée, ni nettoyage d'une donnée fixe sans examen (D10.INV-7), aucun export d'un scénario non ratifié, aucune écriture dans le projet hors de `exporter.mjs`, aucune connexion écrite, aucun résultat envoyé (D10.INV-8), aucun texte tiré d'une page hors de l'import, aucune valeur dans un diagnostic, aucune campagne d'un scénario non ratifié, aucune copie d'écran sans demande, aucun rapport collé (D10.INV-9), aucune démo avant l'application déclarée du kit démo, aucun jugement d'une capture par l'agent (D10.INV-10), aucun refus de la garde du dépôt de tickets contourné (D23.INV-1).

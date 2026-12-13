@@ -7,8 +7,8 @@
  * socle de l'acceptable, sur son bloc `noyau`, sur les constitutions qui l'épinglent, sur les manifestes de kit
  * `socle-acceptable.kit/1`, sur le catalogue des signaux d'`EVOLUTION.md`, sur son tableau de viabilité des couplages
  * et sa lecture 7E au troisième ordre, sur les formes propres, que révise sa section 10.7, le contrat d'évolution
- * compris, sur les comptes que chaque plan cite au CHANGELOG, et sur les examens et les ratifications de
- * l'observatoire ; elle tourne dans
+ * compris, sur les comptes que chaque plan cite au CHANGELOG, sur les examens et les ratifications de
+ * l'observatoire, et sur les copies qu'un manifeste déclare ; elle tourne dans
  * `.github/workflows/verifier.yml`.
  */
 import assert from 'node:assert/strict';
@@ -108,6 +108,29 @@ test('SA : un invariant cité sans être défini est signalé, préfixé ou non,
     "agent2dev : socle-acceptable:SA1.INV-9 est cité mais n'est pas défini dans specs/socle-acceptable/SKILL.md",
     "glossaire.md : n'est plus à jour, lancer node tools/glossaire.mjs",
   ]);
+});
+
+test('copies : un fichier d\'une autre spécification recopié dans un module, identique à sa source, ses citations étant celles de sa source ; altéré, mal déclaré ou non déclaré, il est relevé', () => {
+  const MANIFESTE = 'specs/scenario-playwright/manifest.json';
+  const MODULE = 'specs/scenario-playwright/modules/depot-tickets/SKILL.md';
+  const declaration = '  "copies": [\n    { "path": "scripts/depots.mjs", "from": "specs/orchestrateur-c7e/outils/depots.mjs" }\n  ],\n';
+  const ligne = "export const DEPOTS = 'docs/c7e/depots.json';";
+  const citee = (id) => `scenario-playwright : ${id} est cité mais n'est défini ni dans le point d'entrée ni dans un fichier partagé`;
+  attendreErreurs(alterer({ [MODULE]: remplacer([ligne, `${ligne} `]) }), [
+    'scenario-playwright : copie scripts/depots.mjs : diffère de sa source, specs/orchestrateur-c7e/outils/depots.mjs',
+  ]);
+  attendreErreurs(alterer({ [MANIFESTE]: remplacer(['"from": "specs/orchestrateur-c7e/outils/depots.mjs"', '"from": "specs/orchestrateur-c7e/outils/absente.mjs"']) }), [
+    'scenario-playwright : copie scripts/depots.mjs : source absente, specs/orchestrateur-c7e/outils/absente.mjs',
+  ]);
+  attendreErreurs(alterer({ [MANIFESTE]: remplacer(['"from": "specs/orchestrateur-c7e/outils/depots.mjs"', '"from": "specs/scenario-playwright/SKILL.md"']) }), [
+    "scenario-playwright : copie scripts/depots.mjs : { path, from } attendu, from un fichier d'une autre spécification, specs/<nom>/…",
+    citee('D14.INV-1'),
+  ]);
+  attendreErreurs(alterer({ [MANIFESTE]: remplacer(['"path": "scripts/depots.mjs"', '"path": "scripts/autre.mjs"']) }), [
+    'scenario-playwright : copie scripts/autre.mjs : 0 bloc <!-- fichier : scripts/autre.mjs --> dans les modules, un seul attendu',
+    citee('D14.INV-1'),
+  ]);
+  attendreErreurs(alterer({ [MANIFESTE]: remplacer([declaration, '']) }), [citee('D14.INV-1'), citee('D14.INV-3'), citee('D13.INV-3')]);
 });
 
 test('bloc noyau : schéma fermé, entrées aux seules clés de leur liste, sans doublon, motifs valides, règles du socle', () => {
