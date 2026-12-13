@@ -8,11 +8,11 @@ Mesure statique et déterministe (generateur-skill-ticket, critère P7), produit
 
 | Borne | Taille |
 |---|---|
-| à l'activation | 139 438 car., 34 860 tokens |
-| au plus | 315 792 car., 78 948 tokens |
+| à l'activation | 139 847 car., 34 962 tokens |
+| au plus | 316 201 car., 79 051 tokens |
 
 - `orchestrateur-c7e : nom et description` : 1 677 car., chargés au démarrage de Gemini CLI
-- `orchestrateur-c7e/SKILL.md` : 137 761 car., corps du skill, à son activation
+- `orchestrateur-c7e/SKILL.md` : 138 170 car., corps du skill, à son activation
 - `projet/docs/c7e/meso-contrats.md` : 18 113 car., copie du projet du fichier d'invariants, lue au démarrage
 - `orchestrateur-c7e/modules/acceptable/SKILL.md` : 14 854 car., lu au premier lancement, et avant une action qu'un refus pourrait arrêter
 - `orchestrateur-c7e/modules/qualification/SKILL.md` : 19 330 car., lu à l'ouverture et à l'analyse de chaque ticket
@@ -42,7 +42,7 @@ Aucun contexte de l'arbre ne charge plus que le pourcentage du plus grand ; la s
 
 ## Lectures répétées
 
-Sur la somme des contextes de l'arbre, 49 554 tokens (35 %) viennent de fichiers lus dans plusieurs contextes, chacun séparé des autres ; lus une seule fois chacun, les fichiers de l'arbre feraient 91 197 tokens, 116 % du point d'entrée de l'orchestrateur. Une lecture répétée n'est pas une relecture du travail : c'est le même fichier chargé dans un autre contexte.
+Sur la somme des contextes de l'arbre, 49 554 tokens (35 %) viennent de fichiers lus dans plusieurs contextes, chacun séparé des autres ; lus une seule fois chacun, les fichiers de l'arbre feraient 91 197 tokens, 115 % du point d'entrée de l'orchestrateur. Une lecture répétée n'est pas une relecture du travail : c'est le même fichier chargé dans un autre contexte.
 
 | Fichier | Contextes qui le lisent | Lu de nouveau, au plus |
 |---|---|---|

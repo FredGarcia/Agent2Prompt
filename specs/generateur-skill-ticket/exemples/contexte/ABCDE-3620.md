@@ -8,11 +8,11 @@ Mesure statique et déterministe (generateur-skill-ticket, critère P7), produit
 
 | Borne | Taille |
 |---|---|
-| à l'activation | 139 438 car., 34 860 tokens |
-| au plus | 320 161 car., 80 041 tokens |
+| à l'activation | 139 847 car., 34 962 tokens |
+| au plus | 320 570 car., 80 143 tokens |
 
 - `orchestrateur-c7e : nom et description` : 1 677 car., chargés au démarrage de Gemini CLI
-- `orchestrateur-c7e/SKILL.md` : 137 761 car., corps du skill, à son activation
+- `orchestrateur-c7e/SKILL.md` : 138 170 car., corps du skill, à son activation
 - `projet/docs/c7e/meso-contrats.md` : 18 113 car., copie du projet du fichier d'invariants, lue au démarrage
 - `orchestrateur-c7e/modules/acceptable/SKILL.md` : 14 854 car., lu au premier lancement, et avant une action qu'un refus pourrait arrêter
 - `orchestrateur-c7e/modules/qualification/SKILL.md` : 19 330 car., lu à l'ouverture et à l'analyse de chaque ticket
@@ -40,7 +40,7 @@ Les pourcentages rapportent chaque taille à celle du point d'entrée de l'orche
 | Mesure | Au plus |
 |---|---|
 | plus grand contexte de l'arbre, session du skill ticket-abcde-3620 | 30 549 tokens, 38 % |
-| somme des 20 contextes des 5 nœuds et des observateurs | 239 869 tokens, 300 % |
+| somme des 20 contextes des 5 nœuds et des observateurs | 239 869 tokens, 299 % |
 
 Aucun contexte de l'arbre ne charge plus que le pourcentage du plus grand ; la somme dit ce que l'arbre lit en tout, quand chaque contexte relit ce qu'il lui faut, au plus.
 
