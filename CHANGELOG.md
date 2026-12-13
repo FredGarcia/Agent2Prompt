@@ -105,6 +105,7 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 - Décisions ratifiées avant la rédaction (plan du jalon J6g, deuxième livraison) : les limites du module `depot-tickets` de l'orchestrateur complétées, l'observatoire et scenario-playwright y manquant (K1) ; la cascade de ses références dans cette deuxième livraison, orchestrateur-c7e 3.12.3, generateur-skill-ticket 1.9.1 et scenario-playwright 1.8.1 (K2).
 - Comptes lus avant le plan (commit `589da26`) : 99 pull requests, délai médian 27 min, maximum 41,1 h ; 22 reprises, 31 commits de plus ; 264 points hors plan, médiane 9, lus sur 32 des 35 lignes ; 36 consignations, délai médian 2,3 h, maximum 76,0 h ; en attente : n° 137 ; 7 commits refusés sur 141 contrôlés, dans 4 des 133 pull requests relevées ; fusion malgré un refus : n° 14 ; au-delà du plafond : aucune
 - Points hors plan : deux, à ratifier par la fusion.
+- Décisions ratifiées (pull request n° 140) : les deux points au-delà du plan, le mode d'emploi de l'orchestrateur complété comme la limite de son module, l'observatoire 1.16.0 et `scenario-playwright` 1.8.0 ajoutés à ceux qui reprennent la règle ; les mentions historiques gardées telles quelles, « Depuis 1.8.0 », « avant 1.9.0 », et l'arbre ouvert qui se régénère de préférence en 1.9.0, la version qui a mis le générateur au dépôt de tickets ; le reste tel que proposé.
 
 ### 2026-12-13 : observatoire 1.17.1, l'accord des comptes du débit
 
