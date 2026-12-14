@@ -460,6 +460,12 @@
     ] },
     { "pr": 141, "branche": "docs/ratification-139", "fusion": "959c2791fc81d7725b29921d9c90f67348a4a72c", "commits": [
       { "sha": "33d26aa6a0d66a3af7c8c585daa39c8be4cf7b70", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 142, "branche": "docs/ratification-140", "fusion": "27751754f8b00def59a5cf0beab8c6702d601788", "commits": [
+      { "sha": "929065189254c5ae757e4570299d8469c860eed3", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 143, "branche": "spec/j6h-cascade", "fusion": "9441e8360c986731036fb181038d1a809cdb6974", "commits": [
+      { "sha": "c02b117ce20d9898acf6245c1d43206d8d626292", "controles": 18, "refus": [] }
     ] }
   ]
 }
