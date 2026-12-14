@@ -18,7 +18,7 @@ Ce texte contient à la fois la consigne de travail et le skill complet. Il n'y 
 
 ## Étape 1 : lecture
 
-Lis `SKILL.md` et `manifest.json`, puis le socle et les modules dans l'ordre indiqué par `SKILL.md`, section 1.
+Lis `SKILL.md` et `manifest.json`, puis le socle et les modules dans l'ordre indiqué par `SKILL.md`, section 1. Le journal de révision, `JOURNAL.md`, ne se lit que sur demande, quand le développeur t'interroge sur l'histoire du skill : `SKILL.md` en garde l'entrée de sa version.
 
 ## Étape 2 : prérequis
 

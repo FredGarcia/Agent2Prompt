@@ -1470,8 +1470,8 @@ test('D13 : la consignation d\'une section qui déclare ses points hors plan en 
 
 // ---- D13.INV-10 : les correctifs de références ----
 
-/** Le manifeste d'une spécification d'épreuve. */
-const manifesteEpreuve = (nom, version, references = [], precedentes = []) => `${JSON.stringify({ name: nom, version, references, previousVersions: precedentes }, null, 2)}\n`;
+/** Le manifeste d'une spécification d'épreuve ; `autres`, ses autres champs, comme son journal à part. */
+const manifesteEpreuve = (nom, version, references = [], precedentes = [], autres = {}) => `${JSON.stringify({ name: nom, version, references, previousVersions: precedentes, ...autres }, null, 2)}\n`;
 /** Le point d'entrée d'une spécification d'épreuve, son journal en dernier, l'entrée la plus récente en tête. */
 const pointEpreuve = (nom, version, corps, journal) => `---\nname: ${nom}\nversion: ${version}\n---\n\n# ${nom}, version ${version}\n\n${corps}\n\n## Journal\n\n${journal.join('\n\n')}\n`;
 const ENTREE_A = '**1.0.0** (2026-12-01) : création.';
@@ -1573,6 +1573,50 @@ test('D13 : le CHANGELOG nomme les correctifs de références en une ligne par s
   const r0 = observerDepot({ depot: d, jusqua: avant });
   assert.ok(!('cascades' in r0.resume));
   assert.doesNotMatch(ligneDesComptes(r0.resume), /correctifs de références/);
+});
+
+/** Le journal à part d'une spécification d'épreuve, l'entrée la plus récente en tête. */
+const journalEpreuve = (nom, journal) => `# Journal de révision de ${nom}\n\n${journal.join('\n\n')}\n`;
+const A_PART = { journal: 'JOURNAL.md' };
+const ENTREE_A1 = '**1.0.1** (2026-12-02) : correctif de références, b 1.1.0.';
+const POINT_A_APART = pointEpreuve('a', '1.0.0', 'Reprend b 1.0.0 (`b:D1.INV-1`).', [ENTREE_A]);
+/** a 1.0.1, son journal à part : son point d'entrée ne garde que l'entrée de sa version, son journal la gagne. */
+const cascadeAPart = () => ({
+  'specs/a/manifest.json': manifesteEpreuve('a', '1.0.1', [{ name: 'b', version: '1.1.0' }], [{ version: '1.0.0', file: 'archives/SKILL-v1.0.0.md' }], A_PART),
+  'specs/a/archives/SKILL-v1.0.0.md': POINT_A_APART,
+  'specs/a/SKILL.md': pointEpreuve('a', '1.0.1', 'Reprend b 1.1.0 (`b:D1.INV-1`).', [ENTREE_A1]),
+  'specs/a/JOURNAL.md': journalEpreuve('a', [ENTREE_A1, ENTREE_A]),
+  'specs/a/modules/outil/SKILL.md': outilDeA('1.1.0', 'b'.repeat(64), '2.1.2'),
+});
+
+test('D13 : le journal d\'un skill vit à part, son point d\'entrée n\'en gardant que l\'entrée de sa version : un correctif de références s\'y certifie, ses versions nommées s\'y lisent ; y passer par un correctif de références est refusé', () => {
+  // a 1.0.0 a déjà son journal à part ; son correctif de références retire du point d'entrée l'entrée précédente.
+  const d = depotDesJalons();
+  commiterFichiers(d, '2026-12-01T09:00:00', 'Spécifications', {
+    'specs/b/manifest.json': manifesteEpreuve('b', '1.0.0'),
+    'specs/b/SKILL.md': POINT_B,
+    'specs/a/manifest.json': manifesteEpreuve('a', '1.0.0', [{ name: 'b', version: '1.0.0' }], [], A_PART),
+    'specs/a/SKILL.md': POINT_A_APART,
+    'specs/a/JOURNAL.md': journalEpreuve('a', [ENTREE_A]),
+    'specs/a/modules/outil/SKILL.md': outilDeA('1.0.0', 'a'.repeat(64), '2.1.2'),
+  });
+  const base = git(d, 'rev-parse', 'principale').slice(0, 7);
+  git(d, 'checkout', '-q', '-b', 'spec/b', 'principale');
+  commiterFichiers(d, '2026-12-02T09:00:00', 'spec: b', { ...VERSION_B, ...cascadeAPart(), ...sectionDeB('- Cascade : a 1.0.1.') });
+  assert.deepStrictEqual(certifierCascades({ depot: d, base: 'principale' }), { erreurs: [], bilan: { base, versions: ['a 1.0.1', 'b 1.1.0'], cascades: ['a 1.0.1'] } });
+  // Le CHANGELOG nomme a 1.0.1 ; a 1.1.0, une version ordinaire, ne la garde plus dans son point d'entrée : elle se lit à part.
+  commiterFichiers(d, '2026-12-03T09:00:00', 'spec: a 1.1.0', {
+    'specs/a/SKILL.md': pointEpreuve('a', '1.1.0', 'Reprend b 1.1.0 (`b:D1.INV-1`), et davantage.', ['**1.1.0** (2026-12-03) : davantage.']),
+    'specs/a/JOURNAL.md': journalEpreuve('a', ['**1.1.0** (2026-12-03) : davantage.', ENTREE_A1, ENTREE_A]),
+  });
+  assert.deepStrictEqual(controlerCascades({ depot: d }), { erreurs: [], versions: 1, sections: 1 });
+  writeFileSync(join(d, 'specs/a/JOURNAL.md'), journalEpreuve('a', ['**1.1.0** (2026-12-03) : davantage.', ENTREE_A]));
+  assert.deepStrictEqual(controlerCascades({ depot: d }).erreurs, [`CHANGELOG, « ${TITRE_B} » : a 1.0.1, sans entrée au journal de a`]);
+  // Passer son journal à part n'est pas un correctif de références : la version qui le fait est relue comme les autres.
+  const e = depotDesReferences();
+  git(e, 'checkout', '-q', '-b', 'spec/b', 'principale');
+  commiterFichiers(e, '2026-12-02T09:00:00', 'spec: b', { ...VERSION_B, ...cascadeAPart(), 'specs/a/archives/SKILL-v1.0.0.md': POINT_A, ...sectionDeB('- Cascade : a 1.0.1.') });
+  assert.deepStrictEqual(certifierCascades({ depot: e, base: 'principale' }).erreurs, ['a 1.0.1 : se dit correctif de références, mais specs/a/JOURNAL.md ajouté (EVOLUTION.md, EV38)']);
 });
 
 // ---- D13.INV-8 : le bilan de la trajectoire ----

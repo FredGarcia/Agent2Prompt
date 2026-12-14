@@ -19,7 +19,9 @@
  * 1. l'en-tête `ENTETE-TRANSMISSION.md` de la spécification, où `{{VERSION}}`
  *    est remplacé ;
  * 2. chaque fichier entre `<<<FICHIER chemin>>>` et `<<<FIN chemin>>>` : le
- *    manifeste, le point d'entrée, les fichiers partagés, puis les modules ;
+ *    manifeste, le point d'entrée, son journal de révision quand le manifeste le
+ *    déclare à part (`journal`, lu sur demande), les fichiers partagés, puis les
+ *    modules ;
  * 3. une table d'intégrité sha256 au format `sha256sum -c`.
  *
  * Il vérifie ensuite l'aller-retour : le texte, relu comme le ferait l'IA, doit
@@ -102,7 +104,9 @@ export function assembler(spec) {
     }
   }
 
-  const chemins = ['manifest.json', manifeste.entry];
+  // Le journal de révision, que le manifeste déclare hors du point d'entrée (EVOLUTION.md, section 7) : transmis avec
+  // le skill, l'IA ne le lit que sur demande.
+  const chemins = ['manifest.json', manifeste.entry, ...(typeof manifeste.journal === 'string' ? [manifeste.journal] : [])];
   for (const rel of [...sources.keys(), ...manifeste.modules.map((m) => m.path)]) {
     if (!chemins.includes(rel)) chemins.push(rel);
   }
