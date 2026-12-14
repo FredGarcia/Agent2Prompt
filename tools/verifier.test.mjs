@@ -8,8 +8,8 @@
  * `socle-acceptable.kit/1`, sur le catalogue des signaux d'`EVOLUTION.md`, sur son tableau de viabilité des couplages
  * et sa lecture 7E au troisième ordre, sur les formes propres, que révise sa section 10.7, le contrat d'évolution
  * compris, sur les comptes que chaque plan cite au CHANGELOG, sur les examens et les ratifications de
- * l'observatoire, sur les copies qu'un manifeste déclare, sur le débit des jalons et sur les correctifs de
- * références ; elle tourne dans
+ * l'observatoire, sur les copies qu'un manifeste déclare, sur le débit des jalons, sur les correctifs de
+ * références, sur le journal à part et sur le budget de contexte ; elle tourne dans
  * `.github/workflows/verifier.yml`.
  */
 import assert from 'node:assert/strict';
@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { activation } from './contexte.mjs';
 
 const RACINE = dirname(dirname(fileURLToPath(import.meta.url)));
 // Ce que lit le vérificateur : spécifications, transmissions, propositions et export de la CI de l'observatoire, README,
@@ -513,4 +514,64 @@ test('examens : une proposition ratifiée sans examen, ou un examen hors format,
       assert.match(r.stdout, /^ok {2}observatoire\/examens\/ : 1 examen au format observatoire\.examen\/1 ; chaque proposition ratifiée a le sien$/m);
     });
   });
+});
+
+test('journal à part : le point d\'entrée n\'en garde que l\'entrée de sa version, à l\'identique ; un journal absent ou mal nommé, sans cette entrée, ou une entrée ancienne gardée au point d\'entrée, sont relevés', () => {
+  const nom = 'observatoire';
+  const version = versionDe(nom);
+  const MANIFESTE = `specs/${nom}/manifest.json`;
+  const POINT = `specs/${nom}/SKILL.md`;
+  const JOURNAL = `specs/${nom}/JOURNAL.md`;
+  const sa = (texte) => new RegExp(`^\\*\\*${motif(version)}\\*\\* \\([^)]*\\) : .*$`, 'm').exec(texte)[0];
+  const entree = sa(lf(readFileSync(join(RACINE, ...POINT.split('/')), 'utf8')));
+  assert.equal(manifesteDe(nom).journal, 'JOURNAL.md', `${nom} a son journal à part`);
+  const r = verifier();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, new RegExp(`^ok {2}contexte à l'activation : \\d+ journa(?:l|ux) hors de (?:son|leur) point d'entrée, (?:[a-z0-9-]+, )*${nom}(?:, [a-z0-9-]+)* ; `, 'm'));
+  attendreErreurs(alterer({ [POINT]: remplacer([entree, `**0.9.0** (2026-11-01) : une entrée ancienne.\n\n${entree}`]) }), [
+    `${nom} : SKILL.md garde l'entrée 0.9.0 du journal : il ne garde que celle de sa version, le journal entier est dans JOURNAL.md (EVOLUTION.md, section 7)`,
+  ]);
+  attendreErreurs(alterer({ [JOURNAL]: remplacer([entree, `${entree} Une phrase de plus.`]) }), [`${nom} : l'entrée ${version} de SKILL.md diffère de celle de JOURNAL.md`]);
+  attendreErreurs(alterer({ [JOURNAL]: remplacer([`\n\n${entree}`, '']) }), [`${nom} : JOURNAL.md : 0 entrées pour ${version}, une attendue`]);
+  attendreErreurs(alterer({ [POINT]: remplacer([`\n\n${entree}`, '']) }), [`${nom} : SKILL.md : 0 entrées pour ${version}, celle de JOURNAL.md attendue, à l'identique`]);
+  attendreErreurs(alterer({ [MANIFESTE]: remplacer(['"journal": "JOURNAL.md"', '"journal": "ABSENT.md"']) }), [`${nom} : journal ABSENT.md absent`]);
+  attendreErreurs(alterer({ [MANIFESTE]: remplacer(['"journal": "JOURNAL.md"', '"journal": "../JOURNAL.md"']) }), [
+    `${nom} : journal : le chemin d'un fichier Markdown de la spécification, autre que son point d'entrée, attendu, comme JOURNAL.md, et non "../JOURNAL.md"`,
+  ]);
+});
+
+test('budget de contexte : des tokens en entiers positifs, celui du ticket au moins celui de l\'activation ; une activation au-delà du sien est refusée ; un budget relevé ou retiré depuis la version précédente se nomme au journal (EV39)', () => {
+  const nom = 'observatoire';
+  const version = versionDe(nom);
+  const precedente = precedenteDe(nom);
+  const MANIFESTE = `specs/${nom}/manifest.json`;
+  const POINT = `specs/${nom}/SKILL.md`;
+  const JOURNAL = `specs/${nom}/JOURNAL.md`;
+  const AVANT = `transmissions/${nom}-${precedente}.md`;
+  const mesure = activation(lf(readFileSync(join(RACINE, ...POINT.split('/')), 'utf8'))).tokens;
+  const milliers = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const avecBudget = (budget) => remplacer(['"journal": "JOURNAL.md",', `"journal": "JOURNAL.md",\n  "budget": ${budget},`]);
+  // Tenu : la ligne du contexte le dit ; seule la transmission, que le manifeste ne suit plus, est relevée.
+  const tenu = alterer({ [MANIFESTE]: avecBudget('{ "activation": 30000, "ticket": 80000 }') });
+  assert.match(tenu.stdout, new RegExp(`^ok {2}contexte à l'activation : .* ; 1 budget tenu, ${nom} : ${milliers(mesure)} tokens à l'activation pour 30 000, 80 000 pour un ticket$`, 'm'));
+  assert.doesNotMatch(tenu.stderr, /budget|activation de/);
+  attendreErreurs(alterer({ [MANIFESTE]: avecBudget(`{ "activation": ${mesure - 1} }`) }), [`${nom} : activation de ${milliers(mesure)} tokens, au-delà de son budget, ${milliers(mesure - 1)} (EVOLUTION.md, EV39)`]);
+  for (const faux of ['{ "activation": 0 }', '{ "activation": 1.5 }', '{ "contexte": 30000 }', '{}', '30000']) {
+    attendreErreurs(alterer({ [MANIFESTE]: avecBudget(faux) }), [`${nom} : budget : { activation, ticket } attendu, des tokens en entiers positifs (EVOLUTION.md, EV39)`]);
+  }
+  attendreErreurs(alterer({ [MANIFESTE]: avecBudget('{ "activation": 30000, "ticket": 20000 }') }), [`${nom} : budget du ticket, 20 000 tokens, en deçà de celui de l'activation, 30 000`]);
+  // La version précédente, telle que sa transmission la garde, avait un budget : le relever ou le retirer se nomme au journal.
+  const budgetAvant = remplacer(['"entry": "SKILL.md",', '"entry": "SKILL.md",\n  "budget": { "activation": 20000, "ticket": 60000 },']);
+  attendreErreurs(alterer({ [AVANT]: budgetAvant, [MANIFESTE]: avecBudget('{ "activation": 30000, "ticket": 60000 }') }), [
+    `${nom} : budget de l'activation relevé de 20 000 à 30 000 tokens depuis ${precedente}, que l'entrée de journal de ${version} ne nomme pas, « budget » (EVOLUTION.md, EV39)`,
+  ]);
+  attendreErreurs(alterer({ [AVANT]: budgetAvant }), [
+    `${nom} : budget de l'activation retiré depuis ${precedente}, que l'entrée de journal de ${version} ne nomme pas, « budget » (EVOLUTION.md, EV39)`,
+    `${nom} : budget du ticket retiré depuis ${precedente}, que l'entrée de journal de ${version} ne nomme pas, « budget » (EVOLUTION.md, EV39)`,
+  ]);
+  const nomme = auJournal(version, 'budget relevé à 30 000 tokens. ');
+  const r = alterer({ [AVANT]: budgetAvant, [MANIFESTE]: avecBudget('{ "activation": 30000, "ticket": 60000 }'), [POINT]: nomme, [JOURNAL]: nomme });
+  assert.doesNotMatch(r.stderr, /budget/);
+  const baisse = alterer({ [AVANT]: budgetAvant, [MANIFESTE]: avecBudget('{ "activation": 19000, "ticket": 60000 }') });
+  assert.doesNotMatch(baisse.stderr, /budget/);
 });

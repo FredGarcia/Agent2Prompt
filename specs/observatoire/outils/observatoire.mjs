@@ -1703,13 +1703,31 @@ export function versionsNommees(texte) {
   return lues.every(Boolean) ? lues.map((m) => ({ nom: m[1], version: m[2] })) : null;
 }
 
-/** Le texte de l'entrée de journal d'une version, après sa date ; `null` si le point d'entrée n'en a pas. */
+/** Le texte de l'entrée de journal d'une version, après sa date ; `null` si le journal n'en a pas. */
 const entreeDeJournal = (texte, version) => new RegExp(`^\\*\\*${version.replace(/\./g, '\\.')}\\*\\* \\([^)]*\\) : (.*)$`, 'm').exec(texte)?.[1] ?? null;
+
+/**
+ * Le journal de révision entier d'une spécification du dépôt : le fichier que déclare son manifeste, `journal`, ou, à
+ * défaut, son point d'entrée (EVOLUTION.md, section 7) ; `null` s'il n'existe pas.
+ */
+function journalDe(depot, nom) {
+  const dossier = join(depot, 'specs', nom);
+  let fichier = 'SKILL.md';
+  try {
+    const m = JSON.parse(lire(join(dossier, 'manifest.json')));
+    if (typeof m.journal === 'string') fichier = m.journal;
+  } catch {
+    // Sans manifeste lisible, le journal est cherché dans le point d'entrée.
+  }
+  const chemin = join(dossier, ...fichier.split('/'));
+  return existsSync(chemin) ? lire(chemin) : null;
+}
 
 /**
  * Les correctifs de références que nomme le CHANGELOG (D13.INV-10 ; EVOLUTION.md, EV38) : une section les nomme en
  * une ligne, « - Cascade : skill X.Y.Z, … », et chacun a son entrée au journal du skill, qui commence par
- * « correctif de références ».
+ * « correctif de références » ; le journal se lit là où il vit, dans le fichier que déclare le manifeste ou dans le
+ * point d'entrée.
  */
 export function controlerCascades({ depot = RACINE } = {}) {
   const chemin = join(depot, 'CHANGELOG.md');
@@ -1729,8 +1747,8 @@ export function controlerCascades({ depot = RACINE } = {}) {
     }
     for (const { nom, version } of nommees) {
       versions++;
-      const point = join(depot, 'specs', nom, 'SKILL.md');
-      const entree = existsSync(point) ? entreeDeJournal(lire(point), version) : null;
+      const journal = journalDe(depot, nom);
+      const entree = journal === null ? null : entreeDeJournal(journal, version);
       if (entree === null) erreurs.push(`${ou} : ${nom} ${version}, sans entrée au journal de ${nom}`);
       else if (!CORRECTIF_DE_REFERENCES.test(entree)) erreurs.push(`${ou} : ${nom} ${version}, dont l'entrée de journal ne commence pas par « correctif de références » (EVOLUTION.md, EV38)`);
     }
@@ -1766,7 +1784,9 @@ function ecartDeLignes(chemin, x, y, permis) {
  * Ce qui empêche une version d'être un correctif de références, ou `null` (D13.INV-10) : hors de l'archive de sa
  * version précédente, que seule elle ajoute, de son entrée de journal et de la version précédente que son manifeste
  * ajoute à ses `previousVersions`, chaque fichier de sa spécification garde ses lignes, qui ne changent que par les
- * versions permises, la sienne et celles qu'elle monte, ou par des empreintes sha256.
+ * versions permises, la sienne et celles qu'elle monte, ou par des empreintes sha256. Quand le journal vit à part,
+ * le point d'entrée n'en garde que l'entrée de sa version (EVOLUTION.md, section 7) : celle de la version précédente
+ * s'en retire, sans écart.
  */
 function ecartDeCascade({ git, montrer, depart, nom, de, a, permis }) {
   const dossier = `specs/${nom}/`;
@@ -1788,8 +1808,12 @@ function ecartDeCascade({ git, montrer, depart, nom, de, a, permis }) {
       if (ecart) return ecart;
       continue;
     }
-    const sansEntree = (t) => t.split('\n').filter((l) => !l.startsWith(`**${a}** (`)).join('\n');
-    const ecart = ecartDeLignes(chemin, x, sansEntree(y), permis);
+    // L'entrée de sa version, que seule elle ajoute ; et celle de la précédente, que le fichier ne garde plus, quand il
+    // ne garde que l'entrée de sa version.
+    const entree = (v) => (l) => l.startsWith(`**${v}** (`);
+    const apres = y.split('\n');
+    const avant = apres.some(entree(de)) ? x : x.split('\n').filter((l) => !entree(de)(l)).join('\n');
+    const ecart = ecartDeLignes(chemin, avant, apres.filter((l) => !entree(a)(l)).join('\n'), permis);
     if (ecart) return ecart;
   }
   return null;

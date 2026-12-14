@@ -13,6 +13,13 @@
  *
  * - le manifeste est un JSON valide, son nom est celui du dossier ;
  * - le point d'entrée existe, et son frontmatter porte le même nom et la même version ;
+ * - un journal de révision que le manifeste déclare hors du point d'entrée (`journal`, `JOURNAL.md`) existe et porte
+ *   une entrée de la version courante, et le point d'entrée n'en garde que celle-là, à l'identique (EVOLUTION.md,
+ *   section 7) ;
+ * - un budget de contexte déclaré (`budget`) donne des tokens en entiers positifs, `activation` et `ticket`, celui du
+ *   ticket au moins celui de l'activation ; l'activation, le nom, la description et le corps du point d'entrée, que
+ *   `tools/contexte.mjs` estime à un token pour quatre caractères, ne dépasse pas le sien ; un budget relevé ou retiré
+ *   depuis la transmission de la version précédente est nommé à l'entrée de journal de la version (EVOLUTION.md, EV39) ;
  * - chaque module existe, et son frontmatter porte le même statut et les mêmes dimensions ;
  * - le registre des dimensions du point d'entrée donne à chaque dimension d'un module
  *   le statut que le manifeste donne à ce module ;
@@ -112,6 +119,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assembler, relire, sourcePartagee } from './bundle.mjs';
+import { activation } from './contexte.mjs';
 import { CHEMIN_GLOSSAIRE, genererGlossaire } from './glossaire.mjs';
 import { BILAN, EXAMENS, PLAFOND, PROPOSITIONS, certifierCascades, controlerBilan, controlerCascades, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerInstancesLues, controlerPlafonds, controlerPullRequest, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
 
@@ -474,6 +482,90 @@ function verifierKits(manifeste, textes, erreur) {
   }
 }
 
+// Une entrée de journal de révision : « **X.Y.Z** (date) : … », la date absente des plus anciennes.
+const ENTREE_DE_JOURNAL = /^\*\*(\d+\.\d+\.\d+)\*\*(?: \([^)]*\))? : /;
+const CHEMIN_DE_JOURNAL = /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.md$/;
+
+/**
+ * Le journal de révision, quand le manifeste le déclare hors du point d'entrée (`journal`, EVOLUTION.md, section 7) :
+ * le fichier existe et porte une entrée de la version, une seule ; le point d'entrée n'en garde que celle-là, à
+ * l'identique. Rend son chemin, ou `null` quand le journal vit dans le point d'entrée.
+ */
+function verifierJournal(dossier, manifeste, texteEntree, erreur) {
+  if (manifeste.journal === undefined) return null;
+  const point = manifeste.entry ?? 'SKILL.md';
+  const chemin = manifeste.journal;
+  if (typeof chemin !== 'string' || !CHEMIN_DE_JOURNAL.test(chemin) || chemin === point) {
+    erreur(`journal : le chemin d'un fichier Markdown de la spécification, autre que son point d'entrée, attendu, comme JOURNAL.md, et non ${JSON.stringify(chemin)}`);
+    return null;
+  }
+  if (!existsSync(join(dossier, chemin))) {
+    erreur(`journal ${chemin} absent`);
+    return null;
+  }
+  const version = manifeste.version;
+  const entrees = (texte) => texte.split('\n').filter((l) => ENTREE_DE_JOURNAL.test(l)).map((l) => ({ version: ENTREE_DE_JOURNAL.exec(l)[1], ligne: l }));
+  const duJournal = entrees(lire(join(dossier, chemin))).filter((e) => e.version === version);
+  const duPoint = entrees(texteEntree);
+  if (duJournal.length !== 1) erreur(`${chemin} : ${duJournal.length} entrées pour ${version}, une attendue`);
+  for (const e of duPoint.filter((x) => x.version !== version)) erreur(`${point} garde l'entrée ${e.version} du journal : il ne garde que celle de sa version, le journal entier est dans ${chemin} (EVOLUTION.md, section 7)`);
+  const courantes = duPoint.filter((e) => e.version === version);
+  if (courantes.length !== 1) erreur(`${point} : ${courantes.length} entrées pour ${version}, celle de ${chemin} attendue, à l'identique`);
+  else if (duJournal.length === 1 && courantes[0].ligne !== duJournal[0].ligne) erreur(`l'entrée ${version} de ${point} diffère de celle de ${chemin}`);
+  return chemin;
+}
+
+const CLES_DU_BUDGET = ['activation', 'ticket'];
+const NOMS_DU_BUDGET = { activation: "de l'activation", ticket: 'du ticket' };
+const milliers = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+/**
+ * Le budget de contexte d'un skill, en tokens estimés (EVOLUTION.md, EV39) : `budget`, des entiers positifs,
+ * `activation` et `ticket`, celui du ticket au moins celui de l'activation. L'activation, nom, description et corps
+ * du point d'entrée, mesurée par `tools/contexte.mjs`, ne dépasse pas le sien. Un budget relevé ou retiré depuis la
+ * transmission de la version précédente est nommé à l'entrée de journal de la version, « budget ». Rend la mesure et
+ * le budget, ou `null` sans budget.
+ */
+function verifierBudget(manifeste, texteEntree, erreur) {
+  const budget = manifeste.budget;
+  const mesure = activation(texteEntree);
+  let conforme = budget === undefined;
+  if (budget !== undefined) {
+    const cles = estObjet(budget) ? Object.keys(budget) : [];
+    if (cles.length === 0 || cles.some((c) => !CLES_DU_BUDGET.includes(c) || !Number.isInteger(budget[c]) || budget[c] <= 0)) {
+      erreur('budget : { activation, ticket } attendu, des tokens en entiers positifs (EVOLUTION.md, EV39)');
+    } else {
+      conforme = true;
+      if (budget.activation !== undefined && budget.ticket !== undefined && budget.ticket < budget.activation) {
+        erreur(`budget du ticket, ${milliers(budget.ticket)} tokens, en deçà de celui de l'activation, ${milliers(budget.activation)}`);
+      }
+      if (budget.activation !== undefined && mesure.tokens > budget.activation) {
+        erreur(`activation de ${milliers(mesure.tokens)} tokens, au-delà de son budget, ${milliers(budget.activation)} (EVOLUTION.md, EV39)`);
+      }
+    }
+  }
+  // Relevé ou retiré depuis la version précédente, telle que sa transmission la garde : l'entrée de la version le nomme.
+  const precedente = (manifeste.previousVersions ?? []).at(-1);
+  const transmission = precedente && join(racine, 'transmissions', `${manifeste.name}-${precedente.version}.md`);
+  if (transmission && existsSync(transmission)) {
+    let avant;
+    try {
+      avant = JSON.parse(relire(lire(transmission)).fichiers.find((f) => f.rel === 'manifest.json')?.contenu ?? 'null')?.budget;
+    } catch {
+      avant = undefined;
+    }
+    const journal = entreeDuJournal(texteEntree, manifeste.version);
+    for (const cle of CLES_DU_BUDGET) {
+      if (!estObjet(avant) || !Number.isInteger(avant[cle])) continue;
+      const apres = conforme && estObjet(budget) ? budget[cle] : undefined;
+      if (apres !== undefined && apres <= avant[cle]) continue;
+      const quoi = apres === undefined ? 'retiré' : `relevé de ${milliers(avant[cle])} à ${milliers(apres)} tokens`;
+      if (!/\bbudget/i.test(journal)) erreur(`budget ${NOMS_DU_BUDGET[cle]} ${quoi} depuis ${precedente.version}, que l'entrée de journal de ${manifeste.version} ne nomme pas, « budget » (EVOLUTION.md, EV39)`);
+    }
+  }
+  return budget === undefined ? null : { ...mesure, budget };
+}
+
 function verifierSpec(dossier) {
   const nomDossier = dossier.split('/').pop();
   const erreur = (message) => erreurs.push(`${nomDossier} : ${message}`);
@@ -495,6 +587,12 @@ function verifierSpec(dossier) {
   const fm = frontmatter(texteEntree);
   if (fm.name !== manifeste.name) erreur(`frontmatter du point d'entrée : name = ${fm.name}`);
   if (fm.version !== manifeste.version) erreur(`version ${fm.version} dans le point d'entrée, ${manifeste.version} dans le manifeste`);
+
+  // Contexte à l'activation : le journal, dans le point d'entrée ou à part, et le budget déclaré (EVOLUTION.md, EV39).
+  const avantContexte = erreurs.length;
+  const journal = verifierJournal(dossier, manifeste, texteEntree, erreur);
+  const budget = verifierBudget(manifeste, texteEntree, erreur);
+  const contexteConforme = erreurs.length === avantContexte;
 
   const statuts = statutsDuRegistre(texteEntree);
   const textesModules = [];
@@ -644,6 +742,9 @@ function verifierSpec(dossier) {
     nom: manifeste.name,
     version: manifeste.version,
     transmissible: manifeste.transmissible !== false,
+    journal,
+    budget,
+    contexteConforme,
     bilan: `${manifeste.name} ${manifeste.version} : ${nbModules} modules, ${definisLocaux.size} invariants`,
   };
 }
@@ -1168,6 +1269,16 @@ const motifsCaches = verifierHistoriqueCache(versionsCourantes);
 for (const { bilan } of specs) console.log(`ok  ${bilan}`);
 if (readmeAJour) console.log('ok  README.md à jour');
 if (glossaireAJour) console.log('ok  glossaire.md à jour');
+if (specs.every((s) => s.contexteConforme)) {
+  const journaux = specs.filter((s) => s.journal).map((s) => s.nom);
+  const aPart = journaux.length === 0
+    ? "aucun journal hors de son point d'entrée"
+    : `${journaux.length} journa${journaux.length > 1 ? 'ux' : 'l'} hors de ${journaux.length > 1 ? 'leur' : 'son'} point d'entrée, ${journaux.join(', ')}`;
+  const budgets = specs.filter((s) => s.budget);
+  const tenu = (s) => `${s.nom} : ${milliers(s.budget.tokens)} tokens à l'activation${s.budget.budget.activation === undefined ? '' : ` pour ${milliers(s.budget.budget.activation)}`}${s.budget.budget.ticket === undefined ? '' : `, ${milliers(s.budget.budget.ticket)} pour un ticket`}`;
+  const declares = budgets.length === 0 ? 'aucun budget déclaré' : `${budgets.length} budget${budgets.length > 1 ? 's tenus' : ' tenu'}, ${budgets.map(tenu).join(' ; ')}`;
+  console.log(`ok  contexte à l'activation : ${aPart} ; ${declares}`);
+}
 if (catalogueAJour) console.log(`ok  EVOLUTION.md : catalogue des signaux, ${clausesCataloguees} clauses de second ordre classées`);
 if (viabiliteAJour) {
   const accord = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
