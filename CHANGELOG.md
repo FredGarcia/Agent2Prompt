@@ -96,6 +96,17 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-13 : EVOLUTION.md 1.3.0, la cascade des références ; observatoire 1.18.0
+
+- **EVOLUTION.md 1.3.0** : jalon J6h, la cascade des références (P3). `EV38`, nouvelle : une version qui ne fait que suivre ses références et ses fichiers partagés se dit correctif de références, au début de son entrée de journal ; la section du CHANGELOG de sa pull request la nomme, « Cascade : … » ; le vérificateur la certifie contre la base, et les comptes du dépôt la comptent ; une règle ajoutée, un renforcement, sans examen. Section 8 : une pratique, publier une fois par série de jalons un skill très cité, que le développeur décide au plan. Sections 10.8 et 10.9 : la ligne du dépôt certifie et compte ses correctifs de références. Archive : `archives/EVOLUTION-v1.2.0.md`.
+- **observatoire 1.18.0** : D13.INV-10 : `certifierCascades` certifie, fichier par fichier de chaque spécification que publie la pull request, qu'un correctif de références ne change que sa version, celles qu'il monte et des empreintes ; `controlerCascades` contrôle les versions nommées au CHANGELOG ; la commande `depot` et la ligne qu'un plan cite les comptent, dès qu'une section en nomme. Critère P23 ; deux tests de plus dans sa recette, 67.
+- **Vérificateur** : avec `--base`, la certification des versions de chaque pull request ; à chaque vérification, le contrôle des lignes « Cascade ». Un test de plus dans sa recette, 24.
+- **Proposition en attente** : `docs/troisieme-ordre/epinglage-des-invariants.md`, l'option 6 du comparatif, l'épinglage des invariants cités, `EV21` relâchée, à soumettre avec ses preuves et son examen.
+- README, mode d'emploi de l'observatoire, glossaire et transmission à jour.
+- Décisions ratifiées avant la rédaction (plan du jalon J6h) : P3 de l'analyse du dépôt du 12 décembre 2026, la cascade des références, selon son comparatif : les options 2 et 3 en un jalon, des renforcements sans examen, une version qui ne fait que suivre ses références nommée au plan et comptée (2), et certifiée par le vérificateur dans la CI de sa pull request (3) ; l'option 1, publier une fois par série de jalons un skill très référencé, en pratique, sans règle ; l'option 6, l'épinglage des invariants cités, préparée, à soumettre quand des preuves existeront ; l'option 4 non retenue.
+- Comptes lus avant le plan (commit `2775175`) : 101 pull requests, délai médian 32 min, maximum 41,1 h ; 22 reprises, 31 commits de plus ; 276 points hors plan, médiane 9, lus sur 35 des 38 lignes ; 39 consignations, délai médian 2,2 h, maximum 76,0 h ; en attente : aucune ; 7 commits refusés sur 147 contrôlés, dans 4 des 139 pull requests relevées ; fusion malgré un refus : n° 14 ; au-delà du plafond : aucune
+- Points hors plan : huit, à ratifier par la fusion.
+
 ### 2026-12-13 : orchestrateur-c7e 3.12.3, generateur-skill-ticket 1.9.1, scenario-playwright 1.8.1
 
 - **orchestrateur-c7e 3.12.3** : correctif, jalon J6g, deuxième livraison. La limite du module `depot-tickets` dit aussi qui d'autre reprend la règle : l'observatoire depuis 1.16.0, par sa dimension D15, et `scenario-playwright` depuis 1.8.0, par sa dimension D23, qui recopie `outils/depots.mjs` à l'identique ; son mode d'emploi de même. Aucune dimension ni aucun invariant modifié ; outils inchangés. Archive : `archives/SKILL-v3.12.2.md`.

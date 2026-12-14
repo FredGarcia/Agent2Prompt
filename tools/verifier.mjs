@@ -92,6 +92,10 @@
  *   consignation en ratifie le même nombre ; avec `--base`, une pull request de jalon déclare ses points hors plan et
  *   porte au plus dix points hors plan et deux mille lignes relisibles, ou un plan révisé avant la fusion
  *   (`observatoire`, D13.INV-9 ; EVOLUTION.md, EV37) ;
+ * - les correctifs de références : une section du CHANGELOG les nomme en une ligne, « - Cascade : … », chacun marqué
+ *   au journal de son skill ; avec `--base`, chaque version que publie la pull request qui ne fait que suivre ses
+ *   références se dit correctif de références et se certifie : ses fichiers ne changent que par sa version, par celles
+ *   qu'elle monte et par des empreintes (`observatoire`, D13.INV-10 ; EVOLUTION.md, EV38) ;
  * - les noms d'un autre hôte d'IA et de son éditeur ne figurent dans aucun fichier suivi, hors de
  *   l'historique figé que `.geminiignore` cache à Gemini CLI : archives des versions publiées et
  *   anciennes transmissions ; et `.geminiignore` ne cache rien d'autre, aucune version courante.
@@ -109,7 +113,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assembler, relire, sourcePartagee } from './bundle.mjs';
 import { CHEMIN_GLOSSAIRE, genererGlossaire } from './glossaire.mjs';
-import { BILAN, EXAMENS, PLAFOND, PROPOSITIONS, controlerBilan, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerInstancesLues, controlerPlafonds, controlerPullRequest, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
+import { BILAN, EXAMENS, PLAFOND, PROPOSITIONS, certifierCascades, controlerBilan, controlerCascades, controlerComptesDesPlans, controlerContrat, controlerExportCi, controlerInstancesLues, controlerPlafonds, controlerPullRequest, controlerRatifications, lireExamens, lirePropositions } from '../specs/observatoire/outils/observatoire.mjs';
 
 const racine = dirname(dirname(fileURLToPath(import.meta.url)));
 // La base d'une pull request, que sa CI donne : son débit se contrôle contre elle (D13.INV-9 ; EVOLUTION.md, EV37).
@@ -1139,6 +1143,14 @@ erreurs.push(...plafonds.erreurs);
 const pullRequest = basePullRequest === null ? null : controlerPullRequest({ depot: racine, base: basePullRequest });
 if (pullRequest) erreurs.push(...pullRequest.erreurs);
 const debitConforme = erreurs.length === avantDebit;
+// Correctifs de références : ceux que nomme le CHANGELOG, et, avec --base, la certification des versions de la pull
+// request (D13.INV-10, EV38). Une base introuvable n'est dite qu'une fois, par le débit.
+const avantCascades = erreurs.length;
+const cascadesNommees = controlerCascades({ depot: racine });
+erreurs.push(...cascadesNommees.erreurs);
+const cascadesPullRequest = basePullRequest === null || !pullRequest?.bilan ? null : certifierCascades({ depot: racine, base: basePullRequest });
+if (cascadesPullRequest) erreurs.push(...cascadesPullRequest.erreurs);
+const cascadesConformes = erreurs.length === avantCascades;
 const avantHistorique = erreurs.length;
 const versionsCourantes = new Map(
   readdirSync(dossierSpecs)
@@ -1206,6 +1218,13 @@ if (debitConforme) {
   if (!b) console.log(`ok  débit des jalons : ${sections} ; sans --base, aucune pull request contrôlée`);
   else if (b.jalons.length === 0) console.log(`ok  débit des jalons : ${sections} ; pull request contre ${b.base}, sans plan de jalon, ${relisibles}, hors plafond`);
   else console.log(`ok  débit des jalons : ${sections} ; pull request de jalon contre ${b.base}, ${horsPlan} et ${relisibles}, pour ${PLAFOND.points} et ${PLAFOND.lignes} au plus${b.revise ? ', plan révisé avant la fusion' : ''}`);
+}
+if (cascadesConformes) {
+  const n = cascadesNommees.versions;
+  const nommes = n === 0 ? 'aucun nommé au CHANGELOG' : `${n} nommé${n > 1 ? 's' : ''} au CHANGELOG, chacun marqué au journal de son skill`;
+  const c = cascadesPullRequest?.bilan;
+  const publiees = c && (c.versions.length === 0 ? 'aucune version publiée' : `${c.versions.length} version${c.versions.length > 1 ? 's' : ''} publiée${c.versions.length > 1 ? 's' : ''}, dont ${c.cascades.length === 0 ? 'aucun correctif de références' : `${c.cascades.length} correctif${c.cascades.length > 1 ? 's' : ''} de références certifié${c.cascades.length > 1 ? 's' : ''}, ${c.cascades.join(', ')}`}`);
+  console.log(`ok  correctifs de références : ${nommes} ; ${c ? `pull request contre ${c.base} : ${publiees}` : 'sans --base, aucune version certifiée'}`);
 }
 if (erreurs.length === avantHistorique) console.log(`ok  historique caché à Gemini CLI (${motifsCaches} motifs de .geminiignore), aucun nom d'un autre hôte d'IA ailleurs`);
 const uniques = [...new Set(erreurs)];
