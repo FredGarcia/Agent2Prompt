@@ -287,7 +287,9 @@ test('spécification : D9 active, chaque invariant de D9 a sa ligne de recette, 
     for (const t of titres) assert.ok(source.includes(`test('${t}'`), `${id} : aucun test intitulé « ${t} »`);
   }
   assert.match(ENTREE, /^- \*\*D7\.INV-1\*\* : [^\n]*campagne de mesure close[^\n]*« hypothèse »/m);
-  for (const id of ['R25', 'R26']) assert.match(ENTREE, new RegExp(`^\\| ${id} \\| [^\\n]+\\| D9\\.INV-\\d`, 'm'), id);
+  // Les scénarios de recette sont au module `recette` depuis 3.13.0.
+  const recette = lire(join(SPEC, 'modules', 'recette', 'SKILL.md'));
+  for (const id of ['R25', 'R26']) assert.match(recette, new RegExp(`^\\| ${id} \\| [^\\n]+\\| D9\\.INV-\\d`, 'm'), id);
   const { fichiers } = assembler(SPEC);
   assert.ok(fichiers.some((f) => f.rel === 'modules/mesure/SKILL.md') && fichiers.every((f) => !/^(?:outils|tests)\//.test(f.rel)), 'le module voyage, l\'outil et sa recette restent dans le clone');
   for (const commande of ['ratifier', 'verifier', 'mesurer']) assert.match(module, new RegExp(`node <dépôt>/specs/orchestrateur-c7e/outils/campagne\\.mjs ${commande} `), `le module donne la commande ${commande}`);
