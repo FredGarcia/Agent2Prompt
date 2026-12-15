@@ -478,6 +478,12 @@
     ] },
     { "pr": 147, "branche": "spec/l2-orchestrateur", "fusion": "652ac57ef05672a01bbb650f9196e168b2744345", "commits": [
       { "sha": "4a6bb30ec75efe641298e3eb5849d539bb047d27", "controles": 34, "refus": [] }
+    ] },
+    { "pr": 148, "branche": "docs/ratification-147", "fusion": "1dd68f2670fb277953c30635cee4629daf47fb9c", "commits": [
+      { "sha": "265f4a2a653f2cc0845bdc1865d9a1c77047b162", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 149, "branche": "tools/installateurs-depot-de-tickets", "fusion": "5b885b983065b4aaed3a1619f715230e0356b2ab", "commits": [
+      { "sha": "e264ebe1a7e9f6d26f5fe6387a2c51aa01a1788d", "controles": 27, "refus": [] }
     ] }
   ]
 }
