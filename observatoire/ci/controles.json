@@ -472,6 +472,12 @@
     ] },
     { "pr": 145, "branche": "spec/l2-mecanisme", "fusion": "a81aed797157e8bf93d144687037ffbe8aa32362", "commits": [
       { "sha": "fcd37e7b370a64620970e53bbd1299eb7dd11d3c", "controles": 60, "refus": [] }
+    ] },
+    { "pr": 146, "branche": "docs/ratification-145", "fusion": "aee28108ab45914c65c1eafe33113878f2497fd5", "commits": [
+      { "sha": "e5362be517a93492a5177122d9d2edb481b2a265", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 147, "branche": "spec/l2-orchestrateur", "fusion": "652ac57ef05672a01bbb650f9196e168b2744345", "commits": [
+      { "sha": "4a6bb30ec75efe641298e3eb5849d539bb047d27", "controles": 34, "refus": [] }
     ] }
   ]
 }
