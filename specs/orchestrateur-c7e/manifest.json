@@ -1,10 +1,12 @@
 {
   "name": "orchestrateur-c7e",
-  "version": "3.12.3",
+  "version": "3.13.0",
   "specSchema": 1,
   "language": "fr",
   "description": "Orchestrateur fractal C7E : résolution d'un ticket full-stack comme transformation maîtrisée d'un système vivant, avec le cycle de l'Axiome 7E, quatre profondeurs de déclinaison, des concepts paramétrables, la qualification de chaque ticket à son ouverture par un modèle générique de la demande et des questions complémentaires, un méso-contrat principal et au besoin des compléments, confirmés avant tout le reste, des options par couche rattachées au méso-contrat qui les permet avec leurs paramètres au choix par ticket, des variantes de représentation d'une ressource et leur mise à jour en temps réel, l'analyse des images PNG de l'objectif, une fiche validée avant toute modification, des tests déduits des risques, des conventions Git compatibles avec le kit des agents parallèles, une boucle de second ordre bornée par un registre et un fichier d'invariants du projet, des registres exportés vers le socle d'observation par une commande que lance le développeur, une campagne de mesure de la valeur sur un plan préenregistré, avec un évaluateur indépendant et un verdict par le test du signe, le noyau commun de l'acceptable appliqué avant chaque action à effet extérieur par un outil de garde, refus au registre des écarts, un kit dev remis à la fabrication de l'hôte, et des dépôts de l'application intègres, qui ne reçoivent que le livrable de chaque ticket, tout ce qu'écrivent les systèmes allant à un dépôt de tickets local, sans dépôt distant ; activé au démarrage de l'IA locale, lancée dans le dépôt de tickets, sur choix du développeur.",
   "entry": "SKILL.md",
+  "journal": "JOURNAL.md",
+  "budget": { "activation": 25000, "ticket": 80000 },
   "modes": ["externe", "autonome", "hybride"],
   "targets": {
     "ia": "IA locale qui charge un fichier de contexte à son lancement (Gemini CLI ou équivalent)",
@@ -35,9 +37,11 @@
     { "id": "qualification", "path": "modules/qualification/SKILL.md", "dimensions": ["D11"], "status": "active" },
     { "id": "observation", "path": "modules/observation/SKILL.md", "dimensions": ["D12"], "status": "active" },
     { "id": "acceptable", "path": "modules/acceptable/SKILL.md", "dimensions": ["D13"], "status": "active" },
-    { "id": "depot-tickets", "path": "modules/depot-tickets/SKILL.md", "dimensions": ["D14"], "status": "active" }
+    { "id": "depot-tickets", "path": "modules/depot-tickets/SKILL.md", "dimensions": ["D14"], "status": "active" },
+    { "id": "recette", "path": "modules/recette/SKILL.md", "dimensions": [], "status": "active" },
+    { "id": "filiation", "path": "modules/filiation/SKILL.md", "dimensions": [], "status": "active" }
   ],
-  "extensionPoints": ["E1", "E2", "E3", "E4", "E5", "E6", "E7"],
+  "extensionPoints": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"],
   "previousVersions": [
     { "version": "3.0.0", "file": "archives/SKILL-v3.0.0.md" },
     { "version": "3.0.0", "file": "archives/meso-contrats-v3.0.0.md" },
@@ -69,6 +73,7 @@
     { "version": "3.11.2", "file": "archives/SKILL-v3.11.2.md" },
     { "version": "3.12.0", "file": "archives/SKILL-v3.12.0.md" },
     { "version": "3.12.1", "file": "archives/SKILL-v3.12.1.md" },
-    { "version": "3.12.2", "file": "archives/SKILL-v3.12.2.md" }
+    { "version": "3.12.2", "file": "archives/SKILL-v3.12.2.md" },
+    { "version": "3.12.3", "file": "archives/SKILL-v3.12.3.md" }
   ]
 }

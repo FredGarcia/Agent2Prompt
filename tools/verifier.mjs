@@ -35,7 +35,8 @@
  *   point d'entrée (`- **En**`) ;
  * - chaque bloc de code Markdown est fermé ;
  * - chaque invariant défini dans le point d'entrée (`**Dn.INV-k**`, `**SCn.INV-k**`, `**SOn.INV-k**`,
- *   `**SAn.INV-k**`) est repris dans au moins un module, et chaque invariant cité est défini ; un identifiant
+ *   `**SAn.INV-k**`) est repris dans au moins un module d'une dimension, un module hors de toute dimension, comme la
+ *   recette ou la filiation d'un skill, ne faisant que les citer, et chaque invariant cité est défini ; un identifiant
  *   préfixé par un nom de skill, comme `java:D4.INV-2`, désigne un autre skill du dépôt
  *   et doit être défini dans son point d'entrée ;
  * - une copie déclarée par le manifeste (`copies`), un fichier d'une autre spécification recopié dans un
@@ -596,6 +597,7 @@ function verifierSpec(dossier) {
 
   const statuts = statutsDuRegistre(texteEntree);
   const textesModules = [];
+  const textesDesDimensions = [];
   for (const module of manifeste.modules ?? []) {
     const chemin = join(dossier, module.path);
     if (!existsSync(chemin)) {
@@ -604,6 +606,7 @@ function verifierSpec(dossier) {
     }
     const texte = lire(chemin);
     textesModules.push(texte);
+    if ((module.dimensions ?? []).length > 0) textesDesDimensions.push(texte);
     const fmModule = frontmatter(texte);
     if (fmModule.status && fmModule.status !== module.status) {
       erreur(`${module.path} : statut ${fmModule.status}, manifeste ${module.status}`);
@@ -719,7 +722,8 @@ function verifierSpec(dossier) {
   verifierEpinglages(manifeste, [texteEntree, ...textesModules], erreur);
   verifierKits(manifeste, [texteEntree, ...textesModules], erreur);
   if (textesModules.length > 0) {
-    const corpusModules = textesModules.join('\n');
+    // Un module hors de toute dimension, comme la recette ou la filiation d'un skill, cite des invariants sans les reprendre.
+    const corpusModules = textesDesDimensions.join('\n');
     for (const id of definisLocaux) {
       if (!new RegExp(`(?<![\\w:-])${id.replace('.', '\\.')}(?!\\d)`).test(corpusModules)) {
         erreur(`${id} est défini mais repris dans aucun module`);

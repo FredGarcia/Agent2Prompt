@@ -1327,7 +1327,7 @@ export class FabriqueSkillTicket {
         ['le choix du développeur qui active le skill (D2.INV-3)', `le lancement de ce skill par le développeur, dans sa propre session : la commande \`${commandeSkill(n.reference)}\`, ou \`installer-arbre.mjs lancer ${n.reference}\``],
         ['le registre de l\'acceptable de l\'orchestrateur, ses refus, ses réponses et les étapes de ses kits (D13)', `le champ d'observation de l'arbre, où la garde dépose les refus, les réponses du développeur et les étapes des kits dev et démo (module \`${this.moduleAcceptable(n)}\`${n.estRacine ? '' : ' du skill racine'})`],
         ['le registre des écarts et le registre des concepts (D6.INV-1 à D6.INV-3)', `\`docs/c7e/registre-ecarts.md\` et \`docs/c7e/concepts.json\` du projet, alimentés depuis le champ d'observation de l'arbre (module \`${this.moduleChamp(n)}\` du skill racine) ; l'IA y ajoute, le développeur décide et promeut`],
-        ['la qualification et la confirmation de la composition (D10.INV-1, D11)', 'faites avant la génération de ce skill ; si l\'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4)'],
+        ['la qualification, la confirmation de la composition et la mesure du contexte du ticket contre son budget (D10.INV-1, D11)', 'faites avant la génération de ce skill ; chaque contexte de l\'arbre se mesure par le rapport de contexte du générateur, contre le même budget ; si l\'analyse montre que la demande sort des empreintes, ce skill remonte au parent, sans changer de composition (D11.INV-4)'],
         ['un paragraphe de l\'orchestrateur (§ n)', 'le texte recopié dans le module `methode` s\'il y figure ; sinon un renvoi informatif'],
       ]),
       '',

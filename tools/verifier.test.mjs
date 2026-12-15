@@ -153,7 +153,7 @@ test('correctifs de références : une section qui nomme une version dont le jou
   attendreErreurs(nommer('- Cascade : scenario-playwright.'), [
     'CHANGELOG, « 2026-12-14 : cascade » : « Cascade : scenario-playwright. », des versions « skill X.Y.Z » séparées par des virgules attendues',
   ]);
-  assert.match(verifier().stdout, /^ok {2}correctifs de références : aucun nommé au CHANGELOG ; sans --base, aucune version certifiée$/m);
+  assert.match(verifier().stdout, /^ok {2}correctifs de références : (?:aucun nommé au CHANGELOG|\d+ nommés? au CHANGELOG, chacun marqué au journal de son skill) ; sans --base, aucune version certifiée$/m);
 });
 
 test('bloc noyau : schéma fermé, entrées aux seules clés de leur liste, sans doublon, motifs valides, règles du socle', () => {
@@ -553,7 +553,7 @@ test('budget de contexte : des tokens en entiers positifs, celui du ticket au mo
   const avecBudget = (budget) => remplacer(['"journal": "JOURNAL.md",', `"journal": "JOURNAL.md",\n  "budget": ${budget},`]);
   // Tenu : la ligne du contexte le dit ; seule la transmission, que le manifeste ne suit plus, est relevée.
   const tenu = alterer({ [MANIFESTE]: avecBudget('{ "activation": 30000, "ticket": 80000 }') });
-  assert.match(tenu.stdout, new RegExp(`^ok {2}contexte à l'activation : .* ; 1 budget tenu, ${nom} : ${milliers(mesure)} tokens à l'activation pour 30 000, 80 000 pour un ticket$`, 'm'));
+  assert.match(tenu.stdout, new RegExp(`^ok {2}contexte à l'activation : .* ; \\d+ budgets? tenus?, (?:.* ; )?${nom} : ${milliers(mesure)} tokens à l'activation pour 30 000, 80 000 pour un ticket(?: ; .*)?$`, 'm'));
   assert.doesNotMatch(tenu.stderr, /budget|activation de/);
   attendreErreurs(alterer({ [MANIFESTE]: avecBudget(`{ "activation": ${mesure - 1} }`) }), [`${nom} : activation de ${milliers(mesure)} tokens, au-delà de son budget, ${milliers(mesure - 1)} (EVOLUTION.md, EV39)`]);
   for (const faux of ['{ "activation": 0 }', '{ "activation": 1.5 }', '{ "contexte": 30000 }', '{}', '30000']) {

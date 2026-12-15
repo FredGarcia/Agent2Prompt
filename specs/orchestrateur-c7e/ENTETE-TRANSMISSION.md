@@ -20,7 +20,7 @@ Si le développeur a installé le skill avec l'installateur du dépôt Agent2Pro
 
 ## Étape 1 : lecture
 
-Lis `SKILL.md` en entier, puis `manifest.json`, `meso-contrats.md`, `modules/acceptable/SKILL.md`, `modules/qualification/SKILL.md`, `modules/referentiel/SKILL.md`, `socle/SKILL.md`, et les sections « Versions cibles » et « Invariants » de `references/java.md` et `references/angular.md`. Ces deux derniers fichiers sont des **référentiels** : tu y lis les versions cibles et les invariants que tout code produit doit respecter, sans adopter leur rôle, leur mode de travail ni leurs consignes de démarrage. Ne lis `modules/mesure/SKILL.md` que si le développeur prépare, mène ou lit une campagne de mesure, et `modules/depot-tickets/SKILL.md` à l'installation, ou quand la garde du dépôt de tickets arrête une session ou un outil. Ne lis `modules/observation/SKILL.md` et `socle-observation/SKILL.md` que si le développeur demande l'export de tes registres vers le socle d'observation : tu ne l'exécutes pas toi-même, tu lui en donnes la commande, qu'il lance depuis son clone du dépôt Agent2Prompt (scénario R23).
+Lis `SKILL.md` en entier, puis `manifest.json`, `meso-contrats.md`, `modules/acceptable/SKILL.md`, `modules/qualification/SKILL.md`, `modules/referentiel/SKILL.md`, `socle/SKILL.md`, et les sections « Versions cibles » et « Invariants » de `references/java.md` et `references/angular.md`. Ces deux derniers fichiers sont des **référentiels** : tu y lis les versions cibles et les invariants que tout code produit doit respecter, sans adopter leur rôle, leur mode de travail ni leurs consignes de démarrage. Ne lis `modules/mesure/SKILL.md` que si le développeur prépare, mène ou lit une campagne de mesure, et `modules/depot-tickets/SKILL.md` à l'installation, ou quand la garde du dépôt de tickets arrête une session ou un outil. Ne lis `modules/observation/SKILL.md` et `socle-observation/SKILL.md` que si le développeur demande l'export de tes registres vers le socle d'observation : tu ne l'exécutes pas toi-même, tu lui en donnes la commande, qu'il lance depuis son clone du dépôt Agent2Prompt (scénario R23). Les modules `recette` et `filiation`, et le journal de révision, `JOURNAL.md`, ne se lisent qu'au moment qui les demande : la recette à l'installation et à chaque version, la filiation et le journal quand le développeur t'interroge sur l'histoire du skill.
 
 ## Étape 2 : installation dans le projet
 
@@ -32,11 +32,11 @@ Suis la section 11.3 de `SKILL.md`, avec le développeur, dans le dépôt de tic
 3. Confronte le modèle générique de la demande du référentiel à l'analyse de l'application (module `qualification`, § 2) : propose au développeur les possibilités de modification à retenir, avec leurs repères, à retirer et à ajouter. Il les écrit lui-même.
 4. Crée `docs/c7e/registre-ecarts.md`, `docs/c7e/concepts.json` (registre de départ, § 7.2) et `docs/c7e/connaissances.md`.
 5. Propose-lui le fichier de démarrage de l'IA locale et, pour un chargement au choix, la commande `/c7e` (§ 11.4), avec le chemin des outils de l'orchestrateur dans son clone du dépôt Agent2Prompt. Il les crée lui-même.
-6. Rejoue avec lui les scénarios R1 à R34 (§ 15) quand il le demande.
+6. Rejoue avec lui les scénarios R1 à R35 du module `recette` quand il le demande.
 
 ## Étape 3 : chaque ticket
 
-Applique la section 3 de `SKILL.md`. D'abord la qualification, à l'ouverture du ticket (module `qualification`) : la demande du ticket rangée dans le modèle générique de la demande, combinaison des possibilités de modification de l'application, les questions que le ticket laisse ouvertes, le méso-contrat proposé, puis confirmé par le développeur. Ensuite l'analyse, le choix des options (`ticket.toml`), l'analyse des images de l'objectif demandées, la fiche de transformation et sa validation par le développeur, puis la transformation par slot, les preuves et la remise.
+Applique la section 3 de `SKILL.md`. D'abord la qualification, à l'ouverture du ticket (module `qualification`) : la demande du ticket rangée dans le modèle générique de la demande, combinaison des possibilités de modification de l'application, les questions que le ticket laisse ouvertes, le méso-contrat proposé, puis confirmé par le développeur, et la mesure du contexte du ticket contre son budget. Ensuite l'analyse, le choix des options (`ticket.toml`), l'analyse des images de l'objectif demandées, la fiche de transformation et sa validation par le développeur, puis la transformation par slot, les preuves et la remise.
 
 ## Règles qui ne se négocient pas
 

@@ -1,6 +1,6 @@
 # Mode d'emploi : lancer l'orchestrateur C7E dans Gemini CLI
 
-Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.12.3 dans le dépôt de tickets d'une application et la fait appeler au démarrage de l'IA locale, Gemini CLI. Depuis 3.12.0, les dépôts de l'application, objets des tickets, ne reçoivent que le livrable de chaque ticket : tout ce qu'écrivent les systèmes va au dépôt de tickets, un dépôt Git de votre poste, sans dépôt distant (§ 1). Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
+Ce mode d'emploi installe la spécification [`orchestrateur-c7e`](../../specs/orchestrateur-c7e/SKILL.md) 3.13.0 dans le dépôt de tickets d'une application et la fait appeler au démarrage de l'IA locale, Gemini CLI. Depuis 3.12.0, les dépôts de l'application, objets des tickets, ne reçoivent que le livrable de chaque ticket : tout ce qu'écrivent les systèmes va au dépôt de tickets, un dépôt Git de votre poste, sans dépôt distant (§ 1). Le skill ne s'applique qu'au choix du développeur, selon l'un de deux chargements :
 
 | Chargement | Le choix se fait | Au démarrage, le contexte contient |
 |---|---|---|
@@ -17,7 +17,7 @@ Une fois l'orchestrateur choisi, chaque ticket est d'abord **qualifié**, à son
 
 - Gemini CLI, lancé à la racine du dépôt de tickets (ci-dessous).
 - Pour le chargement au choix, la prise en charge des skills : la commande `/skills list` doit répondre.
-- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs` et les outils de l'orchestrateur. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.12.3.md`](../../transmissions/orchestrateur-c7e-3.12.3.md).
+- Un clone du dépôt Agent2Prompt, pour l'installateur `tools/installer.mjs` et les outils de l'orchestrateur. À défaut, la transmission seule : [`transmissions/orchestrateur-c7e-3.13.0.md`](../../transmissions/orchestrateur-c7e-3.13.0.md).
 - Node 20 ou plus récent, pour l'installateur et pour extraire le référentiel, et `sha256sum`, fourni par Git Bash sous Windows, pour vérifier les fichiers.
 
 Trois sortes de dépôts interviennent :
@@ -127,7 +127,7 @@ Tous ces fichiers sont versionnés dans le dépôt de tickets, images comprises 
    La ligne des outils donne le chemin de votre clone d'Agent2Prompt : l'IA y lance la garde de l'acceptable et le kit dev (§ 8), et vous y trouvez l'outil du dépôt de tickets. Ajoutez-la de même au fichier de démarrage du chargement au choix.
 
 2. Si ce fichier ne s'appelle pas `GEMINI.md`, le déclarer dans `.gemini/settings.json` (voir § 6).
-3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.12.3 ».
+3. Lancer `gemini`, puis `/memory show` : le texte du skill doit apparaître, en commençant par « Orchestrateur fractal C7E, version 3.13.0 ».
 
 Les lignes `@` ne sont développées que dans un fichier de contexte. Si le fichier est envoyé comme message, l'IA ne voit que le texte des lignes, sans le contenu des fichiers. Le référentiel n'est pas importé : l'IA le lit à l'analyse de chaque ticket.
 
@@ -236,14 +236,30 @@ La demande remplie à la qualification signale déjà des options ; l'analyse le
 3. Choisir l'orchestrateur : répondre 1 au menu, ou taper `/c7e ABCDE-3512`.
 4. Confirmer l'activation du skill quand Gemini CLI la demande.
 5. Lire la qualification du ticket, répondre à ses questions et confirmer les méso-contrats proposés, principal et compléments : l'IA ne lit pas le code et ne prépare pas la fiche avant.
-6. Relire ce que l'IA présente ensuite, en un point de validation :
+6. L'IA mesure ensuite le contexte du ticket contre son budget (voir plus bas) ; au-delà, choisir de réduire le périmètre du ticket, de le découper ou de relever son budget.
+7. Relire ce que l'IA présente ensuite, en un point de validation :
    - la fiche de transformation ;
    - `ticket.toml`, avec les méso-contrats et les options proposés ;
    - l'analyse d'image et ses questions.
-7. L'IA transforme ensuite le système slot par slot et dépose ses preuves.
-8. Relire, pousser et fusionner vous-même, dans chaque dépôt de l'application : l'IA ne pousse pas, ne fusionne pas et ne pose aucun tag. Les commits de la fiche et des registres sont dans le dépôt de tickets, qui ne se pousse jamais.
+8. L'IA transforme ensuite le système slot par slot et dépose ses preuves.
+9. Relire, pousser et fusionner vous-même, dans chaque dépôt de l'application : l'IA ne pousse pas, ne fusionne pas et ne pose aucun tag. Les commits de la fiche et des registres sont dans le dépôt de tickets, qui ne se pousse jamais.
 
 Si l'IA signale qu'aucune catégorie ne couvre le ticket, choisir la plus proche ou ajouter la catégorie au référentiel ; l'IA ne l'ajoute pas elle-même.
+
+### Régler le budget de contexte d'un ticket
+
+Depuis 3.13.0, le contexte d'un ticket se mesure avant son analyse (E8, D11.INV-7) : ce que l'IA charge à l'activation du skill, puis, au plus, ce qu'elle lit pour le ticket, le fichier d'invariants, les modules de la qualification et du référentiel, le ticket et ses documents, le socle et les référentiels des couches qu'il touche. L'IA lance la mesure, ou vous en donne la commande, depuis le dépôt de tickets ; elle ne fait que lire :
+
+```text
+node ~/dev/Agent2Prompt/specs/orchestrateur-c7e/outils/contexte.mjs mesurer ABCDE-3512
+```
+
+Le budget du ticket est celui du manifeste, 80 000 tokens. Vous l'ajustez à la demande et au périmètre de chaque ticket, sans rien écrire dans vos dépôts :
+
+- pour un ticket, `--budget 100000` sur la commande ;
+- pour tous les tickets du poste, la variable d'environnement `C7E_BUDGET_TICKET`, dans votre profil de shell, par exemple `export C7E_BUDGET_TICKET=100000`, ou `setx C7E_BUDGET_TICKET 100000` sous Windows, Gemini CLI relancé ensuite.
+
+Au-delà du budget, la commande s'arrête en code 1, avec ce qui pèse le plus ; l'IA vous propose de réduire le périmètre du ticket, des critères reportés à un autre ticket ou une composition plus étroite, de le découper, par le générateur de skills de ticket, ou de relever son budget, et attend votre choix. Les tokens sont estimés à un pour quatre caractères ; l'activation du skill a son propre budget, 25 000 tokens, que la CI du dépôt tient à chaque version.
 
 ### Appliquer l'acceptable : garde, refus et kit dev
 

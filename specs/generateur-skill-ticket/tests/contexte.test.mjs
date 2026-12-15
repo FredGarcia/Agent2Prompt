@@ -64,6 +64,8 @@ const ARBRES = [
     feuilles: ['ABCDE-3512'],
   },
 ];
+// La recette mesure contre le budget du manifeste de l'orchestrateur : un réglage du poste n'y entre pas.
+delete process.env.C7E_BUDGET_TICKET;
 const MESURES = new Map(ARBRES.map((a) => [a.cle, mesurer([a.transmissions], { projet: a.projet })]));
 
 // Relectures indépendantes de l'outil : corps d'un fichier à en-tête, et ce que Gemini CLI en garde avant l'activation.
@@ -389,6 +391,41 @@ test('calibrage : deux sessions qui ne se comparent pas sont relevées, une sort
   assert.match(calibrer(base, sansSkill, 23000).ecarts.join('\n'), /tokens du skill nuls ou négatifs/);
   assert.equal(calibrer(base, sansSkill, 23000).caracteres_par_token, null);
   assert.throws(() => tokensGemini({ response: 'texte' }), /sans stats\.models : lancer Gemini CLI avec -o json/);
+});
+
+// ---- Budget de l'orchestrateur, depuis 1.9.2 ----
+
+test('P7 : le rapport compare l\'orchestrateur à son budget, à l\'activation et pour le ticket, et le plus grand contexte de l\'arbre au budget du ticket ; --budget et C7E_BUDGET_TICKET le règlent ; un réglage faux, code 2', () => {
+  const budget = JSON.parse(lireTexte(join(ORCHESTRATEUR, 'manifest.json'))).budget;
+  for (const a of ARBRES) {
+    const m = MESURES.get(a.cle);
+    assert.deepStrictEqual(m.budget, {
+      activation: { tokens: budget.activation, tenu: m.orchestrateur.activation.tokens <= budget.activation },
+      ticket: { tokens: budget.ticket, source: 'manifeste', tenu: m.orchestrateur.au_plus.tokens <= budget.ticket, plus_grand: ratio(m.arbre.plus_grand.tokens, budget.ticket) },
+    }, a.cle);
+    assert.ok(m.budget.activation.tenu && m.budget.ticket.tenu, `${a.cle} : l'orchestrateur tient son budget`);
+    const texte = rapport(m, { projet: a.libelle });
+    assert.match(texte, new RegExp(`^\\| à l'activation \\| [^|]+ \\| 25 000 tokens, tenu \\|$`, 'm'));
+    assert.match(texte, new RegExp(`^\\| au plus \\| [^|]+ \\| 80 000 tokens, du manifeste de l'orchestrateur, tenu \\|$`, 'm'));
+    assert.match(texte, /^Le budget du ticket, 80 000 tokens, du manifeste de l'orchestrateur, borne aussi chaque contexte de l'arbre : le plus grand en prend \d+ %\.$/m);
+  }
+  const [, a] = ARBRES;
+  // Un budget réglé pour ce ticket, ou sur le poste, que l'orchestrateur dépasse : le rapport le dit.
+  const serre = mesurer([a.transmissions], { budget: { tokens: 1000, source: 'ticket, --budget' } });
+  assert.equal(serre.budget.ticket.tenu, false);
+  assert.match(rapport(serre), /^\| au plus \| [^|]+ \| 1 000 tokens, réglé pour ce ticket, --budget, dépassé \|$/m);
+  const lancer = (env, ...argv) => {
+    const sortie = [];
+    const erreur = [];
+    const code = principal(argv, (x) => sortie.push(x), (x) => erreur.push(x), env);
+    return { code, sortie: sortie.join('\n'), erreur: erreur.join('\n') };
+  };
+  const poste = lancer({ C7E_BUDGET_TICKET: '100000' }, 'mesurer', a.transmissions, '--json');
+  assert.equal(poste.code, 0, poste.erreur);
+  assert.deepStrictEqual(JSON.parse(poste.sortie).budget.ticket.source, 'poste, C7E_BUDGET_TICKET');
+  assert.match(lancer({ C7E_BUDGET_TICKET: '100000' }, 'mesurer', a.transmissions, '--budget', '90000').sortie, /90 000 tokens, réglé pour ce ticket, --budget, tenu/);
+  assert.equal(lancer({ C7E_BUDGET_TICKET: 'beaucoup' }, 'mesurer', a.transmissions).code, 2);
+  assert.equal(lancer({}, 'mesurer', a.transmissions, '--budget', '0').code, 2);
 });
 
 // ---- Ligne de commande ----

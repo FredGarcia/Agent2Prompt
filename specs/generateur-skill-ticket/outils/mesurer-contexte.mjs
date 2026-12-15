@@ -17,29 +17,34 @@
 // Le point d'entrée de l'orchestrateur se mesure de la même façon, selon son propre ordre de lecture : à
 // l'activation, son nom, sa description et son SKILL.md ; au plus, la copie du projet du fichier
 // d'invariants, depuis 1.7.2 son module acceptable, les modules qualification et referentiel, le référentiel du projet, le ticket, les
-// documents de la clé, le socle et les référentiels des couches que le ticket touche.
-// Tailles en caractères ; tokens estimés à un pour quatre caractères, à recaler par une mesure réelle.
+// documents de la clé, le socle et les référentiels des couches que le ticket touche ; depuis 1.9.2, par les lectures
+// que l'orchestrateur mesure lui-même (son outil contexte.mjs, E8), contre son budget (EVOLUTION.md, EV39), celui de son
+// manifeste, ou, pour le ticket, celui que le développeur règle : `--budget` pour ce ticket, C7E_BUDGET_TICKET pour le
+// poste. Tailles en caractères ; tokens estimés à un pour quatre caractères (tools/contexte.mjs), à recaler par une
+// mesure réelle.
 //
 // Usage :
-//   node mesurer-contexte.mjs mesurer <transmissions…> [--projet <dossier>] [--json] [--sortie <rapport.md>]
+//   node mesurer-contexte.mjs mesurer <transmissions…> [--projet <dossier>] [--budget <tokens>] [--json] [--sortie <rapport.md>]
 //   node mesurer-contexte.mjs calibrer <base.json> <activation.json> --caracteres <n>
 // `mesurer` lit les transmissions d'un arbre ; `--projet`, le projet dont il lit les invariants, les
 // documents de la clé et le champ (pour la vue des nœuds). `calibrer` lit deux sorties `gemini -p … -o json`
 // de Gemini CLI, l'une sans skill, l'autre qui active un skill de n caractères, et en tire le nombre de
-// caractères par token. Codes de sortie : 0, 1 au moindre écart, 2 pour un usage incorrect.
+// caractères par token. Codes de sortie : 0, 1 au moindre écart, 2 pour un usage ou un budget incorrect.
 
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { relire } from '../../../tools/bundle.mjs';
-import { MODULE_REFERENTIEL, RACINE_DEPOT, lireTexte } from './referentiel.mjs';
+import { CARACTERES_PAR_TOKEN, annonce, corps, tokens } from '../../../tools/contexte.mjs';
+import { budgetDuTicket, lecturesDuTicket, manifeste as manifesteDeLOrchestrateur } from '../../orchestrateur-c7e/outils/contexte.mjs';
+import { RACINE_DEPOT, lireTexte } from './referentiel.mjs';
 import { construireVue, vueDuNoeud } from './vue.mjs';
 import { extraireSections, sectionsVoulues } from './invariants.mjs';
 import { extraireScenarios } from './verifier-documents.mjs';
 
 export const FORMAT_MESURE = 'skill-ticket.contexte/1';
-export const CARACTERES_PAR_TOKEN = 4;
-export const tokens = (caracteres) => Math.ceil(caracteres / CARACTERES_PAR_TOKEN);
+// La mesure du dépôt, tools/contexte.mjs, depuis 1.9.2 : celle que le vérificateur applique au budget de chaque skill.
+export { CARACTERES_PAR_TOKEN, tokens };
 
 /** Sections d'une consigne de skill qui disent quoi lire : sans la place dans l'arbre (1) ni la table des fichiers (11). */
 export const SECTIONS_LUES = ['2', '3', '4', '5', '6', '7', '8', '9', '10'];
@@ -47,11 +52,6 @@ const ROLES = ['redacteur', 'analyste', 'relecteur', 'qualite', 'observateur-2',
 const OBSERVATEURS = ['observateur-2', 'observateur-3'];
 const ORCHESTRATEUR = join(RACINE_DEPOT, 'specs', 'orchestrateur-c7e');
 
-const corps = (texte) => texte.replace(/^---\n[\s\S]*?\n---\n/, '');
-const entete = (texte) => /^---\n([\s\S]*?)\n---\n/.exec(texte)?.[1] ?? '';
-const champEntete = (texte, cle) => new RegExp(`^${cle}: (.*)$`, 'm').exec(entete(texte))?.[1] ?? '';
-/** Ce que Gemini CLI garde d'un skill ou d'un agent installé avant son activation : son nom et sa description. */
-const annonce = (texte) => `${champEntete(texte, 'name')}: ${champEntete(texte, 'description')}\n`;
 const nombre = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
 
@@ -208,28 +208,21 @@ function lire(texte, bases, resoudre) {
   return res;
 }
 
-/** Point d'entrée de l'orchestrateur, pour le ticket entier, selon son propre ordre de lecture. */
+/**
+ * Point d'entrée de l'orchestrateur, pour le ticket entier, selon son propre ordre de lecture : depuis 1.9.2, les
+ * lectures que l'orchestrateur mesure lui-même avant de résoudre un ticket (`orchestrateur-c7e`, `outils/contexte.mjs`,
+ * E8), avec le ticket de la racine de l'arbre et les référentiels des couches que ses feuilles portent.
+ */
 export function mesurerOrchestrateur({ skills, racine, cle, projet }) {
   const skill = lireTexte(join(ORCHESTRATEUR, 'SKILL.md'));
   const activation = [
     { id: 'orchestrateur-c7e : nom et description', taille: annonce(skill).length, raison: 'chargés au démarrage de Gemini CLI' },
     { id: 'orchestrateur-c7e/SKILL.md', taille: corps(skill).length, raison: 'corps du skill, à son activation' },
   ];
-  const projetLu = (rel) => (projet && existsSync(join(projet, ...rel.split('/'))) ? lireTexte(join(projet, ...rel.split('/'))) : null);
-  const referentiel = /^<!-- fichier : (\S+\.toml) -->\n```[a-z]*\n([\s\S]*?)\n```\n/m.exec(lireTexte(MODULE_REFERENTIEL))[2];
   const feuilles = [...skills.values()].filter(estFeuille);
-  const reference = (rel) => feuilles.find((s) => s.fichiers.has(rel))?.fichiers.get(rel);
-  const lus = [
-    { id: 'projet/docs/c7e/meso-contrats.md', taille: (projetLu('docs/c7e/meso-contrats.md') ?? lireTexte(join(ORCHESTRATEUR, 'meso-contrats.md'))).length, raison: 'copie du projet du fichier d\'invariants, lue au démarrage' },
-    { id: 'orchestrateur-c7e/modules/acceptable/SKILL.md', taille: lireTexte(join(ORCHESTRATEUR, 'modules', 'acceptable', 'SKILL.md')).length, raison: 'lu au premier lancement, et avant une action qu\'un refus pourrait arrêter' },
-    ...['qualification', 'referentiel'].map((m) => ({ id: `orchestrateur-c7e/modules/${m}/SKILL.md`, taille: lireTexte(join(ORCHESTRATEUR, 'modules', m, 'SKILL.md')).length, raison: 'lu à l\'ouverture et à l\'analyse de chaque ticket' })),
-    { id: 'projet/docs/c7e/referentiel-meso-contrats.toml', taille: referentiel.length, raison: 'référentiel du projet, écrit à l\'identique du modèle à l\'installation' },
-    { id: `projet/docs/demandes/${cle}/ticket.toml`, taille: racine.fichiers.get('ticket.toml').length, raison: 'le ticket, une instance du référentiel' },
-    ...[`docs/demandes/${cle}/${cle}.feature`, `docs/demandes/${cle}/us.md`].filter((r) => projetLu(r) !== null).map((r) => ({ id: `projet/${r}`, taille: projetLu(r).length, raison: 'documents de la clé' })),
-    { id: 'orchestrateur-c7e/socle/SKILL.md', taille: racine.fichiers.get('socle/SKILL.md').length, raison: 'socle, quand le ticket touche son domaine' },
-    ...['java', 'angular'].filter((r) => reference(`references/${r}.md`)).map((r) => ({ id: `orchestrateur-c7e/references/${r}.md`, taille: reference(`references/${r}.md`).length, raison: 'référentiel d\'une couche que le ticket touche' })),
-  ];
-  return contexte('orchestrateur-c7e', 'point d\'entrée', activation, lus);
+  const piles = ['java', 'angular'].filter((r) => feuilles.some((s) => s.fichiers.has(`references/${r}.md`)));
+  const lectures = lecturesDuTicket({ cle, projet, ticket: racine.fichiers.get('ticket.toml'), piles });
+  return contexte('orchestrateur-c7e', 'point d\'entrée', activation, lectures.map((l) => ({ id: l.id, taille: l.texte.length, raison: l.raison })));
 }
 
 const ratio = (x, y) => Math.round((x / y) * 1000) / 1000;
@@ -267,7 +260,7 @@ function mesurerNoeud(s, { descriptions, agents, resoudre, orchestrateur }) {
  * Mesure d'un arbre : le point d'entrée de l'orchestrateur ; chaque nœud et ses contextes, les feuilles
  * comparées une à une à l'orchestrateur ; les observateurs de l'arbre ; la synthèse de tous les contextes.
  */
-export function mesurer(chemins, { projet = null } = {}) {
+export function mesurer(chemins, { projet = null, budget = null } = {}) {
   const skills = chargerSkills(chemins);
   const racine = [...skills.values()].find((s) => s.reference === s.racine);
   const cle = racine.reference;
@@ -311,12 +304,24 @@ export function mesurer(chemins, { projet = null } = {}) {
       fichiers_relus: relus,
     },
   };
-  return { format: FORMAT_MESURE, cle, caracteres_par_token: CARACTERES_PAR_TOKEN, projet: projet ? 'fourni' : 'aucun', orchestrateur, arbre, noeuds, observateurs };
+  // Le budget de l'orchestrateur (EVOLUTION.md, EV39) : à l'activation, celui de son manifeste ; pour le ticket, celui
+  // de son manifeste, ou celui que le développeur règle sur le poste, depuis 1.9.2 ; le plus grand contexte de l'arbre
+  // s'y compare aussi.
+  const bornes = manifesteDeLOrchestrateur().budget ?? {};
+  const duTicket = budget ?? { tokens: bornes.ticket, source: 'manifeste' };
+  const budgets = {
+    activation: { tokens: bornes.activation, tenu: orchestrateur.activation.tokens <= bornes.activation },
+    ticket: { tokens: duTicket.tokens, source: duTicket.source, tenu: orchestrateur.au_plus.tokens <= duTicket.tokens, plus_grand: ratio(arbre.plus_grand.tokens, duTicket.tokens) },
+  };
+  return { format: FORMAT_MESURE, cle, caracteres_par_token: CARACTERES_PAR_TOKEN, projet: projet ? 'fourni' : 'aucun', orchestrateur, budget: budgets, arbre, noeuds, observateurs };
 }
 
 // ---- Rapport ----
 
 const pourcent = (r) => `${Math.round(r * 100)} %`;
+const tenu = (b) => (b.tenu ? 'tenu' : 'dépassé');
+/** D'où vient le budget du ticket : le manifeste de l'orchestrateur, ou un réglage du poste. */
+const ORIGINES = { manifeste: 'du manifeste de l\'orchestrateur', 'poste, C7E_BUDGET_TICKET': 'réglé sur le poste, C7E_BUDGET_TICKET', 'ticket, --budget': 'réglé pour ce ticket, --budget' };
 const cellule = (b) => `${nombre(b.caracteres)} car., ${nombre(b.tokens)} tokens`;
 
 /** Rapport en Markdown d'une mesure. */
@@ -335,10 +340,10 @@ export function rapport(m, { projet = null } = {}) {
     '',
     `## Point d'entrée de l'orchestrateur, pour le ticket ${m.cle} entier`,
     '',
-    '| Borne | Taille |',
-    '|---|---|',
-    `| à l'activation | ${cellule(o.activation)} |`,
-    `| au plus | ${cellule(o.au_plus)} |`,
+    '| Borne | Taille | Budget |',
+    '|---|---|---|',
+    `| à l'activation | ${cellule(o.activation)} | ${nombre(m.budget.activation.tokens)} tokens, ${tenu(m.budget.activation)} |`,
+    `| au plus | ${cellule(o.au_plus)} | ${nombre(m.budget.ticket.tokens)} tokens, ${ORIGINES[m.budget.ticket.source] ?? m.budget.ticket.source}, ${tenu(m.budget.ticket)} |`,
     '',
     ...o.au_plus.fichiers.map((f) => `- \`${f.id}\` : ${nombre(f.taille)} car., ${f.raison}`),
     '',
@@ -358,6 +363,8 @@ export function rapport(m, { projet = null } = {}) {
     `| somme des ${a.contextes} contextes ${a.noeuds > 1 ? `des ${a.noeuds} nœuds` : 'du nœud'} et des observateurs | ${nombre(a.total.tokens)} tokens, ${pourcent(a.rapports.total)} |`,
     '',
     'Aucun contexte de l\'arbre ne charge plus que le pourcentage du plus grand ; la somme dit ce que l\'arbre lit en tout, quand chaque contexte relit ce qu\'il lui faut, au plus.',
+    '',
+    `Le budget du ticket, ${nombre(m.budget.ticket.tokens)} tokens, ${ORIGINES[m.budget.ticket.source] ?? m.budget.ticket.source}, borne aussi chaque contexte de l'arbre : le plus grand en prend ${pourcent(m.budget.ticket.plus_grand)}.`,
     '',
     '## Lectures répétées',
     '',
@@ -415,14 +422,14 @@ export function calibrer(base, activation, caracteres) {
 
 // ---- Ligne de commande ----
 
-export function principal(argv, sortie = console.log, erreur = console.error) {
-  const usage = 'Usage : node mesurer-contexte.mjs mesurer <transmissions…> [--projet <dossier>] [--json] [--sortie <rapport.md>] | calibrer <base.json> <activation.json> --caracteres <n>';
+export function principal(argv, sortie = console.log, erreur = console.error, env = process.env) {
+  const usage = 'Usage : node mesurer-contexte.mjs mesurer <transmissions…> [--projet <dossier>] [--budget <tokens>] [--json] [--sortie <rapport.md>] | calibrer <base.json> <activation.json> --caracteres <n>';
   const [commande, ...reste] = argv;
   const o = { positionnels: [] };
   for (let i = 0; i < reste.length; i++) {
     const a = reste[i];
     if (a === '--json') o.json = true;
-    else if (['--projet', '--sortie', '--caracteres'].includes(a) && reste[i + 1] !== undefined) o[a.slice(2)] = reste[++i];
+    else if (['--projet', '--sortie', '--caracteres', '--budget'].includes(a) && reste[i + 1] !== undefined) o[a.slice(2)] = reste[++i];
     else if (a.startsWith('--')) {
       erreur(`option inconnue ou sans valeur : ${a}\n${usage}`);
       return 2;
@@ -452,7 +459,15 @@ export function principal(argv, sortie = console.log, erreur = console.error) {
     erreur(usage);
     return 2;
   }
-  const m = mesurer(o.positionnels, { projet: o.projet ?? null });
+  // Le budget du ticket : celui que le développeur règle pour ce ticket ou sur le poste, sinon celui du manifeste.
+  let budget;
+  try {
+    budget = budgetDuTicket({ option: o.budget, env });
+  } catch (e) {
+    erreur(`ÉCART  ${e.message}`);
+    return 2;
+  }
+  const m = mesurer(o.positionnels, { projet: o.projet ?? null, budget });
   // Le projet se nomme dans le rapport tel qu'il est donné, en séparateurs « / » : même rapport sous Windows.
   const texte = o.json ? `${JSON.stringify(m, null, 2)}\n` : rapport(m, { projet: o.projet ? o.projet.replace(/\\/g, '/') : null });
   if (o.sortie) {
