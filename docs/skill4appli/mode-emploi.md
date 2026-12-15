@@ -30,7 +30,7 @@ Collez la transmission dans l'IA. Elle mène quatre étapes :
 3. **L'agent** : elle vous propose d'installer `agent/memoire-appli.md`, comme sous-agent, si votre outil en accepte, ou comme consigne système de votre outil, et rejoue avec vous les scénarios A1 à A6.
 4. **Réglages et première indexation** : `config` montre les réglages effectifs et leur source ; vous choisissez ensuite le mode.
 
-Dans Gemini CLI, `node <Agent2Prompt>/tools/installer.mjs skill4appli` fait l'étape 1 ; demandez ensuite à l'IA de suivre `CONSIGNE.md` à partir de l'étape 1.
+Dans Gemini CLI, `node <Agent2Prompt>/tools/installer.mjs skill4appli`, lancé depuis le dépôt de tickets de l'application, ou avec `--utilisateur`, fait l'étape 1. Ailleurs, un dépôt de l'application compris, l'installateur refuse sans rien écrire ; un skill qu'il y avait installé avant en sort par `--retirer` (README du dépôt, « Installer un skill dans Gemini CLI »). Demandez ensuite à l'IA de suivre `CONSIGNE.md` à partir de l'étape 1.
 
 ## 3. Deux modes d'indexation
 

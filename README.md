@@ -175,7 +175,7 @@ node ~/dev/Agent2Prompt/installer.mjs --liste      # état de chaque skill, agen
 node ~/dev/Agent2Prompt/installer.mjs --retirer    # retirer ce qui est intact
 ```
 
-Sous Windows, dans CMD : `C:\dev\Agent2Prompt\installer.cmd`, avec les mêmes options. `--workspace <dossier>` installe au niveau d'un projet plutôt qu'au niveau utilisateur, masqué à Git ; `--essai` montre ce qui serait fait, sans rien écrire.
+Sous Windows, dans CMD : `C:\dev\Agent2Prompt\installer.cmd`, avec les mêmes options. `--workspace <dossier>` installe au niveau d'un projet plutôt qu'au niveau utilisateur, masqué à Git : le dossier est le dépôt de tickets de l'application (section suivante) ; `--essai` montre ce qui serait fait, sans rien écrire.
 
 - **Skills** : chaque skill installable, depuis sa transmission courante, comme le fait `tools/installer.mjs` (section suivante) : fichiers transmis, consigne, fichiers que le skill tire de ses modules, table d'intégrité. Les systèmes à construire ne s'installent pas.
 - **Agents et commandes** : ceux que portent les skills installés, `capteur-sprint`, `explicateur-hote` avec ses commandes `/hote:explique`, `/hote:carte` et `/hote:pourquoi`, `memoire-appli`, et `pilote-scenario` avec ses commandes `/scenario:importer`, `/scenario:indexer`, `/scenario:traduire`, `/scenario:jouer` et `/scenario:designer`, copiés dans `~/.gemini/agents/` et `~/.gemini/commands/`. Comme le demandent leurs modules, seule la copie s'adapte à Gemini CLI : outils nommés comme Gemini CLI dans l'en-tête, chemin du skill installé. Le fichier du skill ne change pas.
@@ -188,7 +188,7 @@ Gemini CLI ne lit pas l'historique figé du dépôt : `.geminiignore` lui cache 
 
 ## Installer un skill dans Gemini CLI
 
-`tools/installer.mjs` fait l'étape 0 de la consigne sans IA : il recrée le skill à partir de sa transmission dans `.gemini/skills/<skill>/` du workspace, et vérifie chaque fichier par son empreinte. Depuis le dossier où Gemini CLI est lancé, avec un clone de ce dépôt :
+`tools/installer.mjs` fait l'étape 0 de la consigne sans IA : il recrée le skill à partir de sa transmission dans `.gemini/skills/<skill>/` du workspace, et vérifie chaque fichier par son empreinte. Depuis le dossier où Gemini CLI est lancé, le dépôt de tickets de l'application, avec un clone de ce dépôt :
 
 ```bash
 node ~/dev/Agent2Prompt/tools/installer.mjs orchestrateur-c7e    # version courante du dépôt
@@ -200,6 +200,13 @@ node ~/dev/Agent2Prompt/tools/installer.mjs --retirer java
 
 Sous Windows : `node C:\dev\Agent2Prompt\tools\installer.mjs orchestrateur-c7e`. Un fichier de transmission s'installe aussi seul : `node tools/installer.mjs chemin/vers/java-1.1.1.md`. `--essai` montre ce qui serait fait, sans rien écrire.
 
+**Le dépôt de tickets seul.** Au niveau d'un projet, les deux installateurs n'écrivent que dans le dépôt de tickets de l'application, que crée `depot-tickets.mjs creer`, de l'orchestrateur. Jamais dans un de ses dépôts, qui ne reçoivent que le livrable de chaque ticket (orchestrateur-c7e, D14.INV-1).
+
+- Ils passent d'abord la garde de l'orchestrateur, et s'arrêtent sans rien écrire sur un écart, essai compris : dossier hors de Git, sans `docs/c7e/depots.json`, dépôt distant, ou dépôt de l'application qui porte des fichiers des systèmes.
+- Le niveau utilisateur reste ouvert partout.
+- `--liste` et `--retirer` se lancent partout, puisqu'ils n'ajoutent rien.
+- Un skill installé dans un dépôt de l'application avant cette garde en sort en deux temps : l'installer depuis le dépôt de tickets, puis lancer depuis le dépôt de l'application `node ~/dev/Agent2Prompt/tools/installer.mjs --retirer <skill>`, ou `--retirer --tous`. Pour ce qu'y a installé `installer.mjs` : `installer.mjs --retirer --workspace <dépôt de l'application>`.
+
 Le dossier du skill reçoit les fichiers transmis, la consigne de la transmission (`CONSIGNE.md`), les fichiers que le skill tire de ses modules (ceux de la table `attendu` de sa commande d'extraction, contrôlés par leur empreinte) et la table d'intégrité de l'installation (`integrite.sha256`, que vérifie `sha256sum -c integrite.sha256`). Une nouvelle version remplace l'ancienne d'un bloc. L'installateur refuse si des fichiers ont changé depuis l'installation, sauf `--forcer`, et ne touche pas à un dossier qu'il n'a pas installé.
 
 Dans un dépôt Git, il masque le skill à `git status` sans le rendre illisible pour Gemini CLI :
@@ -209,13 +216,13 @@ Dans un dépôt Git, il masque le skill à `git status` sans le rendre illisible
 
 Les négations sont nécessaires : dans un clone ordinaire, l'outil de lecture de fichiers de Gemini CLI refuse ce qu'exclut `.git/info/exclude`. Un skill exclu sans elles ne livre que son `SKILL.md` à l'activation, et ses modules restent illisibles. Il en va de même pour un skill matérialisé dans `.skills/` et exclu ainsi : les négations sont alors `!/.skills/` et `!/.skills/<skill>/`.
 
-`--visible` laisse le skill dans `git status`, pour le versionner avec le projet. `--utilisateur` l'installe dans `~/.gemini/skills/`, hors de tout dépôt, pour tous les projets et tous les worktrees. L'installateur refuse les spécifications de systèmes à construire (`agent2dev`, `agent2test`, `tension-dashboard-gitlab-agent`), que leur consigne matérialise dans `spec/` de leur propre projet. Il n'installe `analyse-projet` qu'au niveau utilisateur : sa consigne interdit d'écrire dans le projet analysé ; ni `observatoire`, qui observe plusieurs projets depuis le clone, sans écrire dans aucun.
+`--visible` laisse le skill dans `git status`, pour le versionner dans le dépôt de tickets. `--utilisateur` l'installe dans `~/.gemini/skills/`, hors de tout dépôt, pour tous les projets et tous les worktrees. L'installateur refuse les spécifications de systèmes à construire (`agent2dev`, `agent2test`, `tension-dashboard-gitlab-agent`), que leur consigne matérialise dans `spec/` de leur propre projet. Il n'installe `analyse-projet` qu'au niveau utilisateur : sa consigne interdit d'écrire dans le projet analysé ; ni `observatoire`, qui observe plusieurs projets depuis le clone, sans écrire dans aucun.
 
 Ensuite, dans Gemini CLI : `/skills reload`, puis `/skills list`. L'installateur affiche la phrase à donner à Gemini CLI à la première utilisation : activer le skill, puis suivre `CONSIGNE.md` à partir de l'étape 1. Si la confiance des dossiers est activée, le workspace doit être de confiance : sinon, Gemini CLI ignore ses skills.
 
 `explication-hote-ia` se diffuse aussi seul, sans ce dépôt : `gemini skills install` l'installe depuis son dossier ou un fichier `.skill`, et son mode d'emploi, [`specs/explication-hote-ia/MODE-EMPLOI.md`](specs/explication-hote-ia/MODE-EMPLOI.md), joint au skill, donne chaque étape.
 
-Les recettes des deux installateurs tournent sous Linux et sous Windows (`.github/workflows/recette-installer.yml`). Le même workflow confronte leurs installations au code de Gemini CLI lui-même (`@google/gemini-cli-core`, version épinglée) : chaque skill est découvert une fois, avec son nom et sa description, chacun de ses fichiers est lisible, et chaque sous-agent copié par `installer.mjs` se charge sans erreur. Il vérifie aussi, avec le même code, que `.geminiignore` cache au dépôt son historique figé et rien d'autre.
+Les recettes des deux installateurs tournent sous Linux et sous Windows (`.github/workflows/recette-installer.yml`) : elles installent dans un dépôt de tickets, et vérifient le refus hors de lui. Le même workflow confronte leurs installations au code de Gemini CLI lui-même (`@google/gemini-cli-core`, version épinglée) : chaque skill est découvert une fois, avec son nom et sa description, chacun de ses fichiers est lisible, et chaque sous-agent copié par `installer.mjs` se charge sans erreur. Il vérifie aussi, avec le même code, que `.geminiignore` cache au dépôt son historique figé et rien d'autre.
 
 ## Générer une transmission
 

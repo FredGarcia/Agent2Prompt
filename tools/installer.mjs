@@ -2,7 +2,8 @@
 /**
  * Installe un skill du dépôt dans Gemini CLI, à partir de sa transmission.
  *
- * Usage, depuis le dossier où Gemini CLI est lancé (la racine du workspace) :
+ * Usage, depuis le dossier où Gemini CLI est lancé (la racine du workspace), le dépôt de tickets de
+ * l'application :
  *
  *     node <dépôt>/tools/installer.mjs <skill>[@<version>]...     installer ou mettre à jour
  *     node <dépôt>/tools/installer.mjs <transmission.md>...       installer depuis un fichier de transmission
@@ -33,9 +34,15 @@
  *    l'outil de lecture de Gemini CLI refuse les fichiers qu'exclut `.git/info/exclude` : le skill ne
  *    livrerait que son `SKILL.md` à l'activation, et ses modules resteraient illisibles.
  *
+ * Au niveau d'un projet, il n'installe que dans le dépôt de tickets d'une application, jamais dans un de
+ * ses dépôts ni ailleurs (orchestrateur-c7e:D14.INV-1) : il passe d'abord la garde de l'orchestrateur,
+ * `specs/orchestrateur-c7e/outils/depots.mjs`, et s'arrête sans rien écrire sur un écart, essai compris.
+ * `--liste` et `--retirer` n'en passent pas : ils n'ajoutent rien, et le retrait sort d'un dépôt de
+ * l'application ce qu'on y avait installé avant cette garde.
+ *
  * Il refuse les spécifications de systèmes à construire, que leur consigne matérialise dans `spec/`
  * de leur propre projet, et n'installe `analyse-projet` et `observatoire` qu'au niveau utilisateur.
- * Node 20 ou plus récent, modules natifs, et git pour le masquage. Ses fonctions servent aussi à
+ * Node 20 ou plus récent, modules natifs, et git pour la garde et le masquage. Ses fonctions servent aussi à
  * l'installateur de la racine du dépôt (`installer.mjs`), qui installe tous les skills et leurs agents.
  */
 import { execFileSync } from 'node:child_process';
@@ -44,6 +51,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameS
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { verifierDepotDeTickets } from '../specs/orchestrateur-c7e/outils/depots.mjs';
 import { relire } from './bundle.mjs';
 
 const RACINE = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -313,6 +321,19 @@ function depotGit(workspace) {
     exclusion: resolve(workspace, exclusion),
     lie: vraiChemin(gitDir) !== vraiChemin(resolve(workspace, commun)),
   };
+}
+
+/**
+ * Garde du dépôt de tickets, avant toute écriture au niveau d'un projet : le workspace est dans le dépôt de tickets
+ * conforme d'une application, jamais dans un de ses dépôts ni ailleurs (orchestrateur-c7e:D14.INV-1). Lève une
+ * Erreur qui dit chaque écart, puis les deux voies : `voies`, propre à chaque installateur.
+ */
+function garderDepotDeTickets(workspace, voies) {
+  const { ecarts } = verifierDepotDeTickets(workspace);
+  if (ecarts.length === 0) return;
+  throw new Erreur(
+    `${workspace} n'est pas dans un dépôt de tickets conforme : ${ecarts.join(' ; ')}. Au niveau d'un projet, on n'installe que dans le dépôt de tickets de l'application, jamais dans un de ses dépôts (orchestrateur-c7e:D14.INV-1) : ${voies} ; rien n'est écrit`,
+  );
 }
 
 /** Le texte sans le bloc géré, et les lignes de ce bloc. */
@@ -587,7 +608,7 @@ function lister(options) {
 
 const AIDE = `Installe un skill d'Agent2Prompt dans Gemini CLI, à partir de sa transmission.
 
-Depuis le dossier où Gemini CLI est lancé :
+Depuis le dossier où Gemini CLI est lancé, le dépôt de tickets de l'application :
 
   node tools/installer.mjs <skill>[@<version>]...   installer ou mettre à jour dans .gemini/skills/<skill>/
   node tools/installer.mjs <transmission.md>...     installer depuis un fichier de transmission
@@ -600,7 +621,13 @@ Options :
   --utilisateur           niveau utilisateur, ~/.gemini/skills/ (ou $GEMINI_CLI_HOME/.gemini/skills/)
   --visible               ne pas masquer le skill à Git : il apparaît dans git status, à versionner
   --forcer                remplacer ou retirer malgré des fichiers changés depuis l'installation
-  --essai                 afficher ce qui serait fait, sans rien écrire`;
+  --essai                 afficher ce qui serait fait, sans rien écrire
+
+Au niveau d'un projet, l'installation n'écrit que dans un dépôt de tickets conforme, que crée
+depot-tickets.mjs creer, de l'orchestrateur ; --liste et --retirer se lancent partout.`;
+
+/** Les deux voies qu'indique le refus de la garde, pour cet installateur. */
+const VOIES = "lancez l'installateur depuis le dépôt de tickets de l'application, que crée depot-tickets.mjs creer, de l'orchestrateur, ou installez au niveau utilisateur, par --utilisateur";
 
 const DRAPEAUX = {
   '--tous': 'tous',
@@ -647,6 +674,15 @@ function main() {
   if (options.liste) {
     lister(options);
     return;
+  }
+  if (!options.retirer && !options.utilisateur) {
+    try {
+      garderDepotDeTickets(options.workspace, VOIES);
+    } catch (e) {
+      if (!(e instanceof Erreur)) throw e;
+      console.error(`ÉCHEC  ${e.message}`);
+      process.exit(1);
+    }
   }
   let cibles = options.cibles;
   const ecartes = [];
@@ -719,6 +755,7 @@ export {
   nettoyerTemporaires,
   git,
   depotGit,
+  garderDepotDeTickets,
   separerBloc,
   avecBloc,
   mettreAJourMasquage,
