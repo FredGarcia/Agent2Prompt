@@ -484,6 +484,12 @@
     ] },
     { "pr": 149, "branche": "tools/installateurs-depot-de-tickets", "fusion": "5b885b983065b4aaed3a1619f715230e0356b2ab", "commits": [
       { "sha": "e264ebe1a7e9f6d26f5fe6387a2c51aa01a1788d", "controles": 27, "refus": [] }
+    ] },
+    { "pr": 150, "branche": "docs/ratification-149", "fusion": "91f8ffed744107baf2e0e06384bbe51c8f3ff924", "commits": [
+      { "sha": "b1bef28e733fc0aea28df5b543be57f71dea20fb", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 151, "branche": "docs/installation-mise-a-jour", "fusion": "951c62dbc2106ba00455db5a73d383c2d3071c34", "commits": [
+      { "sha": "c605b32e6393b8c55297eb6f270acf21fcee0a8a", "controles": 3, "refus": [] }
     ] }
   ]
 }
