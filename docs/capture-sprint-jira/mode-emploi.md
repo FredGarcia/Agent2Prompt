@@ -28,7 +28,7 @@ Collez la transmission dans l'IA. Elle mène quatre étapes :
 3. **L'agent** : elle vous propose d'installer `agent/capteur-sprint.md`, dans Gemini CLI par GeminiBoard, comme sous-agent d'un autre outil qui en accepte, ou comme consigne système, et rejoue avec vous les scénarios A1 à A5.
 4. **Première capture**, avec vous (§ 3).
 
-Dans Gemini CLI, `node <Agent2Prompt>/tools/installer.mjs capture-sprint-jira` fait l'étape 1 ; demandez ensuite à l'IA de suivre `CONSIGNE.md` à partir de l'étape 1.
+Dans Gemini CLI, `node <Agent2Prompt>/tools/installer.mjs capture-sprint-jira`, lancé depuis le dépôt de tickets de l'application, ou avec `--utilisateur`, fait l'étape 1. Ailleurs, un dépôt de l'application compris, l'installateur refuse sans rien écrire ; un skill qu'il y avait installé avant en sort par `--retirer` (README du dépôt, « Installer un skill dans Gemini CLI »). Demandez ensuite à l'IA de suivre `CONSIGNE.md` à partir de l'étape 1.
 
 ## 3. Capturer un sprint
 

@@ -24,11 +24,13 @@ flowchart LR
 
 ## 2. Installer
 
-**Dans Gemini CLI**, depuis la racine du projet :
+**Dans Gemini CLI**, depuis la racine du dépôt de tickets de l'application, ou au niveau utilisateur avec `--utilisateur` :
 
 ```bash
 node <Agent2Prompt>/tools/installer.mjs angular
 ```
+
+Ailleurs, un dépôt de l'application compris, l'installateur refuse sans rien écrire ; un skill qu'il y avait installé avant en sort par `--retirer` (README du dépôt, « Installer un skill dans Gemini CLI »).
 
 Puis, dans Gemini CLI : `/skills reload`, et « Active le skill angular. L'étape 0 de sa consigne est faite. Lis `CONSIGNE.md` dans son dossier et suis-la à partir de l'étape 1. »
 

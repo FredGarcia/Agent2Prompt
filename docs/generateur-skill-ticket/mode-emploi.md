@@ -26,9 +26,13 @@ flowchart LR
 
 ## 2. Installer le générateur
 
+Depuis la racine du dépôt de tickets de l'application :
+
 ```bash
 node <dépôt>/tools/installer.mjs generateur-skill-ticket
 ```
+
+Ailleurs, un dépôt de l'application compris, l'installateur refuse sans rien écrire ; un skill qu'il y avait installé avant en sort par `--retirer` (README du dépôt, « Installer un skill dans Gemini CLI »).
 
 Le générateur s'installe comme les autres skills, dans `.gemini/skills/generateur-skill-ticket/`, masqué à Git : il ne remplace aucun skill ni aucun agent déjà installé. Sa transmission porte sa consigne, ses modules et le socle d'observation ; ses outils restent dans le clone, où ils lisent les sources dont héritent les skills de ticket, à leurs versions épinglées. Sans Gemini CLI, la transmission seule suffit : [`transmissions/generateur-skill-ticket-1.9.2.md`](../../transmissions/generateur-skill-ticket-1.9.2.md).
 

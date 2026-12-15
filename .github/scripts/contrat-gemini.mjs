@@ -32,13 +32,22 @@ function constat(ok, message) {
   if (!ok) ecarts++;
 }
 
-// Un projet dont le .gitignore ignore node_modules, et où /.gemini/skills/ est déjà exclu de Git,
-// comme le conseillait le mode d'emploi de l'orchestrateur C7E 3.2.0.
+// Le dépôt de tickets d'une application, à côté de son dépôt, seul lieu de l'installation au niveau d'un projet
+// (orchestrateur-c7e:D14.INV-1) : son .gitignore ignore node_modules, et /.gemini/skills/ y est déjà exclu de
+// Git, comme le conseillait le mode d'emploi de l'orchestrateur C7E 3.2.0.
+const application = join(base, 'application');
+mkdirSync(application);
+writeFileSync(join(application, 'README.md'), 'application\n');
+git(application, 'init', '-q');
+git(application, 'add', '.');
+git(application, 'commit', '-q', '-m', 'init');
 const ws = join(base, 'projet');
 mkdirSync(join(ws, 'node_modules', 'lib'), { recursive: true });
+mkdirSync(join(ws, 'docs', 'c7e'), { recursive: true });
 writeFileSync(join(ws, 'node_modules', 'lib', 'index.js'), '// dépendance\n');
 writeFileSync(join(ws, '.gitignore'), 'node_modules/\n');
 writeFileSync(join(ws, 'README.md'), 'projet\n');
+writeFileSync(join(ws, 'docs', 'c7e', 'depots.json'), `${JSON.stringify({ format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'back', chemin: '../application' }] }, null, 2)}\n`);
 git(ws, 'init', '-q');
 git(ws, 'add', '.');
 git(ws, 'commit', '-q', '-m', 'init');

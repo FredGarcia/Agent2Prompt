@@ -37,7 +37,12 @@
  *
  * Au niveau d'un projet, dans un dépôt Git, les skills sont masqués à git status comme le fait
  * tools/installer.mjs, et les agents, les commandes et l'état de l'installateur par l'exclusion locale.
- * Node 20 ou plus récent, modules natifs, et git pour le masquage.
+ *
+ * Au niveau d'un projet, --workspace nomme le dépôt de tickets d'une application, jamais un de ses dépôts
+ * (orchestrateur-c7e:D14.INV-1) : l'installateur passe d'abord la garde de l'orchestrateur, comme
+ * tools/installer.mjs, et s'arrête sans rien écrire sur un écart, essai et --fusionne compris. --liste et
+ * --retirer n'en passent pas : ils n'ajoutent rien.
+ * Node 20 ou plus récent, modules natifs, et git pour la garde et le masquage.
  */
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -64,6 +69,7 @@ import {
   SUPPRIMER,
   tableDe,
   UTILISATEUR_SEUL,
+  garderDepotDeTickets,
 } from './tools/installer.mjs';
 
 const RACINE = dirname(fileURLToPath(import.meta.url));
@@ -846,7 +852,13 @@ Options :
   --essai                 afficher ce qui serait fait, sans rien écrire
 
 Un skill, un agent ou une commande changé depuis son installation reste tel quel : sa nouvelle version
-est déposée dans .gemini/agent2prompt/a-fusionner/, pour une fusion à la main.`;
+est déposée dans .gemini/agent2prompt/a-fusionner/, pour une fusion à la main.
+
+Au niveau d'un projet, --workspace nomme un dépôt de tickets conforme, que crée depot-tickets.mjs creer,
+de l'orchestrateur ; --liste et --retirer se lancent partout.`;
+
+/** Les deux voies qu'indique le refus de la garde, pour cet installateur. */
+const VOIES = "donnez à --workspace le dépôt de tickets de l'application, que crée depot-tickets.mjs creer, de l'orchestrateur, ou installez au niveau utilisateur, sans --workspace";
 
 function lireArguments(argv) {
   const options = { noms: [] };
@@ -891,6 +903,7 @@ function main() {
       lister(n);
       return 0;
     }
+    if (options.workspace && !options.retirer) garderDepotDeTickets(options.workspace, VOIES);
     if (options.fusionne) return fusionner(n, options.noms, options);
     if (options.retirer) return retirerTout(n, options);
     return installerTout(n, options);

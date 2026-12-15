@@ -1,15 +1,17 @@
 /**
  * Recette de `tools/installer.mjs` : `node --test tools/installer.test.mjs`, Node 20 ou plus récent.
  *
- * Chaque test lance l'installateur comme le développeur, dans un dépôt Git temporaire, avec un dossier
- * utilisateur temporaire pour Gemini CLI (`GEMINI_CLI_HOME`) et une configuration Git isolée. Les
- * fichiers installés sont comparés à la transmission relue par `relire`, de `tools/bundle.mjs`.
+ * Chaque test lance l'installateur comme le développeur, dans un dépôt de tickets temporaire, à côté du
+ * dépôt de son application, avec un dossier utilisateur temporaire pour Gemini CLI (`GEMINI_CLI_HOME`) et
+ * une configuration Git isolée. Les fichiers installés sont comparés à la transmission relue par
+ * `relire`, de `tools/bundle.mjs`. Hors d'un dépôt de tickets, l'installation au niveau d'un projet est
+ * refusée (orchestrateur-c7e:D14.INV-1).
  * La recette tourne sous Linux et sous Windows (`.github/workflows/recette-installer.yml`).
  */
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -87,7 +89,8 @@ function bac(t) {
     GIT_COMMITTER_EMAIL: 'recette@example.invalid',
   };
   const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const depot = (nom = 'projet') => {
+  /** Un dépôt Git ordinaire, comme un dépôt de l'application : un commit, rien d'autre. */
+  const ordinaire = (nom) => {
     const racine = join(base, nom);
     mkdirSync(racine, { recursive: true });
     git(racine, 'init', '-q');
@@ -96,12 +99,26 @@ function bac(t) {
     git(racine, 'commit', '-q', '-m', 'init');
     return racine;
   };
+  /**
+   * Le dépôt de tickets d'une application, seul lieu de l'installation au niveau d'un projet : un dépôt Git sans
+   * dépôt distant, dont docs/c7e/depots.json, versionné, nomme le dépôt de l'application, <nom>-application, à côté.
+   */
+  const depot = (nom = 'projet') => {
+    ordinaire(`${nom}-application`);
+    const racine = ordinaire(nom);
+    mkdirSync(join(racine, 'docs', 'c7e'), { recursive: true });
+    const depots = { format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'back', chemin: `../${nom}-application` }] };
+    writeFileSync(join(racine, 'docs', 'c7e', 'depots.json'), `${JSON.stringify(depots, null, 2)}\n`);
+    git(racine, 'add', '.');
+    git(racine, 'commit', '-q', '-m', 'dépôt de tickets');
+    return racine;
+  };
   const lancer = (cwd, ...args) => {
     const r = spawnSync(process.execPath, [INSTALLER, ...args], { cwd, env, encoding: 'utf8' });
     return { code: r.status, sortie: r.stdout, erreur: r.stderr };
   };
   const statut = (cwd) => git(cwd, 'status', '--porcelain', '--untracked-files=all').trim();
-  return { base, git, depot, lancer, statut, utilisateur: join(base, 'home', '.gemini', 'skills') };
+  return { base, git, depot, ordinaire, lancer, statut, utilisateur: join(base, 'home', '.gemini', 'skills') };
 }
 
 test('--tous installe chaque skill de sa transmission courante, fichier pour fichier, et --retirer --tous les retire sans trace', (t) => {
@@ -293,17 +310,17 @@ test("worktrees : exclusion commune, gardée tant qu'un autre worktree a le skil
   assert.equal(b.statut(demande), '');
 });
 
-test('workspace dans un sous-dossier du dépôt : motifs préfixés', (t) => {
+test('workspace dans un sous-dossier du dépôt de tickets : motifs préfixés', (t) => {
   const b = bac(t);
   const racine = b.depot();
-  const app = join(racine, 'app');
-  mkdirSync(app);
-  const r = b.lancer(racine, 'java', '--workspace', app);
+  const espace = join(racine, 'espace');
+  mkdirSync(espace);
+  const r = b.lancer(racine, 'java', '--workspace', espace);
   assert.equal(r.code, 0, r.erreur);
   const exclusion = readFileSync(join(racine, '.git', 'info', 'exclude'), 'utf8');
-  assert.match(exclusion, /^\/app\/\.geminiignore$/m);
-  assert.match(exclusion, /^\/app\/\.gemini\/skills\/java\/$/m);
-  verifierInstallation(join(app, '.gemini', 'skills', 'java'), 'java');
+  assert.match(exclusion, /^\/espace\/\.geminiignore$/m);
+  assert.match(exclusion, /^\/espace\/\.gemini\/skills\/java\/$/m);
+  verifierInstallation(join(espace, '.gemini', 'skills', 'java'), 'java');
   assert.equal(b.statut(racine), '');
 });
 
@@ -371,15 +388,60 @@ test("--essai n'écrit rien", (t) => {
   assert.equal(readFileSync(join(ws, '.git', 'info', 'exclude'), 'utf8'), exclusion);
 });
 
-test('hors dépôt Git : installé, sans masquage', (t) => {
+test("hors d'un dépôt de tickets : installation refusée sans rien écrire, essai compris ; --liste et --retirer y restent permis", (t) => {
   const b = bac(t);
-  const ws = join(b.base, 'libre');
-  mkdirSync(ws);
-  const r = b.lancer(ws, 'java');
+  const tickets = b.depot();
+  const application = join(b.base, 'projet-application');
+  const libre = join(b.base, 'libre');
+  mkdirSync(libre);
+  const exclusion = join(application, '.git', 'info', 'exclude');
+  const avant = readFileSync(exclusion, 'utf8');
+  for (const [ws, ecart] of [
+    [application, /pas un dépôt de tickets : docs\/c7e\/depots\.json absent/],
+    [libre, /n'est pas un dépôt Git/],
+  ]) {
+    for (const args of [['java'], ['java', '--essai'], ['--tous'], ['java', '--visible']]) {
+      const r = b.lancer(ws, ...args);
+      assert.equal(r.code, 1, args.join(' '));
+      assert.equal(r.sortie, '', args.join(' '));
+      assert.match(r.erreur, /^ÉCHEC  .* n'est pas dans un dépôt de tickets conforme : /);
+      assert.match(r.erreur, ecart);
+      assert.match(r.erreur, /\(orchestrateur-c7e:D14\.INV-1\) : lancez l'installateur depuis le dépôt de tickets .* par --utilisateur ; rien n'est écrit/);
+    }
+    assert.equal(existsSync(join(ws, '.gemini')), false);
+    assert.equal(existsSync(join(ws, '.geminiignore')), false);
+  }
+  assert.equal(readFileSync(exclusion, 'utf8'), avant);
+  assert.equal(b.statut(application), '');
+
+  // Un skill installé dans le dépôt de l'application avant la garde : la liste le montre, le retrait l'en sort.
+  assert.equal(b.lancer(tickets, 'java').code, 0);
+  cpSync(join(tickets, '.gemini', 'skills', 'java'), join(application, '.gemini', 'skills', 'java'), { recursive: true });
+  let r = b.lancer(application, '--liste');
   assert.equal(r.code, 0, r.erreur);
-  verifierInstallation(join(ws, '.gemini', 'skills', 'java'), 'java');
-  assert.doesNotMatch(r.sortie, /masqué/);
-  assert.equal(existsSync(join(ws, '.geminiignore')), false);
+  const java = echapper(manifeste('java').version);
+  assert.match(r.sortie, new RegExp(`^java\\s+${java}\\s+${java}\\s+—$`, 'm'));
+  r = b.lancer(application, '--retirer', 'java');
+  assert.equal(r.code, 0, r.erreur);
+  assert.equal(existsSync(join(application, '.gemini', 'skills', 'java')), false);
+  assert.equal(b.statut(application), '');
+
+  // Au niveau utilisateur, depuis le dépôt de l'application : permis, rien n'y est écrit.
+  r = b.lancer(application, 'java', '--utilisateur');
+  assert.equal(r.code, 0, r.erreur);
+  verifierInstallation(join(b.utilisateur, 'java'), 'java');
+  assert.equal(b.statut(application), '');
+});
+
+test('dépôt de tickets non conforme : la garde est celle de l\'orchestrateur, refus sans rien écrire', (t) => {
+  const b = bac(t);
+  const ws = b.depot();
+  b.git(ws, 'remote', 'add', 'origin', 'https://example.invalid/tickets.git');
+  const r = b.lancer(ws, 'java');
+  assert.equal(r.code, 1);
+  assert.match(r.erreur, /le dépôt de tickets a un dépôt distant, origin/);
+  assert.equal(existsSync(join(ws, '.gemini')), false);
+  assert.equal(b.statut(ws), '');
 });
 
 test("--liste donne la version du dépôt et l'état du workspace et du niveau utilisateur", (t) => {

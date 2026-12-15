@@ -7,6 +7,8 @@
  * transmission, relue par `tools/installer.mjs` ; les agents et les commandes, aux fichiers que leur skill
  * tire de ses modules. La recette tourne sous Linux et sous Windows (`.github/workflows/recette-installer.yml`) ;
  * le chargement des agents par Gemini CLI lui-même est vérifié par `.github/scripts/contrat-gemini.mjs`.
+ * Au niveau d'un projet, le workspace est un dépôt de tickets, à côté du dépôt de son application : ailleurs,
+ * l'installation est refusée (orchestrateur-c7e:D14.INV-1).
  */
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -73,13 +75,25 @@ function bac(t) {
   const ailleurs = join(base, 'ailleurs');
   mkdirSync(ailleurs);
   const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const depot = (nom = 'projet') => {
+  /** Un dépôt Git ordinaire, comme un dépôt de l'application : un commit, rien d'autre. */
+  const ordinaire = (nom) => {
     const racine = join(base, nom);
     mkdirSync(racine, { recursive: true });
     git(racine, 'init', '-q');
     writeFileSync(join(racine, 'README.md'), 'projet\n');
     git(racine, 'add', '.');
     git(racine, 'commit', '-q', '-m', 'init');
+    return racine;
+  };
+  /** Le dépôt de tickets d'une application : docs/c7e/depots.json, versionné, nomme <nom>-application, à côté. */
+  const depot = (nom = 'projet') => {
+    ordinaire(`${nom}-application`);
+    const racine = ordinaire(nom);
+    mkdirSync(join(racine, 'docs', 'c7e'), { recursive: true });
+    const depots = { format: 'orchestrateur-c7e.depots/1', application: [{ nom: 'back', chemin: `../${nom}-application` }] };
+    writeFileSync(join(racine, 'docs', 'c7e', 'depots.json'), `${JSON.stringify(depots, null, 2)}\n`);
+    git(racine, 'add', '.');
+    git(racine, 'commit', '-q', '-m', 'dépôt de tickets');
     return racine;
   };
   const executer = (script, args) => {
@@ -92,6 +106,7 @@ function bac(t) {
     env,
     git,
     depot,
+    ordinaire,
     gemini,
     skills: join(gemini, 'skills'),
     etat: join(gemini, 'agent2prompt'),
@@ -302,6 +317,24 @@ test("niveau d'un projet : skills masqués, agents, commandes et état exclus de
   assert.equal(existsSync(join(ws, '.gemini', 'agents')), false);
   assert.equal(existsSync(join(ws, '.gemini', 'skills', 'java')), false);
   assert.doesNotMatch(readFileSync(join(ws, '.git', 'info', 'exclude'), 'utf8'), /agent2prompt/);
+});
+
+test("niveau d'un projet hors d'un dépôt de tickets : installation, essai et --fusionne refusés sans rien écrire ; --liste et --retirer permis", (t) => {
+  const b = bac(t);
+  const application = b.ordinaire('application');
+  for (const args of [[], ['--essai'], ['--fusionne', 'java']]) {
+    const r = b.lancer(...args, '--workspace', application);
+    assert.equal(r.code, 1, args.join(' '));
+    assert.match(r.erreur, /^ÉCHEC  .* n'est pas dans un dépôt de tickets conforme : pas un dépôt de tickets : docs\/c7e\/depots\.json absent/);
+    assert.match(r.erreur, /\(orchestrateur-c7e:D14\.INV-1\) : donnez à --workspace le dépôt de tickets .* sans --workspace ; rien n'est écrit/);
+  }
+  for (const action of ['--liste', '--retirer']) {
+    const r = b.lancer(action, '--workspace', application);
+    assert.equal(r.code, 0, `${action} : ${r.erreur}`);
+  }
+  assert.equal(existsSync(join(application, '.gemini')), false);
+  assert.equal(b.statut(application), '');
+  assert.equal(existsSync(b.gemini), false, 'rien au niveau utilisateur');
 });
 
 test('--retirer retire ce qui est intact, et garde les changements locaux et les fichiers ajoutés', (t) => {

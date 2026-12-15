@@ -22,6 +22,7 @@ import { Monteur, exigeDans, generer, verifierHeritage, verifierTransmission } f
 import { BOITE, EXTRAITS_DEPUIS, HORS_RESOLUTION, SECTIONS_REFERENTIEL, SECTIONS_SOCLE, blocDeCode, chargerBoite, chargerSources, extraireSection, idInvariant, lignesInvariants, resoudre } from '../outils/sources.mjs';
 import { SECTIONS_LUES, citations, texteLu } from '../outils/mesurer-contexte.mjs';
 import { arbreAvecPlan, PLAN, SCENARIOS } from './plan-commits.mjs';
+import { depotDeTickets } from './depot-de-tickets.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const EXEMPLE = join(ICI, '..', 'exemples', 'ABCDE-3620');
@@ -1095,14 +1096,16 @@ test('ligne de commande : generer, puis verifier, codes de sortie', () => {
   assert.equal(lancer('inconnue').status, 2);
 });
 
+// Dans un dépôt de tickets : l'installateur du dépôt n'installe qu'en un tel dépôt au niveau d'un projet
+// (orchestrateur-c7e:D14.INV-1).
 test("l'installateur du dépôt accepte chaque transmission produite", () => {
-  const workspace = temporaire('workspace-');
+  const { projet: workspace } = depotDeTickets(join(temporaire('workspace-'), 'tickets'));
   for (const nom of NOMS) {
     const r = spawnSync(process.execPath, [INSTALLATEUR, join(ATTENDUES, `${nom}-1.0.0.md`), '--workspace', workspace], { encoding: 'utf8' });
     assert.equal(r.status, 0, `${nom} : ${r.stderr}`);
     assert.ok(existsSync(join(workspace, '.gemini', 'skills', nom, 'integrite.sha256')), nom);
   }
-  rmSync(workspace, { recursive: true, force: true });
+  rmSync(dirname(workspace), { recursive: true, force: true });
 });
 
 // ---- D11 : observateur extérieur ----
