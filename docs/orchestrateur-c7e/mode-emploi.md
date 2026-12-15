@@ -69,7 +69,7 @@ L'installateur lit ce fichier ; sans clone, on le colle tel quel dans Gemini CLI
    Inutile au niveau utilisateur, hors de tout dépôt.
 5. Pour le chargement au choix, vérifier que le dossier du skill porte le nom de son `name` : `orchestrateur-c7e`.
 
-**Mettre à jour le skill.** Après `git pull` dans le clone d'Agent2Prompt, relancer la même commande. La nouvelle version remplace l'ancienne d'un bloc, et `--liste` montre la version du dépôt à côté de la version installée.
+**Mettre à jour le skill.** Après `git pull` dans le clone d'Agent2Prompt, relancer la même commande. La nouvelle version remplace l'ancienne d'un bloc, et `--liste` montre la version du dépôt à côté de la version installée. Depuis une installation de second ordre, d'avant le 24 novembre 2026 : [mode d'emploi de la mise à jour](../installation/mode-emploi.md).
 
 - L'installateur refuse si des fichiers du skill ont changé depuis l'installation ; `--forcer` les remplace.
 - Un skill collé par l'IA, sans `integrite.sha256`, n'est remplacé qu'avec `--forcer`.

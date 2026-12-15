@@ -42,6 +42,8 @@ node ~/dev/Agent2Prompt/installer.mjs
 cd ~/.gemini/skills/scenario-playwright && npm ci && npm test
 ```
 
+Depuis une installation de second ordre, d'avant le 24 novembre 2026 : [mode d'emploi de la mise à jour](../installation/mode-emploi.md).
+
 L'installateur pose le skill dans `~/.gemini/skills/scenario-playwright/`, avec l'agent `pilote-scenario` et les commandes `/scenario:importer`, `/scenario:indexer`, `/scenario:traduire`, `/scenario:jouer`, `/scenario:designer`, `/scenario:exporter`, `/scenario:resultats` et `/scenario:demo`. Dans une session ouverte : `/skills reload`, `/agents reload`, `/commands reload`. Sous Linux sans écran, la recette se lance par `xvfb-run -a npm test`.
 
 Sans clone, remettez à l'IA la transmission [`transmissions/scenario-playwright-1.8.2.md`](../../transmissions/scenario-playwright-1.8.2.md) : elle matérialise le skill, vérifie les empreintes, installe les dépendances et lance la recette. `npm ci` installe `playwright-core`, la seule dépendance du skill, et `@playwright/test`, avec lequel la recette joue les tests exportés.
