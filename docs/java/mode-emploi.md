@@ -33,6 +33,8 @@ node <Agent2Prompt>/tools/installer.mjs java
 
 Ailleurs, un dépôt de l'application compris, l'installateur refuse sans rien écrire ; un skill qu'il y avait installé avant en sort par `--retirer` (README du dépôt, « Installer un skill dans Gemini CLI »).
 
+Depuis une installation de second ordre, d'avant le 24 novembre 2026 : [mode d'emploi de la mise à jour](../installation/mode-emploi.md).
+
 Puis, dans Gemini CLI : `/skills reload`, et « Active le skill java. L'étape 0 de sa consigne est faite. Lis `CONSIGNE.md` dans son dossier et suis-la à partir de l'étape 1. » L'installateur vérifie chaque fichier par son empreinte et masque le skill à Git sans le rendre illisible (README du dépôt, « Installer un skill dans Gemini CLI »).
 
 **Dans une autre IA**, coller le contenu de la transmission. L'IA crée `.skills/java/` dans le dépôt, y écrit chaque fichier à l'identique, puis les vérifie avec `sha256sum -c` contre la table d'intégrité en fin de texte.

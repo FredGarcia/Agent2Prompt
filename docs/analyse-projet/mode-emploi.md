@@ -84,7 +84,7 @@ Il écrit `delta.json` et `delta.md`, le rapport d'évolution, à côté de la n
 
 ## 6. Mettre à jour, retirer
 
-- **Mettre à jour** : `git pull` dans Agent2Prompt, puis `node <Agent2Prompt>/tools/installer.mjs analyse-projet --utilisateur`.
+- **Mettre à jour** : `git pull` dans Agent2Prompt, puis `node <Agent2Prompt>/tools/installer.mjs analyse-projet --utilisateur`. Depuis une installation de second ordre, d'avant le 24 novembre 2026 : [mode d'emploi de la mise à jour](../installation/mode-emploi.md).
 - **Retirer** : `node <Agent2Prompt>/tools/installer.mjs --retirer analyse-projet --utilisateur`.
 
 ## 7. Dépannage

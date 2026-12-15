@@ -32,6 +32,8 @@ node <Agent2Prompt>/tools/installer.mjs agent-tdd-jira
 
 Ailleurs, un dépôt de l'application compris, l'installateur refuse sans rien écrire ; un skill qu'il y avait installé avant en sort par `--retirer` (README du dépôt, « Installer un skill dans Gemini CLI »).
 
+Depuis une installation de second ordre, d'avant le 24 novembre 2026 : [mode d'emploi de la mise à jour](../installation/mode-emploi.md).
+
 Puis `/skills reload`, et « Active le skill agent-tdd-jira. L'étape 0 de sa consigne est faite. Lis `CONSIGNE.md` dans son dossier et suis-la à partir de l'étape 1. »
 
 **Dans une autre IA**, coller la transmission : l'IA crée `.skills/agent-tdd-jira/` et vérifie chaque fichier.
