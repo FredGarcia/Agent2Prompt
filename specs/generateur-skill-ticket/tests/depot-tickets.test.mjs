@@ -3,7 +3,7 @@
 // de l'application ne reçoivent que le livrable de chaque ticket. Chaque outil qui écrit passe d'abord la garde de
 // l'orchestrateur, outils/depots.mjs, recopiée à l'identique dans le skill racine ; la garde de l'arbre refuse d'écrire
 // dans un dépôt de l'application ce qui n'est pas le livrable, et git remote ; la génération n'écrit dans aucun d'eux ;
-// un arbre installé avant 1.9.0 dans un dépôt de l'application s'y retire sans rien écrire.
+// un arbre installé avant 1.9.0 dans un dépôt de l'application ne se réinstalle pas, et s'y retire sans rien écrire.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,6 +26,9 @@ const ICI = dirname(fileURLToPath(import.meta.url));
 const OUTILS = join(ICI, '..', 'outils');
 const EXEMPLES = join(ICI, '..', 'exemples');
 const TRANSMISSIONS = join(EXEMPLES, 'ABCDE-3620-skills', 'transmissions');
+// Un vrai arbre d'avant 1.9.0 : les transmissions de l'exemple ABCDE-3620 que produisait le générateur 1.8.3, tirées
+// telles quelles de l'historique du dépôt, au commit ba8d034, comme donnée d'épreuve.
+const TRANSMISSIONS_1_8_3 = join(ICI, 'arbre-1.8.3', 'transmissions');
 const CLE = CONTEXTE.cle;
 const DEV = 'Développeur d\'exemple';
 const MODELE_INVARIANTS = readFileSync(join(ICI, '..', '..', 'orchestrateur-c7e', 'meso-contrats.md'), 'utf8');
@@ -173,17 +176,30 @@ test('D12.INV-1 : la génération n\'écrit rien dans un dépôt de l\'applicati
   assert.equal(sortieDansUneApplication(join(EXEMPLES, 'ABCDE-3620'), join(back, 'skills')), null);
 });
 
-test('D12 : un arbre installé avant 1.9.0 dans un dépôt de l\'application s\'y retire sans rien écrire, après s\'être installé dans le dépôt de tickets depuis la copie de ses transmissions', () => {
-  // Une installation antérieure, telle que la laissait l'installateur dans le dépôt de l'application.
+test('D12 : un arbre installé avant 1.9.0 dans un dépôt de l\'application ne se réinstalle pas, ses copies n\'étant plus celles du générateur, et s\'y retire sans rien écrire', () => {
+  // L'arbre de 1.8.3 : chaque transmission intègre, chaque skill produit par le générateur 1.8.3.
+  const ancienArbre = readdirSync(TRANSMISSIONS_1_8_3).sort();
+  assert.equal(ancienArbre.length, 5);
+  for (const f of ancienArbre) {
+    const manifeste = JSON.parse(relire(lireTexte(join(TRANSMISSIONS_1_8_3, f))).fichiers.find((x) => x.rel === 'manifest.json').contenu);
+    assert.equal(manifeste.ticket.genere_par.version, '1.8.3', f);
+  }
+  // La copie que l'installateur garde dans le dépôt de l'application est, octet pour octet, l'ensemble des transmissions
+  // qu'il a installées : depuis le dépôt de tickets, celles du vrai arbre de 1.8.3 sont refusées, --forcer compris, ses
+  // outils n'étant plus ceux du générateur, et rien n'est écrit.
+  const application = depotGit(join(temporaire('d12-reprise-'), 'application'));
+  const { projet: tickets } = depotDeTickets(join(dirname(application), 'tickets'));
+  for (const forcer of [[], ['--forcer']]) {
+    const installe = noeud([join(OUTILS, 'installer-arbre.mjs'), 'installer', TRANSMISSIONS_1_8_3, '--workspace', tickets, ...forcer]);
+    assert.equal(installe.status, 1, `installer ${forcer.join(' ')}`);
+    assert.match(installe.stderr, /: différent de specs\/generateur-skill-ticket\/outils\/[a-z-]+\.mjs, copie altérée/);
+    assert.equal(existsSync(join(tickets, '.gemini')), false, 'rien d\'écrit dans le dépôt de tickets');
+  }
+  // Une installation antérieure, telle que la laissait l'installateur dans le dépôt de l'application : skills, agents,
+  // commandes, relevé et copie des transmissions, avec leurs lignes d'exclusion.
   const ancien = depotDeTickets(join(temporaire('d12-ancien-'), 'tickets')).projet;
   assert.equal(noeud([join(OUTILS, 'installer-arbre.mjs'), 'installer', TRANSMISSIONS, '--workspace', ancien]).status, 0);
-  const application = depotGit(join(temporaire('d12-reprise-'), 'application'));
   cpSync(join(ancien, '.gemini'), join(application, '.gemini'), { recursive: true });
-  // Depuis le dépôt de tickets, l'arbre s'installe à partir de la copie que garde l'installateur.
-  const { projet: tickets } = depotDeTickets(join(dirname(application), 'tickets'));
-  const copie = join(application, '.gemini', 'skill-ticket', CLE, 'transmissions');
-  const installe = noeud([join(OUTILS, 'installer-arbre.mjs'), 'installer', copie, '--workspace', tickets]);
-  assert.equal(installe.status, 0, installe.stderr);
   // Dans le dépôt de l'application, le retrait qui archiverait est refusé ; sans archive, il ne fait qu'enlever.
   const archive = noeud([join(OUTILS, 'installer-arbre.mjs'), 'retirer', CLE, '--workspace', application]);
   assert.equal(archive.status, 1);
@@ -192,6 +208,5 @@ test('D12 : un arbre installé avant 1.9.0 dans un dépôt de l\'application s\'
   assert.equal(retrait.status, 0, retrait.stderr);
   assert.deepStrictEqual(fichiers(application), [], 'plus rien de l\'arbre dans le dépôt de l\'application');
   assert.equal(existsSync(join(application, 'docs')), false, 'aucune archive dans le dépôt de l\'application');
-  assert.ok(existsSync(join(tickets, '.gemini', 'skills', 'ticket-abcde-3620', 'SKILL.md')), 'l\'arbre installé dans le dépôt de tickets');
   assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: application, encoding: 'utf8' }), '');
 });
