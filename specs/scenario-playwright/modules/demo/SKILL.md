@@ -89,7 +89,7 @@ La démo d'un arbre de skills de ticket : le kit démo appliqué, le parcours, l
 <!-- fichier : scripts/demo.mjs -->
 ```javascript
 #!/usr/bin/env node
-// scenario-playwright 1.8.2 : la démo d'un arbre de skills de ticket (generateur-skill-ticket 1.9.2), jouée sur
+// scenario-playwright 1.8.3 : la démo d'un arbre de skills de ticket (generateur-skill-ticket 1.9.2), jouée sur
 // l'environnement de démonstration après l'application déclarée de son kit démo (D12).
 //
 // Usage, depuis la racine du dépôt de tickets, le projet de l'arbre, <dossier> étant docs/demandes/<CLÉ> :
