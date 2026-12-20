@@ -1,6 +1,6 @@
 {
   "name": "generateur-skill-ticket",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "specSchema": 1,
   "language": "fr",
   "description": "Générateur de skills de ticket C7E : décompose un ticket en arbre de sous-tickets, produit pour chaque nœud un skill assemblé depuis le référentiel des méso-contrats, l'installe et le lance dans Gemini CLI ; chaque skill s'observe dans un champ partagé, et chaque niveau voit le ticket augmenté ; l'observateur d'ordre 3 peut juger sur un autre modèle que la session ; chaque ticket entraîne le générateur, qui propose ses évolutions au développeur ; ses observations s'exportent, minimisées, vers le socle d'observation du dépôt ; tout ce qu'écrivent ses outils et ses arbres va au dépôt de tickets de l'application, les dépôts de l'application ne recevant que le livrable, avec un kit dev par dépôt et la remise multi-dépôts à Agent2Test.",
@@ -63,6 +63,7 @@
     { "version": "1.8.2", "file": "archives/SKILL-v1.8.2.md" },
     { "version": "1.8.3", "file": "archives/SKILL-v1.8.3.md" },
     { "version": "1.9.0", "file": "archives/SKILL-v1.9.0.md" },
-    { "version": "1.9.1", "file": "archives/SKILL-v1.9.1.md" }
+    { "version": "1.9.1", "file": "archives/SKILL-v1.9.1.md" },
+    { "version": "1.9.2", "file": "archives/SKILL-v1.9.2.md" }
   ]
 }

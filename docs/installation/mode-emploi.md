@@ -22,8 +22,8 @@ flowchart LR
 | Skill | Second ordre | Aujourd'hui |
 |---|---|---|
 | `orchestrateur-c7e` | 3.5.3 | 3.13.0 |
-| `generateur-skill-ticket` | 1.1.1 | 1.9.2 |
-| `scenario-playwright` | 1.6.1 | 1.8.2 |
+| `generateur-skill-ticket` | 1.1.1 | 1.9.3 |
+| `scenario-playwright` | 1.6.1 | 1.8.3 |
 | `agent-tdd-jira` | 1.3.4 | 1.4.0 |
 | `sonarqube` | 1.1.0 | 1.2.0 |
 | `java` | 1.1.1 | 1.2.0 |
@@ -216,8 +216,8 @@ Ensuite, les exports et l'observatoire, depuis le dépôt de tickets : mode d'em
 | Skill | Ce qui change, depuis le second ordre | À faire |
 |---|---|---|
 | `orchestrateur-c7e`, 3.5.3 → 3.13.0 | Export des registres vers le socle d'observation (3.7.0), au journal `docs/c7e/observations-orchestrateur-c7e.jsonl`, sous un sel tenu hors de Git, créés au premier export. Campagne de mesure de la valeur, `docs/c7e/campagnes/` (3.9.0), facultative. Acceptable : section 8 du fichier d'invariants, garde avant chaque action, kit dev au registre `docs/c7e/registre-kits.md`, chemin des outils au fichier de démarrage (3.11.0). Dépôt de tickets, `docs/c7e/depots.json`, reprise (3.12.0). Budget de contexte du ticket, réglé sur le poste par `--budget` ou `C7E_BUDGET_TICKET`, sans rien écrire (3.13.0). | Étapes 3, 4, 5 et 7. |
-| `generateur-skill-ticket`, 1.1.1 → 1.9.2 | Export du champ et du registre d'apprentissage, sous le sel de l'orchestrateur (1.3.0). Acceptable des arbres et kits dev et démo, sur la section 8 (1.8.0). Tout ce qu'écrivent le générateur et ses arbres va au dépôt de tickets, un kit dev par dépôt de l'application, remise multi-dépôts à Agent2Test (1.9.0). | Étape 8, les arbres ; un ticket ouvert se génère à nouveau. |
-| `scenario-playwright`, 1.6.1 → 1.8.2 | Démo d'un arbre de skills de ticket, `/scenario:demo` (1.7.0). Chaque commande qui écrit vérifie d'abord le dépôt de tickets et s'arrête sur un écart, code 2 ; les tests exportés vont au seul dossier de tests d'un dépôt de l'application (1.8.0). | Étape 8, les scénarios ; `npm ci` (étape 6). |
+| `generateur-skill-ticket`, 1.1.1 → 1.9.3 | Export du champ et du registre d'apprentissage, sous le sel de l'orchestrateur (1.3.0). Acceptable des arbres et kits dev et démo, sur la section 8 (1.8.0). Tout ce qu'écrivent le générateur et ses arbres va au dépôt de tickets, un kit dev par dépôt de l'application, remise multi-dépôts à Agent2Test (1.9.0). | Étape 8, les arbres ; un ticket ouvert se génère à nouveau. |
+| `scenario-playwright`, 1.6.1 → 1.8.3 | Démo d'un arbre de skills de ticket, `/scenario:demo` (1.7.0). Chaque commande qui écrit vérifie d'abord le dépôt de tickets et s'arrête sur un écart, code 2 ; les tests exportés vont au seul dossier de tests d'un dépôt de l'application (1.8.0). | Étape 8, les scénarios ; `npm ci` (étape 6). |
 | `agent-tdd-jira`, 1.3.4 → 1.4.0 | Le plan, le suivi et les fichiers de travail d'une demande vont au dépôt de tickets, `docs/demandes/<CLÉ>/`, versionnés. Plus dans `travail/` d'un worktree. Les scripts se lancent depuis la racine du dépôt de tickets, et la remise nomme chaque dépôt à son commit. | Le dossier de travail d'une demande en cours va à `docs/demandes/<CLÉ>/travail/` du dépôt de tickets, commité. |
 | `sonarqube`, 1.1.0 → 1.2.0 | Fichiers de travail au dépôt de tickets, `docs/demandes/<CLÉ>/sonar/` ; gouvernance et correspondances, `docs/sonar/`. Le pilote se lance depuis le dépôt de tickets, `--racine` et `--travail` ; plus de `.sonar-local/`. | Étape 8, `.sonar-local/` et sa ligne du `.gitignore`. |
 | `java`, 1.1.1 → 1.2.0 | Chaque revue remet son annexe `revue.json`, où se consigne votre décision sur chaque constat ; la revue suivante du même périmètre la lit. | Rien ; donnez l'annexe précédente à la revue suivante. |

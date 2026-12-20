@@ -269,7 +269,7 @@ La garde des écritures du skill : `garderEcriture` et `garderLivrable`, qui app
 
 <!-- fichier : scripts/ecriture.mjs -->
 ```javascript
-// scenario-playwright 1.8.2 : le dépôt de tickets, garde des écritures du skill (D23).
+// scenario-playwright 1.8.3 : le dépôt de tickets, garde des écritures du skill (D23).
 //
 // Les dépôts de l'application, objets des tickets, restent intègres : le skill n'y écrit que le livrable, les tests
 // exportés, dans le dossier de tests désigné (D23.INV-2). Tout le reste, textes de départ, scénarios, index du code,
