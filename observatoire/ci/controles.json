@@ -490,6 +490,12 @@
     ] },
     { "pr": 151, "branche": "docs/installation-mise-a-jour", "fusion": "951c62dbc2106ba00455db5a73d383c2d3071c34", "commits": [
       { "sha": "c605b32e6393b8c55297eb6f270acf21fcee0a8a", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 152, "branche": "docs/ratification-151", "fusion": "740437e1765a98ef8a37711e71ce0ec492d73b7a", "commits": [
+      { "sha": "0f25032e9607e619db7485033b86c9a481657908", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 153, "branche": "spec/j2h-generateur", "fusion": "d2486d3f2d0e8033e91614f2757e91f58939070c", "commits": [
+      { "sha": "b79f050a4f8bdacbfa0fc86f7bfa2773d9393254", "controles": 34, "refus": [] }
     ] }
   ]
 }
