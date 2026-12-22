@@ -96,6 +96,15 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-22 : le mode d'emploi de la mise en service
+
+- **Mode d'emploi de la mise en service**, `docs/mise-en-service/mode-emploi.md` : jalon J2i, hors des spécifications et sans version. C'est le pas à pas qui mène, sur le poste, d'un dépôt de tickets prêt à la ligne « Instances lues » : exporter chaque système, versionner les journaux, inscrire le dépôt de tickets, relever, lire l'état et confronter, puis citer la ligne au CHANGELOG par une pull request, sans la retoucher. Le clone, le dépôt de tickets, la reprise et ce qui reste dans un dépôt de l'application renvoient au mode d'emploi de la mise à jour ; une table de dépannage clôt le pas à pas.
+- **Renvois** : depuis le README, tableau des documents ; depuis le mode d'emploi de la mise à jour, étape 9 ; depuis celui de l'observatoire, section 3.1.
+- Aucune spécification ne change de version ; `EVOLUTION.md` inchangé.
+- Décisions ratifiées avant la rédaction (plan du jalon J2i) : un mode d'emploi à part, `docs/mise-en-service/mode-emploi.md`, renvoyé par le README, la mise à jour et l'observatoire (K1) ; aux usages des modes d'emploi du dépôt, le vouvoiement, une dernière étape « Citer la ligne » au CHANGELOG, les étapes du clone, du dépôt de tickets et de la reprise en renvoi au mode d'emploi de la mise à jour, les commandes et le dépannage gardés (K2).
+- Comptes lus avant le plan (commit `ee92185`) : 107 pull requests, délai médian 34 min, maximum 83,6 h ; 22 reprises, 31 commits de plus ; 314 points hors plan, médiane 8, lus sur 41 des 44 lignes ; 45 consignations, délai médian 2,2 h, maximum 76,0 h ; en attente : aucune ; 7 commits refusés sur 159 contrôlés, dans 4 des 151 pull requests relevées ; fusion malgré un refus : n° 14 ; au-delà du plafond : aucune ; correctifs de références : 2
+- Points hors plan : un, à ratifier par la fusion.
+
 ### 2026-12-16 : generateur-skill-ticket 1.9.3 ; scenario-playwright 1.8.3
 
 - **generateur-skill-ticket 1.9.3** : correctif, jalon J2h. Un arbre installé avant 1.9.0 dans un dépôt de l'application ne se réinstalle pas, ni dans le dépôt de tickets ni ailleurs : ses outils précèdent la garde du dépôt de tickets, et l'installateur de l'arbre refuse ses copies, `--forcer` compris, sans rien écrire (D3.INV-1). Les installer ferait tourner des outils sans cette garde, ce qu'interdit D12.INV-3, et, avant 1.8.0, sans celle de l'acceptable, ce qu'interdit D10.INV-1. Il se retire du dépôt de l'application sans archive, et un ticket encore ouvert se génère à nouveau, depuis ses tickets repris. Le point d'entrée et le module `depot-tickets`, section 5, le disaient réinstallable depuis la copie de ses transmissions ; l'épreuve de J2g l'a démenti. Le test D12 rejoue le vrai cas, sur les transmissions de l'exemple ABCDE-3620 que produisait 1.8.3, tirées de l'historique et versionnées comme donnée d'épreuve, `tests/arbre-1.8.3/transmissions/`. Aucune règle ne change. Skills de ticket d'exemple et kits du projet résolu régénérés. Archive : `archives/SKILL-v1.9.2.md`.

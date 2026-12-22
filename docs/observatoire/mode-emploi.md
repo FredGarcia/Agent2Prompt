@@ -51,6 +51,8 @@ Depuis le clone. Depuis 1.16.0, seul le dépôt de tickets d'une application s'i
 
 Les recettes jouent sur des instances d'épreuve. Une instance réelle est un projet de ton poste où un système exporte déjà : un projet de la mission où tournent l'orchestrateur ou le générateur, ou l'application du binôme. Inscris tout ce qui tourne, sans viser : les récurrences viendront quand deux projets porteront un même système. Rien de brut ne quitte le poste. Depuis l'orchestrateur 3.12.0 et le générateur de skills de ticket 1.9.0, le projet où ils exportent est le dépôt de tickets de l'application, local et sans dépôt distant : c'est lui qu'on inscrit, jamais un dépôt de l'application (module `depot-tickets` de l'un et de l'autre).
 
+Le pas à pas, depuis le dépôt de tickets jusqu'à la ligne « Instances lues » : [mode d'emploi de la mise en service](../mise-en-service/mode-emploi.md).
+
 Pour chaque projet :
 
 1. Le système exporte dans le projet, sous le sel de son instance, gardé dans le répertoire Git commun du projet : un sel par projet, jamais versionné, affiché ni exporté.
