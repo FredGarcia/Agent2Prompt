@@ -209,7 +209,7 @@ Lancez `gemini` à la racine du dépôt de tickets. Si la confiance des dossiers
 | `git -C back status --porcelain`, puis front | rien |
 | `/skills list`, `/commands list`, `/memory show` dans Gemini CLI | les skills, la commande `c7e`, le menu du fichier de démarrage |
 
-Ensuite, les exports et l'observatoire, depuis le dépôt de tickets : mode d'emploi de l'observatoire.
+Ensuite, les exports et l'observatoire, depuis le dépôt de tickets, jusqu'à la ligne « Instances lues » : [mode d'emploi de la mise en service](../mise-en-service/mode-emploi.md).
 
 ## 10. Ce que chaque version change, skill par skill
 
