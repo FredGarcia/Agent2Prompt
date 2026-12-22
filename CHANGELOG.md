@@ -103,6 +103,7 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 - Décisions ratifiées avant la rédaction (plan du jalon J2j) : une phrase à l'étape 1 du mode d'emploi de la mise à jour et une ligne de dépannage, qui renvoient à la section 11 ; aucune spécification changée.
 - Comptes lus avant le plan (commit `500b78d`) : 108 pull requests, délai médian 33 min, maximum 83,6 h ; 22 reprises, 31 commits de plus ; 314 points hors plan, médiane 8, lus sur 41 des 44 lignes ; 45 consignations, délai médian 2,2 h, maximum 76,0 h ; en attente : n° 155 ; 7 commits refusés sur 159 contrôlés, dans 4 des 151 pull requests relevées ; fusion malgré un refus : n° 14 ; au-delà du plafond : aucune ; correctifs de références : 2
 - Points hors plan : un, à ratifier par la fusion.
+- Décisions ratifiées (pull request n° 157) : le point au-delà du plan, `tension-dashboard-gitlab-agent` nommé avec le binôme, que les listes marquent du même libellé et que la ligne de dépannage renvoie à son mode d'emploi ; le reste tel que proposé.
 
 ### 2026-12-22 : le mode d'emploi de la mise en service
 
@@ -1221,6 +1222,15 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 - Point d'attention consigné dans les skills : la branche Spring Boot 3.5 n'a plus de support open source depuis le 30 juin 2026, et Angular 20 arrive en fin de support long terme vers la fin novembre 2026. Les migrations correspondantes sont les dimensions réservées D8 (Java) et D9 (Angular).
 
 ## Documents
+
+### 2026-12-22 : le journal des ratifications, les plans des jalons et l'analyse préparatoire
+
+- **`docs/troisieme-ordre/`**, à la demande du développeur : les documents tenus jusqu'ici hors du dépôt, versés tels quels.
+  - `journal-des-ratifications.md` : chaque décision ratifiée depuis R1, le 24 novembre 2026, et l'état de chaque jalon, jusqu'à J2j.
+  - `analyses/agent2prompt-troisieme-ordre-analyse.md` : l'analyse préparatoire, figée, dont le journal suit les décisions (§ 8) ; le journal la cite à ce chemin.
+  - `plans/` : les vingt-quatre plans gardés, de J2b à J2j, de J3f à J6e, et L1, chacun avec son statut, ses questions, ses comptes lus et sa réalisation.
+- Restent hors du dépôt : le brouillon de la section 10 d'`EVOLUTION.md`, dont le texte ratifié est cette section, et le pas à pas J2b, devenu le mode d'emploi de la mise en service.
+- Ces documents tutoient le développeur, à qui ils s'adressaient ; aucun ne contient de donnée d'un projet.
 
 ### 2026-11-01 : présentation « L'IA, un investissement mesurable », changement de paradigme
 
