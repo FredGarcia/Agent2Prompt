@@ -502,6 +502,12 @@
     ] },
     { "pr": 155, "branche": "docs/mise-en-service", "fusion": "500b78d4bd536d3a3cdd445f0122f48855d72bb8", "commits": [
       { "sha": "b6476a4599479ca7df665518321c625ee443b980", "controles": 3, "refus": [] }
+    ] },
+    { "pr": 156, "branche": "docs/ratification-155", "fusion": "7c82c021a7279f90284585bfccea1d66361e8494", "commits": [
+      { "sha": "98696721f707654ef66cde767b6a6f9b9a3c1462", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 157, "branche": "docs/systemes-a-construire", "fusion": "128b39c6d3575ac7a534c031be284bb6d1d15c50", "commits": [
+      { "sha": "b5bbcaaee61cd789edaef82b374dbe80aa6782a5", "controles": 3, "refus": [] }
     ] }
   ]
 }
