@@ -96,6 +96,14 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 
 ## Socle et experts back-front
 
+### 2026-12-22 : « système à construire, non installable », dans le mode d'emploi de la mise à jour
+
+- **Mode d'emploi de la mise à jour** : jalon J2j, hors des spécifications et sans version, sur un constat du poste. Les installateurs disent d'Agent2Dev et d'Agent2Test « système à construire, non installable », ce que l'étape 1 ne disait pas. Une phrase y dit désormais que ce n'est pas un écart : ces systèmes ne s'installent pas dans Gemini CLI, chacun se construit dans son propre projet, et la section 11 les met à jour. Une ligne de dépannage couvre le libellé des listes et le refus d'une installation demandée.
+- Aucune spécification ne change de version ; `EVOLUTION.md` inchangé.
+- Décisions ratifiées avant la rédaction (plan du jalon J2j) : une phrase à l'étape 1 du mode d'emploi de la mise à jour et une ligne de dépannage, qui renvoient à la section 11 ; aucune spécification changée.
+- Comptes lus avant le plan (commit `500b78d`) : 108 pull requests, délai médian 33 min, maximum 83,6 h ; 22 reprises, 31 commits de plus ; 314 points hors plan, médiane 8, lus sur 41 des 44 lignes ; 45 consignations, délai médian 2,2 h, maximum 76,0 h ; en attente : n° 155 ; 7 commits refusés sur 159 contrôlés, dans 4 des 151 pull requests relevées ; fusion malgré un refus : n° 14 ; au-delà du plafond : aucune ; correctifs de références : 2
+- Points hors plan : un, à ratifier par la fusion.
+
 ### 2026-12-22 : le mode d'emploi de la mise en service
 
 - **Mode d'emploi de la mise en service**, `docs/mise-en-service/mode-emploi.md` : jalon J2i, hors des spécifications et sans version. C'est le pas à pas qui mène, sur le poste, d'un dépôt de tickets prêt à la ligne « Instances lues » : exporter chaque système, versionner les journaux, inscrire le dépôt de tickets, relever, lire l'état et confronter, puis citer la ligne au CHANGELOG par une pull request, sans la retoucher. Le clone, le dépôt de tickets, la reprise et ce qui reste dans un dépôt de l'application renvoient au mode d'emploi de la mise à jour ; une table de dépannage clôt le pas à pas.

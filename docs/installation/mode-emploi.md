@@ -51,6 +51,8 @@ node <Agent2Prompt>/specs/generateur-skill-ticket/outils/installer-arbre.mjs lis
 
 Ces commandes ne font que lire. Leur colonne « installé », ou « workspace », dit « ancienne » pour une version dépassée ; la dernière liste montre les arbres de skills de ticket installés dans un dépôt de l'application.
 
+Agent2Dev, Agent2Test et `tension-dashboard-gitlab-agent` y figurent comme « système à construire, non installable ». Ce n'est pas un écart : aucun des trois ne s'installe dans Gemini CLI. Chacun se construit dans son propre projet, à partir de sa spécification ; Agent2Dev et Agent2Test se mettent à jour par la section 11.
+
 Relevez aussi, dans chaque dépôt de l'application, ce qui vient d'une installation antérieure :
 
 - ce qu'a matérialisé l'IA : `.skills/`, le fichier de démarrage `GEMINI.md`, la commande `.gemini/commands/c7e.toml`, `.geminiignore` ;
@@ -269,4 +271,5 @@ Les écarts que l'IA relève sur une spécification pendant la mise à jour se r
 | « acceptable non conforme : docs/c7e/meso-contrats.md : un seul bloc orchestrateur.acceptable/1 attendu… » | section 8 absente | étape 5 |
 | « copie altérée », « source introuvable » à l'installation d'un arbre | arbre produit avant le générateur 1.9.0 | étape 8 : retrait sans archive, puis nouvelle génération d'un ticket ouvert |
 | « … gardé », version déposée dans `a-fusionner/` | skill changé, ou sans `integrite.sha256` | fusion à la main, puis `--fusionne <nom>` ; ou `--forcer` |
+| « système à construire, non installable » dans une liste, ou « … décrit un système à construire, pas un skill » | Agent2Dev, Agent2Test ou `tension-dashboard-gitlab-agent`, que les installateurs écartent | rien à installer : section 11 pour Agent2Dev et Agent2Test, son mode d'emploi pour `tension-dashboard-gitlab-agent` |
 | Gemini CLI ne voit pas un skill | session ouverte avant la mise à jour, ou dossier sans confiance | `/skills reload` ; confiance du dossier |
