@@ -104,6 +104,7 @@ Les détails de chaque version figurent dans le journal de révision du `SKILL.m
 - Décisions ratifiées avant la rédaction (plan du jalon J2i) : un mode d'emploi à part, `docs/mise-en-service/mode-emploi.md`, renvoyé par le README, la mise à jour et l'observatoire (K1) ; aux usages des modes d'emploi du dépôt, le vouvoiement, une dernière étape « Citer la ligne » au CHANGELOG, les étapes du clone, du dépôt de tickets et de la reprise en renvoi au mode d'emploi de la mise à jour, les commandes et le dépannage gardés (K2).
 - Comptes lus avant le plan (commit `ee92185`) : 107 pull requests, délai médian 34 min, maximum 83,6 h ; 22 reprises, 31 commits de plus ; 314 points hors plan, médiane 8, lus sur 41 des 44 lignes ; 45 consignations, délai médian 2,2 h, maximum 76,0 h ; en attente : aucune ; 7 commits refusés sur 159 contrôlés, dans 4 des 151 pull requests relevées ; fusion malgré un refus : n° 14 ; au-delà du plafond : aucune ; correctifs de références : 2
 - Points hors plan : un, à ratifier par la fusion.
+- Décisions ratifiées (pull request n° 155) : le point au-delà du plan, deux ajouts tirés du mode d'emploi de l'observatoire, ce qu'exporte la commande du binôme, pour Agent2Dev et Agent2Test, et la ligne de dépannage du refus d'une ligne « Instances lues » retouchée à la main ; le reste tel que proposé.
 
 ### 2026-12-16 : generateur-skill-ticket 1.9.3 ; scenario-playwright 1.8.3
 

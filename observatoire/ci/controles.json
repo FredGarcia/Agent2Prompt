@@ -496,6 +496,12 @@
     ] },
     { "pr": 153, "branche": "spec/j2h-generateur", "fusion": "d2486d3f2d0e8033e91614f2757e91f58939070c", "commits": [
       { "sha": "b79f050a4f8bdacbfa0fc86f7bfa2773d9393254", "controles": 34, "refus": [] }
+    ] },
+    { "pr": 154, "branche": "docs/ratification-153", "fusion": "ee92185069dccab27cd5407e45846fcf205649d9", "commits": [
+      { "sha": "b916950235462cacd1557dd4d0561b0f02165932", "controles": 8, "refus": [] }
+    ] },
+    { "pr": 155, "branche": "docs/mise-en-service", "fusion": "500b78d4bd536d3a3cdd445f0122f48855d72bb8", "commits": [
+      { "sha": "b6476a4599479ca7df665518321c625ee443b980", "controles": 3, "refus": [] }
     ] }
   ]
 }
